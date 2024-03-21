@@ -1,6 +1,6 @@
 
 import { number } from "prop-types";
-import { NORMAL_OQE, P2_WELDINT_OR_FINAL } from "../../../constants/Strings";
+import { NORMAL_OQE, WELDINT_OR_FINAL } from "../../../constants/Strings";
 import { D604DateFormat } from "../../../utils/DateFormatter";
 import {SignatureWithOQESAndFiller} from "../../../model";
 

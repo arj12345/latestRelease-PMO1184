@@ -1,4 +1,5 @@
-import { ALL_SIGN_TYPES, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042 } from '../../../constants/Strings';
+import { truncate } from 'fs';
+import { ALL_SIGN_TYPES, CAULK_JS_VT_INSP_F4, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, NQCE, NQCI, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042, WELDINT_OR_FINAL } from '../../../constants/Strings';
 import { ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller } from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
 import { SpecialConditionsP1Type } from './utils';
@@ -45,7 +46,7 @@ export const gtaUsedOnAllLayers = (cpjSignatures: SignatureWithOQESAndFiller[]) 
   let gtaUsedOnAll = true;
 
   const goodWeldIFSignatures = cpjSignatures.filter(
-    (s) => s.signature.routingType === 'WELD INT OR FINAL' && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K'
+    (s) => s.signature.routingType === WELDINT_OR_FINAL && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K'
   );
 
   let sig;
@@ -147,7 +148,7 @@ export function validKickOQE(oqe: RoutingTypeOqe) {
   return valid;
 }
 
-export function oqeIsChildOfCollection(oqe: RoutingTypeOqe) {
+export function oqeIsChildOfCollection(oqe: RoutingTypeOqe, disableCollections?:boolean) {
   let validation = false;
 
   let collectionParent;
@@ -160,6 +161,13 @@ export function oqeIsChildOfCollection(oqe: RoutingTypeOqe) {
 
     //If a collection Parent was found in additional req. field
     collectionParent && (validation = true);
+  }
+  if(validation){
+    if(disableCollections){
+      return true
+    }else{
+      return false
+    }
   }
 
   return validation;
@@ -203,7 +211,7 @@ export function getFinalDispKickedRtViewer(cpjSignatures: SignatureWithOQESAndFi
 export function hideBasedOnFinalDispAndOqes(oqe: RoutingTypeOqe, currentRouting: string, cpjSignatures: SignatureWithOQESAndFiller[], rtKickCorrectedOqes: Map<string, string>) {
   let hideMe = true;
 
-  if (currentRouting === 'RT KICK REWORK') {
+  if (currentRouting === P1_RT_KICK_CORRECTED) {
     const finalDispOqeValue = getFinalDispKickedRtViewer(cpjSignatures);
 
     if (finalDispOqeValue) {
@@ -237,11 +245,11 @@ export function hideBasedOnMatLevel(oqe: RoutingTypeOqe, currentRouting: string,
   let hideMe = true;
 
   // if material level 1 = 1, show the part 1 oqes, if material level 2 = 1, show the part 2 oqes
-  if (currentRouting === 'FIT' && (oqe.oqe === 'PART_1_MIC' || oqe.oqe === 'PART_1_RMR_NUM' || oqe.oqe === 'PART_1_NOT_RECORDED_MQS')) {
+  if (currentRouting === P1_FIT && (oqe.oqe === 'PART_1_MIC' || oqe.oqe === 'PART_1_RMR_NUM' || oqe.oqe === 'PART_1_NOT_RECORDED_MQS')) {
     if (materialLevel1 && materialLevel1 == '1') {
       hideMe = false;
     }
-  } else if (currentRouting === 'FIT' && (oqe.oqe === 'PART_2_MIC' || oqe.oqe === 'PART_2_RMR_NUM' || oqe.oqe === 'PART_2_NOT_RECORDED_MQS')) {
+  } else if (currentRouting === P1_FIT && (oqe.oqe === 'PART_2_MIC' || oqe.oqe === 'PART_2_RMR_NUM' || oqe.oqe === 'PART_2_NOT_RECORDED_MQS')) {
     if (materialLevel2 && materialLevel2 == '1') {
       hideMe = false;
     }
@@ -259,7 +267,7 @@ export function checkForExistingSignsOnLayer(signatures: SignatureWithOQESAndFil
   // need to filter down signatures to be just S, P and kicked = null
   const weldIntOrFinalLayerSignatures = signatures.filter(
     (sig) =>
-      sig.signature.routingType === 'WELD INT OR FINAL' &&
+      sig.signature.routingType === WELDINT_OR_FINAL &&
       sig.signature.subRoute === parseInt(currentLayer) &&
       (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
       sig.signature.kicked == null
@@ -294,7 +302,7 @@ export const determineFinalSignForLayer = (signatures: SignatureWithOQESAndFille
     if (sig.oqesCollection) {
       let oqe;
       for (oqe of sig.oqesCollection) {
-        if (oqe.collectionName === 'WELD INT OR FINAL') {
+        if (oqe.collectionName === WELDINT_OR_FINAL) {
           if (oqe.name === 'WELD_LAYER') {
             layer = oqe.value;
           } else if (oqe.name === 'WELDER_COUNT') {
@@ -328,7 +336,7 @@ export const hideFinalLayer = (
   let hideMe = true;
 
   console.log(currentWeldCountValue, 'currentWeldCountValue', currentLayer);
-  if (currentRouting === 'WELD INT OR FINAL' && oqe.oqe === 'FINAL_LAYER') {
+  if (currentRouting === WELDINT_OR_FINAL && oqe.oqe === 'FINAL_LAYER') {
     if (checkForExistingSignsOnLayer(signatures, currentLayer)) {
       if (determineFinalSignForLayer(signatures, currentLayer)) {
         hideMe = false;
@@ -338,7 +346,7 @@ export const hideFinalLayer = (
     else if (currentWeldCountValue === '1') {
       hideMe = false;
     }
-  } else if (currentRouting === 'WELD INT OR FINAL' && oqe.oqe === 'INT_INSPECTION') {
+  } else if (currentRouting === WELDINT_OR_FINAL && oqe.oqe === 'INT_INSPECTION') {
     if (intInspectionValue) {
       console.log('FOUND INT INSPECTION VALUE TRUE');
       if (checkForExistingSignsOnLayer(signatures, currentLayer)) {
@@ -414,13 +422,13 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
 };
 
 function determineOqesToHideFromType(polyFirstLayer: string, currentRouting: string) {
-  if (currentRouting === 'NQCI') {
+  if (currentRouting === NQCI) {
     if (polyFirstLayer === 'HDPE' || polyFirstLayer === 'V') {
       return ['RIGID_BOARD_INSTALLED', 'PANEL_SURVEILLANCE_PERFORMED'];
     } else if (polyFirstLayer === 'BEAD') {
       return ['BACKING_BAR_INSTALLED', 'LAST_LAYER_CHAMFERED'];
     }
-  } else if (currentRouting === 'NQCE') {
+  } else if (currentRouting === NQCE) {
     if (polyFirstLayer === 'HDPE' || polyFirstLayer === 'V') {
       return ['VERIFIED_BEAD_TOTAL_THK'];
     } else if (polyFirstLayer === 'BEAD') {
@@ -448,10 +456,10 @@ export function getHideOqeList(processType: string, isJointButtWeld: boolean, cu
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-    if (currentRouting === 'NQCI' || currentRouting === 'NQCE') {
+    if (currentRouting === NQCI || currentRouting === NQCE) {
       if (polyFirstLayer) determineOqesToHideFromType(polyFirstLayer, currentRouting);
     }
-    if (processType === 'LEADF4' && currentRouting === 'CAULK JS VT INSP') {
+    if (processType === PROCESS_TYPES.LEADF4 && currentRouting === CAULK_JS_VT_INSP_F4) {
       if (leadInstallReqObj) {
         determineOqesToHideFromDesignData(leadInstallReqObj);
       }
@@ -482,7 +490,9 @@ export function verifyValidOQE(
   isJointButtWeld: boolean,
   processType: string,
   polyFirstLayer?: string,
-  leadInstallReqObj?: LeadInstallRequirements
+  leadInstallReqObj?: LeadInstallRequirements,
+  disableCollections?:boolean
+  
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
 
@@ -497,7 +507,7 @@ export function verifyValidOQE(
   if (processType === PROCESS_TYPES.P1) {
     if (
       signatureType !== 'Kick' &&
-      !oqeIsChildOfCollection(oqe) &&
+      !oqeIsChildOfCollection(oqe, disableCollections) &&
       validSignOQE(oqe) &&
       !hideBasedOnFinalDispAndOqes(oqe, currentRouting, cpjSignatures, rtKickCorrectedOqeValues) &&
       !hideBasedOnMatLevel(oqe, currentRouting, ersInfo.matlLevel1, ersInfo.matlLevel2) &&
@@ -514,7 +524,7 @@ export function verifyValidOQE(
     if (
       signatureType !== 'Kick' &&
       !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') &&
-      !oqe.oqe.startsWith('KICKREASON') &&
+      !oqe.oqe.startsWith(KICK_IDENTIFIER) &&
       !hideOQEs(oqe, ersInfo) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
     ) {
@@ -523,7 +533,7 @@ export function verifyValidOQE(
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith('KICKREASON') && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
   }
 
   return false;
@@ -542,8 +552,8 @@ export function getCollectionMembers(additionalRequirements: string | null) {
   return collectionMembers;
 }
 
-export function getCollectionType(additionalRequirements: string | null): string[] {
-  let collectionType = [];
+export function getCollectionType(additionalRequirements: string | null): string {
+  let collectionType = '';
 
   if (additionalRequirements) {
     let json = JSON.parse(additionalRequirements);

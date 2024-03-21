@@ -1,10 +1,13 @@
 import React from 'react';
 import { RoutingTypeOqe } from '../../../../model';
-import { Autocomplete, TextField } from '@mui/material';
-import { SpecialConditionsP1Type, isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
+import { Autocomplete, TextField, Typography } from '@mui/material';
+import { SpecialConditionsP1Type, isCommentRequiredBasedOnOtherKick, isCommentRequiredBasedOnOtherKickOqe, isOqeDisabledBasedOnOtherOqes, isOqeRequired, updateDropdownOptionsBasedOnConditions } from '../utils';
 import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
 import { Condition, ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
 import { COMMENT_REQ_TYPE_ENTRY, COMMENT_REQ_TYPE_SELECT, CONDITION_TYPE_APPEND, CONDITION_TYPE_FILTER, CONDITION_TYPE_REPLACE, LIST_ITEM_DELIMITER } from '../../../../constants/Strings';
+import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
+import Collapse from '@mui/material/Collapse';
+import usePrevious from '../../../../custom-hooks/usePrevious';
 
 interface DropDownOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -26,8 +29,11 @@ interface DropDownOQEProps {
   disableComponent: boolean;
   oqeRequiredBool: boolean;
   oqeRequiredString: string;
-  errors:ErrorType;
-  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
+  setOqesRequiringComment: React.Dispatch<React.SetStateAction<string[]>>;
+  oqesRequiringComment: string[];
+  previousOQEValue:string|undefined;
 }
 
 export default function DropDownOQE({
@@ -52,17 +58,42 @@ export default function DropDownOQE({
   oqeRequiredString,
   errors,
   setErrors,
+  setOqesRequiringComment,
+  oqesRequiringComment,
+  previousOQEValue,
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const prevPreviousOQEValue = usePrevious(previousOQEValue);
+  const oqeDefaultValue =  defaultValues.get(id);
+
+  const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
+  //TODO make sure to move fit location logic into conditions additional requironments;
   let optionsList =
-    id === 'LOCATION' ? (checkForFitLocation(leadTrade) ? fieldObj.dropdownList.replace(',NNS', '').split(',') || [] : fieldObj.dropdownList.split(',')) : fieldObj.dropdownList.split(',');
-  const error = errors[fieldObj.oqe]
+     (id === 'LOCATION' && (checkForFitLocation(leadTrade)) ? fieldObj.dropdownList.replace(',NNS', '').split(',') || [] : fieldObj.dropdownList.split(','));
+
+  if(additionalReqsObj){
+    const newList = updateDropdownOptionsBasedOnConditions(additionalReqsObj, specialConditions, parentOQEsValues, fieldObj, optionsList)
+    optionsList = newList?.length === 0 ? fieldObj.dropdownList.split(',') : newList;
+  }
+
+
+  const isCommentRequiredBasedOnKick = isCommentRequiredBasedOnOtherKickOqe(fieldObj)
+  let helperMessage = (oqesRequiringComment.includes(fieldObj.oqe) || isCommentRequiredBasedOnKick) ? 'Please note that a comment is required based on your entry above.' : null;
+
+  console.log(optionsList,'optionsList', oqesRequiringComment)
+
+  const error = errors[fieldObj.oqe];
   //TODO do we woant to enable error on required oqes ask Sean
   const [inputValue, setInputValue] = React.useState('');
 
-  const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
-  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+
+  React.useEffect(() => {
+    if (isDisabled && isOQEConditional && !!fieldObj.value) {
+      onChange(fieldObj.oqe, defaultValues.get(id) || '');
+    }
+  }, [isDisabled, isOQEConditional]);
 
   const handleCommentRequired = (newVal: string) => {
     let commentRequired = false;
@@ -95,124 +126,35 @@ export default function DropDownOQE({
         }
       }
     }
+
+    if (commentRequired) {
+      //Comment required. Add oqe to the oqesRequiringComment array if it's not already there
+      if (oqesRequiringComment.indexOf(id) == -1) {
+        setOqesRequiringComment([...oqesRequiringComment, id]);
+      }
+    } else {
+      //Comment not required. Remove oqe from the oqesRequiringComment array if it's already there
+      let indexToRemove = oqesRequiringComment.indexOf(id);
+
+      if (indexToRemove != -1) {
+        setOqesRequiringComment(
+          oqesRequiringComment.filter((value, index) => {
+            return index != indexToRemove;
+          })
+        );
+      }
+    }
   };
 
-  React.useEffect(() => {
-    //Handle conditional modification of the list of options presented to the user
-    if (additionalReqsObj && additionalReqsObj.conditions && additionalReqsObj.conditions.length > 0) {
-      //Functions containing the logic for whether or not a condition applies
-      const conditionFunctions: { [key: string]: () => boolean } = {
-        Test_Condition_Function_True: () => {
-          return true;
-        },
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+    
+    if(fieldObj?.value === undefined){
 
-        Test_Condition_Function_False: () => {
-          return false;
-        },
-
-        RootNDT_NDTType_Opto: () => {
-          return specialConditions.opto();
-        },
-
-        All_NDTProcedure_HasNDTType: () => {
-          return parentOQEsValues.has('NDT_TYPE');
-        },
-      };
-
-      //Functions containing the logic for filtering the dropdown list values in filter cases
-      //Input and output should both be an array of strings
-      const filterFunctions: { [key: string]: (values?: string[]) => string[] } = {
-        Test_Filter_Function_1: () => {
-          return ['A', 'B', 'C'];
-        },
-        Test_Filter_Function_2: (values: string[] | undefined) => {
-          values?.shift();
-          values?.pop();
-          return values || [];
-        },
-
-        All_NDTProcedure_FilterByNDTType: (values: string[] | undefined) => {
-          let filteredValues: string[] = [];
-          let ndtType = parentOQEsValues.get('NDT_TYPE')?.trim();
-
-          if (ndtType && additionalReqsObj && additionalReqsObj.listItemsAdditionalData) {
-            values?.forEach((val) => {
-              val = val.trim();
-
-              for (let itemData of additionalReqsObj.listItemsAdditionalData) {
-                if (val === itemData.name.trim()) {
-                  if (ndtType === itemData.ndtType.trim()) {
-                    filteredValues.push(val);
-                  }
-
-                  break;
-                }
-              }
-            });
-          }
-
-          return filteredValues;
-        },
-      };
-
-      additionalReqsObj.conditions.forEach((condition: Condition) => {
-        try {
-          if (!condition.condition) throw 'no condition function specified';
-          if (!condition.type) throw 'no condition type specified';
-
-          //This is the function that checks whether the condition is applicable to the OQE
-          let conditionFunction = conditionFunctions[condition.condition];
-          if (!conditionFunction) throw 'no condition logic found';
-
-          if (conditionFunction()) {
-            let conditionType = condition.type.toUpperCase();
-
-            if (conditionType === CONDITION_TYPE_REPLACE) {
-              if (condition.values) {
-                optionsList = condition.values || [];
-              } else {
-                throw 'no values found for replace';
-              }
-            } else if (conditionType === CONDITION_TYPE_APPEND) {
-              if (condition.values) {
-                let origValues = fieldObj.dropdownList.trim();
-                let appendValues = condition.values.join(LIST_ITEM_DELIMITER).trim();
-                let addComma = origValues.length > 0 && appendValues.length > 0;
-
-                optionsList = (origValues + (addComma ? ',' : '') + appendValues).split(',');
-              } else {
-                throw 'no values found for append';
-              }
-            } else if (conditionType === CONDITION_TYPE_FILTER) {
-              if (!condition.filter) throw 'no filter function specified';
-
-              //This is the function that does the filtering of the default values list
-              let filterFunction = filterFunctions[condition.filter];
-              if (!filterFunction) throw 'no filter logic found';
-
-              //Turns CSV string of dropdown list values into an array, passes it to the filter
-              //function, and converts returned array of filtered values back into a CSV string
-              let inputValuesArray = optionsList;
-              let filteredValuesArray = filterFunction(inputValuesArray);
-              let filteredValues = filteredValuesArray.join(LIST_ITEM_DELIMITER);
-
-              //Note: We use different logic here to check if filteredValues
-              //exists because we don't want it to fail for an empty string
-              if (typeof filteredValues === 'string') {
-                optionsList = filteredValues.split(',');
-              } else {
-                throw 'invalid result from filter';
-              }
-            } else {
-              throw 'unrecognized condition type';
-            }
-          }
-        } catch (ex) {
-          console.error(' list value conditional update failed: ' + ex);
-        }
-      });
+      setTextfieldValue(previousOQEValue);
     }
-  }, []);
+
+  },[previousOQEValue, fieldObj])
 
   React.useEffect(() => {
     if (lastOQETriggered && lastOQETriggered.current && defaultValues.has(id)) {
@@ -230,7 +172,7 @@ export default function DropDownOQE({
           setDefaultValues(new Map(map));
         }
       });
-    } else if (defaultValues.has(id)) {
+    } else if (defaultValues.has(id) && prevPreviousOQEValue === previousOQEValue) {
       // console.log(
       //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
       // );
@@ -243,7 +185,7 @@ export default function DropDownOQE({
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [defaultValues.size]);
+  }, [oqeDefaultValue]);
 
   function handleInputChange(value: string) {
     let upperCaseValue = '';
@@ -292,7 +234,7 @@ export default function DropDownOQE({
   };
 
   const setTextfieldValue = (selectedValueFromList: string) => {
-    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     if (lastOQETriggered) {
       const childOQEs = getChildOQE();
 
@@ -328,43 +270,51 @@ export default function DropDownOQE({
   };
 
   return (
-    <Autocomplete
-      disabled={isDisabled}
-      autoComplete
-      autoHighlight
-      clearOnEscape
-      fullWidth
-      freeSolo={!!freeSolo}
-      options={optionsList.map((item) => item.trim()) || []}
-      value={fieldObj.value || ''}
-      onInputChange={(event, newInputValue) => {
-        handleInputChange(newInputValue);
-      }}
-      onBlur={(e) => {
-        if (freeSolo) {
-          setTextfieldValue(inputValue);
-        }
-      }}
-      onChange={(event, newValue) => {
-        setTextfieldValue(newValue);
-      }}
-      renderInput={(params) => (
-        <TextField
-          autoComplete='off'
-          helperText={error?error:isOQEConditional?'Conditionally required':' '}
-          error={!!error}
-          variant='filled'
-          {...params}
-          required={isRequired}
-          inputProps={{
-            ...params.inputProps,
-            maxLength: fieldObj.maxLength,
-            style: { ...params.inputProps.style, textTransform: 'uppercase' },
-          }}
-          label={fieldObj.oqeDisplayname}
-        />
-      )}
-    />
+    <div>
+      <Autocomplete
+        disabled={isDisabled}
+        autoComplete
+        autoHighlight
+        clearOnEscape
+        fullWidth
+        freeSolo={!!freeSolo}
+        options={optionsList.map((item) => item.trim()) || []}
+        value={fieldObj.value || ''}
+        onInputChange={(event, newInputValue) => {
+          handleInputChange(newInputValue);
+        }}
+        onBlur={(e) => {
+          if (freeSolo) {
+            setTextfieldValue(inputValue);
+          }
+        }}
+        onChange={(event, newValue) => {
+          setTextfieldValue(newValue);
+        }}
+        renderInput={(params) => (
+          <TextField
+            autoComplete='off'
+            helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+            error={!!error}
+            variant='filled'
+            {...params}
+            required={isRequired}
+            inputProps={{
+              ...params.inputProps,
+              maxLength: fieldObj.maxLength,
+              style: { ...params.inputProps.style, textTransform: 'uppercase' },
+            }}
+            label={fieldObj.oqeDisplayname}
+          />
+        )}
+      />
+      <Collapse in={!!helperMessage}>
+        <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
+        <WarningAmberOutlinedIcon color='warning' />
+        <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{helperMessage||''}</i></Typography>
+      </div>
+      </Collapse>
+    </div>
   );
 }
 

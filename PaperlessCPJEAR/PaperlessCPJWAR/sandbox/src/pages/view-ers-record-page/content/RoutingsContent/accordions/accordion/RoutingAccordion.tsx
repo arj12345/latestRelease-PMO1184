@@ -32,6 +32,7 @@ import {useSelector} from "react-redux";
 import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
+import { POLY_CHECK, POLY_LAYER, WELDINT_OR_FINAL } from "../../../../../../constants/Strings";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -63,9 +64,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const layeredPreviousSignatures = signatures.filter(x => x.subRoute && x.kicked);
 
     useEffect(() => {
-        if (routing.routingType === 'WELD INT OR FINAL' ||
-            routing.routingType === 'PLY LAYER' ||
-            routing.routingType === 'PLY CHECK'
+        if (routing.routingType === WELDINT_OR_FINAL ||
+            routing.routingType === POLY_LAYER ||
+            routing.routingType === POLY_CHECK
         ) {
             (async () => {
                 try {
@@ -249,8 +250,8 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const layeredSignaturesElement = ((signatures: AccordionRoutingSignature[]) => (
         <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
             {/*For every layer, print title of layer*/}
-            {layers.map((layer, index: number) => (
-                <div key={`${layer}-${index}`}>
+            {layers.map((layer) => (
+                <div key={layer}>
                     {signatures.some((x) => x.subRoute === layer) &&
                     <Typography style={{display: 'flex', alignItems: 'center', gap: '.5rem'}} variant={'subtitle2'}
                                 color={'text.disabled'}>
@@ -259,13 +260,13 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Typography>}
                     {/*Underneath generate the signatures that match that layer*/}
                     {signatures.map((signature, index: number) => signature?.subRoute === layer ?
-                        <div key={`layer-signature-${signature.routingType}-${signature.id}-${index}`} style={{marginTop: ".5rem"}}>
+                        <div key={`layer-signature-${signature.routingType}-${signature.id}`} style={{marginTop: ".5rem"}}>
                             <SignatureCard
                                 onExpand={handleSignatureExpand}
                                 isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
                                 signature={signature}
                             />
-                        </div> : <></>)}
+                        </div> : <React.Fragment key={index}/>)}
                 </div>
             ))}
         </div>
@@ -273,8 +274,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
 
     const CurrentSignatures = (() => {
         // Are their any current layered signatures
-        if (layeredCurrentSignatures.length) {
-            return layeredSignaturesElement(layeredCurrentSignatures)
+        if(currentLayer) {
+            if (layeredCurrentSignatures.length) {
+                return layeredSignaturesElement(layeredCurrentSignatures)
+            }
             // Else display first signature as current
         } else {
             if (signatures[0]) {
@@ -284,8 +287,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
                 />
             }
-            return <EmptySignatureCard/>
         }
+        // Else show empty canvas
+        return <EmptySignatureCard isCurrent/>
     })();
 
     const PreviousSignatures = (() => {
@@ -294,15 +298,12 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             // Are their any previous layered signatures
             if (layeredPreviousSignatures.length) {
                 return layeredSignaturesElement(layeredPreviousSignatures)
-                // Else show empty canvas
-            } else {
-                return <EmptySignatureCard/>
             }
             // Else display normal, unlayered, signatures
         } else {
             // Are there any normal, unlayered, signatures
             if (signatures.length && signatures.length - 1) {
-                return signatures.map((signature, i) => i ? <div key={`unlayered-signature-${signature.routingType}-${signature.id}-${i}`} style={{marginTop: ".5rem"}}>
+                return signatures.map((signature, i) => i ? <div key={`unlayered-signature-${signature.routingType}-${signature.id}`} style={{marginTop: ".5rem"}}>
                         <SignatureCard
                             onExpand={handleSignatureExpand}
                             isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
@@ -310,12 +311,11 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                         />
                     </div>
                     // For every iteration, map expects a return, returning empty fragment
-                    : <></>)
-            } else {
-                // Else show empty canvas
-                return <EmptySignatureCard/>
+                    : <React.Fragment key={i}/>)
             }
         }
+        // Else show empty canvas
+        return <EmptySignatureCard/>
     })();
 
     const border = ((borderRadius: string) => {

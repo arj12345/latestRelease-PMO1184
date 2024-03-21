@@ -290,10 +290,17 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
 
         prevRoutingsDesktop.current.map((prevRouting: any) => {
             const record = prevRouting?.signatures?.[0];
-
-            const desktopSignatureLabel = record && `signed by ${UserFullNameAndBadge(record.badge)} on ${D604DateFormat(record.date)}`;
-            prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
-                                          marginTop="1rem">• {prevRouting.operation} ({prevRouting.status}) {desktopSignatureLabel}</Typography>
+            prevRoutings.push(
+                <Typography
+                    key={prevRouting.routingType}
+                    variant="body2"
+                    display="block"
+                    marginTop="1rem"
+                >
+                    • {prevRouting.operation} ({prevRouting.status}) signed by
+                    <UserFullNameAndBadge badge={record.badge}/> on
+                    {D604DateFormat(record.date)}
+                </Typography>
             )
         });
 
@@ -557,8 +564,9 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
 
 
     const nonDesktopRoutings = (cutChitSignatures: any) => {
-
-        if (cutChitSignatures?.data?.filter((r: any) => r.signature.signType === "S" || r.signature.signType === "P").length === 0) {
+        const prevSignatures = prevRoutingsCPJ.current;
+        const filteredSignatures = cutChitSignatures?.data?.filter((r: any) => r.signature.signType === "S" || r.signature.signType === "P") ?? [];
+        if (filteredSignatures.length === 0) {
             return (
                 <Paper elevation={0}
                        style={{padding: "1.5rem", border: "1px dashed", borderColor: theme.palette.grey[500]}}>
@@ -568,27 +576,42 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
             )
         }
 
-        return (
-            cutChitSignatures?.data?.map((routing: SignatureWithOQESAndFiller, index: number) => {
-
-                if (routing.signature.signType === "S" || routing.signature.signType === "P")
-                    return (
-                        <Paper key={index} elevation={0} style={{
-                            marginTop: ".5rem",
-                            padding: "1rem",
-                            backgroundColor: theme.palette.grey[greyColor]
-                        }}>
-                            <FormControlLabel control={<Checkbox onChange={(e: Event) => handleCPJCheckBox(e, routing)}
-                            />} label={<RoutingsLabel routing={routing} processType={processType}/>}/>
-                        </Paper>
-                    )
-            })
-        )
+        return filteredSignatures.map((routing: SignatureWithOQESAndFiller, index: number) => {
+            const isSelected = prevSignatures.findIndex((signature: any) => {
+                return signature.signature.id === routing.signature.id;
+            }) !== -1;
+            const isEnabled = isSelected? index === prevSignatures.length - 1 : index === prevSignatures.length;
+            return (
+                <Paper
+                    key={`${routing.signature.routingType}-${index}`}
+                    elevation={0}
+                    style={{
+                        marginTop: ".5rem",
+                        padding: "1rem",
+                        backgroundColor: theme.palette.grey[greyColor]
+                    }}
+                >
+                    <FormControlLabel
+                        control={
+                            <Checkbox
+                                disabled={!isEnabled}
+                                onChange={(e: Event) => handleCPJCheckBox(e, routing)}
+                            />
+                        }
+                        label={<RoutingsLabel routing={routing} processType={processType}/>}
+                    />
+                </Paper>
+            )
+        });
     };
 
     const desktopRoutings = (routings: Routing[] | null) => {
+        const prevRoutings = prevRoutingsDesktop.current;
+        const filteredRoutings = routings?.filter((r: Routing) => {
+            return r.status === "S" && r.signatures?.length > 0;
+        }) ?? [];
 
-        if (routings?.filter((r: { status: string; }) => r.status === "S").length === 0) {
+        if (filteredRoutings.length === 0) {
             return (<>
                 <Paper elevation={0}
                        style={{padding: "1.5rem", border: "1px dashed", borderColor: theme.palette.grey[500]}}>
@@ -597,18 +620,34 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                 </Paper>
             </>)
         }
-        return (
-            routings?.map((routing: Routing) => {
-                if (routing.status === "S")
-                    return <Paper key={routing.operation} elevation={0} style={{
-                        marginTop: ".5rem",
-                        padding: "1rem",
-                        backgroundColor: theme.palette.grey[greyColor]
-                    }}><FormControlLabel
-                        control={<Checkbox onChange={(e: Event) => handleDesktopCheckBox(e, routings, routing)}
-                        />} label={<RoutingsLabel routing={routing} processType={processType}/>}/></Paper>
-            })
-        )
+        return filteredRoutings.map((routing: Routing, index: number) => {
+                const isSelected = prevRoutings.findIndex((desktopRouting: any) => {
+                    return desktopRouting.operation === routing.operation;
+                }) !== -1;
+                const isEnabled = isSelected? index === prevRoutings.length - 1 : index === prevRoutings.length;
+                return (
+                    <Paper
+                        key={`${routing.operation}-${index}`}
+                        elevation={0}
+                        style={{
+                            marginTop: ".5rem",
+                            padding: "1rem",
+                            backgroundColor: theme.palette.grey[greyColor]
+                        }}
+                    >
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    disabled={!isEnabled}
+                                    onChange={(e: Event) => handleDesktopCheckBox(e, routings, routing)}
+                                />
+                            }
+                            label={<RoutingsLabel routing={routing} processType={processType}/>}
+                        />
+                    </Paper>
+                )
+            }
+        );
     };
 
 
@@ -695,9 +734,19 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                 label='Reason for Change'/>
             {/* <Divider style={{ width: "100%", margin: "1.5rem 0" }} /> */}
 
-            <Typography variant="subtitle1" style={{marginBottom: "1rem", marginTop: "1.5rem"}}>Do any of the following
-                Signatures need to be PREV'ed?</Typography>
-            <FormGroup>
+            <Typography
+                variant="subtitle1"
+                marginTop={"1.5rem"}
+            >
+                Do any of the following Signatures need to be PREV'ed?
+            </Typography>
+            <Typography
+                variant={"caption"}
+                color={theme.palette.text.disabled}
+            >
+                Signatures must be PREV'ed in sequence.
+            </Typography>
+            <FormGroup sx={{marginTop: "1rem"}}>
                 {(processType === "Other") ? desktopRoutings(routings) : nonDesktopRoutings(cutChitSignatures)}
             </FormGroup>
 

@@ -13,6 +13,7 @@ import snackbarsReducer from "./snackbars/snackbars";
 import userProfilesReducer from "./userProfiles";
 import signDrawerReducer from './ui/';
 import {drawersReducer} from "./drawers";
+import validationsReducer from './validations';
 
 export default combineReducers({
     myInfo,
@@ -27,7 +28,8 @@ export default combineReducers({
     snackbarsReducer,
     userProfilesReducer,
     signDrawerReducer,
-    drawersReducer
+    drawersReducer,
+    validationsReducer
 });
 
 

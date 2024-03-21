@@ -81,6 +81,7 @@ export default function LayoutWrapper(): JSX.Element {
                 dispatch(updatePreferences({cancelTokenSource:source},{
                     mode
                 })).catch(Error)
+                colorMode.setColorMode(mode);
             }
         }
     },[mode]);

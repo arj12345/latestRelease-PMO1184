@@ -2,8 +2,8 @@ import React, { ChangeEvent } from 'react';
 import { RoutingTypeOqe } from '../../../../model';
 import { TextField } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
-import {isNumber} from "../../../../utils/Strings";
-import { ErrorType } from '../SignRoutingStepDrawer';
+import { isNumber } from '../../../../utils/Strings';
+import { ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
 import { getParentOQE } from './additionalRequirements';
 
 interface NumberOQEProps {
@@ -12,28 +12,87 @@ interface NumberOQEProps {
   onChange: (key: string, value: any) => void;
   disableComponent: boolean;
   oqeRequiredBool: boolean;
-  errors:ErrorType;
-  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   id: string;
   setCurrentWeldCountValue: (value: string) => void;
+  parentOQEsDefaults: Map<string, string>;
+  lastOQETriggered: React.MutableRefObject<LastOQETriggeredType | undefined>;
+  setParentOQEsDefaults: (map: Map<string, string>) => void;
+  defaultValues: Map<string, string>;
+  setDefaultValues: (map: Map<string, string>) => void;
+  previousOQEValue:string|undefined;
 }
 
-export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, oqeRequiredBool, errors, setErrors, setCurrentWeldCountValue, id}: NumberOQEProps) {
-  const isRequired = isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+export default function NumberOQE({
+  fieldObj,
+  oqes,
+  onChange,
+  disableComponent,
+  oqeRequiredBool,
+  errors,
+  setErrors,
+  setCurrentWeldCountValue,
+  id,
+  parentOQEsDefaults,
+  setParentOQEsDefaults,
+  lastOQETriggered,
+  defaultValues,
+  setDefaultValues,
+  previousOQEValue
+}: NumberOQEProps) {
+  const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes]);
   const error = errors[fieldObj.oqe];
-  const isOQEConditional =  getParentOQE(fieldObj.additionalRequirements);
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
 
+
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+
+    if(fieldObj?.value === undefined){
+      onChange(fieldObj.oqe, previousOQEValue);
+    }
+
+  },[previousOQEValue, fieldObj])
+
+  React.useEffect(()=>{
+    if(isDisabled && isOQEConditional && !!fieldObj.value){
+      onChange(fieldObj.oqe, defaultValues.get(id)||'');
+    }
+  },[isDisabled, isOQEConditional])
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
- 
     isNumber(e.target.value) && onChange(fieldObj.oqe, e.target.value);
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);
     }
 
-    setErrors(prev=>({...prev, [fieldObj.oqe]:''}));
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
   }
+
+  React.useEffect(() => {
+    if (lastOQETriggered && lastOQETriggered.current && lastOQETriggered.current.children && defaultValues.has(id)) {
+      lastOQETriggered.current.children.map((childOfLastOQEEvent, index) => {
+        // if(index === 1){console.log(`All Default Values` + JSON.stringify(defaultValues))}
+        if (childOfLastOQEEvent === id) {
+          // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
+          onChange(fieldObj.oqe, defaultValues.get(id));
+
+          const map = new Map(defaultValues);
+          map.delete(id);
+          setDefaultValues(new Map(map));
+        }
+      });
+    } else if (defaultValues.has(id)) {
+      // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
+      onChange(fieldObj.oqe, defaultValues.get(id));
+
+      const map = new Map(defaultValues);
+      map.delete(id);
+      setDefaultValues(new Map(map));
+    }
+  }, [defaultValues.size]);
 
   if (fieldObj.displayType2 === 'DECIMAL') {
     //TODO
@@ -43,7 +102,7 @@ export default function NumberOQE({ fieldObj, oqes, onChange, disableComponent, 
   return (
     <TextField
       autoComplete='off'
-      helperText={error?error:isOQEConditional?'Conditionally required':' '}
+      helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
       error={!!error}
       fullWidth
       variant='filled'

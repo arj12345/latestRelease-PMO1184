@@ -6,9 +6,9 @@ import {
     Checkbox,
     Divider,
     Drawer,
-    Grid,
+    FormControlLabel, FormGroup,
     IconButton,
-    MenuItem,
+    MenuItem, Paper,
     styled,
     TextField,
     Theme,
@@ -48,14 +48,18 @@ import {
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
-    closeReworkDrawer, deprogress, gatherAllProcessData,
+    closeReworkDrawer,
+    deprogress,
+    gatherAllProcessData,
+    getAllCPJSignatures,
+    getERSDetails,
+    getERSInfo,
     getNextStateWithConditionCheck,
     getReworkSignatures,
     openAlertSnackbar,
     openEditorialDrawer,
     postAdminUpdateRework,
     postCpjRouting,
-    putCpjRouting,
     setAlertDialogProps,
     setCutChitDrawerOpen,
     setIncomingDrawer,
@@ -63,7 +67,6 @@ import {
 } from "../../../../../../../redux/actions";
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
-import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import {
     AdminActions,
     DEFAULT_ERROR_ALERT_MESSAGE,
@@ -77,20 +80,15 @@ import {
 } from "../../../../../../../constants/Strings";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
-import {
-    CpjRouting,
-    DeprogressParameters,
-    PostCpjRoutingParameters,
-    PutCpjRoutingParameters
-} from "../../../../../../../model/ers/Ers";
+import {CpjRouting, DeprogressParameters, PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
 import {GatherAllDataState, GetStopLightStatusState} from "../../../../../../../model/internal/Miscellaneous";
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
 import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting} from "../../../../../../../model/general/AccordionRouting";
-import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
+import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -105,16 +103,10 @@ const DrawerSection = styled("div")(() => ({
     padding: ".5rem .25rem 1.5rem 1.5rem"
 }));
 
-const SignatureContainer = styled("div")(({theme}) => ({
+const SignatureContainer = styled(Paper)(({theme}) => ({
     backgroundColor: theme.palette.mode === "light"? theme.palette.grey[200] : theme.palette.grey[900],
-    borderRadius: ".5rem",
-    padding: "1rem .5rem",
-    marginTop: "1rem"
-}));
-
-const SignatureUserInfoContainer = styled("span")(() => ({
-    display: "flex",
-    alignItems: "center"
+    padding: "1rem",
+    marginTop: ".5rem"
 }));
 
 const InputsContainer = styled("div")(() => ({
@@ -393,6 +385,9 @@ export function ReworkDrawer() {
                 };
                 dispatch(postCpjRouting(options, postBody2));
                 dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
+                dispatch(getERSDetails(optionsB, xrefId));
+                dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
+                dispatch(getAllCPJSignatures(optionsB, xrefId));
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");
@@ -694,54 +689,37 @@ export function ReworkDrawer() {
                                     Do any of the following Signatures <br/>
                                     need to be PREV'ed?
                                 </Typography>
-                                {signaturesThatCanBePreved.map((signature: SignatureWithOQESAndFiller) => {
-                                    const {id, routingType, username, badge, dateTime, kicked} = signature.signature;
-                                    const isChecked = signaturesToPrev.findIndex((signatureToPrev: SignatureWithOQESAndFiller) => {
-                                        return signatureToPrev.signature.id === id;
-                                    }) !== -1;
-
-                                    return (
-                                        <SignatureContainer key={id}>
-                                            <Grid container spacing={2}>
-                                                <Grid item alignSelf={"center"}>
-                                                    <Checkbox
-                                                        checked={isChecked}
-                                                        onChange={() => handleCheckSignatureToPrev(signature)}
-                                                    />
-                                                </Grid>
-                                                <Grid item>
-                                                    <Typography
-                                                        variant={"subtitle1"}
-                                                        sx={{
-                                                            textTransform: "capitalize",
-                                                            alignItem: "center"
-                                                        }}
-                                                    >
-                                                        {routingType.toLowerCase()} {kicked && `(${kicked.toUpperCase()})`}
-                                                    </Typography>
-                                                    <SignatureUserInfoContainer>
-                                                        <PersonOutlineIcon
-                                                            sx={{
-                                                                color: theme.palette.text.secondary,
-                                                                marginRight: ".25rem"
-                                                            }}
+                                <Typography
+                                    variant={"caption"}
+                                    color={theme.palette.text.disabled}
+                                >
+                                    Signatures must be PREV'ed in sequence.
+                                </Typography>
+                                <FormGroup sx={{marginTop: "1rem"}}>
+                                    {signaturesThatCanBePreved.map((signature: SignatureWithOQESAndFiller, index: number) => {
+                                        const {id} = signature.signature;
+                                        const isChecked = signaturesToPrev.findIndex((signatureToPrev: SignatureWithOQESAndFiller) => {
+                                            return signatureToPrev.signature.id === id;
+                                        }) !== -1;
+                                        const isEnabled = isChecked?
+                                            index === signaturesToPrev.length - 1 :
+                                            index === signaturesToPrev.length;
+                                        return (
+                                            <SignatureContainer key={id}>
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            disabled={!isEnabled}
+                                                            checked={isChecked}
+                                                            onChange={() => handleCheckSignatureToPrev(signature)}
                                                         />
-                                                        <Typography
-                                                            variant={"body2"}
-                                                            display={"inline"}
-                                                            color={"textSecondary"}
-                                                        >
-                                                            {username} ({badge})
-                                                        </Typography>
-                                                    </SignatureUserInfoContainer>
-                                                    <Typography variant={"body2"} color={"textSecondary"}>
-                                                        {dateTime && D604DateFormat(dateTime)}
-                                                    </Typography>
-                                                </Grid>
-                                            </Grid>
-                                        </SignatureContainer>
-                                    );
-                                })}
+                                                    }
+                                                    label={<RoutingsLabel routing={signature} processType={processType}/>}
+                                                />
+                                            </SignatureContainer>
+                                        );
+                                    })}
+                                </FormGroup>
                             </DrawerSection>
                         </>
                     }

@@ -174,7 +174,6 @@ export const P1_BUDDYCHECK = "BUDDY CHECK";
 export const P1_WELDROOT = "WELD ROOT";
 export const P1_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
 export const P1_ROOT_KICK_CORRECTED = "ROOT KICK REWORK";
-export const P1_WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P1_INT_LAYER_INSPECTION = "INT LAYER INSPECTION";
 export const P1_INT_KICK_CORRECTED = "INT KICK REWORK";
 export const P1_FINAL_LAYER_VT = "FINAL LAYER VT";
@@ -215,7 +214,7 @@ export const P2_BUDDYCHECK = "BUDDY CHECK";
 export const P2_WELDROOT = "WELD ROOT";
 export const P2_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
 export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE INDICATIONS;
-export const P2_WELDINT_OR_FINAL = "WELD INT OR FINAL";
+export const WELDINT_OR_FINAL = "WELD INT OR FINAL";
 export const P2_FINAL_NDT = "FINAL NDT";
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
 export const NORMAL_OQE = "NORMAL";
@@ -256,6 +255,7 @@ export const QA_NQC_REVIEW_L6 = "QA NQC REVIEW"
 //POLY Routings
 export const POLY_PRE = "PLY PRE";
 export const POLY_LAYER = "PLY LAYER"
+export const POLY_CHECK = "PLY CHECK"
 export const NQCI = "NQCI"
 export const NQCE = "NQCE"  //Final POLY routing
 

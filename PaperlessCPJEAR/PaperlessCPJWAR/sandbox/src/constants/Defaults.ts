@@ -14,7 +14,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
 
 export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string, counter:number = 1) => {
   if (processType === PROCESS_TYPES.P1) {
-    return { FillerMic: '', FillerMatType: '', FillerMatSize: '', FillerRmrNum: '', FillerNotRecordedMQS: 'NO', Counter: 1 };
+    return { FillerMic: '', FillerMatType: '', FillerMatSize: '', FillerRmrNum: '', FillerNotRecordedMQS: 'NO', Counter: counter};
   }
   return {
     FillerMic: '',

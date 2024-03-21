@@ -99,13 +99,25 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     const outOfDateCourses = await dispatch(getCornerStoneExpired({ cancelTokenSource: null }, userBadge));
 
                     if (outOfDateCourses?.length > 0) {
+
+                      let warningMessage = "It appears that some of your training needs attention. You won't be able to sign this record until all of your training is up to date. {Learn More}"
+
+                      if(permissions?.isSuperUser === "Y"){
+                        debugger
+                        setExpiredTraining(false)
+                        warningMessage = "It appears that some of your training needs attention. You, as a super-user, may continue signing this record. {Learn More}"
+                      }
+                      else{
+                        debugger
                         setExpiredTraining(true)
+                      }
+
 
                         const alertProps: AlertProps = {
                             key: "Cornerstone",
-                            severity: "error",
-                            title: "Cornerstone Training is out of date",
-                            message: "You have out of date training in Cornerstone.  You may not proceed with signing."
+                            severity: "warning",
+                            title: "Cornerstone Training Required!",
+                            message: warningMessage
                         };
                         handleAddAlert(alertProps);
                     }
@@ -203,7 +215,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
       return false;
     }
 
-    if (!paperlessProcessType(processType) || (paperlessProcessType(processType) && permissions?.isSuperUser)) {
+    if (!paperlessProcessType(processType) || (paperlessProcessType(processType) && permissions?.isSuperUser === "Y")) {
       return true;
     }
 

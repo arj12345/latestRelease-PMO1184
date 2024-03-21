@@ -11,7 +11,6 @@ export const validatePOLY = (ersDetails: ErsDetails, currentRouting: string, sig
         fitDrawingRevCheck(ersDetails, signatureType, oqe, setErrors)&&(anyErrors = true)
 
     }
-debugger
     return anyErrors;
 
 }

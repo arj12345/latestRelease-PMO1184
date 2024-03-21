@@ -1,14 +1,16 @@
 import { ViewErsRecordToolbarProps } from './ViewErsRecordToolbarProps';
 import { Button, Checkbox, Chip, Divider, Grid, Icon, IconButton, Menu, MenuItem, styled, Tooltip, useMediaQuery, useTheme } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { ArrowDropDown, DriveFileRenameOutlineOutlined, Favorite, FavoriteBorder, MoreVert, Restore } from '@mui/icons-material';
-import { getERSInfo, getERSOverallData, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen, updateFavoriteErslist } from '../../../redux/actions';
+import { getCornerStoneExpired, getERSInfo, getERSOverallData, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen, updateFavoriteErslist } from '../../../redux/actions';
 import { DispatchType, RootState } from '../../../redux/store';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+    selectCornerStoneExpired,
   selectCutChitDrawerOpenState,
   selectEditorialDrawerOpenState,
   selectErsInfo,
+  selectMyInfo,
   selectPermissions,
   selectPreferences,
   selectProcessData,
@@ -24,6 +26,8 @@ import { ConvertToDesktop } from './adminActions/ConvertToDesktop';
 import getProcessType, { getCurrentRouting } from '../../../utils/ers';
 import { paperlessProcessType } from '../../../utils/processTypeChecks';
 import SignRoutingStepDrawer from '../signatures/SignRoutingStepDrawer';
+import { AlertProps } from '@d604/origin-ui/dist/components/stack/AlertStackProps';
+import { AppContext } from '../../../utils/LayoutWrapper';
 
 const IconWrapper = styled(Icon)(({ theme }) => ({
   color: theme.palette.text.secondary,
@@ -31,14 +35,17 @@ const IconWrapper = styled(Icon)(({ theme }) => ({
 
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
   const dispatch: DispatchType = useDispatch();
+  const { handleAddAlert } = useContext(AppContext)
+
   const nav = useNavigate();
   let { xref } = useParams();
 
-  const { ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence, addAlert } = props;
+  const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence, addAlert } = props;
   const processType = getProcessType(ersDetails);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.between('xs', 'md'));
+  const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
   const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || '', ersDetails.sequence))?.data;
   const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
   const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
@@ -50,6 +57,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
   const [convertToDesktop, setConvertToDesktop] = useState(false);
   const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
   const favoriteERS = preferencesData?.favoritesErs || [];
+  // const userBadge = "107885"  //Test badge with many expired courses
+  const userBadge = userData?.badge || "";  
 
   const sequences: string[] = (() => {
     return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
@@ -59,6 +68,9 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
   const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
   const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
   const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
+
+  const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
+  const [expiredTraining, setExpiredTraining] = useState(false)
 
   useEffect(() => {
     if (checkDisableConvertToDesktopStates()) {
@@ -79,6 +91,31 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
       }
     })();
   }, [xref, dispatch]);
+
+    useEffect(() => {
+        (async () => {
+            if (userBadge) {
+                try {
+                    const outOfDateCourses = await dispatch(getCornerStoneExpired({ cancelTokenSource: null }, userBadge));
+
+                    if (outOfDateCourses?.length > 0) {
+                        setExpiredTraining(true)
+
+                        const alertProps: AlertProps = {
+                            key: "Cornerstone",
+                            severity: "error",
+                            title: "Cornerstone Training is out of date",
+                            message: "You have out of date training in Cornerstone.  You may not proceed with signing."
+                        };
+                        handleAddAlert(alertProps);
+                    }
+                } catch (error) {
+
+                }
+            }
+        })()
+
+    }, [userBadge, dispatch]);
 
   const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setEllipseAnchorEl(event.currentTarget);
@@ -153,6 +190,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const nextJobTrimmed = ersInfo?.nextJob?.trim();
 
     if (
+      expiredTraining ||
       currentRouting === INITIAL_CPJ_ROUTING ||
       currentRouting === FINAL_CPJ_ROUTING ||
       (cpjStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||

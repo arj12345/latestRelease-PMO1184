@@ -155,6 +155,7 @@ export const GET_VALIDATE_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN = (xref:string, 
 export const MOBILE_ERS_PREFERENCES = `${MOBILE_ERS_BASE}/preferences`;
 export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/checkForPermissions/${processType}`;  //TODO new thunk
 export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfile/${badge}`;
+export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`;
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{

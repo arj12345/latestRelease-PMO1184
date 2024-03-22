@@ -13,7 +13,16 @@ import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import getProcessType from "../../../../utils/ers";
-import { INITIAL_CPJ_ROUTING, JFP1, JFP2, P1_REFIT, P2_FIT, P2_REFIT, PROCESS_TYPES } from "../../../../constants/Strings";
+import {
+  INITIAL_CPJ_ROUTING,
+  JFP1,
+  JFP2,
+  P1_FIT,
+  P1_REFIT,
+  P2_FIT,
+  P2_REFIT,
+  PROCESS_TYPES
+} from "../../../../constants/Strings";
 import { allCPJ, poly } from "../../../../utils/processTypeChecks";
 
 
@@ -25,18 +34,25 @@ interface InitializeProps {
 
 export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: InitializeProps) {
 
-  const getProcessTypeNextJob = (processType: string) => {
+  const getProcessTypeNextJob = (processType: string, sequence: string) => {
 
-    switch (processType) {
-      case PROCESS_TYPES.P1:
-        return P1_REFIT
-      case PROCESS_TYPES.P2:
-        return P2_REFIT
-      case PROCESS_TYPES.POLY:
-        return "PLY PRE"
-      default:
-        return "Unknown"
+    if(PROCESS_TYPES.P1 && sequence === "01"){
+      return P1_FIT
     }
+    if(PROCESS_TYPES.P1 && sequence !== "01"){
+      return P1_REFIT
+    }
+    if(PROCESS_TYPES.P2 && sequence === "01"){
+      return P2_FIT
+    }
+    if(PROCESS_TYPES.P2 && sequence !== "01"){
+      return P2_REFIT
+    }
+    if(PROCESS_TYPES.POLY){
+      return "PLY PRE"
+    }
+
+    return "Unknown"
   }
 
   const dispatch: DispatchType = useDispatch();
@@ -49,7 +65,7 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
   const [issueJointErrorMessage, setIssueJointErrorMessage] = useState<string>('');
   const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
   const overallData = useSelector((state: RootState) => selectProcessData(state, xref || "", ersDetails.sequence || "", processType || ""))?.data
-  const processTypeNextJob = getProcessTypeNextJob(processType) || "";
+  const processTypeNextJob = getProcessTypeNextJob(processType, ersDetails.sequence) || "";
 
   const FORCE_TO_FIT: PostCpjRoutingParameters = {
     xref: ersDetails.xref,

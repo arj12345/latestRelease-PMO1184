@@ -85,7 +85,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
+    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || "", ersDetails.sequence || ""))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
     const processData = useSelector(
@@ -146,11 +146,11 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         let warningMessage = "It appears that some of your training needs attention. You won't be able to sign this record until all of your training is up to date. {Learn More}"
 
                         if (permissions?.isSuperUser === "Y") {
-                            debugger
+
                             setExpiredTraining(false)
                             warningMessage = "It appears that some of your training needs attention. You, as a super-user, may continue signing this record. {Learn More}"
                         } else {
-                            debugger
+
                             setExpiredTraining(true)
                         }
 

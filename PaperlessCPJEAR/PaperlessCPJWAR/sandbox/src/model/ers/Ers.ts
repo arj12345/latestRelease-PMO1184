@@ -202,6 +202,29 @@ export interface CpjAssignment {
   planDateE: string
 }
 
+export interface P1FillerType {
+  FillerMic: string,
+  FillerMatType: string,
+  FillerMatSize: string,
+  FillerRmrNum: string,
+  FillerNotRecordedMQS: string,
+  Counter: number
+}
+export interface P2FillerType {
+  FillerMic: string,
+  FillerMatType: string,
+  FillerMatSize: string,
+  FillerRmrNum?: string,
+  FillerNotRecordedMQS?: string,
+  Counter: number,
+}
+
+export type CollectionType = P1FillerType | P2FillerType
+
+export interface MapCollection {
+  [key: string]: CollectionType;
+}
+
 export interface CpjAssignmentState extends Omit<ReduxCache, 'data'> {
   data: CpjAssignment[] | null
 }

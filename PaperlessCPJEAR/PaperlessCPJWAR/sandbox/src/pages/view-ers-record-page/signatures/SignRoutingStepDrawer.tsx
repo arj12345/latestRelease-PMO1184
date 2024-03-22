@@ -141,7 +141,7 @@ import {
   isCommentRequiredBasedOnOtherKick,
   getOQEPendingPreviousValues,
 } from './utils';
-import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
+import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE, getFillersCollection } from './helpers';
 import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
 import { GatherAllData } from '../../../model/internal/Miscellaneous';
 import useStorage from '../../../custom-hooks/useStorage';
@@ -152,6 +152,7 @@ import { validateP2 } from './validations/validateP2';
 import { validateP1 } from './validations/validateP1';
 import { validateLEAD } from './validations/validateLEAD';
 import { validatePOLY } from './validations/validatePOLY';
+import {MapCollection} from "../../../model/ers/Ers";
 
 interface DrawerStyles {
   $width: string;
@@ -423,7 +424,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               return {
                 ...oqeObj,
                 oqe: oqeObj.oqe + `_${i + 1}`,
-                value: oqeObj.oqe.includes('STATION_NAME') ? `STATION ${i + 1}` : '',
+                value: oqeObj.oqe.includes('STATION_NAME') ? routingPendingSign?.length>0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : `STATION ${i + 1}` : undefined,
               };
             });
 
@@ -601,7 +602,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       return <StringOQE oqes={signatureStructuralForm.oqeFieldList.oqeField} key={field.labelName} fieldObj={field} onChange={handleStructuralSignatureFieldChange} />;
     });
   }
-
+  console.log("ROUTING PENDING SIGN: ", routingPendingSign)
   function generateNonStructuralTypeSatFields(list: RoutingTypeOqe[], handleNonStructuralSignatureFieldChangeCollections?: (oqe: string, value: any) => void) {
     return list.map((field) => {
       // const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
@@ -632,6 +633,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       // }
 
       const uniqueOQEName = field.oqe;
+
 
       const previousOQEValue = getOQEPendingPreviousValues(field.oqe, routingPendingSign || []);
 
@@ -669,6 +671,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         //   return (currentRouting === P1_FINAL_LAYER_VT && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
         // },
       ];
+
+      //previousOQEValue works for all cases except for Fillers Collection.
+      //With Fillers Collection we have to drill down one more level to fillers table and
+      // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
+      const previousFillers = (field.oqe === "FILLERS_COLLECTION" && routingPendingSign?.length>0) ? getFillersCollection(routingPendingSign, processType) : {};
 
       let isTempOqeRequired = false;
 
@@ -855,6 +862,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
               processType={processType}
+              previousFillers={previousFillers}
             />
           </div>
         );
@@ -1510,9 +1518,15 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             <Typography color={'primary.light'} variant='subtitle2'>
               Routing
             </Typography>
-            <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-              {currentRouting}
-            </Typography>
+            {routingPendingSign?.length>0 ?
+                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+                  {currentRouting} - Corrective Sign
+                </Typography>
+            :
+                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+                  {currentRouting}
+                </Typography>
+            }
             <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
               * Indicates required fields
             </Typography>

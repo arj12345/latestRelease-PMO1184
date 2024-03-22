@@ -1,8 +1,17 @@
 import { truncate } from 'fs';
 import { ALL_SIGN_TYPES, CAULK_JS_VT_INSP_F4, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, NQCE, NQCI, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042, WELDINT_OR_FINAL } from '../../../constants/Strings';
-import { ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller } from '../../../model';
+import {
+  ErsInfo,
+  LeadInstallRequirements,
+  RelatedXref,
+  RoutingTypeOqe,
+  SignaturesOQES,
+  SignatureWithOQESAndFiller
+} from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
 import { SpecialConditionsP1Type } from './utils';
+import {CollectionType, MapCollection, P1FillerType} from "../../../model/ers/Ers";
+import {DEFAULT_FILLERS_COLLECTION_STATE} from "../../../constants/Defaults";
 
 // RT Conditions – this is what makes something require RT.  Case 4 and 5 can only be partially derived here since it also requires OQE answers
 // Case 1:  RT = R and Opto Joint
@@ -608,3 +617,59 @@ export function handleF1(signatures: SignatureWithOQESAndFiller[]): number {
 
   return 0;
 }
+
+//Corrective Sign AUE.  Helper function for getFillersCollection to get unique list of collections.
+const getFillerCollectionCounts = (allPreviousFillers: SignaturesOQES[]) => {
+
+  const uniqueCollectionCount: number[] = [];
+
+  allPreviousFillers && allPreviousFillers.map((prevFiller) => {
+    uniqueCollectionCount.push(prevFiller.id.counter1)
+  })
+  return [...new Set(uniqueCollectionCount)]
+}
+
+//Method is used for SignFillers to get a correctly formatted list of any previous fillers from original signature.
+export const getFillersCollection = (routingPendingSign: SignatureWithOQESAndFiller[], processType: string) => {
+
+  let previousFillersArray: MapCollection = {}
+
+  const allPreviousFillers = routingPendingSign && routingPendingSign[0].oqesCollection.filter(oqe => oqe.collectionName === "FILLERS_COLLECTION");
+
+  const collectionsCounter = getFillerCollectionCounts(allPreviousFillers);
+
+  collectionsCounter && collectionsCounter.map((collection) => {
+
+    const singleFillerCollection = allPreviousFillers.filter(oqe => oqe.id.counter1 === collection);
+
+    const prevMIC = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MIC");
+    const prevMaterialType = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_TYPE");
+    const prevMatSize = singleFillerCollection.filter(oqe => oqe.name === "FILLER_MAT_SIZE");
+    const prevRmrNum = singleFillerCollection.filter(oqe => oqe.name === "FILLER_RMR_NUM");
+    const prevFillerNotRecordedMQS = singleFillerCollection.filter(oqe => oqe.name === "FILLER_NOT_RECORDED_MQS");
+
+    // console.log("TYPE " + prevMaterialType[0]?.value)
+    // console.log("SIZE " + prevMatSize[0]?.value)
+
+    let rmrString = ""
+    //rmr is the only value here that is completely optional and could be null, if that is the case we want to set it to blank
+    if(prevRmrNum){
+      if(prevRmrNum[0] && prevRmrNum[0].value){
+        rmrString = prevRmrNum[0].value
+      }
+    }
+
+    if(processType === PROCESS_TYPES.P1){
+      previousFillersArray = {...previousFillersArray, [collection-1]: { FillerMic: prevMIC[0]?.value, FillerMatType: prevMaterialType[0]?.value, FillerMatSize: prevMatSize[0]?.value, FillerRmrNum: rmrString, FillerNotRecordedMQS: prevFillerNotRecordedMQS[0]?.value, Counter: collection }};
+    }
+    else{
+      previousFillersArray = {...previousFillersArray, [collection-1]: { FillerMic: prevMIC[0]?.value, FillerMatType: prevMaterialType[0]?.value, FillerMatSize: prevMatSize[0]?.value, Counter: collection }};
+    }
+
+
+
+    //previousFillersArray.push({ FillerMic: prevMIC[0] && prevMIC[0].value, FillerMatType: prevMaterialType[0] && prevMaterialType[0].value, FillerMatSize: prevMatSize[0] && prevMatSize[0].value, FillerRmrNum: rmrString, FillerNotRecordedMQS: prevFillerNotRecordedMQS[0] && prevFillerNotRecordedMQS[0].value, Counter: collection })
+  })
+
+  return previousFillersArray;
+};

@@ -588,10 +588,10 @@ function getFillersDisplyName(key: string, collectionIndex: number) {
 
 function getFillersName(key: string) {
   if (key === 'FillerMatSize') {
-    return 'FILLER_MAT_TYPE';
+    return 'FILLER_MAT_SIZE';
   }
   if (key === 'FillerMatType') {
-    return 'FILLER_MAT_SIZE';
+    return 'FILLER_MAT_TYPE';
   }
 
   if (key === 'FillerMic') {

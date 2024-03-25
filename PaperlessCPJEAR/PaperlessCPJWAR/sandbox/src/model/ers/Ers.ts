@@ -44,7 +44,7 @@ export interface CpjRouting {
 export interface PutCpjRoutingParameters {
   xref: string,
   seq: string,
-  dialog_work_order: string,
+  dialog_work_order?: string,
   event_code: string,
   cause_code: string,
   reason_code: string,

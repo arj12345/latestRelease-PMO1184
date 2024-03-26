@@ -346,6 +346,7 @@ export default function ViewErsRecordPage() {
                     <InformationContent
                         ersDetails={ersDetails}
                         selectedSequence={selectedSequence}
+                        isCurrentSequence={isCurrentSequence}
                     />
                 </TabPanel>
                 <TabPanel value={value} index={1}>

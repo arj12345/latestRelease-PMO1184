@@ -617,12 +617,20 @@ export const getERSDetailsBulk = (userOptions: Options, xrefs: string[]) => {
 };
 
 export const DEPROGRESS_ACTION_TYPES = createActionTypes("DEPROGRESS_ACTION_TYPES");
-export const deprogress = (userOptions: Options, parameters: DeprogressParameters) => {
-    return async (dispatch: DispatchType) => {
-        const {xref, seq} = parameters;
-        return dispatch(genericRequest(DEPROGRESS_ACTION_TYPES,
-                                       userOptions,
-                         {method: "put", url: DEPROGRESS, data: parameters},
-                      {xref, seq}));
-    };
+export const deprogress = (userOptions: Options, parameters: PutCpjRoutingParameters) => {
+  return async (dispatch: DispatchType) => {
+    const { xref, seq } = parameters;
+    return dispatch(genericRequest(DEPROGRESS_ACTION_TYPES,
+      userOptions,
+      {
+        method: "put", url: DEPROGRESS, data: parameters, adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+          },
+        }),
+      },
+      { xref, seq }));
+  };
 };

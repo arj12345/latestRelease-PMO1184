@@ -33,7 +33,7 @@ import getProcessType from "../../../utils/ers";
 import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../constants/Strings";
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
-import {AlertProps} from "@d604/origin-ui";
+import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
 import useStorage from "../../../custom-hooks/useStorage";
 import {AppContext} from "../../../utils/LayoutWrapper";
 
@@ -44,8 +44,8 @@ const ErsInfoCard = styled(Card)(({theme}) => ({
 }));
 
 export function InformationContent(props: ContentProps) {
-    const {ersDetails, selectedSequence} = props;
-    const {handleAddAlert} = useContext(AppContext);
+    const {ersDetails, selectedSequence, isCurrentSequence} = props;
+    const {handleAddAlert} = useContext(AppContext)
     const {xref, sequence} = ersDetails;
     const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
@@ -65,7 +65,7 @@ export function InformationContent(props: ContentProps) {
     const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref, selectedSequence)
     );
-    const ersInfo = ersInfoSelectedSequenceRequest?.data ? ersInfoSelectedSequenceRequest.data : ersInfoRequest?.data;
+    const ersInfo = isCurrentSequence ? ersInfoRequest?.data : ersInfoSelectedSequenceRequest?.data;
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );

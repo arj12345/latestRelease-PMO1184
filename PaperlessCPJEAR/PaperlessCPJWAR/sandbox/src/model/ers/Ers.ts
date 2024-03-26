@@ -44,7 +44,7 @@ export interface CpjRouting {
 export interface PutCpjRoutingParameters {
   xref: string,
   seq: string,
-  dialog_work_order: string,
+  dialog_work_order?: string,
   event_code: string,
   cause_code: string,
   reason_code: string,
@@ -200,6 +200,29 @@ export interface CpjAssignment {
   modifyDate: string
   planDateS: string
   planDateE: string
+}
+
+export interface P1FillerType {
+  FillerMic: string,
+  FillerMatType: string,
+  FillerMatSize: string,
+  FillerRmrNum: string,
+  FillerNotRecordedMQS: string,
+  Counter: number
+}
+export interface P2FillerType {
+  FillerMic: string,
+  FillerMatType: string,
+  FillerMatSize: string,
+  FillerRmrNum?: string,
+  FillerNotRecordedMQS?: string,
+  Counter: number,
+}
+
+export type CollectionType = P1FillerType | P2FillerType
+
+export interface MapCollection {
+  [key: string]: CollectionType;
 }
 
 export interface CpjAssignmentState extends Omit<ReduxCache, 'data'> {

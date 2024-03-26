@@ -20,12 +20,14 @@ import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { getCollectionMembers, getCollectionType } from '../helpers';
+import {MapCollection} from "../../../../model/ers/Ers";
 
 interface CollectionOQEProps {
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
   processType: string;
+  previousFillers: MapCollection;
 }
 
 function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: string, counter?: number) {
@@ -34,21 +36,22 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
   return DEFAULT_FILLERS_COLLECTION_STATE(processType);
 }
 
-export default function CollectionOQE({ fieldObj, oqes, onChange, processType }: CollectionOQEProps) {
+export default function CollectionOQE({ fieldObj, oqes, onChange, processType, previousFillers }: CollectionOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const defaultState = getCollectionArrayDefaultState(fieldObj, processType);
-  type CollectionType = typeof defaultState;
-  interface MapCollection {
-    [key: string]: CollectionType;
-  }
   const [collectionMap, setCollectionMap] = React.useState<MapCollection>(fieldObj.value || { 0: defaultState });
-
   const maxLength = fieldObj.maxLength || DEFAULT_OQE_LENGTH;
 
   React.useEffect(() => {
     onChange(fieldObj.oqe, collectionMap);
   }, [collectionMap]);
+
+  React.useEffect(() => {
+    if(previousFillers){
+      setCollectionMap(previousFillers)
+    }
+  }, []);
 
   function handleAddOQEItem() {
     const keys = Object.keys(collectionMap);

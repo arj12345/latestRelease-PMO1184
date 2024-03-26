@@ -43,12 +43,14 @@ import {
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType
 } from "../../../../model";
-import {PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters} from "../../../../model/ers/Ers";
+import {DeprogressParameters, PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters} from "../../../../model/ers/Ers";
 import {CutChitRequestParams} from "../../../../model/internal/Miscellaneous";
 import {
+    deprogress,
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
+    getERSOverallData,
     getNextStateWithConditionCheck, openEditorialDrawer, openReworkDrawer,
     postCPJCutChit,
     postCpjRouting,
@@ -198,7 +200,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
     const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: ersDetails.sequence,
-        dialog_work_order: "",
+        dialog_work_order: undefined,
         event_code: "CC",
         cause_code: "",
         reason_code: "",
@@ -485,20 +487,20 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
             forceRefresh: true
         };
 
-        dispatch(putCpjRouting(options, cutChit))
+        dispatch(deprogress(options, cutChit))
             .then(data => {
-                if (data.status.status === "Failed") {
-                    setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
-                } else {
-                    setCutChitSuccessMessage(
-                        `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting}.`);
-                    handleCancelClick();
-                }
+                // if (data.status.status === "Failed") {
+                //     setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
+                // } else {
+                setCutChitSuccessMessage(
+                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${cutOpenRouting}.`);
+                handleCancelClick();
+                // }
             })
             .catch(_ => {
                 setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
             })
-            .finally(()=>{
+            .finally(() => {
                 setIsCutting(false);
             })
     };
@@ -543,7 +545,8 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
         setCutChitSuccessMessage('');
 
         dispatch(getERSDetails({cancelTokenSource: null, forceRefresh: true}, xref?.toUpperCase() || ""));
-        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence));
+        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+        dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
     }
 
     const toggleDrawer =

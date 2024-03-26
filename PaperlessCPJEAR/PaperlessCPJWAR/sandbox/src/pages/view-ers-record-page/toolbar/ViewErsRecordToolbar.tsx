@@ -41,13 +41,15 @@ import {
     getCornerStoneExpired,
     getERSInfo,
     getERSOverallData,
+    getRequiredValidations,
     setCutChitDrawerOpen,
     setIncomingDrawer,
     setSignDrawerOpen,
-    updateFavoriteErslist
+    updateFavoriteErslist,
+    validateCpjPqs
 } from '../../../redux/actions';
 import {
-    selectCornerStoneExpired,
+    selectCornerStoneExpired, selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
     selectErsInfo,
@@ -68,31 +70,36 @@ import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {ViewErsRecordToolbarProps} from './ViewErsRecordToolbarProps';
 import ThemedLink from "../../../components/custom-components/ThemedLink";
 import {ExpiredCornerStone} from "../../../model/internal/Validations";
+import {GatherAllData} from "../../../model/internal/Miscellaneous";
+import {SignatureWithOQESAndFiller} from "../../../model";
+import {findPendingSigns} from "../signatures/utils";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
 }));
 
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
+
+    const theme = useTheme();
+    const nav = useNavigate();
+    let {xref} = useParams();
     const dispatch: DispatchType = useDispatch();
     const {handleAddAlert} = useContext(AppContext);
 
-    const nav = useNavigate();
-    let {xref} = useParams();
-
     const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence} = props;
     const processType = getProcessType(ersDetails);
+    const processData = useSelector(
+        (state: RootState) => selectProcessData(state, ersDetails.xref, ersDetails.sequence, processType)
+    )?.data;
 
-    const theme = useTheme();
+    const currentRouting = getCurrentRouting(processType, processData, ersDetails) || '';
 
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
     const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
-    const processData = useSelector(
-        (state: RootState) => selectProcessData(state, ersDetails.xref, ersDetails.sequence, processType)
-    )?.data;
+
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [printReport, setPrintReport] = useState(false);
@@ -101,8 +108,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [convertToDesktop, setConvertToDesktop] = useState(false);
     const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
-    const userBadge = "107885";  //Test badge with many expired courses
-    //const userBadge = userData?.badge || "";
+    //const userBadge = "107885";  //Test badge with many expired courses
+    const userBadge = userData?.badge || "";
 
     const sequences: string[] = (() => {
         return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
@@ -114,6 +121,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
     const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
     const [expiredTraining, setExpiredTraining] = useState(false);
+
+    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
+    const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+    const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
+    const routingPendingSign = findPendingSigns(signatures, currentRouting)
+    const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
+    const disableCutChit = correctiveSign
+
+    const [requiredValidations, setRequiredValidations] = useState()
 
     useEffect(() => {
         if (checkDisableConvertToDesktopStates()) {
@@ -138,7 +154,88 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
         (async () => {
+            if (processType && currentRouting) {
+                try {
+                    const res = await dispatch(getRequiredValidations({ cancelTokenSource: null }, processType, currentRouting));
+                    setRequiredValidations(res);
+                } catch (error) {
+                }
+            }
+        })();
+    }, [processType, currentRouting, dispatch]);
+
+    useEffect(() => {
+        (async () => {
+            if (userBadge && requiredValidations) {
+
+                console.log(requiredValidations);
+
+                let pqsError = false;
+                let warningMessage = "There was an error validating against badge " + userBadge + " in PQS.  You won't be able to sign this record."
+                try {
+                    const payloadPQS = {
+                        badge: userBadge,
+                        leadtrade: "000",
+                        qualidlist: [
+                            {
+                                qualid: "VTP",
+                                attribute: "D" //P = Process and D = Procedure
+                            },
+                            {
+                                qualid: "SSP311",
+                                attribute: "P" //P = Process and D = Procedure
+                            }
+                        ]
+                    };
+
+                    const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS));
+                    if (response?.status.status === "Success") {
+
+                        const notQualifiedList: any[] = []
+                        const qualificationsList = response.isqualifiedoutput.isqualifiedlist;
+
+                        qualificationsList && qualificationsList.map((quals: any) => {
+                            if (!quals.isqualified) {
+                                notQualifiedList.push(quals.qualid)
+                            }
+                        })
+
+                        if (notQualifiedList?.length > 0) {
+                            pqsError = true
+                            // warningMessage =  "You (" + userBadge + ") are not qualified for the following procedure(s): " + notQualifiedList.join()
+                            warningMessage = "You are not qualified for the following procedure(s):  " + notQualifiedList.join() + "   You won't be able to sign this record."
+                        }
+                    }
+
+
+                    else if (response?.status.status === "Failed") {
+                        pqsError = true;
+                        if (response?.status.description === "null: BADGE ID NOT ON DATABASE.") {
+                            warningMessage = "Badge " + userBadge + " does not exist in PQS.  You won't be able to sign this record."
+                        }
+                    }
+                } catch (error) {
+                    pqsError = true;
+                } finally {
+                    if (pqsError) {
+                        handleAddAlert({
+                            key: "PQS",
+                            severity: "warning",
+                            title: "Personnel Qualification System (PQS)",
+                            message: warningMessage
+                        });
+                    }
+                }
+            }
+        })()
+
+    }, [userBadge,  requiredValidations, dispatch]);
+
+    useEffect(() => {
+        (async () => {
             if (userBadge) {
+                let cornerStoneError = false;
+                let warningMessage = "It appears that some of your training needs attention. You won't be able to sign this record until all of your training is up to date. {Learn More}"
                 try {
                     dispatch(getCornerStoneExpired({cancelTokenSource: null}, userBadge));
                 } catch (error) {
@@ -256,7 +353,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function canUserSignRecord() {
-        const currentRouting = getCurrentRouting(processType, processData, ersDetails);
+        // const currentRouting = getCurrentRouting(processType, processData, ersDetails);
         const cpjStatusTrimmed = ersInfo?.cpjStatus?.trim();
         const ersStatusTrimmed = ersInfo?.soStatus?.trim();
         const nextJobTrimmed = ersInfo?.nextJob?.trim();
@@ -419,7 +516,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     )}
                     <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
                     <Divider/>
-                    <MenuItem onClick={handleCutChitClick}>Cut Chit...</MenuItem>
+                    <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
                     <Divider/>
                     <MenuItem disabled={disableInitializeXREF} onClick={handleInitializeJointClick}>
                         Initialize Joint

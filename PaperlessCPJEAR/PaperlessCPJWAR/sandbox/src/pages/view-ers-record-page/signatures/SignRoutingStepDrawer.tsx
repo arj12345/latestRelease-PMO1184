@@ -141,7 +141,7 @@ import {
   isCommentRequiredBasedOnOtherKick,
   getOQEPendingPreviousValues,
 } from './utils';
-import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE } from './helpers';
+import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE, getFillersCollection } from './helpers';
 import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
 import { GatherAllData } from '../../../model/internal/Miscellaneous';
 import useStorage from '../../../custom-hooks/useStorage';
@@ -152,6 +152,7 @@ import { validateP2 } from './validations/validateP2';
 import { validateP1 } from './validations/validateP1';
 import { validateLEAD } from './validations/validateLEAD';
 import { validatePOLY } from './validations/validatePOLY';
+import {MapCollection} from "../../../model/ers/Ers";
 
 interface DrawerStyles {
   $width: string;
@@ -296,7 +297,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   const currentLayerResponse = useSelector((state: RootState) => selectCurrentLayer(state, xref, ersDetails?.sequence, processType, currentRouting));
   const currentLayerData = currentLayerResponse?.data || '';
-  const correctiveSign = signatures && findPendingSigns(signatures, currentRouting).length > 0 ? true : false;
+  const routingPendingSign = findPendingSigns(signatures, currentRouting)
+  const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
   const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const disablePtCondition = signatures && enablePtOqe(signatures, specialConditions);
   const polyFirstLayerReponse = useSelector((state: RootState) => selectPolyFirstLayerType(state, xref, ersDetails?.sequence));
@@ -313,7 +315,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const permissions = useSelector((state: RootState) => selectPermissions(state, processType));
   const isSuper = permissions?.data ? isSuperUser(permissions?.data) : false;
   //Filter out based on the current routing and if it is a Pending.
-  const routingPendingSign = signatures?.filter((signature) => signature.signature.routingType === currentRouting && signature.signature.pending === 'P');
+
 
   const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
@@ -423,7 +425,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               return {
                 ...oqeObj,
                 oqe: oqeObj.oqe + `_${i + 1}`,
-                value: oqeObj.oqe.includes('STATION_NAME') ? `STATION ${i + 1}` : '',
+                value: oqeObj.oqe.includes('STATION_NAME') ? routingPendingSign?.length>0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : `STATION ${i + 1}` : undefined,
               };
             });
 
@@ -601,7 +603,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       return <StringOQE oqes={signatureStructuralForm.oqeFieldList.oqeField} key={field.labelName} fieldObj={field} onChange={handleStructuralSignatureFieldChange} />;
     });
   }
-
+  console.log("ROUTING PENDING SIGN: ", routingPendingSign)
   function generateNonStructuralTypeSatFields(list: RoutingTypeOqe[], handleNonStructuralSignatureFieldChangeCollections?: (oqe: string, value: any) => void) {
     return list.map((field) => {
       // const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
@@ -632,6 +634,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       // }
 
       const uniqueOQEName = field.oqe;
+
 
       const previousOQEValue = getOQEPendingPreviousValues(field.oqe, routingPendingSign || []);
 
@@ -669,6 +672,11 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         //   return (currentRouting === P1_FINAL_LAYER_VT && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
         // },
       ];
+
+      //previousOQEValue works for all cases except for Fillers Collection.
+      //With Fillers Collection we have to drill down one more level to fillers table and
+      // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
+      const previousFillers = (field.oqe === "FILLERS_COLLECTION" && routingPendingSign?.length>0) ? getFillersCollection(routingPendingSign, processType) : {};
 
       let isTempOqeRequired = false;
 
@@ -855,6 +863,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
               processType={processType}
+              previousFillers={previousFillers}
             />
           </div>
         );
@@ -985,7 +994,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (signatureStructuralForm) {
       if (isStructuralPayloadValid()) {
         dispatch(
-          postErsSignatureSignOff({ cancelTokenSource: cancelTokenSource }, xref || '', {
+          postErsSignatureSignOff({ forceRefresh: true, cancelTokenSource: cancelTokenSource }, xref || '', {
             ...signatureStructuralForm,
             signoffOption: signatureType,
           })
@@ -993,6 +1002,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           .then((data) => {
             dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
             dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+
             handleClose();
             handleCloseAlertDialog();
             const alertProps: AlertProps = {
@@ -1001,8 +1011,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             dispatch(openAlertSnackbar('Signature submitted!', alertProps));
           })
           .catch((error) => {
+            const message = error?.message
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+            alertDialogProps.message = message ? message : DEFAULT_ERROR_ALERT_MESSAGE;
             dispatch(setAlertDialogProps(alertDialogProps));
             console.log(error, 'error');
           });
@@ -1510,9 +1521,15 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             <Typography color={'primary.light'} variant='subtitle2'>
               Routing
             </Typography>
-            <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-              {currentRouting}
-            </Typography>
+            {routingPendingSign?.length>0 ?
+                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+                  {currentRouting} - Corrective Sign
+                </Typography>
+            :
+                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+                  {currentRouting}
+                </Typography>
+            }
             <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
               * Indicates required fields
             </Typography>

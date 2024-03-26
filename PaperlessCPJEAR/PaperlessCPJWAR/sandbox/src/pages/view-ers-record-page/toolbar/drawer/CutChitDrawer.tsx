@@ -33,7 +33,8 @@ import {
     DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers
+    Drawers,
+    PROCESS_TYPES
 } from "../../../../constants/Strings";
 import {
     CutChitSignaturesState,
@@ -123,6 +124,8 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
     const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
     const processType = getProcessType(ersDetails);
+    const isStructural = processType === PROCESS_TYPES.OTHER;
+
     const drawerWidth = "20rem";
     const mode = theme.palette.mode;
     const greyColor = mode === "light" ? 200 : 900;
@@ -200,7 +203,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
     const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: ersDetails.sequence,
-        dialog_work_order: undefined,
+        dialog_work_order: isStructural? undefined : "",
         event_code: "CC",
         cause_code: "",
         reason_code: "",
@@ -517,7 +520,6 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                 setIsCutting(true);
 
                 try {
-
                     await dispatch(putCpjRouting(options, cutChit));
                     await dispatch(postCpjRouting(options, nextJob));
                     await dispatch(postCPJCutChit({cancelTokenSource: null, forceRefresh: true}, cutChitCPJ));

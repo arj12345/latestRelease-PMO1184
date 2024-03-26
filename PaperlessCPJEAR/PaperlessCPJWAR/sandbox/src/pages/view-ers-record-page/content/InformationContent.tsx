@@ -44,7 +44,7 @@ const ErsInfoCard = styled(Card)(({theme}) => ({
 }));
 
 export function InformationContent(props: ContentProps) {
-    const {ersDetails, selectedSequence} = props;
+    const {ersDetails, selectedSequence, isCurrentSequence} = props;
     const {handleAddAlert} = useContext(AppContext)
     const {xref, sequence} = ersDetails;
     const theme = useTheme();
@@ -65,7 +65,7 @@ export function InformationContent(props: ContentProps) {
     const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref, selectedSequence)
     );
-    const ersInfo = ersInfoSelectedSequenceRequest?.data ? ersInfoSelectedSequenceRequest.data : ersInfoRequest?.data;
+    const ersInfo = isCurrentSequence ? ersInfoRequest?.data : ersInfoSelectedSequenceRequest?.data;
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );

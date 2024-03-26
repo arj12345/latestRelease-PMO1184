@@ -353,7 +353,7 @@ export const findPendingSigns = (cpjSignatures: SignatureWithOQESAndFiller[], cu
   // console.log("Current Routing: " + currentRouting)
 
   //Filter out based on the current routing and if it is a Pending.
-  const routingPendingSign = cpjSignatures.filter((signature) => signature.signature.routingType === currentRouting && signature.signature.pending === 'P');
+  const routingPendingSign = cpjSignatures.filter((signature) => signature.signature.pending === 'P');
 
   //If there is a pending there should only be one at most for each routing.  Flag error notify if more than one Pending is returned?
   //notify(ERROR multiple Pendings for this routing)

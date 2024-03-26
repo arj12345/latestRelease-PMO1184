@@ -49,7 +49,7 @@ import {
     validateCpjPqs
 } from '../../../redux/actions';
 import {
-    selectCornerStoneExpired,
+    selectCornerStoneExpired, selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
     selectErsInfo,
@@ -68,6 +68,9 @@ import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {ViewErsRecordToolbarProps} from './ViewErsRecordToolbarProps';
+import {GatherAllData} from "../../../model/internal/Miscellaneous";
+import {SignatureWithOQESAndFiller} from "../../../model";
+import {findPendingSigns} from "../signatures/utils";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -122,6 +125,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
     const [expiredTraining, setExpiredTraining] = useState(false)
+
+    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
+    const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+    const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
+    const routingPendingSign = findPendingSigns(signatures, currentRouting)
+    const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
+    const disableCutChit = correctiveSign
 
     const [requiredValidations, setRequiredValidations] = useState()
 
@@ -495,7 +505,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     )}
                     <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
                     <Divider/>
-                    <MenuItem onClick={handleCutChitClick}>Cut Chit...</MenuItem>
+                    <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
                     <Divider/>
                     <MenuItem disabled={disableInitializeXREF} onClick={handleInitializeJointClick}>
                         Initialize Joint

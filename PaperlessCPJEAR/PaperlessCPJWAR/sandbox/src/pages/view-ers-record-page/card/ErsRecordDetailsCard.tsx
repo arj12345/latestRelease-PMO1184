@@ -25,11 +25,11 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
     const theme = useTheme()
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
 
-    const {xref, rev, jointNum, hull, drawing, nextJob} = ersInfoData
+    const {xref, rev, jointNum, hull, drawing} = ersInfoData
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const overallData = overallDataResponse?.data as GatherAllData;
 
-    const currentRouting = overallData ? getCurrentRouting(processType, overallData, ersDetails) || '': nextJob;
+    const currentRouting = getCurrentRouting(processType, overallData, ersDetails);
 
     return <PaperStyled
         sx={(theme) => ({

@@ -25,12 +25,18 @@ import {
 } from "../../../../../redux/actions";
 import {RootState} from "../../../../../redux/store";
 import {
+    selectCPJSignatures,
     selectCutChitDrawerOpenState,
-    selectEditorialDrawerOpenState,
+    selectEditorialDrawerOpenState, selectErsDetails, selectProcessData,
     selectReworkDrawerOpenState,
     selectSignDrawerState
 } from "../../../../../redux/selectors";
-import {Drawers} from "../../../../../constants/Strings";
+import {Drawers, PROCESS_TYPES} from "../../../../../constants/Strings";
+import {GatherAllData} from "../../../../../model/internal/Miscellaneous";
+import getProcessType, {getCurrentRouting} from "../../../../../utils/ers";
+import {ErsDetails, SignatureWithOQESAndFiller} from "../../../../../model";
+import {findPendingSigns} from "../../../signatures/utils";
+import {useParams} from "react-router-dom";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -48,6 +54,8 @@ const defaultRouting: AccordionRouting = {
 };
 
 export function RoutingAccordions(props: RoutingAccordionsProps) {
+
+    let {xref} = useParams();
 
     const {routings, title} = props;
     const theme = useTheme();
@@ -71,6 +79,18 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
+
+    const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
+    const ersDetails = ersDetailsResponse?.data as ErsDetails;
+    const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
+    const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
+    const overallData = overallDataResponse?.data as GatherAllData;
+    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
+    const currentRouting = getCurrentRouting(processType, overallData, ersDetails) || '';
+    const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+    const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
+    const routingPendingSign = findPendingSigns(signatures, currentRouting)
+    const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
 
     useEffect(() => {
         if (filteredRoutings?.length) {
@@ -183,7 +203,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
-    const isMenuItemsDisabled = routings?.some((x)=> x.nextJob === 'COMPLM')
+    const isMenuItemsDisabled = routings?.some((x)=> x.nextJob === 'COMPLM') || correctiveSign
 
     return <>
         <Menu

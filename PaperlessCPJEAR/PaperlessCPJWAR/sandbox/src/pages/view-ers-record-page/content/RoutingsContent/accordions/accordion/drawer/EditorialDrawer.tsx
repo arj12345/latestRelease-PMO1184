@@ -382,36 +382,32 @@ export function EditorialDrawer() {
             routing: [routing]
         };
         dispatch(deprogress(options, postBody)).then((response: any) => {
-            const {status} = response.status;
-            if (status !== "Failed") {
-                const alertProps: AlertProps = {
-                    severity: "success"
-                };
-                dispatch(openAlertSnackbar(successDialogMessage, alertProps));
-                dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
-                setProcess("");
-                setDeficiency("");
-                setEditorialReason("");
-            } else {
-                const alertDialogProps: AlertDialogProps = {
-                    open: true,
-                    onClose: handleCancelClick,
-                    variant: "error",
-                    title: DEFAULT_ERROR_ALERT_TITLE,
-                    message: DEFAULT_ERROR_ALERT_MESSAGE,
-                    action: 'Close'
-                };
-                dispatch(setAlertDialogProps(alertDialogProps));
-            }
-        }).catch((_: any) => {
+
+            const alertProps: AlertProps = {
+                severity: "success"
+            };
+            dispatch(openAlertSnackbar(successDialogMessage, alertProps));
+            dispatch(getERSDetails(optionsB, xrefId));
+            dispatch(getERSInfo(optionsB, xrefId));
+
+            setProcess("");
+            setDeficiency("");
+            setEditorialReason("");
+            dispatch(closeEditorialDrawer());
+
+        }).catch((error: any) => {
+
+            const message = error?.message;
             const alertDialogProps: AlertDialogProps = {
                 open: true,
                 onClose: handleCancelClick,
                 variant: "error",
                 title: DEFAULT_ERROR_ALERT_TITLE,
-                message: DEFAULT_ERROR_ALERT_MESSAGE,
+                message: message ? message : DEFAULT_ERROR_ALERT_MESSAGE,
                 action: 'Close'
             };
+
+            dispatch(setAlertDialogProps(alertDialogProps));
             dispatch(setAlertDialogProps(alertDialogProps));
         });
     }

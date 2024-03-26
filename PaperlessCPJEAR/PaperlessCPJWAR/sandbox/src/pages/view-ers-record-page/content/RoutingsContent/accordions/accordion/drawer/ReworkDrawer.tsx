@@ -48,6 +48,7 @@ import {
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
+    closeEditorialDrawer,
     closeReworkDrawer,
     deprogress,
     gatherAllProcessData,
@@ -440,35 +441,30 @@ export function ReworkDrawer() {
                 routing: cpjRoutings
             };
             dispatch(deprogress(options, postBody)).then((response: any) => {
-                const {status} = response.status;
-                if (status !== "Failed") {
+
                     const alertProps: AlertProps = {
                         severity: "success"
                     };
                     dispatch(openAlertSnackbar(successDialogMessage, alertProps));
-                    dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
+                    dispatch(getERSDetails(optionsB, xrefId));
+                    dispatch(getERSInfo(optionsB, xrefId));
+
                     setProcess("");
                     setDeficiency("");
                     setReworkReason("");
                     setSignaturesToPrev([]);
-                } else {
-                    const alertDialogProps: AlertDialogProps = {
-                        open: true,
-                        onClose: handleCancelClick,
-                        variant: "error",
-                        title: DEFAULT_ERROR_ALERT_TITLE,
-                        message: DEFAULT_ERROR_ALERT_MESSAGE,
-                        action: 'Close'
-                    };
-                    dispatch(setAlertDialogProps(alertDialogProps));
-                }
-            }).catch((_: any) => {
+                    dispatch(closeReworkDrawer());
+
+
+            }).catch((error: any) => {
+                const message = error?.message;
+
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCancelClick,
                     variant: "error",
                     title: DEFAULT_ERROR_ALERT_TITLE,
-                    message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    message: message ? message : DEFAULT_ERROR_ALERT_MESSAGE,
                     action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));

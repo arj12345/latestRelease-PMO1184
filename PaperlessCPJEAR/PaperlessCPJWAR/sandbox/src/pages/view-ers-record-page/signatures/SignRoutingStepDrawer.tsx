@@ -297,7 +297,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   const currentLayerResponse = useSelector((state: RootState) => selectCurrentLayer(state, xref, ersDetails?.sequence, processType, currentRouting));
   const currentLayerData = currentLayerResponse?.data || '';
-  const correctiveSign = signatures && findPendingSigns(signatures, currentRouting).length > 0 ? true : false;
+  const routingPendingSign = findPendingSigns(signatures, currentRouting)
+  const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
   const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const disablePtCondition = signatures && enablePtOqe(signatures, specialConditions);
   const polyFirstLayerReponse = useSelector((state: RootState) => selectPolyFirstLayerType(state, xref, ersDetails?.sequence));
@@ -314,7 +315,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const permissions = useSelector((state: RootState) => selectPermissions(state, processType));
   const isSuper = permissions?.data ? isSuperUser(permissions?.data) : false;
   //Filter out based on the current routing and if it is a Pending.
-  const routingPendingSign = signatures?.filter((signature) => signature.signature.routingType === currentRouting && signature.signature.pending === 'P');
+
 
   const generalLoader = !!ersInfoResponse?.isFetching || !ersInfoResponse || !!ersDetailsResponse?.isFetching || !ersDetailsResponse;
   const isLoading =
@@ -993,7 +994,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     if (signatureStructuralForm) {
       if (isStructuralPayloadValid()) {
         dispatch(
-          postErsSignatureSignOff({ cancelTokenSource: cancelTokenSource }, xref || '', {
+          postErsSignatureSignOff({ forceRefresh: true, cancelTokenSource: cancelTokenSource }, xref || '', {
             ...signatureStructuralForm,
             signoffOption: signatureType,
           })
@@ -1001,6 +1002,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           .then((data) => {
             dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
             dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+
             handleClose();
             handleCloseAlertDialog();
             const alertProps: AlertProps = {
@@ -1009,8 +1011,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             dispatch(openAlertSnackbar('Signature submitted!', alertProps));
           })
           .catch((error) => {
+            const message = error?.message
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+            alertDialogProps.message = message ? message : DEFAULT_ERROR_ALERT_MESSAGE;
             dispatch(setAlertDialogProps(alertDialogProps));
             console.log(error, 'error');
           });

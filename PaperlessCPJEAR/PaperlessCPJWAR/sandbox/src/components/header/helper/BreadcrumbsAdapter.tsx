@@ -8,7 +8,6 @@ export function BreadcrumbsAdapter(): Array<Crumb | NestedCrumb> {
     let {xref = ""} = useParams()
 
     const path = loc.pathname
-
     let breadcrumbs: Array<Crumb | NestedCrumb> = []
 
     const homeCrumb = {
@@ -30,6 +29,12 @@ export function BreadcrumbsAdapter(): Array<Crumb | NestedCrumb> {
             case MapRoutes.MANAGE_OVERRIDES(xref):
                 breadcrumbs.push(...[homeCrumb, xrefCrumb(false), {
                     title: 'Manage Overrides',
+                    isDisabled: true
+                }]);
+                break;
+            case MapRoutes.CORNERSTONE_TRAINING_REVIEW(xref):
+                breadcrumbs.push(...[homeCrumb, xrefCrumb(false), {
+                    title: 'Cornerstone Training Review',
                     isDisabled: true
                 }]);
                 break;

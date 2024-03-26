@@ -190,7 +190,8 @@ function appendQueryParamToUrl (queryObject: QueryObject, paramKey: string, para
 }
 export const MapRoutes = {
     VIEW_ERS_RECORD: (xref: string) => `${process.env.PUBLIC_URL}/${xref}`,
-    MANAGE_OVERRIDES: (xref: string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`
+    MANAGE_OVERRIDES: (xref: string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`,
+    CORNERSTONE_TRAINING_REVIEW: (xref: string) => `${process.env.PUBLIC_URL}/${xref}/cornerstone-training-review`
 };
 
 export const ROUTES = {
@@ -198,7 +199,8 @@ export const ROUTES = {
     VIEW_ERS_RECORD: `${process.env.PUBLIC_URL}/:xref`,
     MANAGE_OVERRIDES: `${process.env.PUBLIC_URL}/:xref/manage-overrides`,
     MANAGE_OVERRIDES_FUNC: (xref:string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`,
-    SEARCH_RESULTS: `${process.env.PUBLIC_URL}/search-results`
+    SEARCH_RESULTS: `${process.env.PUBLIC_URL}/search-results`,
+    CORNERSTONE_TRAINING_REVIEW: `${process.env.PUBLIC_URL}/:xref/cornerstone-training-review`
 };
 
 export const SHIPYARD_SP_22_01_URL = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_" +

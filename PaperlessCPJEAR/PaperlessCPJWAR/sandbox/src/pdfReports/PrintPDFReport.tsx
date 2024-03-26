@@ -1,5 +1,5 @@
 import axios from "axios";
-import React, {useCallback, useEffect, useState} from "react";
+import React, {useCallback, useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import getProcessType, {allLEADTypes} from "../utils/ers";
 import {Options} from "../redux/common";
@@ -41,19 +41,19 @@ import GenerateP2PDF, {P2PdfProps} from "./GenerateP2PDF";
 import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} from "../constants/Strings";
 import GeneratePolyPDF, {PolyPdfProps} from "./GeneratePolyPDF";
 import GenerateLeadPDF, {LeadPdfProps} from "./GenerateLeadPDF";
-import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
-import {AlertProps} from "@d604/origin-ui/dist/components/stack/AlertStackProps";
+import {AlertDialogProps, AlertProps} from "@d604/origin-ui";
+import {AppContext} from "../utils/LayoutWrapper";
 
 interface PrintPDFReportProps {
   ersDetails: ErsDetails
   printReport: boolean
   setPrintReport: React.Dispatch<React.SetStateAction<boolean>>
-  addAlert: (alert: AlertProps) => void
 }
 
-export function PrintPDFReport({printReport, ersDetails, setPrintReport, addAlert}: PrintPDFReportProps) {
+export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintPDFReportProps) {
 
   const dispatch: DispatchType = useDispatch();
+  const {handleAddAlert} = useContext(AppContext);
   const {xref, sequence} = ersDetails;
   const cancelTokenSource = axios.CancelToken.source();
   const processType = getProcessType(ersDetails);
@@ -174,7 +174,7 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport, addAler
                 title: "PMI Views failed to load!",
                 message: DEFAULT_ERROR_ALERT_MESSAGE
               };
-              addAlert(alertProps);
+              handleAddAlert(alertProps);
             }
           }
         })();

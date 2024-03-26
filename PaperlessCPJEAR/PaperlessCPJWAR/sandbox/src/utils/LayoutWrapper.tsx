@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useEffect, useState} from "react";
-import {Outlet, useLocation, useNavigate} from "react-router-dom";
+import {Outlet, useLocation} from "react-router-dom";
 import {AlertProps, OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {Alert, Container, Snackbar, styled, Theme, useTheme} from "@mui/material";
@@ -8,7 +8,6 @@ import {IAppContext} from "../model/AppContext";
 import {StorageKeys} from "../constants/Strings";
 import { useSelector, useDispatch } from "react-redux";
 import {
-    selectAlertDialogProps,
     selectPreferences, selectSnackbarAlertMessage,
     selectSnackbarAlertProps,
     selectSnackbarIsOpen
@@ -49,7 +48,7 @@ export const AppContext = createContext<IAppContext>({
 });
 
 export default function LayoutWrapper(): JSX.Element {
-    const location = useLocation()
+    const location = useLocation();
     const preferencesResponse = useSelector((state: RootState)=> selectPreferences(state));
     const isStretched = useSelector((state: RootState)=> selectPreferences(state))?.data?.isStretched || false;
     const preferencesMode = useSelector((state:RootState) => selectPreferences(state)?.data?.mode) || 'system';
@@ -72,15 +71,15 @@ export default function LayoutWrapper(): JSX.Element {
     });
 
     useEffect(() => {
-        setAlerts([])
-    }, [location])
+        setAlerts([]);
+    }, [location]);
 
     React.useEffect(()=>{
         if(preferencesResponse && !preferencesResponse?.isFetching){
             if(preferencesMode !== mode){
                 dispatch(updatePreferences({cancelTokenSource:source},{
                     mode
-                })).catch(Error)
+                })).catch(Error);
                 colorMode.setColorMode(mode);
             }
         }
@@ -93,8 +92,7 @@ export default function LayoutWrapper(): JSX.Element {
     }
 
     function handleAddAlert(alert: AlertProps) {
-        const tempClosedAlerts = structuredClone(alerts);
-        setAlerts([...tempClosedAlerts, alert])
+        setAlerts((prevAlerts: AlertProps[]) => [...prevAlerts, alert])
     }
 
     const dataContext = {

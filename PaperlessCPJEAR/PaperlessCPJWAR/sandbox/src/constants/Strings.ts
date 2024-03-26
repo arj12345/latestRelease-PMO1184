@@ -20,7 +20,8 @@ export const Labels = {
     VIEW_ERS_RECORD_ROUTINGS: 'Routings',
     VIEW_ERS_RECORD_INFORMATION: 'Information',
     VIEW_ERS_RECORD_PROCEDURES: 'Procedures',
-    VIEW_ERS_RECORD_ATTACHMENTS: 'Attachments'
+    VIEW_ERS_RECORD_ATTACHMENTS: 'Attachments',
+    CORNERSTONE_TRAINING_REVIEW: 'Cornerstone Training Review'
 };
 
 export const PROCESS_TYPES = {
@@ -76,6 +77,13 @@ export const DEFICIENCY_DROP_DOWN_VALUES = [
     "N - VENDOR/GFE",
     "O - OTHER"
 ];
+
+export enum CornerstoneTrainingStatuses {
+    EXPIRED = "Expired",
+    FAILED = "Failed",
+    INCOMPLETE = "Incomplete",
+    INCOMPLETE_OVERDUE = "Incomplete, Overdue"
+}
 
 export const SEARCH_ERROR_ALERT_TITLE = "Oops, no matches found!";
 export const SEARCH_ERROR_ALERT_MESSAGE = "We couldn't find any records matching your entry. " +

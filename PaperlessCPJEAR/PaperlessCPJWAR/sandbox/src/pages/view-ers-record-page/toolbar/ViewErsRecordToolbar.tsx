@@ -1,4 +1,4 @@
-import {AlertProps} from '@d604/origin-ui/dist/components/stack/AlertStackProps';
+import {AlertProps} from "@d604/origin-ui";
 import {
     ArrowDropDown,
     DriveFileRenameOutlineOutlined,
@@ -35,7 +35,7 @@ import {
     JFP2,
     P1_FILE_RT_FILM_PACKS
 } from "../../../constants/Strings";
-import {ROUTES} from "../../../constants/Urls";
+import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
 import {
     getCornerStoneExpired,
@@ -66,6 +66,8 @@ import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
 import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {ViewErsRecordToolbarProps} from './ViewErsRecordToolbarProps';
+import ThemedLink from "../../../components/custom-components/ThemedLink";
+import {ExpiredCornerStone} from "../../../model/internal/Validations";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -73,12 +75,12 @@ const IconWrapper = styled(Icon)(({theme}) => ({
 
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const dispatch: DispatchType = useDispatch();
-    const {handleAddAlert} = useContext(AppContext)
+    const {handleAddAlert} = useContext(AppContext);
 
     const nav = useNavigate();
     let {xref} = useParams();
 
-    const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence, addAlert} = props;
+    const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence} = props;
     const processType = getProcessType(ersDetails);
 
     const theme = useTheme();
@@ -99,8 +101,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [convertToDesktop, setConvertToDesktop] = useState(false);
     const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
-    // const userBadge = "107885"  //Test badge with many expired courses
-    const userBadge = userData?.badge || "";
+    const userBadge = "107885";  //Test badge with many expired courses
+    //const userBadge = userData?.badge || "";
 
     const sequences: string[] = (() => {
         return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
@@ -110,9 +112,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
-
     const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
-    const [expiredTraining, setExpiredTraining] = useState(false)
+    const [expiredTraining, setExpiredTraining] = useState(false);
 
     useEffect(() => {
         if (checkDisableConvertToDesktopStates()) {
@@ -139,30 +140,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         (async () => {
             if (userBadge) {
                 try {
-                    const outOfDateCourses = await dispatch(getCornerStoneExpired({cancelTokenSource: null}, userBadge));
-
-                    if (outOfDateCourses?.length > 0) {
-
-                        let warningMessage = "It appears that some of your training needs attention. You won't be able to sign this record until all of your training is up to date. {Learn More}"
-
-                        if (permissions?.isSuperUser === "Y") {
-                            debugger
-                            setExpiredTraining(false)
-                            warningMessage = "It appears that some of your training needs attention. You, as a super-user, may continue signing this record. {Learn More}"
-                        } else {
-                            debugger
-                            setExpiredTraining(true)
-                        }
-
-
-                        const alertProps: AlertProps = {
-                            key: "Cornerstone",
-                            severity: "warning",
-                            title: "Cornerstone Training Required!",
-                            message: warningMessage
-                        };
-                        handleAddAlert(alertProps);
-                    }
+                    dispatch(getCornerStoneExpired({cancelTokenSource: null}, userBadge));
                 } catch (error) {
 
                 }
@@ -170,6 +148,43 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         })()
 
     }, [userBadge, dispatch]);
+
+    useEffect(() => {
+        if (cornerStoneExpired?.data) {
+            const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
+            if (expiredCornerStoneTrainings.length > 0) {
+                let warningMessage = "It appears that some of your training needs attention. You won't be " +
+                    "able to sign this record until all of your training " +
+                    "is up to date. ";
+
+                if (permissions?.isSuperUser === "Y") {
+                    setExpiredTraining(false);
+                    warningMessage = "It appears that some of your training needs attention. You, as a " +
+                        "super-user, may continue signing this record. ";
+                } else {
+                    setExpiredTraining(true);
+                }
+
+                const warningMessageComponent: JSX.Element = (
+                    <>
+                        {warningMessage}
+                        <ThemedLink
+                            onClick={() => nav(MapRoutes.CORNERSTONE_TRAINING_REVIEW(ersDetails.xref))}
+                            linkMessage={"Learn More"}
+                            href={MapRoutes.CORNERSTONE_TRAINING_REVIEW(ersDetails.xref)}
+                        />
+                    </>
+                );
+                const alertProps: AlertProps = {
+                    key: "Cornerstone",
+                    severity: "warning",
+                    title: "Cornerstone Training Required!",
+                    message: warningMessageComponent
+                };
+                handleAddAlert(alertProps);
+            }
+        }
+    }, [cornerStoneExpired, xref]);
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);
@@ -195,7 +210,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 setSelectedSequence(sequence);
             } catch (error) {
                 const title = 'Sequence failed to load!';
-                addAlert({key: title, severity: 'error', title: title, message: DEFAULT_ERROR_ALERT_MESSAGE});
+                handleAddAlert({key: title, severity: 'error', title: title, message: DEFAULT_ERROR_ALERT_MESSAGE});
             }
         })();
     }
@@ -264,7 +279,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             return true;
         }
 
-        return false;
+
     }
 
     const SequenceMenuItems = () => {
@@ -291,7 +306,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
 
         const cpjStatusT = ersInfo?.cpjStatus.trim();
-        const nextJobT = ersDetails?.nextJob?.trim();
 
         return cpjStatusT !== INITIAL_CPJ_ROUTING || !isCurrentSequence; //disable conditions
     };
@@ -309,8 +323,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     return (
         <>
-            <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}
-                            addAlert={addAlert}/>
+            <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}/>
             <CutChitDrawer ersDetails={ersDetails}/>
             <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails}
                             setInitializeXREF={setInitializeXREF}/>

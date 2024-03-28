@@ -140,19 +140,25 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         if (routing.signatures.length) {
             if (routing.currentRouting === "Y") {
 
-                return <BuildCircleOutlined sx={{color: 'warning.main'}}/>
+                return <BuildCircleOutlined sx={{ color: 'warning.main' }} />
             }
 
-            switch (routing.signatures[0].adminSignType) {
-                case ("Editorial" || "CutChit" || "Rework"):
-                    return <ArrowCircleLeftOutlined sx={{color: 'error.main'}}/>
+            if (routing.status === "O") {
+                switch (routing.signatures[0].adminSignType) {
+                    case ("Editorial"):
+                    case ("CutChit"):
+                    case ("Rework"):
+                        return <ArrowCircleLeftOutlined sx={{ color: 'error.main' }} />
+                }
             }
 
             switch (routing.status) {
-                case ("S" || "P" || "Z"):
-                    return <CheckCircleOutlined sx={{color: 'success.main'}}/>;
+                case ("S"):
+                case ("P"):
+                case ("Z"):
+                    return <CheckCircleOutlined sx={{ color: 'success.main' }} />;
                 case "K":
-                    return <ArrowCircleLeftOutlined sx={{color: 'error.main'}}/>;
+                    return <ArrowCircleLeftOutlined sx={{ color: 'error.main' }} />;
                 default:
                     return openAvatar
             }
@@ -182,7 +188,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         }
 
         switch (routing.status) {
-            case ("S" || "P" || "Z"):
+            case ("S"):
+            case ("P"):
+            case ("Z"):
                 show = false;
                 break;
             case "K":
@@ -226,7 +234,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         }
 
         switch (routing.status) {
-            case ("S" || "P" || "Z"):
+            case ("S"):
+            case ("P"):
+            case ("Z"):
                 return <>Signed {subheader}</>;
             case "K":
                 return <>Kicked {subheader}</>;
@@ -238,9 +248,16 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         if (routing.currentRouting === "Y") {
             return false;
         }
+        debugger
+        console.log(`${routing.routingType} : ${routing.status}`);
+
+        debugger
 
         switch (routing.status) {
-            case ("S" || "P" || "Z" || "K"):
+            case ("S"):
+            case ("P"):
+            case ("Z"):
+            case ("K"):
                 return false;
             default:
                 return true;

@@ -23,9 +23,9 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect, useMemo, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
-import {useNavigate, useParams} from "react-router-dom";
+import {useLocation, useNavigate, useParams} from "react-router-dom";
 import {
     COMPLM,
     DEFAULT_ERROR_ALERT_MESSAGE,
@@ -81,6 +81,7 @@ const IconWrapper = styled(Icon)(({theme}) => ({
 
 export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
+    const loc = useLocation()
     const theme = useTheme();
     const nav = useNavigate();
     let {xref} = useParams();
@@ -353,7 +354,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
     }
 
-    function canUserSignRecord() {
+    const canUserSignRecord = useMemo(() => {
         // const currentRouting = getCurrentRouting(processType, processData, ersDetails);
         const cpjStatusTrimmed = ersInfo?.cpjStatus?.trim();
         const ersStatusTrimmed = ersInfo?.soStatus?.trim();
@@ -378,7 +379,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
 
 
-    }
+    }, [loc, ersInfo, currentRouting])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (
@@ -531,7 +532,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </Menu>
             </Grid>
             <Grid item xs={isMobile ? 12 : undefined} style={{ paddingLeft: isMobile ? '' : '.5rem', paddingTop: isMobile ? '1.5rem' : '' }}>
-                <Button style={{ width: '100%' }} onClick={handleSignRecordClick} disabled={!isCurrentSequence || !canUserSignRecord()} startIcon={<DriveFileRenameOutlineOutlined />} variant={'contained'}>
+                <Button style={{ width: '100%' }} onClick={handleSignRecordClick} disabled={!isCurrentSequence || !canUserSignRecord} startIcon={<DriveFileRenameOutlineOutlined />} variant={'contained'}>
                     Sign Record
                 </Button>
             </Grid>

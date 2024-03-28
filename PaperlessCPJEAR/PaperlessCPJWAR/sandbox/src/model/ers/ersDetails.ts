@@ -129,6 +129,16 @@ export interface ErsDetails {
     jointRev: string,
     wad1: string,
     wad2: string
+    appl1: string
+    appl2: string
+    keyEvent: string
+    testForm: string
+    testSection1: string
+    testSection2: string
+    testSection3: string
+    sheath: string
+    heatControl: string
+    vtTaper: string
   }
 
   export interface SequenceErsInfo {

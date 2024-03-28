@@ -29,13 +29,25 @@ import {GET_CURRENT_LAYER} from "../../../../../../constants/Urls";
 import axios from "axios";
 import {RootState} from "../../../../../../redux/store";
 import {useSelector} from "react-redux";
-import {selectPermissions, selectUserProfileRequest} from "../../../../../../redux/selectors";
+import {
+    selectErsDetails,
+    selectPermissions,
+    selectProcessData,
+    selectUserProfileRequest
+} from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
-import { POLY_CHECK, POLY_LAYER, WELDINT_OR_FINAL } from "../../../../../../constants/Strings";
+import {KICK_MESSAGE_IDENTIFIERS, POLY_CHECK, POLY_LAYER, WELDINT_OR_FINAL} from "../../../../../../constants/Strings";
+import {ErsDetails} from "../../../../../../model";
+import {GatherAllData} from "../../../../../../model/internal/Miscellaneous";
+import {getCurrentRouting} from "../../../../../../utils/ers";
+import { useParams } from "react-router-dom";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
+
+    let { xref = '' } = useParams();
+    xref = xref?.toUpperCase();
 
     const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props;
 
@@ -45,6 +57,12 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([]);
     const [currentLayer, setCurrentLayer] = useState('');
     const [isExpanded, setIsExpanded] = useState(false);
+
+    const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
+    const ersDetails = ersDetailsResponse?.data as ErsDetails;
+    const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
+    const overallData = overallDataResponse?.data as GatherAllData;
+    const currentRoutingName = getCurrentRouting(processType, overallData, ersDetails) || '';
 
     const layers: number[] = (() => {
 
@@ -70,8 +88,16 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         ) {
             (async () => {
                 try {
-                    const response = await axios.get(GET_CURRENT_LAYER(xrefId, xrefSeq, processType, currentRouting));
-                    setCurrentLayer(response.data.data);
+                    const response = await axios.get(GET_CURRENT_LAYER(xrefId, xrefSeq, processType, currentRoutingName));
+
+                    if(currentRoutingName!==WELDINT_OR_FINAL && response.data.data !== "1"){
+                        const newLayerCount = parseInt(response.data.data) - 1
+                        const layerString = newLayerCount.toString()
+                        setCurrentLayer(layerString);
+                    }
+                    else{
+                        setCurrentLayer(response.data.data);
+                    }
                 } catch (error: any) {
 
                 }
@@ -166,40 +192,42 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         return routing.currentRouting === "Y" ? <BuildCircleOutlined sx={{color: 'warning.main'}}/> : openAvatar
     });
 
+    const kickMessage = (type: string) =>{
+        return `This Routing has been Kicked ${type}. The Signature that initiated the Kick will remain the "Current Signature"
+                    until the record is signed again, at which point, we will move it to "Previous Signatures.`;
+    }
+
     const StatusAlert = ((signature: AccordionRoutingSignature) => {
 
-        let show = false;
+        let show = "";
 
         if (routing.currentRouting === "Y") {
 
             switch (signature?.adminSignType) {
-                case "Editorial":
-                    show = true;
+                case KICK_MESSAGE_IDENTIFIERS.EDITORIAL:
+                    show = kickMessage("for  " + KICK_MESSAGE_IDENTIFIERS.EDITORIAL)
                     break;
-                case "CutChit":
-                    show = true;
+                case KICK_MESSAGE_IDENTIFIERS.CUT_CHIT:
+                    show = kickMessage("for  " + KICK_MESSAGE_IDENTIFIERS.CUT_CHIT)
                     break;
-                case "Rework":
-                    show = true;
+                case KICK_MESSAGE_IDENTIFIERS.REWORK:
+                    show = kickMessage("for  " + KICK_MESSAGE_IDENTIFIERS.REWORK)
                     break;
                 default:
-                    show = routing.status === "K"
+                    show = routing.status === "K" ? kickMessage("") : ""
             }
         }
 
         switch (routing.status) {
-            case ("S"):
-            case ("P"):
-            case ("Z"):
-                show = false;
+            case ("S" || "P" || "Z"):
+                show = "";
                 break;
             case "K":
-                show = true;
+                show = kickMessage("");
         }
 
         return show ? <Alert severity={"warning"} style={{marginBottom: '1.5rem'}}>
-            This Routing has been Kicked. The Signature that initiated the Kick will remain the "Current Signature"
-            until the record is signed again, at which point, we will move it to "Previous Signatures."
+            {show}
         </Alert> : <></>
     });
 

@@ -310,7 +310,7 @@ function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
             
         </DivWrapper>
         <LastDiv>
-            <Button onClick={()=>onClick(weldProcedure, selected?'D':'S')}>{selected?'Deselect':'Select'}</Button>
+            <Button disabled={weldProcedure.wp_tech_sht.trim() === "NO-PROC"} onClick={()=>onClick(weldProcedure, selected?'D':'S')}>{selected?'Deselect':'Select'}</Button>
             <div style={{flex: '1 0 0'}} />
              {(weldProcedure.wp_selected.trim() === 'M')
              ||(weldProcedure.wp_selected.trim() === 'X')? <Chip variant="filled" color="secondary" label ={'Manual'}/>: undefined}

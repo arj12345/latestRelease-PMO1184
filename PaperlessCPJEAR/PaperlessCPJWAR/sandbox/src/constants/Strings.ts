@@ -48,6 +48,12 @@ export enum AdminActions {
     CUT_CHIT = "CUT_CHIT"
 }
 
+export const KICK_MESSAGE_IDENTIFIERS = {
+    EDITORIAL: "Editorial",
+    REWORK: "Rework",
+    CUT_CHIT: "CutChit",
+}
+
 export const PROCESS_DROP_DOWN_VALUES = [
     "1 - DESIGN",
     "2 - PLANNING",

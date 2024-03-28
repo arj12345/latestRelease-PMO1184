@@ -586,6 +586,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
 
   function generateStructuralTypeSatFields(list: OqeField[]) {
     return list.map((field) => {
+
       //CGOLDM-2058 Mobile ERS - Comment vs. Comments Odd Behavior
       if (field.labelName === 'Comments' && signatureType === 'Partial') {
         // console.log("Comments OQE found from oqe dxc service.  Special Case so ignore here and handle specifically in our getComments Area")
@@ -1000,8 +1001,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
           })
         )
           .then((data) => {
-            dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-            dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref));
+            dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+            dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
 
             handleClose();
             handleCloseAlertDialog();
@@ -1342,8 +1343,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         setIsSignOffLoading(false);
 
         dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
-        dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref));
-        dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence));
+        dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+        dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
 
         if (
           newRouting === WELDINT_OR_FINAL ||
@@ -1354,7 +1355,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         ) {
           dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
         }
-        dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase()));
+        dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
         handleClose();
         handleCloseAlertDialog();
         const alertProps: AlertProps = {

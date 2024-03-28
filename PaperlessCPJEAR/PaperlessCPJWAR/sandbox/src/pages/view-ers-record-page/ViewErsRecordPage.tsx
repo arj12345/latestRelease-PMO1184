@@ -136,7 +136,7 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
 
-        if (xref) {
+        if (xref&&selectedSequence&&processType) {
             dispatch(gatherAllProcessData({ cancelTokenSource: null }, xref.toUpperCase(), selectedSequence, processType));
         }
 

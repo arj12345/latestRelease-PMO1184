@@ -248,10 +248,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         if (routing.currentRouting === "Y") {
             return false;
         }
-        debugger
-        console.log(`${routing.routingType} : ${routing.status}`);
-
-        debugger
+        // console.log(`${routing.routingType} : ${routing.status}`);
 
         switch (routing.status) {
             case ("S"):

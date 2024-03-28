@@ -19,6 +19,7 @@ import {
     MenuItem,
     styled,
     Tooltip,
+    Typography,
     useMediaQuery,
     useTheme
 } from '@mui/material';
@@ -171,7 +172,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 console.log(requiredValidations);
 
                 let pqsError = false;
-                let warningMessage = "There was an error validating against badge " + userBadge + " in PQS.  You won't be able to sign this record."
+                let warningMessage: string | JSX.Element = "There was an error validating against badge " + userBadge + " in PQS.  You won't be able to sign this record."
                 try {
                     const payloadPQS = {
                         badge: userBadge,
@@ -211,7 +212,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     else if (response?.status.status === "Failed") {
                         pqsError = true;
                         if (response?.status.description === "null: BADGE ID NOT ON DATABASE.") {
-                            warningMessage = "Badge " + userBadge + " does not exist in PQS.  You won't be able to sign this record."
+                            warningMessage = <div style ={{display:'flex'}}>It appears that&nbsp;<strong>Badge Number {userBadge}</strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div>
                         }
                     }
                 } catch (error) {
@@ -221,7 +222,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         handleAddAlert({
                             key: "PQS",
                             severity: "warning",
-                            title: "Personnel Qualification System (PQS)",
+                            title: "Missing PQS credentials!",
                             message: warningMessage
                         });
                     }

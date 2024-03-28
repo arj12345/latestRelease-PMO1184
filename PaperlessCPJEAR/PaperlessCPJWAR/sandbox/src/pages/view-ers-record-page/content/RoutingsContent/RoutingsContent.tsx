@@ -20,7 +20,7 @@ import {AppContext} from "../../../../utils/LayoutWrapper";
 
 export function RoutingsContent(props: ContentProps) {
     const {handleAddAlert} = useContext(AppContext)
-    const {ersDetails, isCurrentSequence, selectedSequence} = props
+    const {ersDetails, isCurrentSequence, selectedSequence = ''} = props
     // Routings.signatures
     const {xref, sequence, routings} = ersDetails
 

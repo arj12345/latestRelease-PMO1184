@@ -34,7 +34,7 @@ import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {selectCPJSignatures, selectErsDetails, selectErsInfo, selectProcessData} from "../../redux/selectors";
-import {getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
+import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, AlertStack} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
@@ -135,6 +135,11 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
+
+        if (xref) {
+            dispatch(gatherAllProcessData({ cancelTokenSource: null }, xref.toUpperCase(), selectedSequence, processType));
+        }
+
     }, [selectedSequence]);
 
     useEffect(() => {
@@ -351,12 +356,14 @@ export default function ViewErsRecordPage() {
                 </TabPanel>
                 <TabPanel value={value} index={1}>
                     <RoutingsContent ersDetails={ersDetails}
-                                     isCurrentSequence={isCurrentSequence}/>
+                                     isCurrentSequence={isCurrentSequence}
+                                     selectedSequence={selectedSequence}
+                                     />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     {processType === PROCESS_TYPES.POLY ?
-                        <AttachmentsContent ersDetails={ersDetails}/> :
-                        <ProceduresContent ersDetails={ersDetails}/>}
+                        <AttachmentsContent ersDetails={ersDetails} selectedSequence={selectedSequence}/> :
+                        <ProceduresContent ersDetails={ersDetails} selectedSequence={selectedSequence}/>}
                 </TabPanel>
                 <TabPanel value={value} index={3}>
                     <AttachmentsContent selectedSequence={selectedSequence} processType={processType}

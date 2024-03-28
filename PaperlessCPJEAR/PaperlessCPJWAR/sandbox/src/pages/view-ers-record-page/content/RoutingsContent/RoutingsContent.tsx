@@ -20,13 +20,13 @@ import {AppContext} from "../../../../utils/LayoutWrapper";
 
 export function RoutingsContent(props: ContentProps) {
     const {handleAddAlert} = useContext(AppContext)
-    const {ersDetails, isCurrentSequence} = props
+    const {ersDetails, isCurrentSequence, selectedSequence} = props
     // Routings.signatures
     const {xref, sequence, routings} = ersDetails
 
     const processType = getProcessType(ersDetails)
     const isStructural = processType === PROCESS_TYPES.OTHER
-    const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, sequence, processType))?.data || []
+    const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, selectedSequence, processType))?.data || []
     const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
     const attachments: AttachmentMetaData[] = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data || []
     const cpjRoutings: AccordionRouting[] = AccordionAdapter({

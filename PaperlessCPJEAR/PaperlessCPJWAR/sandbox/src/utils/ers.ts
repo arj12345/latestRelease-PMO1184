@@ -1,6 +1,7 @@
-import { ErsDetails, Info } from '../model';
+import {ErsDetails, Info, SignatureWithOQESAndFiller, User} from '../model';
 import { COMPLM, FINAL_CPJ_ROUTING, P1_FILE_RT_FILM_PACKS, PROCESS_TYPES, RTFILE } from '../constants/Strings';
-import { GatherAllData } from '../model/internal/Miscellaneous';
+import {GatherAllData, Override} from '../model/internal/Miscellaneous';
+import {checkForEditorialOverride} from "./overrides";
 
 export const isNewportNews = (leadTrade: string) => {
   const firstLeadTradeNumber = leadTrade && parseInt(leadTrade.charAt(0));
@@ -260,4 +261,16 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
     }
   }
   return ersDetails?.nextJob;
+}
+
+
+export function checkForBadgeMismatchCorrective(isSuperUser: boolean, pendingSign: SignatureWithOQESAndFiller[], userInfo: User | null, routingType: string, overrides: Override[]): boolean {
+  const badge = userInfo?.badge
+
+  //Validate that the current user is the same person by badge as the required corrective signer.
+  if (pendingSign?.[0]?.signature.correctiveSignerBadge !== badge && !isSuperUser && !checkForEditorialOverride(badge || "", routingType, overrides)) {
+    return true
+  }
+
+  return false
 }

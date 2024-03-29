@@ -54,14 +54,14 @@ import {
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
     selectErsInfo,
-    selectMyInfo,
+    selectMyInfo, selectOverrides,
     selectPermissions,
     selectPreferences,
     selectProcessData,
     selectReworkDrawerOpenState, selectSignDrawerState
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
-import getProcessType, {getCurrentRouting} from "../../../utils/ers";
+import getProcessType, {checkForBadgeMismatchCorrective, getCurrentRouting} from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
@@ -71,8 +71,8 @@ import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {ViewErsRecordToolbarProps} from './ViewErsRecordToolbarProps';
 import ThemedLink from "../../../components/custom-components/ThemedLink";
 import {ExpiredCornerStone} from "../../../model/internal/Validations";
-import {GatherAllData} from "../../../model/internal/Miscellaneous";
-import {SignatureWithOQESAndFiller} from "../../../model";
+import {GatherAllData, Override} from "../../../model/internal/Miscellaneous";
+import {SignatureWithOQESAndFiller, User} from "../../../model";
 import {findPendingSigns} from "../signatures/utils";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
@@ -101,6 +101,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+    const isSuperUser = permissions?.isSuperUser === "Y"
 
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -131,7 +132,23 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
     const disableCutChit = correctiveSign
 
+    const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
+    const overrides: Override[] | null = overridesState?.data;
+
+    const isBadgeMismatchCorrective = checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
+
     const [requiredValidations, setRequiredValidations] = useState()
+
+    useEffect(() => {
+        if(permissions && overrides && isBadgeMismatchCorrective){
+            handleAddAlert({
+                key: "CorrectiveMismatch",
+                severity: "warning",
+                title: "You're not authorized to sign!",
+                message: "This record requires a Corrective Sign. Only the person who originally signed for the Routing is authorized to resign it."
+            });
+        }
+    }, [isBadgeMismatchCorrective, permissions, overrides]);
 
     useEffect(() => {
         if (checkDisableConvertToDesktopStates()) {
@@ -256,7 +273,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     "able to sign this record until all of your training " +
                     "is up to date. ";
 
-                if (permissions?.isSuperUser === "Y") {
+                if (isSuperUser) {
                     setExpiredTraining(false);
                     warningMessage = "It appears that some of your training needs attention. You, as a " +
                         "super-user, may continue signing this record. ";
@@ -360,26 +377,27 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         const ersStatusTrimmed = ersInfo?.soStatus?.trim();
         const nextJobTrimmed = ersInfo?.nextJob?.trim();
 
-        if (
-            expiredTraining ||
-            currentRouting === INITIAL_CPJ_ROUTING ||
-            currentRouting === FINAL_CPJ_ROUTING ||
-            (cpjStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
-            (ersStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
-            cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
-            nextJobTrimmed === JFP1 ||
-            nextJobTrimmed === JFP2 ||
-            nextJobTrimmed === COMPLM
-        ) {
-            return false;
+        if(!paperlessProcessType(processType)){
+            return true
         }
-
-        if (!paperlessProcessType(processType) || (paperlessProcessType(processType) && permissions?.isSuperUser === "Y")) {
+        else{
+            if (
+                isBadgeMismatchCorrective ||
+                expiredTraining ||
+                currentRouting === INITIAL_CPJ_ROUTING ||
+                currentRouting === FINAL_CPJ_ROUTING ||
+                (cpjStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
+                (ersStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
+                cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
+                nextJobTrimmed === JFP1 ||
+                nextJobTrimmed === JFP2 ||
+                nextJobTrimmed === COMPLM
+            ) {
+                return false;
+            }
             return true;
         }
-
-
-    }, [loc, ersInfo, currentRouting])
+    }, [loc, ersInfo, currentRouting, expiredTraining, isBadgeMismatchCorrective])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (
@@ -526,8 +544,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     <MenuItem disabled={disableConvertToDesktop} onClick={handleConvertToDesktopClick}>
                         Convert to Desktop
                     </MenuItem>
-                    {permissions?.isSuperUser === 'Y' && <Divider/>}
-                    {permissions?.isSuperUser === 'Y' &&
+                    {isSuperUser && <Divider/>}
+                    {isSuperUser &&
                     <MenuItem onClick={handleManageOverridesClick}>Manage Overrides...</MenuItem>}
                 </Menu>
             </Grid>

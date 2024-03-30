@@ -259,10 +259,12 @@ export interface CutChitRequestParams {
 }
 
 export interface RequiredValidations {
-    action: string
-    signType: string
-    signDetails: string
-    processType: string
+    id: {
+        action: string
+        signType: string
+        signDetails: string
+        processType: string
+    }
     rolesAllowed: string
     validationChecks: string
 }

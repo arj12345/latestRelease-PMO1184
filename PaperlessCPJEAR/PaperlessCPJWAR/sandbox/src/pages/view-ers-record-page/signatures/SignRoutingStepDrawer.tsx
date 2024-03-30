@@ -49,6 +49,7 @@ import {
   selectPolyFirstLayerType,
   selectPreferences,
   selectProcessData,
+  selectRequiredValidations,
   selectRoutingOqe,
   selectSignDrawerState,
 } from '../../../redux/selectors';
@@ -149,10 +150,10 @@ import { getDrawerVariant } from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import { cpjP1NN, cpjP2, poly } from '../../../utils/processTypeChecks';
 import { validateP2 } from './validations/validateP2';
-import { validateP1 } from './validations/validateP1';
+import { validateP1, validateP1Services } from './validations/validateP1';
 import { validateLEAD } from './validations/validateLEAD';
 import { validatePOLY } from './validations/validatePOLY';
-import {MapCollection} from "../../../model/ers/Ers";
+import { MapCollection } from "../../../model/ers/Ers";
 
 interface DrawerStyles {
   $width: string;
@@ -189,7 +190,7 @@ type SignType = 'Sign' | 'Partial' | 'Kick' | 'Audit';
 
 type StructuralFieldTypes = 'STRING' | 'DATE' | 'NUMBER' | 'LIST';
 
-interface SignRoutingStepDrawerProps {}
+interface SignRoutingStepDrawerProps { }
 
 export interface LastOQETriggeredType {
   id: string;
@@ -207,7 +208,7 @@ export interface ErrorType {
   [key: string]: string;
 }
 
-export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
+export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
   const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
@@ -246,6 +247,8 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
+  const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
+
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
@@ -322,18 +325,18 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     (processType === PROCESS_TYPES.OTHER
       ? !!oqeStructuralResponse?.isFetching || !oqeStructuralResponse
       : !!oqeNonStructuralResponse?.isFetching ||
-        !oqeNonStructuralResponse ||
-        !!signaturesResponse?.isFetching ||
-        !signaturesResponse ||
-        !!overallDataResponse?.isFetching ||
-        !overallDataResponse ||
-        !!currentLayerResponse?.isFetching ||
-        !!polyFirstLayerReponse?.isFetching ||
-        !!numberOfLayersResponse?.isFetching ||
-        !!relatedXrefsReponse?.isFetching ||
-        !!pendingSignaturesResponse?.isFetching ||
-        !pendingSignaturesResponse ||
-        !!leadInstallRequirementsResponse?.isFetching) || generalLoader;
+      !oqeNonStructuralResponse ||
+      !!signaturesResponse?.isFetching ||
+      !signaturesResponse ||
+      !!overallDataResponse?.isFetching ||
+      !overallDataResponse ||
+      !!currentLayerResponse?.isFetching ||
+      !!polyFirstLayerReponse?.isFetching ||
+      !!numberOfLayersResponse?.isFetching ||
+      !!relatedXrefsReponse?.isFetching ||
+      !!pendingSignaturesResponse?.isFetching ||
+      !pendingSignaturesResponse ||
+      !!leadInstallRequirementsResponse?.isFetching) || generalLoader;
 
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const theme = useTheme();
@@ -349,23 +352,23 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     PROCESS_TYPES.OTHER === processType
       ? isStructuralSubmitDisabled(signatureStructuralForm, signatureType)
       : isNonStructuralSubmitDisabled(
-          signatureNonStructuralForm,
-          signatureNonStructuralFormCollections,
-          signatureType,
-          nonStructuralComment,
-          currentRouting,
-          signatures,
-          rtKickCorrectedOqeValues,
-          ersInfo,
-          currentLayerData,
-          currentWeldCountValue,
-          isJointButtWeld,
-          processType,
-          isCommentRequired,
-          polyFirstLayer,
-          leadInstallRequirements,
-          disableCollections
-        );
+        signatureNonStructuralForm,
+        signatureNonStructuralFormCollections,
+        signatureType,
+        nonStructuralComment,
+        currentRouting,
+        signatures,
+        rtKickCorrectedOqeValues,
+        ersInfo,
+        currentLayerData,
+        currentWeldCountValue,
+        isJointButtWeld,
+        processType,
+        isCommentRequired,
+        polyFirstLayer,
+        leadInstallRequirements,
+        disableCollections
+      );
 
   //Handling number of layers
   React.useEffect(() => {
@@ -425,7 +428,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
               return {
                 ...oqeObj,
                 oqe: oqeObj.oqe + `_${i + 1}`,
-                value: oqeObj.oqe.includes('STATION_NAME') ? routingPendingSign?.length>0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : `STATION ${i + 1}` : undefined,
+                value: oqeObj.oqe.includes('STATION_NAME') ? routingPendingSign?.length > 0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : `STATION ${i + 1}` : undefined,
               };
             });
 
@@ -461,7 +464,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   function handleCancelClick() {
     const alertDialogProps: AlertDialogProps = {
       open: false,
-      onClose: () => {},
+      onClose: () => { },
     };
     dispatch(setAlertDialogProps(alertDialogProps));
     dispatch(setIncomingDrawer(Drawers.NONE));
@@ -677,7 +680,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       //previousOQEValue works for all cases except for Fillers Collection.
       //With Fillers Collection we have to drill down one more level to fillers table and
       // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
-      const previousFillers = (field.oqe === "FILLERS_COLLECTION" && routingPendingSign?.length>0) ? getFillersCollection(routingPendingSign, processType) : {};
+      const previousFillers = (field.oqe === "FILLERS_COLLECTION" && routingPendingSign?.length > 0) ? getFillersCollection(routingPendingSign, processType) : {};
 
       let isTempOqeRequired = false;
 
@@ -873,7 +876,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         return (
           <div key={field.oqe}>
             {displayCollectionLayer}
-            <DisplayOQE fieldObj={field}/>
+            <DisplayOQE fieldObj={field} />
           </div>
         );
       }
@@ -938,7 +941,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
   function handleCloseAlertDialog() {
     const alertDialogProps: AlertDialogProps = {
       open: false,
-      onClose: () => {},
+      onClose: () => { },
     };
     dispatch(setAlertDialogProps(alertDialogProps));
   }
@@ -1060,6 +1063,22 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     return null;
   }
 
+  async function validateServiceErrorsForNonStructural() {
+    let isValid = true;
+    let superUserStop = false;
+
+    const errorsP1 = await validateP1Services(ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo);
+
+    if (errorsP1) {
+      isValid = false
+      superUserStop = true;
+
+    }
+    if (isSuper && !superUserStop) return true;
+
+    return isValid;
+  }
+
   function validateErrorsForNonStructural() {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
     let isValid = true;
@@ -1101,7 +1120,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
       }
 
       if (cpjP2(processType)) {
-        if (validateP2(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
+        if (validateP2(ersDetails, currentRouting, signatureType, oqe, setErrors, requiredValidations.data, signatureNonStructuralForm, dispatch, userInfo)) {
           superUserStop = true;
           isValid = false;
         }
@@ -1265,11 +1284,12 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
     }
   }
 
-  function handleSignNonStructuralRouting() {
+  async function handleSignNonStructuralRouting() {
     if (!validateErrorsForNonStructural()) return;
-    // signatureNonStructuralFormCollections
 
-    const correctiveSign =  routingPendingSign?.length > 0 ? true :false;
+    if (!await validateServiceErrorsForNonStructural()) return;
+
+    const correctiveSign = routingPendingSign?.length > 0 ? true : false;
 
     const payload = generateNonStructuralOQEsPayload(
       signatureNonStructuralForm,
@@ -1399,7 +1419,7 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
         });
     } else {
       if (overallDataResponse?.data) {
-        if(signatureNonStructuralForm.length === 0){
+        if (signatureNonStructuralForm.length === 0) {
           dispatch(getOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, currentRouting || '', processType))
             .then((data) => {
               const copy = [...data] as RoutingTypeOqe[];
@@ -1408,9 +1428,9 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
                 if (childsHasParent.length > 0) return false;
                 return !(oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
               });
-  
+
               setSignatureNonStructuralForm(oqes);
-  
+
               getOQEsWithAdditionalReqs(data, parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
             })
             .catch((error) => {
@@ -1522,14 +1542,14 @@ export default function SignRoutingStepDrawer({}: SignRoutingStepDrawerProps) {
             <Typography color={'primary.light'} variant='subtitle2'>
               Routing
             </Typography>
-            {routingPendingSign?.length>0 ?
-                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-                  {currentRouting} - Corrective Sign
-                </Typography>
-            :
-                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-                  {currentRouting}
-                </Typography>
+            {routingPendingSign?.length > 0 ?
+              <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+                {currentRouting} - Corrective Sign
+              </Typography>
+              :
+              <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+                {currentRouting}
+              </Typography>
             }
             <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
               * Indicates required fields

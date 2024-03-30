@@ -13,10 +13,12 @@ import { VALIDATE_CPJ_PQS } from "../../../../constants/Urls";
 import { RoutingTypeOqe, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { ErrorType } from "../SignRoutingStepDrawer";
+import { validateCpjPqs } from "../../../../redux/actions";
+import { DispatchType } from "../../../../redux/store";
 
 export const PQS_REQUIRED = 'PQS';
 
-export const pqsValidationRequired = (requiredValidations: RequiredValidations[]) => {
+export const pqsRoutingValidationRequired = (requiredValidations: RequiredValidations[]) => {
 
   let pqsValidationRequired = false;
 
@@ -25,8 +27,11 @@ export const pqsValidationRequired = (requiredValidations: RequiredValidations[]
     if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
 
       const validationsList = JSON.parse(rv.validationChecks).validations
+      const pqsQualList = JSON.parse(rv.validationChecks).pqsQualList
 
-      validationsList && validationsList.map((vdl: string) => {
+      //If we don't have a pqsQualList then we cannot proceed with PQS validation since it is designed to be configurable.  VTP and SSP311 were hardcoded
+      //previously for validation on P2 FINA NDT signing.  Now with DB configurability this value needs to come from the pqsQualList.
+      pqsQualList && validationsList && validationsList.map((vdl: string) => {
         if (vdl === PQS_REQUIRED) {
           pqsValidationRequired = true
         }
@@ -36,6 +41,86 @@ export const pqsValidationRequired = (requiredValidations: RequiredValidations[]
 
   return pqsValidationRequired;
 };
+
+const getQualIDList = (requiredValidations: RequiredValidations[]) => {
+
+  const qualArrayList: any[] = []
+
+  requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+
+
+    const pqsQualList = JSON.parse(rv.validationChecks).pqsQualList
+
+    pqsQualList && pqsQualList.map((pqsQual: any) => {
+      qualArrayList.push(
+        {
+          qualid: pqsQual.qualid,
+          attribute: pqsQual.attribute //P = Process and D = Procedure
+        }
+      )
+    })
+
+  })
+  return qualArrayList;
+}
+
+const getRealProcessNames = (requiredValidations: RequiredValidations[], notQualifiedList: any[]) => {
+
+  const realProcessNames: any[] = []
+
+  notQualifiedList && notQualifiedList.map((notQualified: RequiredValidations) => {
+    requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+
+      const pqsQualList = JSON.parse(rv.validationChecks).pqsQualList
+
+      pqsQualList && pqsQualList.map((pqsQual: any) => {
+        if (notQualified === pqsQual.qualid) {
+          realProcessNames.push(pqsQual.procName)
+        }
+      })
+
+    })
+  })
+  return realProcessNames.join();
+}
+
+export const getPQSErrors = async (userBadge: string, requiredValidations: RequiredValidations[], dispatch: DispatchType) => {
+
+  let errorMessage;
+
+  const payloadPQS = {
+    badge: userBadge,
+    leadtrade: "000",
+    qualidlist: getQualIDList(requiredValidations)
+  };
+
+  const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS));
+  if (response?.status.status === "Success") {
+
+    const notQualifiedList: any[] = []
+    const qualificationsList = response.isqualifiedoutput.isqualifiedlist;
+
+    qualificationsList && qualificationsList.map((quals: any) => {
+      if (!quals.isqualified) {
+        notQualifiedList.push(quals.qualid)
+      }
+    })
+
+    if (notQualifiedList?.length > 0) {
+
+      errorMessage = "You are not qualified for the following procedures " + getRealProcessNames(requiredValidations, notQualifiedList) + ".   You won't be able to sign this record."
+      // errorMessage = "You are not qualified for the following procedure(s):  " + notQualifiedList.join() + "   You won't be able to sign this record."
+    }
+  }
+
+
+  else if (response?.status.status === "Failed") {
+    if (response?.status.description === "null: BADGE ID NOT ON DATABASE.") {
+      errorMessage = "null: BADGE ID NOT ON DATABASE."
+    }
+  }
+  return errorMessage
+}
 
 export const pqsDynamicOQEValidationRequired = (requiredValidations: RequiredValidations[]) => {
 

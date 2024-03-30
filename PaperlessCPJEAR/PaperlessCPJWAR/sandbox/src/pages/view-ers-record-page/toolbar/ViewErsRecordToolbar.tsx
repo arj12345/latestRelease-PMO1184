@@ -58,6 +58,7 @@ import {
     selectPermissions,
     selectPreferences,
     selectProcessData,
+    selectRequiredValidations,
     selectReworkDrawerOpenState, selectSignDrawerState
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
@@ -74,6 +75,8 @@ import {ExpiredCornerStone} from "../../../model/internal/Validations";
 import {GatherAllData, Override} from "../../../model/internal/Miscellaneous";
 import {SignatureWithOQESAndFiller, User} from "../../../model";
 import {findPendingSigns} from "../signatures/utils";
+import { getPQSErrors, pqsRoutingValidationRequired } from "../signatures/validations/PQSChecks";
+import { cornerStoneValidationRequired } from "../signatures/validations/CornerstoneChecks";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -101,7 +104,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
-    const isSuperUser = permissions?.isSuperUser === "Y"
+
+    const isSuperUser = !!(permissions?.isSuperUser === "Y")
 
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -111,8 +115,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [convertToDesktop, setConvertToDesktop] = useState(false);
     const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
-    //const userBadge = "107885";  //Test badge with many expired courses
-    const userBadge = userData?.badge || "";
+    const userBadge = "107885"  //Test badge with many expired courses
+    // const userBadge = "153226"  //cluzzi, is not pqs qualified
+    // const userBadge = "150485"  //jdugas, 
+    // const userBadge = "137847"  //ortiz out of date training, 
+    // const userBadge = "149387"  //not qualified, 
+    // const userBadge = userData?.badge || "";
 
     const sequences: string[] = (() => {
         return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
@@ -123,6 +131,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
     const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
+    const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
     const [expiredTraining, setExpiredTraining] = useState(false);
 
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
@@ -137,7 +146,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const isBadgeMismatchCorrective = checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
 
-    const [requiredValidations, setRequiredValidations] = useState()
+    // const [requiredValidations, setRequiredValidations] = useState()
 
     useEffect(() => {
         if(permissions && overrides && isBadgeMismatchCorrective){
@@ -175,8 +184,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         (async () => {
             if (processType && currentRouting) {
                 try {
-                    const res = await dispatch(getRequiredValidations({ cancelTokenSource: null }, processType, currentRouting));
-                    setRequiredValidations(res);
+                    await dispatch(getRequiredValidations({ cancelTokenSource: null }, processType, currentRouting));
                 } catch (error) {
                 }
             }
@@ -185,76 +193,47 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
         (async () => {
-            if (userBadge && requiredValidations) {
+            if (userBadge && requiredValidations?.data) {
 
-                console.log(requiredValidations);
+                if (pqsRoutingValidationRequired(requiredValidations?.data)) {  //AUTHORIZATION table has PQS and pqsQualList for this routing
 
-                let pqsError = false;
-                let warningMessage: string | JSX.Element = "There was an error validating against badge " + userBadge + " in PQS.  You won't be able to sign this record."
-                try {
-                    const payloadPQS = {
-                        badge: userBadge,
-                        leadtrade: "000",
-                        qualidlist: [
-                            {
-                                qualid: "VTP",
-                                attribute: "D" //P = Process and D = Procedure
-                            },
-                            {
-                                qualid: "SSP311",
-                                attribute: "P" //P = Process and D = Procedure
+                    let pqsError = false;
+                    let warningMessage: string | JSX.Element = "There was an error validating against badge " + userBadge + " in PQS.  You won't be able to sign this record."
+
+                    try {
+                        const errorMessage = await getPQSErrors(userBadge, requiredValidations?.data,  dispatch);
+
+                        if (errorMessage) { //Only show the PQS warning alert if errorMessages were returned.
+                            pqsError = true;
+                            if (errorMessage === "null: BADGE ID NOT ON DATABASE.") {
+                                warningMessage = <div style={{ display: 'flex' }}> It appears that & nbsp; <strong>Badge Number {userBadge} </strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div >
                             }
-                        ]
-                    };
-
-                    const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS));
-                    if (response?.status.status === "Success") {
-
-                        const notQualifiedList: any[] = []
-                        const qualificationsList = response.isqualifiedoutput.isqualifiedlist;
-
-                        qualificationsList && qualificationsList.map((quals: any) => {
-                            if (!quals.isqualified) {
-                                notQualifiedList.push(quals.qualid)
+                            else {
+                                warningMessage = <div style={{ display: 'flex' }}>{errorMessage}</div>
                             }
-                        })
-
-                        if (notQualifiedList?.length > 0) {
-                            pqsError = true
-                            // warningMessage =  "You (" + userBadge + ") are not qualified for the following procedure(s): " + notQualifiedList.join()
-                            warningMessage = "You are not qualified for the following procedure(s):  " + notQualifiedList.join() + "   You won't be able to sign this record."
                         }
-                    }
 
-
-                    else if (response?.status.status === "Failed") {
+                    } catch (error) {
                         pqsError = true;
-                        if (response?.status.description === "null: BADGE ID NOT ON DATABASE.") {
-                            warningMessage = <div style ={{display:'flex'}}>It appears that&nbsp;<strong>Badge Number {userBadge}</strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div>
+                    } finally {
+                        if (pqsError) {
+                            handleAddAlert({
+                                key: "PQS",
+                                severity: "warning",
+                                title: "Missing PQS credentials!",
+                                message: warningMessage
+                            });
                         }
-                    }
-                } catch (error) {
-                    pqsError = true;
-                } finally {
-                    if (pqsError) {
-                        handleAddAlert({
-                            key: "PQS",
-                            severity: "warning",
-                            title: "Missing PQS credentials!",
-                            message: warningMessage
-                        });
                     }
                 }
             }
         })()
 
-    }, [userBadge,  requiredValidations, dispatch]);
+    }, [userBadge, requiredValidations, dispatch]);
 
     useEffect(() => {
         (async () => {
             if (userBadge) {
-                let cornerStoneError = false;
-                let warningMessage = "It appears that some of your training needs attention. You won't be able to sign this record until all of your training is up to date. {Learn More}"
                 try {
                     dispatch(getCornerStoneExpired({cancelTokenSource: null}, userBadge));
                 } catch (error) {
@@ -266,20 +245,22 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }, [userBadge, dispatch]);
 
     useEffect(() => {
-        if (cornerStoneExpired?.data) {
-            const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
-            if (expiredCornerStoneTrainings.length > 0) {
-                let warningMessage = "It appears that some of your training needs attention. You won't be " +
-                    "able to sign this record until all of your training " +
-                    "is up to date. ";
 
-                if (isSuperUser) {
-                    setExpiredTraining(false);
-                    warningMessage = "It appears that some of your training needs attention. You, as a " +
-                        "super-user, may continue signing this record. ";
-                } else {
-                    setExpiredTraining(true);
-                }
+        if (requiredValidations?.data && cornerStoneExpired?.data) {
+
+            if (cornerStoneValidationRequired(requiredValidations?.data)) {
+                const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
+                if (expiredCornerStoneTrainings.length > 0) {
+                    let warningMessage = "It appears that some of your training needs attention. You won't be " +
+                        "able to sign this record until all of your training " +
+                        "is up to date. ";
+                    if (isSuperUser) {
+                        setExpiredTraining(false);
+                        warningMessage = "It appears that some of your training needs attention. You, as a " +
+                            "super-user, may continue signing this record. ";
+                    } else {
+                        setExpiredTraining(true);
+                    }
 
                 const warningMessageComponent: JSX.Element = (
                     <>
@@ -291,16 +272,17 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         />
                     </>
                 );
-                const alertProps: AlertProps = {
-                    key: "Cornerstone",
-                    severity: "warning",
-                    title: "Cornerstone Training Required!",
-                    message: warningMessageComponent
-                };
-                handleAddAlert(alertProps);
+                    handleAddAlert({
+                        key: "Cornerstone",
+                        severity: "warning",
+                        title: "Cornerstone Training Required!",
+                        message: warningMessageComponent
+                    });
+                }
             }
         }
     }, [cornerStoneExpired, xref]);
+
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {
         setEllipseAnchorEl(event.currentTarget);

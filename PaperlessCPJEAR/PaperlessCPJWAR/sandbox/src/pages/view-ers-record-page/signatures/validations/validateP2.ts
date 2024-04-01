@@ -1,69 +1,49 @@
-import axios from "axios";
-import { P2_FIT } from "../../../../constants/Strings";
-import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
+import { P2_FIT, P2_PRETACK } from "../../../../constants/Strings";
+import { ErsDetails, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
+import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { ErrorType } from "../SignRoutingStepDrawer";
-import { RequiredValidations, RequiredValidationsState } from "../../../../model/internal/Miscellaneous";
-import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
-import { DispatchType } from "../../../../redux/store";
-import { WeldProcedureSigningProps } from "./WeldProcedureProps";
-import { WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers";
-import { CornerStoneProps } from "./CornerstoneProps";
-import { GET_CORNERSTONE_EXPIRED } from "../../../../constants/Urls";
 
 
-export const validateP2 = (ersDetails: ErsDetails, currentRouting: string, signatureType: string,
+export const validateP2 = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,
     oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,
     requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[],
-    dispatch: DispatchType, userInfo: User) => {
+    userInfo: User) => {
 
     let anyErrors = false;
 
-    console.log(requiredValidations);
-    if (welderQualValidationRequired(requiredValidations)) {
-
-
-            // export interface WelderQualInput {
-            //     welderbadge: string,
-            //     weldtechniquesheet: string,
-            //     weldrevision: string,
-            //     ship: string,
-            //     joint: string
-            //   }
-
-            //   export interface WelderQualParameters {
-            //     weldqualinputlist: WelderQualInput[]
-            //   }
-
-            const t1: WelderQualInput = {
-                welderbadge: "136911",
-                weldtechniquesheet: "TEST",
-                weldrevision: "A",
-                ship: "792",
-                joint: "JHPDFTEST"
-            };
-
-            const t2: WelderQualParameters = {
-                weldqualinputlist: [t1],
-            };
-
-            const weldProcedureProps: WeldProcedureSigningProps = {
-                welderQualParameters: t2,
-                dispatch: dispatch,
-            };
-
-            validateWelderQuals(weldProcedureProps);
-    }
-
-
-
-
     if (currentRouting === P2_FIT) {
         fitDrawingRevCheck(ersDetails, signatureType, oqe, setErrors) && (anyErrors = true)
+    }
+    if (currentRouting === P2_PRETACK) {
+        plugSerialNumberCheck(ersDetails, signatures, signatureType, oqe, setErrors) && (anyErrors = true)
     }
 
     return anyErrors;
 
 }
+
+const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+    let errors = false;
+    if (signatureType === 'Sign' && oqe.oqe === 'PLUG_REMOVED') {
+
+        //Check on FIT signatures for this sequence for Plug Serial Number entered by FIT signer, note that it can be No and blank
+        const fitSigns = signatures.filter((s) => s.signature.routingType === P2_FIT && s.signature.signType === "S" && s.signature.kicked === null)
+
+        //There should only be one valid fit Sign signature
+        const fitPlugSerialOQE = fitSigns[0].oqesCollection.filter((o) => o.name === "PLUG_SERIAL_NUMBER")
+        const fitPlugSerialValue = fitPlugSerialOQE[0].value
+
+        //First we need to make sure that a plug serial was entered in FIT since it is optional and can be empty. Also need to check if user entered in a plug serial on this routing
+        if (fitPlugSerialValue !== "" && !!oqe.value) {
+            if (fitPlugSerialValue.toUpperCase() !== oqe.value.toUpperCase()) {
+                errors = true;
+                setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Plug Serial does not match FIT Plug Serial.' }));
+            }
+        }
+    }
+
+    return errors;
+};
 
 const fitDrawingRevCheck = (ersDetails: ErsDetails, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
     let errors = false;

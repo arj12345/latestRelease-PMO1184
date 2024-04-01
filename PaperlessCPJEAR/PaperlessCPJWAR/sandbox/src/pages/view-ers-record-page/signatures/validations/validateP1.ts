@@ -1,22 +1,31 @@
 import { P1_FIT } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
+import { DispatchType } from "../../../../redux/store";
 import { ErrorType } from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
+import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 
-export const validateP1Services = async (ersDetails: ErsDetails, currentRouting: string, signatureType: string,
+export const validateP1Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
     setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
 
     let anyErrors = false;
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
-
     if (pqsOQEsToValidate) {
-
+        
         const errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
         if (errorsPQS) {
             anyErrors = true;
         }
+    }
+    
+    const welderQualificationRequired: any = welderQualValidationRequired(requiredValidations)
+    if (welderQualificationRequired) {
+        const errorsPQS =  await validateWelderQuals(dispatch, userInfo, setErrors, signatureNonStructuralForm)
+        // if (errorsPQS) {
+        //     anyErrors = true;
+        // }
     }
 
     return anyErrors;

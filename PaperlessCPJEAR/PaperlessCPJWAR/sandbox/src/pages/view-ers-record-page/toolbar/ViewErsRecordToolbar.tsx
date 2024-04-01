@@ -115,12 +115,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [convertToDesktop, setConvertToDesktop] = useState(false);
     const [disableConvertToDesktop, setShowConvertToDesktop] = useState(false);
     const favoriteERS = preferencesData?.favoritesErs || [];
-    const userBadge = "107885"  //Test badge with many expired courses
+    // const userBadge = "107885"  //Test badge with many expired courses
     // const userBadge = "153226"  //cluzzi, is not pqs qualified
     // const userBadge = "150485"  //jdugas, 
     // const userBadge = "137847"  //ortiz out of date training, 
     // const userBadge = "149387"  //not qualified, 
-    // const userBadge = userData?.badge || "";
+    const userBadge = userData?.badge || "";
 
     const sequences: string[] = (() => {
         return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();

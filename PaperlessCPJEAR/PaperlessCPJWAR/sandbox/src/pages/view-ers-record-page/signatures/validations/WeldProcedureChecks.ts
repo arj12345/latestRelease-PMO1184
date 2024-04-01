@@ -14,6 +14,10 @@ import { RequiredValidations, RequiredValidationsState } from "../../../../model
 import { getCornerStoneExpired, updateCpjWeldQual } from "../../../../redux/actions";
 import { WeldProcedureProps, WeldProcedureSigningProps } from "./WeldProcedureProps";
 import { GET_CORNERSTONE_EXPIRED } from "../../../../constants/Urls";
+import { WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers";
+import { ErrorType } from "../SignRoutingStepDrawer";
+import { RoutingTypeOqe, User } from "../../../../model";
+import { DispatchType } from "../../../../redux/store";
 
 export const WELDER_QUALIFIED = 'WELDER_QUALIFIED';   //TACK and WELD ROOT
 export const REFIT_SELECTED_TECH_SHEET_QUALIFIED = 'REFIT_TECH_SHEET_QUALIFIED';  //REFIT
@@ -43,25 +47,53 @@ export const welderQualValidationRequired = (requiredValidations: RequiredValida
   return welderQualificationRequired;
 };
 
-export const validateWelderQuals = (props: WeldProcedureSigningProps) => {
+export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[]) => {
 
-  const { welderQualParameters, dispatch } = props;
+  // const { welderQualParameters, dispatch } = props;
+
+
+              // export interface WelderQualInput {
+            //     welderbadge: string,
+            //     weldtechniquesheet: string,
+            //     weldrevision: string,
+            //     ship: string,
+            //     joint: string
+            //   }
+
+            //   export interface WelderQualParameters {
+            //     weldqualinputlist: WelderQualInput[]
+            //   }
+
+            const t1: WelderQualInput = {
+              welderbadge: userInfo.badge,
+              weldtechniquesheet: "TEST",
+              weldrevision: "A",
+              ship: "792",
+              joint: "JHPDFTEST"
+          };
+
+          const t2: WelderQualParameters = {
+              weldqualinputlist: [t1],
+          };
+
+          // const weldProcedureProps: WeldProcedureSigningProps = {
+          //     welderQualParameters: t2,
+          //     dispatch: dispatch,
+          // };
+
 
   let warningMessage = "test";
 
   try {
 
-    // const url = GET_CORNERSTONE_EXPIRED(welderQualParameters.weldqualinputlist[0].welderbadge);
-    const url = GET_CORNERSTONE_EXPIRED("107885");
-    const responseData = axios.get(url).then(res => {
-
-      return warningMessage
-    }).catch(error => {
-    })
-  } catch (error: any) {
-    return warningMessage
+    const test = await dispatch(updateCpjWeldQual({cancelTokenSource: null}, t2))
 
   }
+  catch{
+
+  }
+
+  Promise.resolve()
 }
 
 

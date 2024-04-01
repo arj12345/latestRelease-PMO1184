@@ -1067,7 +1067,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     let isValid = true;
     let superUserStop = false;
 
-    const errorsP1 = await validateP1Services(ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo);
+    const errorsP1 = await validateP1Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo);
 
     if (errorsP1) {
       isValid = false
@@ -1118,9 +1118,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         isValid = false;
         setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
       }
-
       if (cpjP2(processType)) {
-        if (validateP2(ersDetails, currentRouting, signatureType, oqe, setErrors, requiredValidations.data, signatureNonStructuralForm, dispatch, userInfo)) {
+        if (validateP2(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo)) {
           superUserStop = true;
           isValid = false;
         }

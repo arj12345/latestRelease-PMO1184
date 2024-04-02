@@ -8,22 +8,13 @@
 //    "validations": ["CORNERSTONE",  "WELDER_QUALIFIED"]
 //   }
 
-import axios from "axios";
-import { P1_PT_MT_KICK_CORRECTED, PROCESS_TYPES } from "../../../../constants/Strings";
-import { RequiredValidations, RequiredValidationsState } from "../../../../model/internal/Miscellaneous";
-import { getCornerStoneExpired, updateCpjWeldQual } from "../../../../redux/actions";
-import { WeldProcedureProps, WeldProcedureSigningProps } from "./WeldProcedureProps";
-import { GET_CORNERSTONE_EXPIRED } from "../../../../constants/Urls";
+import { AUTHORIZATION_TABLE_WP_VALIDATION, P1_PT_MT_KICK_CORRECTED, PROCESS_TYPES } from "../../../../constants/Strings";
+import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
 import { WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers";
-import { ErrorType } from "../SignRoutingStepDrawer";
-import { RoutingTypeOqe, User } from "../../../../model";
+import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
+import { updateCpjWeldQual } from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
-
-export const WELDER_QUALIFIED = 'WELDER_QUALIFIED';   //TACK and WELD ROOT
-export const REFIT_SELECTED_TECH_SHEET_QUALIFIED = 'REFIT_TECH_SHEET_QUALIFIED';  //REFIT
-export const SELECTED_TECH_SHEET_QUALIFIED = 'SELECTED_TECH_SHEET_QUALIFIED';  //ROOT NDT
-export const ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED = 'ROOT_CORRECTED_TECH_SHEET_QUALIFIED';  //ROOT UNSAT CORRECTED and ROOT KICK CORRECTED
-export const ALL_SELECTABLE_TECH_SHEET_QUALIFIED = "ALL_SELECTABLE_TECH_SHEET_QUALIFIED" //Generic Configuration for when all selectable technique sheets need to be validated
+import { ErrorType } from "../SignRoutingStepDrawer";
 
 export const welderQualValidationRequired = (requiredValidations: RequiredValidations[]) => {
 
@@ -37,7 +28,7 @@ export const welderQualValidationRequired = (requiredValidations: RequiredValida
 
       validationsList && validationsList.map((vdl: string) => {
         console.log(vdl)
-        if (vdl === WELDER_QUALIFIED) {
+        if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.WELDER_QUALIFIED) {
           welderQualificationRequired = true
         }
       })
@@ -47,49 +38,109 @@ export const welderQualValidationRequired = (requiredValidations: RequiredValida
   return welderQualificationRequired;
 };
 
+export const getWeldProceduresQualificationErrors = async (dispatch: DispatchType, userBadge: string, ersDetails: ErsDetails, allProcedures: boolean) => {
+
+  // let errorMessage = `The welder signing is not qualified for any of the selected technique sheets on this xref`
+  let errorMessage = `The welder signing is not qualified for any ${allProcedures ? "selectable" : "of the selected"} technique sheets on this xref`
+
+  try {
+    // const weldProcInputs: WelderQualInput[] = []
+    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected?.trim() === "S" || wp.wp_selected?.trim() === "M")
+
+    const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
+      return {
+        welderbadge: userBadge,
+        weldtechniquesheet: wp?.wp_tech_sht?.trim(),
+        weldrevision: wp.wp_revision?.trim(),
+        ship: ersDetails.hull?.trim(),
+        joint: ersDetails.jointNum?.trim()
+
+      }
+    }) ?? [];
+
+
+    // weldProcs && weldProcs.forEach(wp => {
+    //     weldProcInputs.push(
+    //       {
+    //         welderbadge: userBadge,
+    //         weldtechniquesheet: wp?.wp_tech_sht?.trim(),
+    //         weldrevision: wp.wp_revision?.trim(),
+    //         ship: ersDetails.hull?.trim(),
+    //         joint: ersDetails.jointNum?.trim()
+
+    //       }
+    //     )
+    // })
+
+    const payload: WelderQualParameters = {
+      weldqualinputlist: weldProcsInput,
+    };
+
+    const response = await dispatch(updateCpjWeldQual({ cancelTokenSource: null, forceRefresh: true }, payload))
+
+    const weldQualList = response?.weldqualoutputlist;
+
+    if (weldQualList === null || weldQualList === undefined) {
+      errorMessage = ""
+    }
+    else {
+      weldQualList.forEach((wq: any) => {
+        if (wq.isqualified) {
+          errorMessage = ""
+        }
+      })
+    }
+  }
+  catch {
+    errorMessage = "Errors validating using the welder qualifications service."
+  }
+
+  return errorMessage;
+}
+
 export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[]) => {
 
   // const { welderQualParameters, dispatch } = props;
 
 
-              // export interface WelderQualInput {
-            //     welderbadge: string,
-            //     weldtechniquesheet: string,
-            //     weldrevision: string,
-            //     ship: string,
-            //     joint: string
-            //   }
+  // export interface WelderQualInput {
+  //     welderbadge: string,
+  //     weldtechniquesheet: string,
+  //     weldrevision: string,
+  //     ship: string,
+  //     joint: string
+  //   }
 
-            //   export interface WelderQualParameters {
-            //     weldqualinputlist: WelderQualInput[]
-            //   }
+  //   export interface WelderQualParameters {
+  //     weldqualinputlist: WelderQualInput[]
+  //   }
 
-            const t1: WelderQualInput = {
-              welderbadge: userInfo.badge,
-              weldtechniquesheet: "TEST",
-              weldrevision: "A",
-              ship: "792",
-              joint: "JHPDFTEST"
-          };
+  const t1: WelderQualInput = {
+    welderbadge: userInfo.badge,
+    weldtechniquesheet: "TEST",
+    weldrevision: "A",
+    ship: "792",
+    joint: "JHPDFTEST"
+  };
 
-          const t2: WelderQualParameters = {
-              weldqualinputlist: [t1],
-          };
+  const t2: WelderQualParameters = {
+    weldqualinputlist: [t1],
+  };
 
-          // const weldProcedureProps: WeldProcedureSigningProps = {
-          //     welderQualParameters: t2,
-          //     dispatch: dispatch,
-          // };
+  // const weldProcedureProps: WeldProcedureSigningProps = {
+  //     welderQualParameters: t2,
+  //     dispatch: dispatch,
+  // };
 
 
   let warningMessage = "test";
 
   try {
 
-    const test = await dispatch(updateCpjWeldQual({cancelTokenSource: null}, t2))
+    const test = await dispatch(updateCpjWeldQual({ cancelTokenSource: null }, t2))
 
   }
-  catch{
+  catch {
 
   }
 
@@ -110,7 +161,7 @@ export const selectedTechSheetQualifiedRefit = (requiredValidations: RequiredVal
 
       validationsList && validationsList.map((vdl: string) => {
         console.log(vdl)
-        if (vdl === REFIT_SELECTED_TECH_SHEET_QUALIFIED) {
+        if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED) {
           welderQualificationRequired = true
         }
       })
@@ -121,18 +172,44 @@ export const selectedTechSheetQualifiedRefit = (requiredValidations: RequiredVal
 };
 
 
-//Check currently needed on ROOT NDT routings
-export const weldQualsForAllSelectedTechniqueSheets = (requiredValidations: RequiredValidations[]) => {
-  let welderQualificationRequired = false;
 
-  requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+export const getRequiredValidationForWeldProcedures = (requiredValidations: RequiredValidations[]) => {
+  let requiredValidationType
+
+  requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
 
     if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
       const validationsList = JSON.parse(rv.validationChecks).validations
 
-      validationsList && validationsList.map((vdl: string) => {
+      validationsList && validationsList.forEach((vdl: string) => {
         console.log(vdl)
-        if (vdl === SELECTED_TECH_SHEET_QUALIFIED) {
+        switch (vdl) {
+          case (AUTHORIZATION_TABLE_WP_VALIDATION.SELECTED_TECH_SHEET_QUALIFIED):
+            requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.SELECTED_TECH_SHEET_QUALIFIED
+            break;
+          case (AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED):
+            requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED
+            break;
+        }
+      })
+    }
+  })
+
+  return requiredValidationType;
+};
+
+//Check currently needed on ROOT NDT routings
+export const weldQualsForAllSelectedTechniqueSheets = (requiredValidations: RequiredValidations[]) => {
+  let welderQualificationRequired = false;
+
+  requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
+
+    if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
+      const validationsList = JSON.parse(rv.validationChecks).validations
+
+      validationsList && validationsList.forEach((vdl: string) => {
+        console.log(vdl)
+        if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.SELECTED_TECH_SHEET_QUALIFIED) {
           welderQualificationRequired = true
         }
       })
@@ -146,14 +223,14 @@ export const weldQualsForAllSelectedTechniqueSheets = (requiredValidations: Requ
 export const weldQualsForAllSelectableTechniqueSheets = (requiredValidations: RequiredValidations[]) => {
   let welderQualificationRequired = false;
 
-  requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+  requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
 
     if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
       const validationsList = JSON.parse(rv.validationChecks).validations
 
-      validationsList && validationsList.map((vdl: string) => {
+      validationsList && validationsList.forEach((vdl: string) => {
         console.log(vdl)
-        if (vdl === ALL_SELECTABLE_TECH_SHEET_QUALIFIED) {
+        if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED) {
           welderQualificationRequired = true
         }
       })
@@ -174,7 +251,7 @@ export const selectableTechSheetQualifiedRootCorrected = (requiredValidations: R
 
       validationsList && validationsList.map((vdl: string) => {
         console.log(vdl)
-        if (vdl === ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED) {
+        if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED) {
           welderQualificationRequired = true
         }
       })

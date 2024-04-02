@@ -27,6 +27,7 @@ import React, {useContext, useEffect, useMemo, useState} from 'react';
 import {useDispatch, useSelector} from 'react-redux';
 import {useLocation, useNavigate, useParams} from "react-router-dom";
 import {
+    AUTHORIZATION_TABLE_WP_VALIDATION,
     COMPLM,
     DEFAULT_ERROR_ALERT_MESSAGE,
     Drawers,
@@ -77,6 +78,7 @@ import {SignatureWithOQESAndFiller, User} from "../../../model";
 import {findPendingSigns} from "../signatures/utils";
 import { getPQSErrors, pqsRoutingValidationRequired } from "../signatures/validations/PQSChecks";
 import { cornerStoneValidationRequired } from "../signatures/validations/CornerstoneChecks";
+import { getRequiredValidationForWeldProcedures, getWeldProceduresQualificationErrors, weldQualsForAllSelectableTechniqueSheets, weldQualsForAllSelectedTechniqueSheets } from "../signatures/validations/WeldProcedureChecks";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -133,6 +135,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
     const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
     const [expiredTraining, setExpiredTraining] = useState(false);
+    const [pqsTraining, setPqsTraining] = useState(false);
+    const [weldProceduresTraining, setWeldProceduresTraining] = useState(false);
 
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
     const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
@@ -217,6 +221,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         pqsError = true;
                     } finally {
                         if (pqsError) {
+                            isSuperUser ? setPqsTraining(true) : setPqsTraining(false)
+
                             handleAddAlert({
                                 key: "PQS",
                                 severity: "warning",
@@ -225,6 +231,36 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                             });
                         }
                     }
+                }
+            }
+        })()
+
+    }, [userBadge, requiredValidations, dispatch]);
+
+    //Welder Procedure Qualified for all or selected  tech sheets and rev
+    useEffect(() => {
+        (async () => {
+            if (userBadge && requiredValidations?.data) {
+
+                let allProcedures = false  // Default case for REFIT_TECH_SHEET_QUALIFIED,  SELECTED_TECH_SHEET_QUALIFIED, ROOT_CORRECTED_TECH_SHEET_QUALIFIED
+
+                //AUTHORIZATION table for WPs can be REFIT_TECH_SHEET_QUALIFIED,  SELECTED_TECH_SHEET_QUALIFIED, ROOT_CORRECTED_TECH_SHEET_QUALIFIED,  ALL_SELECTABLE_TECH_SHEET_QUALIFIED
+                const wpValidationType = getRequiredValidationForWeldProcedures(requiredValidations?.data)
+        
+                allProcedures = (wpValidationType === AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED)
+
+                let warningMessage: string | JSX.Element
+
+                const errorMessage = await getWeldProceduresQualificationErrors(dispatch, userBadge, ersDetails, allProcedures);
+                if (errorMessage?.length > 0) {
+                    isSuperUser ? setWeldProceduresTraining(true) : setWeldProceduresTraining(false)
+                    warningMessage = errorMessage;
+                    handleAddAlert({
+                        key: "WPS",
+                        severity: "warning",
+                        title: "Procedures Qualification Check",
+                        message: warningMessage
+                    });
                 }
             }
         })()
@@ -365,7 +401,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         else{
             if (
                 isBadgeMismatchCorrective ||
-                expiredTraining ||
+                expiredTraining || pqsTraining || weldProceduresTraining ||
                 currentRouting === INITIAL_CPJ_ROUTING ||
                 currentRouting === FINAL_CPJ_ROUTING ||
                 (cpjStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||

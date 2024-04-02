@@ -36,6 +36,8 @@ export function RoutingsContent(props: ContentProps) {
         nextJob: ersDetails.nextJob
     })
 
+    console.log("TEST ERS", ersDetails)
+
     const desktopRoutings: AccordionRouting[] = AccordionAdapter({
         ...CpjAdapter(ersDetails, routings || []),
         nextJob: ersDetails.nextJob
@@ -57,10 +59,12 @@ export function RoutingsContent(props: ContentProps) {
                 {cpjRoutings.length ? <RoutingAccordions
                     routings={cpjRoutings}
                     title={`${processType} (${cpjRoutings.length})`}
+                    ersDetails={ersDetails}
                 /> : <></>}
                 <RoutingAccordions
                     routings={desktopRoutings}
                     title={`Electronic Desktop (${desktopRoutings.length})`}
+                    ersDetails={ersDetails}
                 />
             </div>
         </Grid>

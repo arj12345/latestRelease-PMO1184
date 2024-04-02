@@ -20,19 +20,20 @@ import {
 } from "@mui/material";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import React, {useContext, useEffect, useState} from "react";
+import React, {ChangeEvent, useContext, useEffect, useState} from "react";
 import {
-    AdminUpdateReworkRequestParams,
+    AdminUpdateReworkRequestParams, ErsDetailsState,
     ErsInfoState,
     GetNextStateWithConditionCheckParams,
     GetNextStateWithConditionCheckState,
-    ReworkSignaturesState,
+    ReworkSignaturesState, Routing,
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType,
     SignWithOQESRequestParams,
     UserState
 } from "../../../../../../../model";
 import {
+    selectErsDetails,
     selectErsInfo,
     selectGetNextStateWithConditionCheckRequest,
     selectIncomingDrawer,
@@ -118,6 +119,7 @@ const InputsContainer = styled("div")(() => ({
 }));
 
 export function ReworkDrawer() {
+
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
@@ -132,6 +134,8 @@ export function ReworkDrawer() {
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType} = selectedRouting;
     const theme = useTheme();
+    const mode = theme.palette.mode;
+    const greyColor = mode === "light" ? 200 : 900;
     const [reworkReason, setReworkReason] = useState<string>("");
     const [process, setProcess] = useState<string>("");
     const [deficiency, setDeficiency] = useState<string>("");
@@ -149,12 +153,18 @@ export function ReworkDrawer() {
         (state: RootState) => selectErsInfo(state, xrefId)
     );
     const ersInfo = ersInfoRequest?.data;
+    const ersDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
+        (state: RootState) => selectErsDetails(state, xrefId)
+    );
+    const ersDetails = ersDetailsRequest?.data;
     const overallDataRequest = useSelector<RootState, GatherAllDataState | undefined>(
         (state: RootState) => selectProcessData(state, xrefId, xrefSeq, processType)
     );
     const getNexStateRequest = useSelector<RootState, GetNextStateWithConditionCheckState | undefined>(
         (state: RootState) => selectGetNextStateWithConditionCheckRequest(state, ersInfo?.jointType?? "", ersInfo?.leadTrade?? "")
     );
+
+
     const nextState = getNexStateRequest?.data;
     const overallData = overallDataRequest?.data?.overallData;
     const stopLightStatus = stopLightStatusRequest?.data;
@@ -176,7 +186,19 @@ export function ReworkDrawer() {
             &nbsp;Routing and reopen it for rework. This action can't be undone.
         </Typography>
     );
+    const previousSeqErsDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
+        (state: RootState) => selectErsDetails(state, xrefId, previousSeq)
+    );
+    const previousSeqErsDetails = previousSeqErsDetailsRequest?.data;
+
     const successDialogMessage = `Rework submitted! ${routingName} is now the current routing.`;
+    const desktopRoutings = previousSeqErsDetails?.routings || [];
+    const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([])
+    const canPrevForStructural = ersDetails?.routings?.every(routing => routing.status === "O")
+
+    const options: Options = {
+        cancelTokenSource: cancelTokenSource
+    };
 
     useEffect(() => {
         return () => {
@@ -185,10 +207,13 @@ export function ReworkDrawer() {
     }, []);
 
     useEffect(() => {
+        if(ersDetails?.sequence && ersDetails?.sequence !== "01"){
+            dispatch(getERSDetails(options, xrefId, previousSeq)).catch(Error)
+        }
+    }, [ersDetails, previousSeq]);
+
+    useEffect(() => {
         if (open && xrefId && xrefSeq && processType) {
-            const options: Options = {
-                cancelTokenSource: cancelTokenSource
-            };
             dispatch(getReworkSignatures(options, xrefId, xrefSeq, processType));
         }
     }, [open, xrefId, xrefSeq, processType]);
@@ -331,6 +356,72 @@ export function ReworkDrawer() {
         dispatch(setAlertDialogProps(alertDialogProps));
     }
 
+    function handleDesktopCheckBox(e: React.ChangeEvent<HTMLInputElement>, routing: Routing) {
+
+        const selectedOperation = routing.operation;
+
+        if (e.currentTarget.checked) { //Routing signature has been checked.  push new prev CPJ record
+
+            if(!selectedPrevRoutings.find(routing => routing.operation===selectedOperation)){
+                setSelectedPrevRoutings([...selectedPrevRoutings, routing])
+            }
+        } else { //Routing is unchecked so need to filter it out of prevs list.
+            setSelectedPrevRoutings(selectedPrevRoutings.filter(routing => routing.operation !== selectedOperation))
+        }
+
+        // //Create map of Admin Cut Records
+        // // const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => { return JSON.parse(`{operation: "${routing.operation}", status: "PREV"}`) })
+        // const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => {
+        //     return JSON.parse(`{"operation": "${routing.operation}", "status": "PREV"}`)
+        // });
+
+
+        // const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => {
+        //   return JSON.parse(`{"operation": "${routing.operation}", "status": "PREV" }`)
+        // }
+
+
+        //setCutChit({...cutChit, routing: formattedPrevsList})
+    }
+
+    const getDesktopPrevRoutings = () => {
+        const filteredRoutings = desktopRoutings?.filter((r: Routing) => {
+            return r.status === "S" && r.signatures?.length > 0;
+        }) ?? [];
+
+        console.log("we made it")
+        console.log(filteredRoutings)
+
+        return filteredRoutings.map((routing: Routing, index: number) => {
+                const isSelected = selectedPrevRoutings.findIndex((desktopRouting: any) => {
+                    return desktopRouting.operation === routing.operation;
+                }) !== -1;
+                const isEnabled = isSelected? index === selectedPrevRoutings.length - 1 : index === selectedPrevRoutings.length;
+                return (
+                    <Paper
+                        key={`${routing.operation}-${index}`}
+                        elevation={0}
+                        style={{
+                            marginTop: ".5rem",
+                            padding: "1rem",
+                            backgroundColor: theme.palette.grey[greyColor]
+                        }}
+                    >
+                        <FormControlLabel
+                            control={
+                                <Checkbox
+                                    disabled={!isEnabled}
+                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleDesktopCheckBox(e, routing)}
+                                />
+                            }
+                            label={<RoutingsLabel routing={routing} processType={processType}/>}
+                        />
+                    </Paper>
+                )
+            }
+        );
+    };
+
     function handleCpjSubmit() {
         if (reworkSignatures && userInfo && ersInfo && overallData && overallData.length > 0) {
             const options: Options = {
@@ -422,6 +513,8 @@ export function ReworkDrawer() {
             const routingTypeIndex = routings.findIndex((routing: AccordionRouting) => {
                 return routing.routingType === routingType;
             });
+
+            const routingsForPrev: CpjRouting[] = selectedPrevRoutings.map(routing => ({operation: routing.operation, status: "PREV"}))
             const cpjRoutings: CpjRouting[] = routings.filter((routing: AccordionRouting, index: number) => {
                     return routingTypeIndex <= index && (routing.status === "S" || routing.status === "P");
             }).map((routing: AccordionRouting) => {
@@ -438,7 +531,7 @@ export function ReworkDrawer() {
                 reason_code: deficiencyCode,
                 reason_and_cause: "",
                 change_reason: reworkReason,
-                routing: cpjRoutings
+                routing: routingsForPrev.length>0 ? routingsForPrev : cpjRoutings
             };
             dispatch(deprogress(options, postBody)).then((response: any) => {
 
@@ -677,7 +770,7 @@ export function ReworkDrawer() {
                         </InputsContainer>
 
                     </DrawerSection>
-                    {canPrevAtAll && signaturesThatCanBePreved && signaturesThatCanBePreved.length > 0 &&
+                    {(canPrevAtAll && signaturesThatCanBePreved && signaturesThatCanBePreved.length > 0) ||  (desktopRoutings?.length > 0 && canPrevForStructural) &&
                         <>
                             <Divider sx={{margin: ".5rem 0 0 0"}}/>
                             <DrawerSection>
@@ -692,29 +785,38 @@ export function ReworkDrawer() {
                                     Signatures must be PREV'ed in sequence.
                                 </Typography>
                                 <FormGroup sx={{marginTop: "1rem"}}>
-                                    {signaturesThatCanBePreved.map((signature: SignatureWithOQESAndFiller, index: number) => {
-                                        const {id} = signature.signature;
-                                        const isChecked = signaturesToPrev.findIndex((signatureToPrev: SignatureWithOQESAndFiller) => {
-                                            return signatureToPrev.signature.id === id;
-                                        }) !== -1;
-                                        const isEnabled = isChecked?
-                                            index === signaturesToPrev.length - 1 :
-                                            index === signaturesToPrev.length;
-                                        return (
-                                            <SignatureContainer key={id}>
-                                                <FormControlLabel
-                                                    control={
-                                                        <Checkbox
-                                                            disabled={!isEnabled}
-                                                            checked={isChecked}
-                                                            onChange={() => handleCheckSignatureToPrev(signature)}
+                                    {(processType === "Other" && canPrevForStructural) ?
+                                        <>
+                                        {getDesktopPrevRoutings()}
+                                        </>
+                                        :
+                                        <>
+                                            {signaturesThatCanBePreved?.map((signature: SignatureWithOQESAndFiller, index: number) => {
+                                                const {id} = signature.signature;
+                                                const isChecked = signaturesToPrev.findIndex((signatureToPrev: SignatureWithOQESAndFiller) => {
+                                                    return signatureToPrev.signature.id === id;
+                                                }) !== -1;
+                                                const isEnabled = isChecked ?
+                                                    index === signaturesToPrev.length - 1 :
+                                                    index === signaturesToPrev.length;
+                                                return (
+                                                    <SignatureContainer key={id}>
+                                                        <FormControlLabel
+                                                            control={
+                                                                <Checkbox
+                                                                    disabled={!isEnabled}
+                                                                    checked={isChecked}
+                                                                    onChange={() => handleCheckSignatureToPrev(signature)}
+                                                                />
+                                                            }
+                                                            label={<RoutingsLabel routing={signature}
+                                                                                  processType={processType}/>}
                                                         />
-                                                    }
-                                                    label={<RoutingsLabel routing={signature} processType={processType}/>}
-                                                />
-                                            </SignatureContainer>
-                                        );
-                                    })}
+                                                    </SignatureContainer>
+                                                );
+                                            })}
+                                        </>
+                                    }
                                 </FormGroup>
                             </DrawerSection>
                         </>

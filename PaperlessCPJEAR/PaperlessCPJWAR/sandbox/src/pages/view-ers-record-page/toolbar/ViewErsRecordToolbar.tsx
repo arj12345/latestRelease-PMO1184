@@ -40,7 +40,7 @@ import {
 import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
 import {
-    getCornerStoneExpired,
+    getCornerStoneExpired, getERSDetails,
     getERSInfo,
     getERSOverallData,
     getRequiredValidations,
@@ -341,6 +341,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         (async () => {
             try {
                 await dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+                await dispatch(getERSDetails({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
                 setSelectedSequence(sequence);
             } catch (error) {
                 const title = 'Sequence failed to load!';

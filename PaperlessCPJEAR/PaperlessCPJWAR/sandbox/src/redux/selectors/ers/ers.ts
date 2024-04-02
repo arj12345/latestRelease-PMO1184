@@ -6,7 +6,10 @@ import {
 } from "../../../model";
 import { RootState } from "../../store";
 import {SequenceWeldProcedure} from "../../../model/ers/Ers";
-export const selectErsDetails = (state: RootState, xref: string) => state.ers.ersDetails[xref];
+export const selectErsDetails = (state: RootState, xref: string, seq?: string) => {
+    const key = seq? `${xref}_${seq}` : `${xref}`;
+    return state.ers.ersDetails[key];
+};
 
 export const selectCpjAssignments = (state: RootState, xref: string) => state.ers.cpjAssignments[xref];
 export const selectErsInfo = (state: RootState, xref: string, seq?: string) => {

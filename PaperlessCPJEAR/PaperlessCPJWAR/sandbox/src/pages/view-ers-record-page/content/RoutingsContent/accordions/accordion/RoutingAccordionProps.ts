@@ -1,5 +1,6 @@
 import React from "react";
 import {AccordionRouting} from "../../../../../../model/general/AccordionRouting";
+import {ErsDetails} from "../../../../../../model";
 
 
 export interface RoutingAccordionProps {
@@ -9,4 +10,5 @@ export interface RoutingAccordionProps {
     onExpand: (index: number, expanded: boolean) => void
     borderRadius: string
     hideCompleted: boolean
+    ersDetails: ErsDetails
 }

@@ -293,7 +293,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                 PREV</Typography>)
         }
 
-        prevRoutingsDesktop.current.map((prevRouting: any) => {
+        prevRoutingsDesktop.current.forEach((prevRouting: any) => {
             const record = prevRouting?.signatures?.[0];
             prevRoutings.push(
                 <Typography
@@ -314,7 +314,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                 PREV</Typography>)
         }
 
-        prevRoutingsCPJ.current.map((prevRouting: any) => {
+        prevRoutingsCPJ.current.forEach((prevRouting: any) => {
             const record = prevRouting?.signature;
             prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
                                           marginTop="1rem">• {record.routingType} ({record.signType}) signed

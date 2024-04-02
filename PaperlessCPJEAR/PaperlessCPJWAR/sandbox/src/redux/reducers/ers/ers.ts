@@ -233,11 +233,11 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     let newState: IDefaultState;
     switch (action.type) {
         case GET_ERS_DETAILS_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}};
+            return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_DETAILS_TYPES[NET_STATUS.SUCCESS_TYPE]:
-            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}};
+            return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_DETAILS_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, ersDetails: {...state.ersDetails, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}};
+            return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}};

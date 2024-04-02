@@ -49,7 +49,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     let { xref = '' } = useParams();
     xref = xref?.toUpperCase();
 
-    const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted} = props;
+    const {index, onEllipseClick, routing, onExpand, borderRadius, hideCompleted, ersDetails} = props;
 
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
@@ -58,8 +58,8 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const [currentLayer, setCurrentLayer] = useState('');
     const [isExpanded, setIsExpanded] = useState(false);
 
-    const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
-    const ersDetails = ersDetailsResponse?.data as ErsDetails;
+    // const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
+    // const ersDetails = ersDetailsResponse?.data as ErsDetails;
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const overallData = overallDataResponse?.data as GatherAllData;
     const currentRoutingName = getCurrentRouting(processType, overallData, ersDetails) || '';
@@ -231,11 +231,16 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         </Alert> : <></>
     });
 
-    const StatusSubheader = ((signature: AccordionRoutingSignature, expanded: boolean) => {
+    interface StatusSubHeaderProps {
+        signature: AccordionRoutingSignature
+        expanded: boolean
+    }
+
+    const StatusSubheader = ({signature, expanded}: StatusSubHeaderProps) => {
 
         const userInfoResponse = useSelector((state: RootState) => selectUserProfileRequest(state, signature.badge));
 
-        if (expanded) return;
+        if (expanded) return <React.Fragment/>;
 
         if (userInfoResponse?.isFetching) {
             return <Skeleton animation={'pulse'} style={{width: '12.5rem'}}/>
@@ -269,7 +274,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             case "K":
                 return <>Kicked {subheader}</>;
         }
-    });
+
+        return <React.Fragment/>;
+    };
 
     function isDisabled(routing: AccordionRouting): boolean {
 
@@ -402,7 +409,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                         </Typography>
                         <Typography variant={"caption"} color={'text.secondary'}>
                             {routing.signatures.length ?
-                                StatusSubheader(routing.signatures[0], isExpanded) :
+                                <StatusSubheader
+                                signature={routing.signatures[0]}
+                                expanded={isExpanded}
+                                /> :
                                 <i>{routing.currentRouting === "Y" ? "In Progress" : "Not Started"}</i>
                             }
                         </Typography>

@@ -58,6 +58,7 @@ type ProcedureAction = 'S' | 'D'
 interface ProcedureCardProps {
     weldProcedure: WeldProc
     onClick: (weldProcedure: WeldProc, action: ProcedureAction) => void
+    isCurrentSequence: boolean
 }
 
 interface AddProcedureDialogProps {
@@ -270,8 +271,9 @@ function AddProcedureDialog({open, onClose, xref, handleOnSuccessClose}: AddProc
 
 }
 
-function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
+function ProcedureCard({weldProcedure, onClick, isCurrentSequence}: ProcedureCardProps){
     const selected = weldProcedure.wp_selected?.trim() === 'S' || weldProcedure.wp_selected?.trim() === 'M';
+    const isDisabled = weldProcedure.wp_tech_sht.trim() === "NO-PROC" || !isCurrentSequence
     const theme = useTheme();
 
     return <PaperWrapper sx ={selected?{border:'3px solid', borderColor:theme.palette.primary.main}:undefined} >
@@ -310,7 +312,7 @@ function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
             
         </DivWrapper>
         <LastDiv>
-            <Button disabled={weldProcedure.wp_tech_sht.trim() === "NO-PROC"} onClick={()=>onClick(weldProcedure, selected?'D':'S')}>{selected?'Deselect':'Select'}</Button>
+            <Button disabled={isDisabled} onClick={()=>onClick(weldProcedure, selected?'D':'S')}>{selected?'Deselect':'Select'}</Button>
             <div style={{flex: '1 0 0'}} />
              {(weldProcedure.wp_selected.trim() === 'M')
              ||(weldProcedure.wp_selected.trim() === 'X')? <Chip variant="filled" color="secondary" label ={'Manual'}/>: undefined}
@@ -320,7 +322,7 @@ function ProcedureCard({weldProcedure, onClick}: ProcedureCardProps){
 
 }
 
-export function ProceduresContent({ersDetails}: ContentProps) {
+export function ProceduresContent({ersDetails, isCurrentSequence=true}: ContentProps) {
     const weldProcedures = ersDetails?.weldProcs || [];
     const xref = ersDetails?.xref;
 
@@ -393,7 +395,8 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                     justifyContent="flex-start"
                     alignItems="flex-start">
                         <Grid item > 
-                            <Button 
+                            <Button
+                                disabled={!isCurrentSequence}
                                 onClick={()=> setAddProcedureOpen(true)}
                                 variant="outlined"
                                 startIcon={<AddIcon/>}>
@@ -401,7 +404,8 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                             </Button>
                         </Grid>
                         <Grid item > 
-                            <Button 
+                            <Button
+                                disabled={!isCurrentSequence}
                                 onClick={handleUpdateListClick}
                                 variant="outlined"
                                 startIcon={<CachedIconWrapper />}>
@@ -421,7 +425,7 @@ export function ProceduresContent({ersDetails}: ContentProps) {
                     alignItems="flex-start">
                         {weldProcedures.map((item: WeldProc, index: number)=>{
                             return <Grid xl = {3} lg ={3} md ={6}  xs={12} item key ={item.wp_tech_sht + index}>
-                                        <ProcedureCard weldProcedure={item} onClick={handleWeldProcedureClick}/>
+                                        <ProcedureCard weldProcedure={item} onClick={handleWeldProcedureClick} isCurrentSequence={isCurrentSequence}/>
                                 </Grid>
                         })}
                 </Grid>:

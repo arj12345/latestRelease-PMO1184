@@ -57,7 +57,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     let {xref} = useParams();
 
-    const {routings, title} = props;
+    const {routings, title, ersDetails} = props;
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const dispatch = useDispatch();
@@ -80,8 +80,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
 
-    const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
-    const ersDetails = ersDetailsResponse?.data as ErsDetails;
+    // const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
+    // const ersDetails = ersDetailsResponse?.data as ErsDetails;
     const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const overallData = overallDataResponse?.data as GatherAllData;
@@ -280,6 +280,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                                 onExpand={handleAccordionExpand}
                                 hideCompleted={hideCompleted}
                                 borderRadius={borderRadius(GetCurrentIndex(i), filteredRoutings?.length ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
+                                ersDetails={ersDetails}
                             />
                         </React.Fragment>
                     );

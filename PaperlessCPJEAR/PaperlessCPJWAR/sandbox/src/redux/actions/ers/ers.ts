@@ -77,14 +77,14 @@ import chunk from '../../../utils/chunk';
 import { ErsDetails, ErsDetailsState } from '../../../model';
 
 export const GET_ERS_DETAILS_TYPES = createActionTypes('GET_ERS_DETAILS_TYPES');
-export const getERSDetails = (userOptions: Options, xref: string) => {
+export const getERSDetails = (userOptions: Options, xref: string, seq?: string) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
     if (!xref) return reportAndReject(dispatch, 'Unable to fetch ERS Details for unknown xref.');
     const options = userOptions;
-    const cache = selectErsDetails(getState(), xref);
+    const cache = selectErsDetails(getState(), xref, seq);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(GET_ERS_DETAILS_TYPES, userOptions, { method: 'get', url: GET_ERS_DETAILS(xref) }, { xref }));
+      return dispatch(genericRequest(GET_ERS_DETAILS_TYPES, userOptions, { method: 'get', url: GET_ERS_DETAILS(xref, seq) }, { xref, seq }));
     } else {
       return await selectCachedDataOnceResolved(cache);
     }

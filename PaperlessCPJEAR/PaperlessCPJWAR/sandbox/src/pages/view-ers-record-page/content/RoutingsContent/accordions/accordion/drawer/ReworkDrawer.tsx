@@ -424,10 +424,10 @@ export function ReworkDrawer() {
 
     function handleCpjSubmit() {
         if (reworkSignatures && userInfo && ersInfo && overallData && overallData.length > 0) {
+            // const options: Options = {
+            //     cancelTokenSource: cancelTokenSource
+            // };
             const options: Options = {
-                cancelTokenSource: cancelTokenSource
-            };
-            const optionsB: Options = {
                 cancelTokenSource: cancelTokenSource,
                 forceRefresh: true
             };
@@ -476,10 +476,10 @@ export function ReworkDrawer() {
                     next_job: signaturesToPrev.length > 0? nextState ?? "" : routingType,
                 };
                 dispatch(postCpjRouting(options, postBody2));
-                dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
-                dispatch(getERSDetails(optionsB, xrefId));
-                dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
-                dispatch(getAllCPJSignatures(optionsB, xrefId));
+                dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType));
+                dispatch(getERSDetails(options, xrefId));
+                dispatch(getERSInfo(options, xrefId, xrefSeq));
+                dispatch(getAllCPJSignatures(options, xrefId));
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");

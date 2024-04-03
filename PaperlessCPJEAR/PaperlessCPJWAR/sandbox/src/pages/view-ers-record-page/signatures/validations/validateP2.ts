@@ -1,8 +1,35 @@
 import { P2_FIT, P2_PRETACK } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
+import { DispatchType } from "../../../../redux/store";
 import { ErrorType } from "../SignRoutingStepDrawer";
+import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
+import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 
+
+export const validateP2Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
+    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
+
+    let anyErrors = false;
+
+    const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
+    if (pqsDynamicOQEValidationRequired(requiredValidations)) {
+
+        const errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
+        if (errorsPQS) {
+            anyErrors = true;
+        }
+    }
+
+    if (welderQualValidationRequired(requiredValidations)) {
+        const errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
+        if (errorsWeldProcs) {
+            anyErrors = true;
+        }
+    }
+
+    return anyErrors;
+}
 
 export const validateP2 = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,
     oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,
@@ -57,14 +84,3 @@ const fitDrawingRevCheck = (ersDetails: ErsDetails, signatureType: string, oqe: 
     return errors;
 };
 
-const weiCheck = (ersDetails: ErsDetails, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
-    let errors = false;
-    if (signatureType === 'Sign' && oqe.oqe === 'WEI_NUMBER') {
-        if (ersDetails?.rev?.trim().toUpperCase() !== oqe?.value?.toUpperCase()) {
-            errors = true;
-            setErrors((prev) => ({ ...prev, [oqe.oqe]: 'WII must match' }));
-        }
-    }
-
-    return errors;
-};

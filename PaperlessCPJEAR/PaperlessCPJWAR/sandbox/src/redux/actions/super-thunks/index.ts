@@ -6,7 +6,7 @@ import {
   PROCESS_TYPES,
   WELDINT_OR_FINAL
 } from '../../../constants/Strings';
-import {ErsDetails, ModelView} from '../../../model';
+import {ErsDetails, ModelView, WeldProc} from '../../../model';
 import {GatherAllData} from '../../../model/internal/Miscellaneous';
 import getProcessType, {allLEADTypes} from '../../../utils/ers';
 import {executeOption, Options, reportAndReject} from '../../common';
@@ -103,6 +103,22 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
     try {
       ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref)), dispatch(getERSInfo(userOptions, xref)), dispatch(getAllCPJSignatures(userOptions, xref))]);
       ersDetails = ersInfo?.[0] as ErsDetails;
+
+      ersDetails?.weldProcs?.forEach((weldProc: WeldProc) => {
+        weldProc.wp_selected = weldProc.wp_selected.trim();
+        weldProc.wp_prev_sel = weldProc.wp_prev_sel.trim();
+        weldProc.wp_tech_sht = weldProc.wp_tech_sht.trim();
+        weldProc.wp_revision = weldProc.wp_revision.trim();
+        weldProc.wp_consum = weldProc.wp_consum.trim();
+        weldProc.wp_proc = weldProc.wp_proc.trim();
+        weldProc.wp_pos1 = weldProc.wp_pos1.trim();
+        weldProc.wp_pos2 = weldProc.wp_pos2.trim();
+        weldProc.wp_pos3 = weldProc.wp_pos3.trim();
+        weldProc.wp_pos4 = weldProc.wp_pos4.trim();
+        weldProc.wp_pos5 = weldProc.wp_pos5.trim();
+        weldProc.wp_pos6 = weldProc.wp_pos6.trim();
+        weldProc.sql_org_valu = weldProc.sql_org_valu.trim();
+      });
 
       const processType = getProcessType(ersDetails);
 

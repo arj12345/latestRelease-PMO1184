@@ -20,13 +20,13 @@ export const welderQualValidationRequired = (requiredValidations: RequiredValida
 
   let welderQualificationRequired = false;
 
-  requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+  requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
 
     if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
 
       const validationsList = JSON.parse(rv.validationChecks).validations
 
-      validationsList && validationsList.map((vdl: string) => {
+      validationsList && validationsList.forEach((vdl: string) => {
         console.log(vdl)
         if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.WELDER_QUALIFIED) {
           welderQualificationRequired = true
@@ -40,37 +40,22 @@ export const welderQualValidationRequired = (requiredValidations: RequiredValida
 
 export const getWeldProceduresQualificationErrors = async (dispatch: DispatchType, userBadge: string, ersDetails: ErsDetails, allProcedures: boolean) => {
 
-  // let errorMessage = `The welder signing is not qualified for any of the selected technique sheets on this xref`
-  let errorMessage = `The welder signing is not qualified for any ${allProcedures ? "selectable" : "of the selected"} technique sheets on this xref`
+  let errorMessage = `You're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
   try {
-    // const weldProcInputs: WelderQualInput[] = []
-    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected?.trim() === "S" || wp.wp_selected?.trim() === "M")
+
+    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
     const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
       return {
         welderbadge: userBadge,
         weldtechniquesheet: wp?.wp_tech_sht?.trim(),
-        weldrevision: wp.wp_revision?.trim(),
-        ship: ersDetails.hull?.trim(),
-        joint: ersDetails.jointNum?.trim()
+        weldrevision: wp?.wp_revision?.trim(),
+        ship: ersDetails.hull,
+        joint: ersDetails.jointNum
 
       }
     }) ?? [];
-
-
-    // weldProcs && weldProcs.forEach(wp => {
-    //     weldProcInputs.push(
-    //       {
-    //         welderbadge: userBadge,
-    //         weldtechniquesheet: wp?.wp_tech_sht?.trim(),
-    //         weldrevision: wp.wp_revision?.trim(),
-    //         ship: ersDetails.hull?.trim(),
-    //         joint: ersDetails.jointNum?.trim()
-
-    //       }
-    //     )
-    // })
 
     const payload: WelderQualParameters = {
       weldqualinputlist: weldProcsInput,
@@ -98,53 +83,125 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
   return errorMessage;
 }
 
-export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[]) => {
+export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
 
-  // const { welderQualParameters, dispatch } = props;
+  let errorMessage = `You're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
+  try {
+    const newMaterialMember1 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER1")
+    const newMaterialMember2 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER2")
 
-  // export interface WelderQualInput {
-  //     welderbadge: string,
-  //     weldtechniquesheet: string,
-  //     weldrevision: string,
-  //     ship: string,
-  //     joint: string
-  //   }
+    if (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO") {
+      debugger
+      const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
-  //   export interface WelderQualParameters {
-  //     weldqualinputlist: WelderQualInput[]
-  //   }
+      const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
+        return {
+          welderbadge: userInfo.badge,
+          weldtechniquesheet: wp?.wp_tech_sht?.trim(),
+          weldrevision: wp?.wp_revision?.trim(),
+          ship: ersDetails.hull,
+          joint: ersDetails.jointNum
 
-  const t1: WelderQualInput = {
-    welderbadge: userInfo.badge,
-    weldtechniquesheet: "TEST",
-    weldrevision: "A",
-    ship: "792",
-    joint: "JHPDFTEST"
-  };
+        }
+      }) ?? [];
 
-  const t2: WelderQualParameters = {
-    weldqualinputlist: [t1],
-  };
+      const payload: WelderQualParameters = {
+        weldqualinputlist: weldProcsInput,
+      };
 
-  // const weldProcedureProps: WeldProcedureSigningProps = {
-  //     welderQualParameters: t2,
-  //     dispatch: dispatch,
-  // };
+      const response = await dispatch(updateCpjWeldQual({ cancelTokenSource: null, forceRefresh: true }, payload))
 
+      const weldQualList = response?.weldqualoutputlist;
 
-  let warningMessage = "test";
+      if (weldQualList === null || weldQualList === undefined) {
+        errorMessage = ""
+      }
+      else {
+        weldQualList.forEach((wq: any) => {
+          if (wq.isqualified) {
+            errorMessage = ""
+          }
+        })
+      }
+    }
+    else{
+      errorMessage = ""  //If User did not select NO for both new material members 1 and 2 then return no errors.
+    }
+  }
+  catch {
+    errorMessage = "Errors validating using the welder qualifications service."
+  }
+
+  if (errorMessage?.length > 0) {
+    setErrors((prev) => ({ ...prev, "IS_THIS_REFIT": errorMessage }));
+    // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER1": errorMessage }));
+    // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER2": errorMessage }));
+  }
+
+  return errorMessage;
+}
+
+export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
+
+  let techSheetErrorMessage = ""
+  let techSheetRevErrorMessage = ""
 
   try {
 
-    const test = await dispatch(updateCpjWeldQual({ cancelTokenSource: null }, t2))
+    //For each routing sign we can only have one each of the below OQEs neeed for welder qual validation
+    const techniqueSheet = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "TECH_SHEET")
+    const techniqueSheetRev = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "TECH_SHEET_REV")
 
+    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
+
+    const matchingWeldProcs = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase() && wp?.wp_revision?.trim() === techniqueSheetRev[0]?.value?.toUpperCase())
+
+    //User did not type in a technique sheet and rev that matches one from the current Weld Procedures xref page
+    if (matchingWeldProcs?.length === 0) {
+      techSheetErrorMessage = "Invalid Technique Sheet"
+      techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
+    }
+    else {
+
+      const weldProcsInput: WelderQualInput[] =
+        [{
+          welderbadge: userInfo.badge,
+          weldtechniquesheet: techniqueSheet[0]?.value,
+          weldrevision: techniqueSheetRev[0]?.value,
+          ship: ersDetails.hull,
+          joint: ersDetails.jointNum
+
+        }]
+
+      const payload: WelderQualParameters = {
+        weldqualinputlist: weldProcsInput,
+      };
+
+      const response = await dispatch(updateCpjWeldQual({ cancelTokenSource: null, forceRefresh: true }, payload))
+
+      if (response.status.status === "Failed") {
+        techSheetErrorMessage = response.status.description
+      }
+      else {
+        const weldQualList = response?.weldqualoutputlist;
+        if (!weldQualList[0].isqualified) {
+          techSheetErrorMessage = "You're unqualified for this Technique Sheet"
+          techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
+        }
+      }
+    }
   }
   catch {
-
+    techSheetErrorMessage = "Errors validating using the welder qualifications service."
   }
 
-  Promise.resolve()
+  if (techSheetErrorMessage?.length > 0) {
+    setErrors((prev) => ({ ...prev, "TECH_SHEET": techSheetErrorMessage }));
+    setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
+  }
+
+  return techSheetErrorMessage;
 }
 
 
@@ -153,13 +210,13 @@ export const selectedTechSheetQualifiedRefit = (requiredValidations: RequiredVal
 
   let welderQualificationRequired = false;
 
-  requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+  requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
 
     if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
 
       const validationsList = JSON.parse(rv.validationChecks).validations
 
-      validationsList && validationsList.map((vdl: string) => {
+      validationsList && validationsList.forEach((vdl: string) => {
         console.log(vdl)
         if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED) {
           welderQualificationRequired = true
@@ -189,6 +246,15 @@ export const getRequiredValidationForWeldProcedures = (requiredValidations: Requ
             break;
           case (AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED):
             requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED
+            break;
+          // case (AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED):  //Check needs to happen on REFIT even though there will be no tech sheet/tech rev OQE.  Checks that "NO" is true on at least one of new material for member
+          //   requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED
+          //   break;
+          // case (AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED):
+          //   requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED
+          //   break;
+          case (AUTHORIZATION_TABLE_WP_VALIDATION.WELDER_QUALIFIED):
+            requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.WELDER_QUALIFIED
             break;
         }
       })

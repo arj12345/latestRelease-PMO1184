@@ -44,13 +44,13 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
 
   try {
 
-    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp.wp_tech_sht !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
+    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
     const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
       return {
         welderbadge: userBadge,
-        weldtechniquesheet: wp?.wp_tech_sht,
-        weldrevision: wp.wp_revision,
+        weldtechniquesheet: wp?.wp_tech_sht?.trim(),
+        weldrevision: wp?.wp_revision?.trim(),
         ship: ersDetails.hull,
         joint: ersDetails.jointNum
 
@@ -92,13 +92,14 @@ export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo:
     const newMaterialMember2 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER2")
 
     if (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO") {
-      const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp.wp_tech_sht !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
+      debugger
+      const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
       const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
         return {
           welderbadge: userInfo.badge,
-          weldtechniquesheet: wp?.wp_tech_sht,
-          weldrevision: wp.wp_revision,
+          weldtechniquesheet: wp?.wp_tech_sht?.trim(),
+          weldrevision: wp?.wp_revision?.trim(),
           ship: ersDetails.hull,
           joint: ersDetails.jointNum
 
@@ -152,9 +153,9 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
     const techniqueSheet = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "TECH_SHEET")
     const techniqueSheetRev = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "TECH_SHEET_REV")
 
-    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp.wp_tech_sht !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
+    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
-    const matchingWeldProcs = weldProcs && weldProcs.filter(wp => wp.wp_tech_sht === techniqueSheet[0]?.value?.toUpperCase() && wp.wp_revision === techniqueSheetRev[0]?.value?.toUpperCase())
+    const matchingWeldProcs = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase() && wp?.wp_revision?.trim() === techniqueSheetRev[0]?.value?.toUpperCase())
 
     //User did not type in a technique sheet and rev that matches one from the current Weld Procedures xref page
     if (matchingWeldProcs?.length === 0) {

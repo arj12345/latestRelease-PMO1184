@@ -83,6 +83,64 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
   return errorMessage;
 }
 
+export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
+
+  let errorMessage = `You're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
+
+  try {
+    const newMaterialMember1 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER1")
+    const newMaterialMember2 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER2")
+
+    if (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO") {
+      const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp.wp_tech_sht !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
+
+      const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
+        return {
+          welderbadge: userInfo.badge,
+          weldtechniquesheet: wp?.wp_tech_sht,
+          weldrevision: wp.wp_revision,
+          ship: ersDetails.hull,
+          joint: ersDetails.jointNum
+
+        }
+      }) ?? [];
+
+      const payload: WelderQualParameters = {
+        weldqualinputlist: weldProcsInput,
+      };
+
+      const response = await dispatch(updateCpjWeldQual({ cancelTokenSource: null, forceRefresh: true }, payload))
+
+      const weldQualList = response?.weldqualoutputlist;
+
+      if (weldQualList === null || weldQualList === undefined) {
+        errorMessage = ""
+      }
+      else {
+        weldQualList.forEach((wq: any) => {
+          if (wq.isqualified) {
+            errorMessage = ""
+          }
+        })
+      }
+    }
+    else{
+      errorMessage = ""  //If User did not select NO for both new material members 1 and 2 then return no errors.
+    }
+  }
+  catch {
+    errorMessage = "Errors validating using the welder qualifications service."
+  }
+
+  if (errorMessage?.length > 0) {
+    setErrors((prev) => ({ ...prev, "IS_THIS_REFIT": errorMessage }));
+    // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER1": errorMessage }));
+    // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER2": errorMessage }));
+  }
+
+  return errorMessage;
+}
+
 export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
 
   let techSheetErrorMessage = ""
@@ -151,13 +209,13 @@ export const selectedTechSheetQualifiedRefit = (requiredValidations: RequiredVal
 
   let welderQualificationRequired = false;
 
-  requiredValidations && requiredValidations.map((rv: RequiredValidations) => {
+  requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
 
     if (rv.id.signType === "S" && rv.id.signDetails === "Regular") {
 
       const validationsList = JSON.parse(rv.validationChecks).validations
 
-      validationsList && validationsList.map((vdl: string) => {
+      validationsList && validationsList.forEach((vdl: string) => {
         console.log(vdl)
         if (vdl === AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED) {
           welderQualificationRequired = true
@@ -188,12 +246,12 @@ export const getRequiredValidationForWeldProcedures = (requiredValidations: Requ
           case (AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED):
             requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED
             break;
-          case (AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED):
-            requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED
-            break;
-          case (AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED):
-            requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED
-            break;
+          // case (AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED):  //Check needs to happen on REFIT even though there will be no tech sheet/tech rev OQE.  Checks that "NO" is true on at least one of new material for member
+          //   requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.REFIT_SELECTED_TECH_SHEET_QUALIFIED
+          //   break;
+          // case (AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED):
+          //   requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED
+          //   break;
           case (AUTHORIZATION_TABLE_WP_VALIDATION.WELDER_QUALIFIED):
             requiredValidationType = AUTHORIZATION_TABLE_WP_VALIDATION.WELDER_QUALIFIED
             break;

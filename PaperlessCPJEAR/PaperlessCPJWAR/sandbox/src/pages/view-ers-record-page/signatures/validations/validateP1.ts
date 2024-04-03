@@ -12,20 +12,19 @@ export const validateP1Services = async (dispatch: DispatchType, ersDetails: Ers
     let anyErrors = false;
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
-    if (pqsOQEsToValidate) {
-        
+    if (pqsDynamicOQEValidationRequired(requiredValidations)) {
+
         const errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
         if (errorsPQS) {
             anyErrors = true;
         }
     }
-    
-    const welderQualificationRequired: any = welderQualValidationRequired(requiredValidations)
-    if (welderQualificationRequired) {
-        const errorsPQS =  await validateWelderQuals(dispatch, userInfo, setErrors, signatureNonStructuralForm)
-        // if (errorsPQS) {
-        //     anyErrors = true;
-        // }
+
+    if (welderQualValidationRequired(requiredValidations)) {
+        const errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
+        if (errorsWeldProcs) {
+            anyErrors = true;
+        }
     }
 
     return anyErrors;

@@ -149,7 +149,7 @@ import useStorage from '../../../custom-hooks/useStorage';
 import { getDrawerVariant } from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import { cpjP1NN, cpjP2, poly } from '../../../utils/processTypeChecks';
-import { validateP2 } from './validations/validateP2';
+import { validateP2, validateP2Services } from './validations/validateP2';
 import { validateP1, validateP1Services } from './validations/validateP1';
 import { validateLEAD } from './validations/validateLEAD';
 import { validatePOLY } from './validations/validatePOLY';
@@ -1067,12 +1067,12 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     let isValid = true;
     let superUserStop = false;
 
-    const errorsP1 = await validateP1Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo);
-
-    if (errorsP1) {
+    const errorsP1 = (processType === PROCESS_TYPES.P1) ? await validateP1Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
+    const errorsP2 = (processType === PROCESS_TYPES.P2) ? await validateP2Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
+    
+    if (errorsP1 || errorsP2) {
       isValid = false
-      superUserStop = true;
-
+      // superUserStop = true;  //TODO: For testing and demo's uncomment this to see helper text error messages even if superUser
     }
     if (isSuper && !superUserStop) return true;
 

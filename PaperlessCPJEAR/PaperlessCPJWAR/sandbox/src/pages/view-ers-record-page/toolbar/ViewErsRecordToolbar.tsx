@@ -246,21 +246,24 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
                 //AUTHORIZATION table for WPs can be REFIT_TECH_SHEET_QUALIFIED,  SELECTED_TECH_SHEET_QUALIFIED, ROOT_CORRECTED_TECH_SHEET_QUALIFIED,  ALL_SELECTABLE_TECH_SHEET_QUALIFIED
                 const wpValidationType = getRequiredValidationForWeldProcedures(requiredValidations?.data)
-        
-                allProcedures = (wpValidationType === AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED)
 
-                let warningMessage: string | JSX.Element
+                //If no matches found in DB then wpValidationType is undefined and skip checks
+                if (wpValidationType) {
+                    allProcedures = (wpValidationType === AUTHORIZATION_TABLE_WP_VALIDATION.ALL_SELECTABLE_TECH_SHEET_QUALIFIED)
 
-                const errorMessage = await getWeldProceduresQualificationErrors(dispatch, userBadge, ersDetails, allProcedures);
-                if (errorMessage?.length > 0) {
-                    isSuperUser ? setWeldProceduresTraining(true) : setWeldProceduresTraining(false)
-                    warningMessage = errorMessage;
-                    handleAddAlert({
-                        key: "WPS",
-                        severity: "warning",
-                        title: "Procedures Qualification Check",
-                        message: warningMessage
-                    });
+                    let warningMessage: string | JSX.Element
+
+                    const errorMessage = await getWeldProceduresQualificationErrors(dispatch, userBadge, ersDetails, allProcedures);
+                    if (errorMessage?.length > 0) {
+                        isSuperUser ? setWeldProceduresTraining(true) : setWeldProceduresTraining(false)
+                        warningMessage = errorMessage;
+                        handleAddAlert({
+                            key: "WPS",
+                            severity: "warning",
+                            title: "You're not authorized to sign!",
+                            message: warningMessage
+                        });
+                    }
                 }
             }
         })()

@@ -2,7 +2,9 @@ import {
     Accordion,
     AccordionDetails,
     AccordionSummary,
+    Box,
     FormControlLabel,
+    LinearProgress,
     Menu,
     MenuItem,
     Switch,
@@ -27,14 +29,15 @@ import {RootState} from "../../../../../redux/store";
 import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
-    selectEditorialDrawerOpenState, selectErsDetails, selectProcessData,
+    selectEditorialDrawerOpenState,
+    selectProcessData,
     selectReworkDrawerOpenState,
     selectSignDrawerState
 } from "../../../../../redux/selectors";
 import {Drawers, PROCESS_TYPES} from "../../../../../constants/Strings";
 import {GatherAllData} from "../../../../../model/internal/Miscellaneous";
 import getProcessType, {getCurrentRouting} from "../../../../../utils/ers";
-import {ErsDetails, SignatureWithOQESAndFiller} from "../../../../../model";
+import {SignatureWithOQESAndFiller} from "../../../../../model";
 import {findPendingSigns} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 
@@ -57,7 +60,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     let {xref} = useParams();
 
-    const {routings, title, ersDetails} = props;
+    const {routings, title, ersDetails, loading} = props;
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const dispatch = useDispatch();
@@ -190,7 +193,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             return isExpanded ? '1rem' : '1rem 1rem 0 0'
         }
         return isExpanded ? '1rem' : '0'
-    }, [hideCompleted, isExpanded, routingsExpanded]);
+    }, [hideCompleted, isExpanded, routingsExpanded, loading]);
 
     const GetCurrentIndex = useCallback((index: number) => {
 
@@ -203,7 +206,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
-    const isMenuItemsDisabled = routings?.some((x)=> x.nextJob === 'COMPLM') || correctiveSign
+    const isMenuItemsDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign
 
     return <>
         <Menu
@@ -220,7 +223,8 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             }}
         >
             <MenuItem disabled={isMenuItemsDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
-            <MenuItem disabled={isMenuItemsDisabled} onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
+            <MenuItem disabled={isMenuItemsDisabled}
+                      onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
         </Menu>
         <Accordion
             disableGutters
@@ -270,21 +274,31 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 </div>
             </AccordionSummary>
             <AccordionDetails sx={{padding: 0, backgroundColor: 'none'}}>
-                {filteredRoutings?.map((routing, i) => {
-                    return (
-                        <React.Fragment key={`${routing.routingType}-${i}`}>
-                            <RoutingAccordion
-                                onEllipseClick={handleEllipseClick}
-                                routing={routing}
-                                index={GetCurrentIndex(i)}
-                                onExpand={handleAccordionExpand}
-                                hideCompleted={hideCompleted}
-                                borderRadius={borderRadius(GetCurrentIndex(i), filteredRoutings?.length ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
-                                ersDetails={ersDetails}
-                            />
-                        </React.Fragment>
-                    );
-                })}
+                {loading ? <Box sx={{
+                        height: '31.25rem',
+                        backgroundColor: 'background.paper',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '0 0 1rem 1rem'
+                    }}>
+                        <LinearProgress style={{width: "10rem"}}/>
+                    </Box> :
+                    filteredRoutings?.map((routing, i) => {
+                        return (
+                            <React.Fragment key={`${routing.routingType}-${i}`}>
+                                <RoutingAccordion
+                                    onEllipseClick={handleEllipseClick}
+                                    routing={routing}
+                                    index={GetCurrentIndex(i)}
+                                    onExpand={handleAccordionExpand}
+                                    hideCompleted={hideCompleted}
+                                    borderRadius={borderRadius(GetCurrentIndex(i), filteredRoutings?.length ? GetCurrentIndex(i) === filteredRoutings.length - 1 : false)}
+                                    ersDetails={ersDetails}
+                                />
+                            </React.Fragment>
+                        );
+                    })}
             </AccordionDetails>
         </Accordion>
     </>

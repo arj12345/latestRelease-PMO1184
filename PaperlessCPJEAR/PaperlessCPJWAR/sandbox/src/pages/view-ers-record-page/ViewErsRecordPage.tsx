@@ -35,7 +35,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {selectCPJSignatures, selectErsDetails, selectErsInfo, selectProcessData} from "../../redux/selectors";
 import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
-import {AlertDialogProps, AlertStack} from "@d604/origin-ui";
+import {AlertDialogProps} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
@@ -117,14 +117,14 @@ export default function ViewErsRecordPage() {
     const ersInfoData = ersInfoState?.data;
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const ersDetailsSelected = !isCurrentSequence ? ersDetailsBySeq : ersDetails
-
-    const isLoading = processType!== PROCESS_TYPES.OTHER ? (!overallDataResponse || overallDataResponse.isFetching)
-                    ||(!ersDetailsState || ersDetailsState.isFetching)
-                    ||(!ersInfoState || ersInfoState.isFetching)
-                    ||(!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching)) :
-                    (!ersDetailsState || ersDetailsState.isFetching)
-                    ||(!ersInfoState || ersInfoState.isFetching)
-                    ||(!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching)) ;
+    const [isSequenceLoading, setIsSequenceLoading] = useState(false)
+    const isLoading = processType !== PROCESS_TYPES.OTHER ? (!overallDataResponse || overallDataResponse.isFetching)
+        || (!ersDetailsState || ersDetailsState.isFetching)
+        || (!ersInfoState || ersInfoState.isFetching)
+        || (!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching)) :
+        (!ersDetailsState || ersDetailsState.isFetching)
+        || (!ersInfoState || ersInfoState.isFetching)
+        || (!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching));
 
     const LIST_OF_TABS = {
         INFORMATION: 0,
@@ -142,8 +142,17 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
 
-        if (xref&&selectedSequence&&processType) {
-            dispatch(gatherAllProcessData({ cancelTokenSource: null }, xref.toUpperCase(), selectedSequence, processType));
+        if (xref && selectedSequence && processType) {
+            (async () => {
+                try {
+                    setIsSequenceLoading(true)
+                    await dispatch(gatherAllProcessData({cancelTokenSource: null}, xref.toUpperCase(), selectedSequence, processType));
+                } catch {
+
+                } finally {
+                    setIsSequenceLoading(false)
+                }
+            })()
         }
 
     }, [selectedSequence]);
@@ -301,22 +310,24 @@ export default function ViewErsRecordPage() {
     return (!isLoading && ersDetailsSelected && ersInfoData && selectedSequence && cpjSignaturesState?.data ?
             <>
                 {ersDetails ?
-                <PageHeader
-                    title={Labels.VIEW_ERS_RECORD_TITLE}
-                    toolbar={<ViewErsRecordToolbar
-                        addAlert={handleAddAlert}
-                        ersDetails={ersDetails}
-                        isCurrentSequence={isCurrentSequence}
-                        cpjSignaturesState={cpjSignaturesState}
-                        selectedSequence={selectedSequence}
-                        setSelectedSequence={setSelectedSequence}/>}
-                />
-                :
-                null}
+                    <PageHeader
+                        title={Labels.VIEW_ERS_RECORD_TITLE}
+                        toolbar={<ViewErsRecordToolbar
+                            addAlert={handleAddAlert}
+                            ersDetails={ersDetails}
+                            isCurrentSequence={isCurrentSequence}
+                            cpjSignaturesState={cpjSignaturesState}
+                            selectedSequence={selectedSequence}
+                            setSelectedSequence={setSelectedSequence}/>}
+                    />
+                    :
+                    null}
                 <ReworkDrawer/>
                 <EditorialDrawer/>
-                {ersDetailsSelected?<ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
-                                      isCurrentSequence={isCurrentSequence} ersDetails={ersDetailsSelected}/>:null}
+                {ersDetailsSelected ?
+                    <ErsRecordDetailsCard processType={processType} seq={selectedSequence} ersInfoData={ersInfoData}
+                                          isCurrentSequence={isCurrentSequence}
+                                          ersDetails={ersDetailsSelected}/> : null}
                 {isMobile ? <BottomNavigationContainer elevation={3}>
                         <BottomNavigation value={value} onChange={handleChange}>
                             <BottomNavigationAction
@@ -367,12 +378,14 @@ export default function ViewErsRecordPage() {
                     <RoutingsContent ersDetails={ersDetailsSelected}
                                      isCurrentSequence={isCurrentSequence}
                                      selectedSequence={selectedSequence}
-                                     />
+                                     isSequenceLoading={isSequenceLoading}
+                    />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     {processType === PROCESS_TYPES.POLY ?
                         <AttachmentsContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence}/> :
-                        <ProceduresContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence} isCurrentSequence={isCurrentSequence}/>}
+                        <ProceduresContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence}
+                                           isCurrentSequence={isCurrentSequence}/>}
                 </TabPanel>
                 <TabPanel value={value} index={3}>
                     <AttachmentsContent selectedSequence={selectedSequence} processType={processType}

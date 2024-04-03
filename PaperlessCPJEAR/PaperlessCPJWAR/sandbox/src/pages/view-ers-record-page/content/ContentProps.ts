@@ -6,4 +6,5 @@ export interface ContentProps {
     selectedSequence?: string,
     isCurrentSequence?: boolean
     processType?: string
+    isSequenceLoading?: boolean
 }

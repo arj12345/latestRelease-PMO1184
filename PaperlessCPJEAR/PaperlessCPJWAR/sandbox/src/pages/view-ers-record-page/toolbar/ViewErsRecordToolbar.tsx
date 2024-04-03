@@ -164,7 +164,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }, [isBadgeMismatchCorrective, permissions, overrides]);
 
     useEffect(() => {
-        if (checkDisableConvertToDesktopStates()) {
+        if (ersInfo && checkDisableConvertToDesktopStates()) {
             setShowConvertToDesktop(true);
         }
 
@@ -210,7 +210,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         if (errorMessage) { //Only show the PQS warning alert if errorMessages were returned.
                             pqsError = true;
                             if (errorMessage === "null: BADGE ID NOT ON DATABASE.") {
-                                warningMessage = <div style={{ display: 'flex' }}> It appears that & nbsp; <strong>Badge Number {userBadge} </strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div >
+                                warningMessage = <div style={{ display: 'flex' }}> It appears that &nbsp; <strong>Badge Number {userBadge} </strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div >
                             }
                             else {
                                 warningMessage = <div style={{ display: 'flex' }}>{errorMessage}</div>
@@ -226,7 +226,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                             handleAddAlert({
                                 key: "PQS",
                                 severity: "warning",
-                                title: "Missing PQS credentials!",
+                                title: "You're not authorized to sign!",
                                 message: warningMessage
                             });
                         }
@@ -450,9 +450,17 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     const checkDisableConvertToDesktopStates = () => {
+
+        const existingCPJSiganturesSize = cpjSignaturesState?.data?.length 
+
         //Disable if Structural or if we have any cpj signatures already.
-        if (!paperlessProcessType(processType) || cpjSignaturesState?.data) {
+        if (!paperlessProcessType(processType)) {
             return true;
+        }
+        else if(existingCPJSiganturesSize){
+            if(existingCPJSiganturesSize > 0){
+                return true
+            }
         }
 
         const nextJobT = ersDetails?.nextJob?.trim();

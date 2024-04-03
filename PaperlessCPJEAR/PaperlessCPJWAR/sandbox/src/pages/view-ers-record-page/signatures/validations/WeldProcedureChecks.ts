@@ -40,7 +40,7 @@ export const welderQualValidationRequired = (requiredValidations: RequiredValida
 
 export const getWeldProceduresQualificationErrors = async (dispatch: DispatchType, userBadge: string, ersDetails: ErsDetails, allProcedures: boolean) => {
 
-  let errorMessage = `You're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
+  let errorMessage = `It appears that you're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
   try {
 
@@ -85,7 +85,7 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
 
 export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
 
-  let errorMessage = `You're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
+  let errorMessage = `It appears that you're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
   try {
     const newMaterialMember1 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER1")

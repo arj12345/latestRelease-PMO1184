@@ -181,10 +181,10 @@ export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Di
   //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
   return Promise.all(validateAllPQSQualifications)
     .then((anyPQSErrors) => {
-      return Promise.resolve(anyPQSErrors[0])
+      return Promise.resolve({errors: anyPQSErrors[0], warnings: false})
     })
     .catch(e => {
-      return Promise.reject(true);
+      return Promise.reject({errors: true, warnings: false});
     });
 }
 

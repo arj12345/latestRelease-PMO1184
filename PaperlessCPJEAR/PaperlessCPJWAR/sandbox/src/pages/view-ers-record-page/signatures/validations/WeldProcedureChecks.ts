@@ -8,11 +8,16 @@
 //    "validations": ["CORNERSTONE",  "WELDER_QUALIFIED"]
 //   }
 
-import { AUTHORIZATION_TABLE_WP_VALIDATION, P1_PT_MT_KICK_CORRECTED, PROCESS_TYPES } from "../../../../constants/Strings";
+import {
+  AUTHORIZATION_TABLE_MIC_VALIDATION,
+  AUTHORIZATION_TABLE_WP_VALIDATION,
+  P1_PT_MT_KICK_CORRECTED,
+  PROCESS_TYPES
+} from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
 import { WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import { updateCpjWeldQual } from "../../../../redux/actions";
+import {getCpjMic, updateCpjWeldQual} from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
 import { ErrorType } from "../SignRoutingStepDrawer";
 
@@ -200,7 +205,7 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
     setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
   }
 
-  return techSheetErrorMessage;
+  return {errors: !!techSheetErrorMessage, warnings: false};
 }
 
 

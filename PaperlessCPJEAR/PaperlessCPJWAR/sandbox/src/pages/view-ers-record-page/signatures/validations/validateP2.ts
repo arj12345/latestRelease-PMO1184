@@ -2,33 +2,57 @@ import { P2_FIT, P2_PRETACK } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { DispatchType } from "../../../../redux/store";
-import { ErrorType } from "../SignRoutingStepDrawer";
+import {ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
-import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
+import {
+    validateWelderQuals,
+    welderQualValidationRequired
+} from "./WeldProcedureChecks";
+import {micValidationRequired, validateMicsP2} from "./MicChecks";
 
+export interface ErrorsAndWarnings {
+  errors: boolean,
+  warnings: boolean
+}
 
 export const validateP2Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
-    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
+    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
 
-    let anyErrors = false;
+    const errorsAndWarnings: ErrorsAndWarnings = {errors:false, warnings: false}
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
 
-        const errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
-        if (errorsPQS) {
-            anyErrors = true;
+        const errorsAndWarningsPQS: ErrorsAndWarnings = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
+        if (errorsAndWarningsPQS.errors) {
+            errorsAndWarnings.errors = true
+        }
+        if (errorsAndWarningsPQS.warnings) {
+            errorsAndWarnings.warnings = true
         }
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        const errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-        if (errorsWeldProcs) {
-            anyErrors = true;
+        const errorsAndWarningsWeldProcs: ErrorsAndWarnings = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
+        if (errorsAndWarningsWeldProcs.errors) {
+            errorsAndWarnings.errors = true
+        }
+        if (errorsAndWarningsWeldProcs.warnings) {
+            errorsAndWarnings.warnings = true
         }
     }
 
-    return anyErrors;
+    if (micValidationRequired(requiredValidations)){
+        const errorsAndWarningsMic: ErrorsAndWarnings  = await validateMicsP2(dispatch, userInfo, ersDetails, setWarnings, signatureNonStructuralForm)
+        if (errorsAndWarningsMic.errors) {
+            errorsAndWarnings.errors = true
+        }
+        if (errorsAndWarningsMic.warnings) {
+            errorsAndWarnings.warnings = true
+        }
+    }
+
+    return errorsAndWarnings;
 }
 
 export const validateP2 = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,

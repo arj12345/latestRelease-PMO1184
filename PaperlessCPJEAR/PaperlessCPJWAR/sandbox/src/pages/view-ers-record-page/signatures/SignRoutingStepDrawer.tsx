@@ -81,6 +81,8 @@ import {
   PROCESS_TYPES,
   SUCCESS_SIGNATURE_MESSAGE,
   SUCCESS_TITLE,
+  WARNINGS_MESSAGE,
+  WARNINGS_TITLE,
   WELDINT_OR_FINAL,
 } from '../../../constants/Strings';
 import getProcessType, { allLEADTypes, getCurrentRouting } from '../../../utils/ers';
@@ -149,7 +151,7 @@ import useStorage from '../../../custom-hooks/useStorage';
 import { getDrawerVariant } from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import { cpjP1NN, cpjP2, poly } from '../../../utils/processTypeChecks';
-import { validateP2, validateP2Services } from './validations/validateP2';
+import {ErrorsAndWarnings, validateP2, validateP2Services} from './validations/validateP2';
 import { validateP1, validateP1Services } from './validations/validateP1';
 import { validateLEAD } from './validations/validateLEAD';
 import { validatePOLY } from './validations/validatePOLY';
@@ -208,6 +210,8 @@ export interface ErrorType {
   [key: string]: string;
 }
 
+export type WarningType = ErrorType
+
 export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
@@ -216,6 +220,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
   const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
   const [errors, setErrors] = React.useState<ErrorType>({}); // {key: 'error message'}
+  const [warnings, setWarnings] = React.useState<WarningType>({});
   const [isSignOffLoading, setIsSignOffLoading] = React.useState(false);
 
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
@@ -470,6 +475,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     dispatch(setIncomingDrawer(Drawers.NONE));
   }
 
+  function handleWarningCancelClick() {
+    const alertDialogProps: AlertDialogProps = {
+      open: false,
+      onClose: () => { },
+    };
+    dispatch(setAlertDialogProps(alertDialogProps));
+  }
+
   function handleCloseDrawer() {
     if (shouldShowDiscardDialog) {
       const alertDialogProps: AlertDialogProps = {
@@ -500,6 +513,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       comment: '',
     });
     setErrors({});
+    setWarnings({});
     setSignatureNonStructuralForm([]);
     setSignatureNonStructuralFormCollections([]);
     setNonStructuralComment('');
@@ -578,6 +592,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
     setSignatureType(value);
     setErrors({});
+    setWarnings({});
   }
 
   function handlePin() {
@@ -1064,17 +1079,21 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   async function validateServiceErrorsForNonStructural() {
-    let isValid = true;
+    let isValid = {errors: false, warnings: false};
     let superUserStop = false;
 
-    const errorsP1 = (processType === PROCESS_TYPES.P1) ? await validateP1Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
-    const errorsP2 = (processType === PROCESS_TYPES.P2) ? await validateP2Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
-    
-    if (errorsP1 || errorsP2) {
-      isValid = false
+   // const errorsP1 = (processType === PROCESS_TYPES.P1) ? await validateP1Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
+    const errorsP2: ErrorsAndWarnings = (processType === PROCESS_TYPES.P2) ? await validateP2Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, setWarnings, requiredValidations.data, signatureNonStructuralForm, userInfo) : {errors: false, warnings: false};
+
+
+    if (errorsP2.errors) {
+      isValid.errors = true
       // superUserStop = true;  //TODO: For testing and demo's uncomment this to see helper text error messages even if superUser
     }
-    if (isSuper && !superUserStop) return true;
+    if (errorsP2.warnings) {
+      isValid.warnings = true
+    }
+    //if (isSuper && !superUserStop) return true;
 
     return isValid;
   }
@@ -1286,29 +1305,63 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   async function handleSignNonStructuralRouting() {
     if (!validateErrorsForNonStructural()) return;
 
-    if (!await validateServiceErrorsForNonStructural()) return;
+    const {warnings: warningsBoolean, errors} = await validateServiceErrorsForNonStructural()
+    if (errors) return;
 
+    if(warningsBoolean){
+      const warningDialogProps: AlertDialogProps = {
+        title: WARNINGS_TITLE,
+        message:<div>
+          <div>{WARNINGS_MESSAGE}</div>
+          <div style={{marginTop: '1rem', gap:'.5rem'}}>
+            {Object.values(warnings).map((warning) => <div key={warning}>{warning}</div>)}
+          </div>
+        </div> ,
+        open: true,
+        onClose: handleWarningCancelClick,
+        action: 'Cancel',
+        secondaryAction: 'Continue',
+        onAction: handleWarningCancelClick,
+        onSecondaryAction: executeSignAndCloseDialog,
+        variant: 'warning',
+      };
+      dispatch(setAlertDialogProps(warningDialogProps));
+      return
+    }
+
+      executeCPJSignService()
+
+  }
+
+  function executeSignAndCloseDialog (){
+
+    handleWarningCancelClick()
+
+    executeCPJSignService()
+  }
+
+  function executeCPJSignService(){
     const correctiveSign = routingPendingSign?.length > 0 ? true : false;
 
     const payload = generateNonStructuralOQEsPayload(
-      signatureNonStructuralForm,
-      signatureNonStructuralFormCollections,
-      nonStructuralComment,
-      ersDetails,
-      ersInfo,
-      userInfo,
-      signatureType,
-      'Regular',
-      correctiveSign,
-      overallData.overallData,
-      numberOfLayers,
-      processType,
-      currentRouting,
-      null,
-      currentLayerData,
-      false,
-      pendingSignatures,
-      allSignatures
+        signatureNonStructuralForm,
+        signatureNonStructuralFormCollections,
+        nonStructuralComment,
+        ersDetails,
+        ersInfo,
+        userInfo,
+        signatureType,
+        'Regular',
+        correctiveSign,
+        overallData.overallData,
+        numberOfLayers,
+        processType,
+        currentRouting,
+        null,
+        currentLayerData,
+        false,
+        pendingSignatures,
+        allSignatures
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;
@@ -1320,75 +1373,75 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
     setIsSignOffLoading(true);
     dispatch(postExecuteSign({ cancelTokenSource: null, forceRefresh: true }, payload))
-      .then(async (data) => {
-        const newRouting = data;
-        const status = convertRoutingNameToDesktop(newRouting, processType);
-        let isPostCpjRoutingExecuted = false;
+        .then(async (data) => {
+          const newRouting = data;
+          const status = convertRoutingNameToDesktop(newRouting, processType);
+          let isPostCpjRoutingExecuted = false;
 
-        if (signatureType === 'Sign') {
-          if (processType === PROCESS_TYPES.P2) {
-            if (currentRouting === 'FINAL NDT') {
-              await executeCPJFinalSignOff();
-              isPostCpjRoutingExecuted = true;
+          if (signatureType === 'Sign') {
+            if (processType === PROCESS_TYPES.P2) {
+              if (currentRouting === 'FINAL NDT') {
+                await executeCPJFinalSignOff();
+                isPostCpjRoutingExecuted = true;
+              }
+            }
+
+            if (processType === PROCESS_TYPES.P1) {
+              if (currentRouting === P1_RECORDS_REVIEW || currentRouting === P1_FILE_RT_FILM_PACKS) {
+                await executeCPJFinalSignOff(newRouting);
+                isPostCpjRoutingExecuted = true;
+              }
             }
           }
 
-          if (processType === PROCESS_TYPES.P1) {
-            if (currentRouting === P1_RECORDS_REVIEW || currentRouting === P1_FILE_RT_FILM_PACKS) {
-              await executeCPJFinalSignOff(newRouting);
-              isPostCpjRoutingExecuted = true;
+          if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {
+            if (!(signatureType === 'Kick' && currentRouting === P1_FILE_RT_FILM_PACKS)) {
+              if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
+                await dispatch(
+                    postCpjRouting(
+                        { forceRefresh: true, cancelTokenSource: null },
+                        {
+                          xref: xref,
+                          seq: ersDetails.sequence,
+                          cpj_status: status,
+                          next_job: status,
+                        }
+                    )
+                );
+              }
             }
           }
-        }
 
-        if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {
-          if (!(signatureType === 'Kick' && currentRouting === P1_FILE_RT_FILM_PACKS)) {
-            if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
-              await dispatch(
-                postCpjRouting(
-                  { forceRefresh: true, cancelTokenSource: null },
-                  {
-                    xref: xref,
-                    seq: ersDetails.sequence,
-                    cpj_status: status,
-                    next_job: status,
-                  }
-                )
-              );
-            }
+          setIsSignOffLoading(false);
+
+          dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
+          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+
+          if (
+              newRouting === WELDINT_OR_FINAL ||
+              newRouting === P1_INT_LAYER_INSPECTION ||
+              newRouting === P1_INT_KICK_CORRECTED ||
+              newRouting === POLY_LAYER ||
+              newRouting === POLY_CHECK
+          ) {
+            dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
           }
-        }
-
-        setIsSignOffLoading(false);
-
-        dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
-        dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-        dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-
-        if (
-          newRouting === WELDINT_OR_FINAL ||
-          newRouting === P1_INT_LAYER_INSPECTION ||
-          newRouting === P1_INT_KICK_CORRECTED ||
-          newRouting === POLY_LAYER ||
-          newRouting === POLY_CHECK
-        ) {
-          dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
-        }
-        dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
-        handleClose();
-        handleCloseAlertDialog();
-        const alertProps: AlertProps = {
-          severity: 'success',
-        };
-        dispatch(openAlertSnackbar('Signature submitted!', alertProps));
-      })
-      .catch((error) => {
-        const errorMessage = error?.response?.data?.message;
-        alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-        alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
-        dispatch(setAlertDialogProps(alertDialogProps));
-        console.log(error, 'error');
-      });
+          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
+          handleClose();
+          handleCloseAlertDialog();
+          const alertProps: AlertProps = {
+            severity: 'success',
+          };
+          dispatch(openAlertSnackbar('Signature submitted!', alertProps));
+        })
+        .catch((error) => {
+          const errorMessage = error?.response?.data?.message;
+          alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+          alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+          dispatch(setAlertDialogProps(alertDialogProps));
+          console.log(error, 'error');
+        });
   }
 
   React.useEffect(() => {

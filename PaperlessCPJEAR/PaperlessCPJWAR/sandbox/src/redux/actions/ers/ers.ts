@@ -529,7 +529,13 @@ export const getCpjMic = (userOptions: Options, mic: string) => {
     const cache = selectGetCpjMicRequest(getState(), mic);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(GET_CPJ_MIC_ACTION_TYPES, options, { method: 'get', url: GET_CPJ_MIC(mic) }, { mic }));
+      return dispatch(genericRequest(GET_CPJ_MIC_ACTION_TYPES, options, { method: 'get', url: GET_CPJ_MIC(mic), adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+          },
+        })}, { mic }));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

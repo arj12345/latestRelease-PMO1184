@@ -280,3 +280,6 @@ export interface UpdateCpjTestConsumableState extends Omit<ReduxCache, 'data'> {
 export interface DeprogressState extends Omit<ReduxCache, 'data'> {
   data: any
 }
+export interface TemperaturesState extends Omit<ReduxCache, 'data'> {
+  data: any
+}

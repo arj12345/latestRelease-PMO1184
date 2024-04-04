@@ -28,7 +28,8 @@ import {
   VALIDATE_CPJ_PQS,
   GET_ERS_DETAILS_BULK,
   GET_CPJ_ASSIGNMENTS,
-    DEPROGRESS
+    DEPROGRESS,
+    GET_CPJ_TEMPERATURES
 } from '../../../constants/Urls';
 import {
   selectAddCommentToErsRequest,
@@ -58,6 +59,7 @@ import {
   selectUpdateWelderQualRequest,
   selectValidateCpjPqsRequest,
   selectCpjAssignments,
+  selectCpjTemperatures,
 } from '../../selectors';
 import { ConvertShieldingParameters } from '../../../model';
 import { PostCpjSignOffParameters, PostOtherSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
@@ -117,6 +119,20 @@ export const getCpjAssignments = (userOptions: Options, xref: string) => {
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
       return dispatch(genericRequest(GET_CPJ_ASSIGNMENTS_TYPES, userOptions, { method: 'get', url: GET_CPJ_ASSIGNMENTS(xref) }, { xref }));
+    } else {
+      return await selectCachedDataOnceResolved(cache);
+    }
+  };
+};
+
+export const GET_CPJ_TEMPERATURES_TYPES = createActionTypes('GET_CPJ_TEMPERATURES_TYPES');
+export const getCpjTemperatures = (userOptions: Options, techSheet: string, thickness2: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    const options = userOptions;
+    const cache = selectCpjTemperatures(getState(), techSheet, thickness2);
+    const shouldExecute = shouldReload(cache, options);
+    if (shouldExecute) {
+      return dispatch(genericRequest(GET_CPJ_TEMPERATURES_TYPES, userOptions, { method: 'get', url: GET_CPJ_TEMPERATURES(techSheet, thickness2) }, { techSheet, thickness2 }));
     } else {
       return await selectCachedDataOnceResolved(cache);
     }

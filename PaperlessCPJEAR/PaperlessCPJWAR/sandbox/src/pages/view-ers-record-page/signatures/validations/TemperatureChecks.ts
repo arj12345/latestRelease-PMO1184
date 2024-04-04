@@ -20,7 +20,7 @@ export const validatePreHeatInterpass = async (dispatch: DispatchType, userInfo:
         const thickness2 = ersInfo?.thickness2;
 
         const response = await dispatch(getCpjTemperatures({ cancelTokenSource: null, forceRefresh: true }, techSheet, thickness2))
-
+        
         const tempsToCheckAgainst = response.temperatures;
 
         if (tempsToCheckAgainst) {

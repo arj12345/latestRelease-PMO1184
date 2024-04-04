@@ -1097,10 +1097,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     const isValid = {errors: false, warnings: false, superUserStop: false};
 
-    const errorsAndWarningsP1: ErrorsAndWarnings = (cpjP1NN(PROCESS_TYPES.P1)) ? await validateP1Services(signValidationProps) : defaultState;
-    const errorsAndWarningsP2: ErrorsAndWarnings = (cpjP2(PROCESS_TYPES.P2)) ? await validateP2Services(signValidationProps) : defaultState;
-    const errorsAndWarningsPoly: ErrorsAndWarnings = (poly(PROCESS_TYPES.P2)) ? await validatePolyServices(signValidationProps) : defaultState;
-    const errorsAndWarningsLead: ErrorsAndWarnings = (allLEADTypes(PROCESS_TYPES.P2)) ? await validateLeadServices(signValidationProps) : defaultState;
+    const errorsAndWarningsP1: ErrorsAndWarnings = (cpjP1NN(processType)) ? await validateP1Services(signValidationProps) : defaultState;
+    const errorsAndWarningsP2: ErrorsAndWarnings = (cpjP2(processType)) ? await validateP2Services(signValidationProps) : defaultState;
+    const errorsAndWarningsPoly: ErrorsAndWarnings = (poly(processType)) ? await validatePolyServices(signValidationProps) : defaultState;
+    const errorsAndWarningsLead: ErrorsAndWarnings = (allLEADTypes(processType)) ? await validateLeadServices(signValidationProps) : defaultState;
 
     if (errorsAndWarningsP1.errors || errorsAndWarningsP2.errors || errorsAndWarningsPoly.errors || errorsAndWarningsLead.errors) {  //If there were at least one error true returned from any of the Process Type service validation checks.  Excludes Structural/Other
       isValid.errors = true

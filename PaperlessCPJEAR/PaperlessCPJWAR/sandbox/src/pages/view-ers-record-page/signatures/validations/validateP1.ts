@@ -9,7 +9,7 @@ import {ErrorsAndWarnings} from "./validateP2";
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
 
     let anyErrorsOrWarnings =  {errors: false, warnings: false, superUserStop: false};
 
@@ -33,7 +33,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     }
 
     if (currentRouting === P1_WELDROOT || currentRouting === P1_TACK || currentRouting === WELDINT_OR_FINAL) {
-        errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true)
+        errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true)
     }
     
     if (errorsPQS.errors || (errorsWeldProcs.errors) || (errorsRefitWeldProcs.errors) || (errorsPreHeatInterpass.errors)) {

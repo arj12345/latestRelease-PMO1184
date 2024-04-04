@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from "react";
+import React, {useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../redux/store";
 import {selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
@@ -17,13 +17,7 @@ import {
     TextField
 } from "@mui/material";
 import {useNavigate} from "react-router-dom";
-import {
-    AlertDialogProps,
-    AlertProps,
-    AlertStack,
-    RecentlyViewedAndFavoritesSection,
-    WelcomeCard
-} from "@d604/origin-ui";
+import {AlertDialogProps, RecentlyViewedAndFavoritesSection, WelcomeCard} from "@d604/origin-ui";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import {
     getERSDetails,
@@ -36,7 +30,6 @@ import axios from "axios";
 import {ErsDetails, ErsPreference} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import {containSameElements} from "../utils/lists";
-import {AppContext} from "../utils/LayoutWrapper";
 
 
 export default function HomePage() {
@@ -105,7 +98,7 @@ export default function HomePage() {
 
         try {
             await dispatch(getERSDetails({cancelTokenSource: sourceToken}, xrefInputValue.toUpperCase()));
-            await dispatch(updateRecentErslist({cancelTokenSource: null}, xrefInputValue.toUpperCase()));
+            await dispatch(updateRecentErslist({cancelTokenSource: null}, xrefInputValue.toUpperCase())).catch(Error);
             nav(xrefInputValue);
         } catch (error) {
             const alertDialogProps: AlertDialogProps = {
@@ -116,8 +109,11 @@ export default function HomePage() {
                 variant: "error"
             };
             dispatch(setAlertDialogProps(alertDialogProps));
+
+        } finally {
             setIsVerifyLoading(false);
         }
+
     }
 
     function handleCloseAlertDialog() {

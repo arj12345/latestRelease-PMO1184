@@ -108,7 +108,7 @@ export const getPQSErrors = async (userBadge: string, requiredValidations: Requi
 
     if (notQualifiedList?.length > 0) {
 
-      errorMessage = "You are not qualified for the following procedures " + getRealProcessNames(requiredValidations, notQualifiedList) + ".   You won't be able to sign this record."
+      errorMessage = "It appears that you don't have the proper qualifications in the Personnel Qualification System (PQS) for the following Procedure(s): " + getRealProcessNames(requiredValidations, notQualifiedList) + ".   You won't be able to sign this record."
       // errorMessage = "You are not qualified for the following procedure(s):  " + notQualifiedList.join() + "   You won't be able to sign this record."
     }
   }
@@ -181,10 +181,10 @@ export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Di
   //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
   return Promise.all(validateAllPQSQualifications)
     .then((anyPQSErrors) => {
-      return Promise.resolve({errors: anyPQSErrors[0], warnings: false})
+      return Promise.resolve({errors: anyPQSErrors[0], warnings: false, superUserStop: false})
     })
     .catch(e => {
-      return Promise.reject({errors: true, warnings: false});
+      return Promise.reject({errors: true, warnings: false, superUserStop: false});
     });
 }
 
@@ -207,7 +207,8 @@ export const validatePQSQualification = async (userInfo: User, signatureNonStruc
   isQualList.forEach((quals: any) => {
     console.log(`${userInfo.badge} PQS Quals: ${JSON.stringify(quals)}`);
 
-    let message = `Badge ${userInfo.badge} is not qualified for this  NDT Procedure`
+    // let message = `Badge ${userInfo.badge} is not qualified for this  NDT Procedure`
+    let message = `You're not qualified for this  NDT Procedure`
 
     if (quals.isqualified) {
       message = `Badge ${userInfo.badge} is qualified for this NDT Procedure`

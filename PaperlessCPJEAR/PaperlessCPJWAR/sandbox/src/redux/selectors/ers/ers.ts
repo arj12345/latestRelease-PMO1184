@@ -12,6 +12,12 @@ export const selectErsDetails = (state: RootState, xref: string, seq?: string) =
 };
 
 export const selectCpjAssignments = (state: RootState, xref: string) => state.ers.cpjAssignments[xref];
+
+export const selectCpjTemperatures = (state: RootState, techSheet: string, thickness2: string) => {
+    const key = `${techSheet}_${thickness2}`;
+    return state.ers.temperatureRequests[key];
+}
+
 export const selectErsInfo = (state: RootState, xref: string, seq?: string) => {
     const key = seq? `${xref}_${seq}` : `${xref}`;
     return state.ers.ersInfo[key];

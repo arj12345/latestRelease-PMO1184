@@ -441,7 +441,7 @@ export function InformationContent(props: ContentProps) {
                             justifyContent={"center"}
                             direction={"column"}
                         >
-                            <Box sx={{width: "6.25rem"}}>
+                            <Box sx={{width: "10rem"}}>
                                 <LinearProgress/>
                             </Box>
                         </Grid>

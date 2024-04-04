@@ -4,55 +4,50 @@ import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { DispatchType } from "../../../../redux/store";
 import {ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
-import {
-    validateWelderQuals,
-    welderQualValidationRequired
-} from "./WeldProcedureChecks";
+import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
+import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP2} from "./MicChecks";
 
 export interface ErrorsAndWarnings {
   errors: boolean,
-  warnings: boolean
+  warnings: boolean,
+    superUserStop: boolean
 }
 
-export const validateP2Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
-    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
+export const validateP2Services = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const errorsAndWarnings: ErrorsAndWarnings = {errors:false, warnings: false}
+    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+
+    const anyErrorsOrWarnings: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
+
+    let errorsAndWarningsPQS: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
+    let errorsAndWarningsWeldProcs: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
+    let errorsAndWarningsMic: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
-
-        const errorsAndWarningsPQS: ErrorsAndWarnings = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
-        if (errorsAndWarningsPQS.errors) {
-            errorsAndWarnings.errors = true
-        }
-        if (errorsAndWarningsPQS.warnings) {
-            errorsAndWarnings.warnings = true
-        }
+        errorsAndWarningsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        const errorsAndWarningsWeldProcs: ErrorsAndWarnings = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-        if (errorsAndWarningsWeldProcs.errors) {
-            errorsAndWarnings.errors = true
-        }
-        if (errorsAndWarningsWeldProcs.warnings) {
-            errorsAndWarnings.warnings = true
-        }
+        errorsAndWarningsWeldProcs= await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
     }
 
     if (micValidationRequired(requiredValidations)){
-        const errorsAndWarningsMic: ErrorsAndWarnings  = await validateMicsP2(dispatch, userInfo, ersDetails, setWarnings, signatureNonStructuralForm)
-        if (errorsAndWarningsMic.errors) {
-            errorsAndWarnings.errors = true
-        }
-        if (errorsAndWarningsMic.warnings) {
-            errorsAndWarnings.warnings = true
-        }
+        errorsAndWarningsMic  = await validateMicsP2(dispatch, userInfo, ersDetails, setWarnings, signatureNonStructuralForm)
     }
 
-    return errorsAndWarnings;
+    if (errorsAndWarningsMic.errors || (errorsAndWarningsWeldProcs.errors) || (errorsAndWarningsPQS.errors)) {
+        anyErrorsOrWarnings.errors = true
+    }
+    if (errorsAndWarningsMic.warnings || (errorsAndWarningsWeldProcs.warnings) || (errorsAndWarningsPQS.warnings)) {
+        anyErrorsOrWarnings.warnings = true
+    }
+    if (errorsAndWarningsMic.superUserStop || (errorsAndWarningsWeldProcs.superUserStop) || (errorsAndWarningsPQS.superUserStop)) {
+        anyErrorsOrWarnings.superUserStop = true
+    }
+
+    return anyErrorsOrWarnings;
 }
 
 export const validateP2 = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,

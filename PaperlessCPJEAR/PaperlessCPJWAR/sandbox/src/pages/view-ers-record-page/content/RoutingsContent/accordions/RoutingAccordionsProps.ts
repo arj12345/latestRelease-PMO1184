@@ -5,4 +5,5 @@ export interface RoutingAccordionsProps {
     routings?: AccordionRouting[]
     title: string
     ersDetails: ErsDetails
+    loading?: boolean
 }

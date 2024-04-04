@@ -20,7 +20,7 @@ import {AppContext} from "../../../../utils/LayoutWrapper";
 
 export function RoutingsContent(props: ContentProps) {
     const {handleAddAlert} = useContext(AppContext)
-    const {ersDetails, isCurrentSequence, selectedSequence = ''} = props
+    const {ersDetails, isCurrentSequence, selectedSequence = '', isSequenceLoading} = props
     // Routings.signatures
     const {xref, sequence, routings} = ersDetails
 
@@ -56,15 +56,17 @@ export function RoutingsContent(props: ContentProps) {
     return <Grid container spacing={3}>
         <Grid xs={12} lg={8} item>
             <div style={{gap: '1.5rem', display: 'flex', flexDirection: "column"}}>
-                {cpjRoutings.length ? <RoutingAccordions
+                {!isStructural ? <RoutingAccordions
                     routings={cpjRoutings}
                     title={`${processType} (${cpjRoutings.length})`}
                     ersDetails={ersDetails}
+                    loading={isSequenceLoading}
                 /> : <></>}
                 <RoutingAccordions
                     routings={desktopRoutings}
                     title={`Electronic Desktop (${desktopRoutings.length})`}
                     ersDetails={ersDetails}
+                    loading={isStructural && isSequenceLoading}
                 />
             </div>
         </Grid>

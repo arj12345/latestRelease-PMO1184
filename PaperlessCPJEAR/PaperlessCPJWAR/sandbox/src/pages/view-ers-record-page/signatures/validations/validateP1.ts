@@ -1,41 +1,52 @@
-import { P1_FIT } from "../../../../constants/Strings";
-import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
-import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import { DispatchType } from "../../../../redux/store";
+import { P1_FIT, P1_TACK, P1_WELDROOT, WELDINT_OR_FINAL } from "../../../../constants/Strings";
+import { ErsDetails, RoutingTypeOqe } from "../../../../model";
 import { ErrorType } from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
+import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
+import { validatePreHeatInterpass } from "./TemperatureChecks";
 import { selectedTechSheetQualifiedRefit, validateRefitWelderQuals, validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
+import {ErrorsAndWarnings} from "./validateP2";
 
-export const validateP1Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
-    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
+export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
-    let anyErrors = false;
+    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+
+    let anyErrorsOrWarnings =  {errors: false, warnings: false, superUserStop: false};
+
+    let errorsPQS: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
+    let errorsWeldProcs: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};  //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsRefitWeldProcs: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false}; //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsPreHeatInterpass: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false}; //This can be a boolean but for now return string in case we need to debug the error messages
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
-
-        const errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
-        if (errorsPQS) {
-            anyErrors = true;
-        }
+        errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        const errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-        if (errorsWeldProcs) {
-            anyErrors = true;
-        }
+        errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
     }
 
     //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO
-    if (selectedTechSheetQualifiedRefit(requiredValidations)) {  
-        const errorsRefitWeldProcs = await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-        if (errorsRefitWeldProcs?.length > 0) {
-            anyErrors = true;
-        }
+    if (selectedTechSheetQualifiedRefit(requiredValidations)) {
+        errorsRefitWeldProcs = await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
     }
 
-    return anyErrors;
+    if (currentRouting === P1_WELDROOT || currentRouting === P1_TACK || currentRouting === WELDINT_OR_FINAL) {
+        errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true)
+    }
+    
+    if (errorsPQS.errors || (errorsWeldProcs.errors) || (errorsRefitWeldProcs.errors) || (errorsPreHeatInterpass.errors)) {
+        anyErrorsOrWarnings.errors = true
+    }
+    if (errorsPQS.warnings || (errorsWeldProcs.warnings) || (errorsRefitWeldProcs.warnings) || (errorsPreHeatInterpass.warnings)) {
+        anyErrorsOrWarnings.warnings = true
+    }
+    if (errorsPQS.superUserStop || (errorsWeldProcs.superUserStop) || (errorsRefitWeldProcs.superUserStop) || (errorsPreHeatInterpass.superUserStop)) {
+        anyErrorsOrWarnings.superUserStop = true
+    }
+
+    return anyErrorsOrWarnings;
 }
 
 export const validateP1 = (ersDetails: ErsDetails, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {

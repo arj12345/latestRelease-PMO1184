@@ -29,7 +29,8 @@ import {
     VALIDATE_CPJ_PQS_ACTION_TYPES,
     BULK_ERS_INFO_ACTION_TYPES,
     GET_CPJ_ASSIGNMENTS_TYPES,
-    DEPROGRESS_ACTION_TYPES
+    DEPROGRESS_ACTION_TYPES,
+    GET_CPJ_TEMPERATURES_TYPES
 } from '../../actions';
 import {DEFAULT_SUCCESS_PROPS, DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS} from '../index';
 import { HullAndJointSearchResultsState, HullOrJointSearchResultsState } from '../../../model/ers/ErsSearch';
@@ -46,10 +47,12 @@ import {
     PqsUpdateState,
     PrintCpjCardState,
     PutCpjRoutingState,
+    TemperaturesState,
     UpdateCpjTestConsumableState,
     UpdateCpjWelderQualState,
     ValidateCpjPqsState
 } from '../../../model/ers/Ers';
+import { GET_CPJ_TEMPERATURES } from '../../../constants/Urls';
 
 
 interface CpjAssignmentStateByXref {
@@ -161,6 +164,10 @@ interface DeprogressStateByXrefSeq {
     [key: string]: DeprogressState
 }
 
+interface TemperatureStateByTechSheetThickness2 {
+    [key: string]: TemperaturesState
+}
+
 interface IDefaultState {
     ersDetails: ErsDetailsStateByXref,
     ersInfo: ErsInfoStateByXrefSeq,
@@ -189,7 +196,8 @@ interface IDefaultState {
     validateCpjPqsRequests: ValidateCpjPqsStateByBadgeLT,
     updateCpjTestConsumableRequests: UpdateCpjTestConsumableStateByTSRev,
     cpjAssignments: CpjAssignmentStateByXref,
-    deprogressRequests: DeprogressStateByXrefSeq
+    deprogressRequests: DeprogressStateByXrefSeq,
+    temperatureRequests: TemperatureStateByTechSheetThickness2
 }
 
 const defaultState : IDefaultState = {
@@ -220,7 +228,8 @@ const defaultState : IDefaultState = {
     validateCpjPqsRequests: {},
     updateCpjTestConsumableRequests: {},
     cpjAssignments: {},
-    deprogressRequests: {}
+    deprogressRequests: {},
+    temperatureRequests: {}
 };
 
 export default function ersReducer(state = defaultState, action: ActionArgs): IDefaultState  {
@@ -229,6 +238,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     const xrefActionKey = `${action?.xref}_${action?.action}`;
     const badgeLTKey = `${action?.badge}_${action?.leadtrade}`;
     const techSheetRevKey = `${action?.techSheet}_${action?.rev}`;
+    const techSheetThicknessKey = `${action?.techSheet}_${action?.thickness2}`;
 
     let newState: IDefaultState;
     switch (action.type) {
@@ -245,6 +255,13 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
             return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_REQUEST_PROPS(action)}}};
+        case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_SUCCESS_PROPS(action)}}};
+        case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_FAILURE_PROPS(action)}}};
 
         case BULK_ERS_INFO_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             newState = {...state, ersDetails: {...state.ersDetails}};

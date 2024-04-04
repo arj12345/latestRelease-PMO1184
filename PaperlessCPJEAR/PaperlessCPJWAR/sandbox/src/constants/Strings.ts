@@ -120,6 +120,8 @@ export const DELETE_ATTACHMENT_MESSAGE = "This will permanently delete the Attac
 export const SUCCESS_TITLE = "Success!";
 export const SUCCESS_SIGNATURE_MESSAGE = "Your Signature has been submitted successfully.";
 
+export const WARNINGS_TITLE = "We noticed some issues!";
+export const WARNINGS_MESSAGE = "Some of the OQE you entered doesn't match our records but won't prevent you from signing this record. Please review the following warning(s) and decide whether you would like to continue.";
 
 export const ERROR_TITLE = "Error!";
                                       
@@ -324,6 +326,18 @@ export const AUTHORIZATION_TABLE_WP_VALIDATION = {
     ROOT_CORRECTED_SELECTABLE_TECH_SHEET_QUALIFIED: 'ROOT_CORRECTED_TECH_SHEET_QUALIFIED',  //ROOT UNSAT CORRECTED and ROOT KICK CORRECTED
     ALL_SELECTABLE_TECH_SHEET_QUALIFIED: "ALL_SELECTABLE_TECH_SHEET_QUALIFIED" //Generic Configuration for when all selectable technique sheets need to be validated
 }
+
+export const AUTHORIZATION_TABLE_MIC_VALIDATION = {
+    MIC: "MIC",
+    MIC_COLLECTION: "MIC_COLLECTION"
+}
+
+export const WARNING_KEYS = {
+    MIC: (partNumber?: string)=> `Mic Warning ${partNumber || ""}`,
+    MIC_COLLECTION: (collectionCount: string)=> `Mic Warning Collection ${collectionCount}`,
+    TEMPERATURE_WARNING: (oqeName: string)=> `Temp Warning ${oqeName}`
+}
+
 
 export enum Drawers {
     REWORK = "REWORK",

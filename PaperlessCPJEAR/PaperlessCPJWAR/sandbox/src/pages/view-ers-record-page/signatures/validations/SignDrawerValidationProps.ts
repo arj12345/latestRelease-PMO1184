@@ -1,16 +1,18 @@
-import { ErsDetails, RoutingTypeOqe, User } from "../../../../model"
-import { RequiredValidations } from "../../../../model/internal/Miscellaneous"
+import { ErsDetails, ErsInfo, RoutingTypeOqe, User } from "../../../../model"
+import { RequiredValidations, RequiredValidationsState } from "../../../../model/internal/Miscellaneous"
 import { DispatchType } from "../../../../redux/store"
-import { ErrorType } from "../SignRoutingStepDrawer"
+import {ErrorType, WarningType} from "../SignRoutingStepDrawer"
 
 export interface SignDrawerValidationProps {
   userInfo: User
   ersDetails: ErsDetails, 
+  ersInfo: ErsInfo,
   currentRouting: string, 
   signatureType: string,
-  oqe: RoutingTypeOqe, 
+  oqe?: RoutingTypeOqe | null, 
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,
-  requiredValidations: RequiredValidations[], 
+  setWarnings: React.Dispatch<React.SetStateAction<WarningType>>,
+  requiredValidations: any , 
   signatureNonStructuralForm: RoutingTypeOqe[], 
   dispatch: DispatchType, 
 }

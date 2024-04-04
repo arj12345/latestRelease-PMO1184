@@ -1,7 +1,19 @@
 import { P2_FIT } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe } from "../../../../model";
 import { ErrorType } from "../SignRoutingStepDrawer";
+import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 
+export const validateLeadServices = async (signValidationProps: SignDrawerValidationProps) => {
+
+    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+
+    let anyErrors : boolean = false;
+
+    //TODO: Add all Lead Type Service related validations here, return false for now
+
+
+    return anyErrors;
+}
 
 export const validateLEAD = (ersDetails: ErsDetails, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
 

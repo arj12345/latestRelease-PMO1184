@@ -151,9 +151,10 @@ import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import { cpjP1NN, cpjP2, poly } from '../../../utils/processTypeChecks';
 import { validateP2, validateP2Services } from './validations/validateP2';
 import { validateP1, validateP1Services } from './validations/validateP1';
-import { validateLEAD } from './validations/validateLEAD';
-import { validatePOLY } from './validations/validatePOLY';
+import { validateLEAD, validateLeadServices } from './validations/validateLEAD';
+import { validatePOLY, validatePolyServices } from './validations/validatePOLY';
 import { MapCollection } from "../../../model/ers/Ers";
+import { SignDrawerValidationProps } from './validations/SignDrawerValidationProps';
 
 interface DrawerStyles {
   $width: string;
@@ -247,7 +248,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
-  const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
+  const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
 
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
@@ -1064,15 +1065,30 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   async function validateServiceErrorsForNonStructural() {
+
+    const signValidationProps: SignDrawerValidationProps = {
+      userInfo,
+      ersDetails,
+      ersInfo,
+      currentRouting,
+      signatureType,
+      setErrors,
+      requiredValidations,
+      signatureNonStructuralForm,
+      dispatch
+    }
+
     let isValid = true;
     let superUserStop = false;
 
-    const errorsP1 = (processType === PROCESS_TYPES.P1) ? await validateP1Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
-    const errorsP2 = (processType === PROCESS_TYPES.P2) ? await validateP2Services(dispatch, ersDetails, currentRouting, signatureType, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo) : false;
-    
-    if (errorsP1 || errorsP2) {
+    const errorsP1 = (cpjP1NN(PROCESS_TYPES.P1)) ? await validateP1Services(signValidationProps) : false;
+    const errorsP2 = (cpjP2(PROCESS_TYPES.P2)) ? await validateP2Services(signValidationProps) : false;
+    const errorsPoly = (poly(PROCESS_TYPES.P2)) ? await validatePolyServices(signValidationProps) : false;
+    const errorsLead = (allLEADTypes(PROCESS_TYPES.P2)) ? await validateLeadServices(signValidationProps) : false;
+
+    if (errorsP1 || errorsP2 || errorsPoly || errorsLead) {  //If there were at least one error true returned from any of the Process Type service validation checks.  Excludes Structural/Other
       isValid = false
-      // superUserStop = true;  //TODO: For testing and demo's uncomment this to see helper text error messages even if superUser
+      superUserStop = true;  //TODO: For testing and demo's uncomment this to do Hard Stop! and see helper text error messages even if you are superUser
     }
     if (isSuper && !superUserStop) return true;
 
@@ -1284,6 +1300,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   async function handleSignNonStructuralRouting() {
+
+
+    
+
+
     if (!validateErrorsForNonStructural()) return;
 
     if (!await validateServiceErrorsForNonStructural()) return;

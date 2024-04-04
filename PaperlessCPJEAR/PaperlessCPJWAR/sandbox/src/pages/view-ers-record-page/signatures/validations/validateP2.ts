@@ -1,14 +1,15 @@
 import { P2_FIT, P2_PRETACK } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import { DispatchType } from "../../../../redux/store";
 import { ErrorType } from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
+import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 
 
-export const validateP2Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
-    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
+export const validateP2Services = async (signValidationProps: SignDrawerValidationProps) => {
+
+    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
 
     let anyErrors = false;
 

@@ -1,38 +1,42 @@
-import { P1_FIT } from "../../../../constants/Strings";
-import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
-import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import { DispatchType } from "../../../../redux/store";
+import { P1_FIT, P1_TACK, P1_WELDROOT, WELDINT_OR_FINAL } from "../../../../constants/Strings";
+import { ErsDetails, RoutingTypeOqe } from "../../../../model";
 import { ErrorType } from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
+import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
+import { validatePreHeatInterpass } from "./TemperatureChecks";
 import { selectedTechSheetQualifiedRefit, validateRefitWelderQuals, validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 
-export const validateP1Services = async (dispatch: DispatchType, ersDetails: ErsDetails, currentRouting: string, signatureType: string,
-    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], userInfo: User) => {
+export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
+
+    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
 
     let anyErrors = false;
 
+    let errorsPQS: boolean = false;
+    let errorsWeldProcs: string = "";  //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsRefitWeldProcs: string = ""; //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsPreHeatInterpass: string = ""; //This can be a boolean but for now return string in case we need to debug the error messages
+
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
-
-        const errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
-        if (errorsPQS) {
-            anyErrors = true;
-        }
+        errorsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        const errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-        if (errorsWeldProcs) {
-            anyErrors = true;
-        }
+        errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
     }
 
     //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO
-    if (selectedTechSheetQualifiedRefit(requiredValidations)) {  
-        const errorsRefitWeldProcs = await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-        if (errorsRefitWeldProcs?.length > 0) {
-            anyErrors = true;
-        }
+    if (selectedTechSheetQualifiedRefit(requiredValidations)) {
+        errorsRefitWeldProcs = await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
+    }
+
+    if (currentRouting === P1_WELDROOT || currentRouting === P1_TACK || currentRouting === WELDINT_OR_FINAL) {
+        errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true)
+    }
+    
+    if (errorsPQS || (errorsWeldProcs?.length > 0) || (errorsRefitWeldProcs?.length > 0) || (errorsPreHeatInterpass?.length > 0)) {
+        anyErrors = true
     }
 
     return anyErrors;

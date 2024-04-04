@@ -92,7 +92,7 @@ export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo:
     const newMaterialMember2 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER2")
 
     if (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO") {
-      debugger
+      
       const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
       const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {

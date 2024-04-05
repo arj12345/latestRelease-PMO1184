@@ -1,5 +1,11 @@
-export function cleanDesktopData(desktopData: Object) {
-    return parseObject(desktopData);
+export function cleanDesktopData(desktopData: any) {
+    if (Array.isArray(desktopData)) {
+        return parseArray(desktopData);
+    }
+    else if (desktopData !== null && typeof desktopData === "object") {
+        return parseObject(desktopData);
+    }
+    return desktopData;
 }
 
 function parseArray(array: any[]) {

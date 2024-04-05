@@ -255,6 +255,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}};
@@ -262,6 +263,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_FAILURE_PROPS(action)}}};
@@ -279,7 +281,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
                 const ersRecord = action.data && action.data.find((ers: ErsDetails) => ers.xref === record);
                 if(!ersRecord) return;
                 console.log(record, 'Traverse the response and find the data!');
-                newState.ersDetails[record] = {...newState.ersDetails[record], ...DEFAULT_SUCCESS_PROPS(action), data: ersRecord};
+                newState.ersDetails[record] = {...newState.ersDetails[record], ...DEFAULT_SUCCESS_PROPS(action), data: cleanDesktopData(ersRecord)};
             });
             return newState; 
         case BULK_ERS_INFO_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
@@ -293,6 +295,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_ERS_INFO_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_INFO_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_INFO_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersInfo: {...state.ersInfo, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
@@ -300,6 +303,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_ERS_SHIELDING_LEAD_REQ_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_SHIELDING_LEAD_REQ_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SHIELDING_LEAD_REQ_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersLeadInstallRequirements: {...state.ersLeadInstallRequirements, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
@@ -307,41 +311,45 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_ERS_SHIELDING_POLY_REQ_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_SHIELDING_POLY_REQ_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SHIELDING_POLY_REQ_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersPolyInstallRequirements: {...state.ersPolyInstallRequirements, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
-        case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.SUCCESS_TYPE]: 
+        case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_RELATED_SHIELDING_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersRelatedShielding: {...state.ersRelatedShielding, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
            
         case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
-        case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]: 
+        case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
             return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case CONVERT_SHIELDING_LEAD_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, convertShieldingLeadRequests: {...state.convertShieldingLeadRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
                 
         case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
-        case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]: 
+        case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
             return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case CONVERT_SHIELDING_POLY_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, convertShieldingPolyRequests: {...state.convertShieldingPolyRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
-        case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:    
+        case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, hullAndJointSearchRequests: {...state.hullAndJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
         
         case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
-        case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:    
+        case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
@@ -370,6 +378,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_MY_INFO_OQE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_MY_INFO_OQE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_MY_INFO_OQE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, getMyInfoOqeRequests: {...state.getMyInfoOqeRequests, [action?.xref]: {...DEFAULT_FAILURE_PROPS(action)}}};
@@ -440,6 +449,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_WELD_PROCEDURE_BY_SEQUENCE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, getWeldProcedureBySequenceRequests: {...state.getWeldProcedureBySequenceRequests, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
@@ -447,6 +457,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_FAILURE_PROPS(action)}}};

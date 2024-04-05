@@ -87,8 +87,6 @@ export function SignatureCard(props: SignatureCardProps) {
                                 
     const normalOqes = oqesCollection.filter(oqe=> !oqe.collectionName?.includes("_COLLECTION"));
 
-    console.log(actualOqeCollections, 'actualOqeCollections')
-
     const dispatch = useDispatch();
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));

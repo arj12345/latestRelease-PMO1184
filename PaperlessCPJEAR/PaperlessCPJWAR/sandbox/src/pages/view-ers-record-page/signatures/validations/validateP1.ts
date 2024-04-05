@@ -1,22 +1,22 @@
 import { P1_FIT, P1_TACK, P1_WELDROOT, WELDINT_OR_FINAL } from "../../../../constants/Strings";
-import { ErsDetails, RoutingTypeOqe } from "../../../../model";
+import { ErsDetails, ErsInfo, RoutingTypeOqe } from "../../../../model";
 import { ErrorType } from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import { validatePreHeatInterpass } from "./TemperatureChecks";
 import { selectedTechSheetQualifiedRefit, validateRefitWelderQuals, validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
-import {ErrorsAndWarnings} from "./validateP2";
+import { ErrorsAndWarnings } from "./validateP2";
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
     const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
 
-    let anyErrorsOrWarnings =  {errors: false, warnings: false, superUserStop: false};
+    let anyErrorsOrWarnings = { errors: false, warnings: false, superUserStop: false };
 
-    let errorsPQS: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
-    let errorsWeldProcs: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};  //This can be a boolean but for now return string in case we need to debug the error messages
-    let errorsRefitWeldProcs: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false}; //This can be a boolean but for now return string in case we need to debug the error messages
-    let errorsPreHeatInterpass: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false}; //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsPQS: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false };
+    let errorsWeldProcs: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false };  //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsRefitWeldProcs: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false }; //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsPreHeatInterpass: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false }; //This can be a boolean but for now return string in case we need to debug the error messages
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
@@ -35,7 +35,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     if (currentRouting === P1_WELDROOT || currentRouting === P1_TACK || currentRouting === WELDINT_OR_FINAL) {
         errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true)
     }
-    
+
     if (errorsPQS.errors || (errorsWeldProcs.errors) || (errorsRefitWeldProcs.errors) || (errorsPreHeatInterpass.errors)) {
         anyErrorsOrWarnings.errors = true
     }
@@ -49,26 +49,44 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     return anyErrorsOrWarnings;
 }
 
-export const validateP1 = (ersDetails: ErsDetails, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
 
     let anyErrors = false;
 
     if (currentRouting === P1_FIT) {
-        anyErrors = fitErrors(ersDetails, currentRouting, signatureType, oqe, setErrors);
+        anyErrors = fitErrors(ersDetails, signatureType, oqe, setErrors);
+    }
+
+    if (currentRouting === P1_TACK || currentRouting === P1_WELDROOT || currentRouting === WELDINT_OR_FINAL) {
+        anyErrors = preHeat2andInterpass2Required(ersInfo, signatureType, oqe, setErrors);
     }
 
     return anyErrors;
 
 }
 
-export const fitErrors = (ersDetails: ErsDetails, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+export const fitErrors = (ersDetails: ErsDetails, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
     let errors = false;
-    if (currentRouting === 'FIT') {
-        if (signatureType === 'Sign' && oqe.oqe === 'DRAWING_REV') {
-            if (ersDetails.rev.trim().toUpperCase() !== oqe.value.toUpperCase())
-                //   superUserStop = true;
-                errors = true;
-            setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Drawing Rev must match' }));
+    if (signatureType === 'Sign' && oqe.oqe === 'DRAWING_REV') {
+        if (ersDetails.rev.trim().toUpperCase() !== oqe.value.toUpperCase())
+            errors = true;
+        setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Drawing Rev must match' }));
+    }
+
+    return errors;
+};
+
+export const preHeat2andInterpass2Required = (ersInfo: ErsInfo, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+    let errors = false;
+
+    if (signatureType === 'Sign' && (oqe.oqe === 'PRE_HEAT_2' || oqe.oqe === "INTERPASS_2")) {
+        const materialType1 = ersInfo?.ufMatlType1;
+        const materialType2 = ersInfo?.ufMatlType2;
+
+        if (materialType1.startsWith("HY") || materialType2.startsWith("HY")) {
+            setErrors((prev) => ({ ...prev, "PRE_HEAT_2": "Pre-Heat 2 required when material is HY" }));
+            setErrors((prev) => ({ ...prev, "INTERPASS_2": "Interpass 2 required when material is HY" }));
+            errors = true;
         }
     }
 

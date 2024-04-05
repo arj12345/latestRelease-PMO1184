@@ -1154,12 +1154,12 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
       }
       if (cpjP2(processType)) {
-        if (validateP2(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo)) {
+        if (validateP2(ersDetails, ersInfo, signatures, currentRouting, signatureType, oqe, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo)) {
           superUserStop = true;
           isValid = false;
         }
       } else if (cpjP1NN(processType)) {
-        if (validateP1(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
+        if (validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors)) {
           superUserStop = true;
           isValid = false;
         }

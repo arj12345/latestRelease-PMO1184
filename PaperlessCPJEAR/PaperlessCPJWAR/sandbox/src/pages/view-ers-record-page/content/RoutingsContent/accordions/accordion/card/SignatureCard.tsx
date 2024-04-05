@@ -41,7 +41,7 @@ import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFul
 const HeaderText = ((props: TypographyProps) => (
     <Typography
         style={{marginBottom: '.5rem'}}
-        variant={'subtitle2'}
+        variant={'subtitle1'}
         {...props}
     />
 ));
@@ -79,6 +79,15 @@ export function SignatureCard(props: SignatureCardProps) {
         badge, dateTime, signType, adminSignType, modifiedTime, kicked,
         oqesCollection, comments, id
     } = props.signature;
+
+    // TODO filtering out collection titles that come from the backend (they can be removed now since we display oqes a bit differently )
+    const actualOqeCollections = oqesCollection
+                                    .filter(oqe=> oqe.collectionName?.includes("_COLLECTION"))
+                                    .filter(oqe=> (oqe.collectionName !== "RT_STATIONS_COLLECTION" && oqe.collectionName !== "SHEET_FAB_VT_INSP_COLLECTION"))
+                                
+    const normalOqes = oqesCollection.filter(oqe=> !oqe.collectionName?.includes("_COLLECTION"));
+
+    console.log(actualOqeCollections, 'actualOqeCollections')
 
     const dispatch = useDispatch();
     const theme = useTheme();
@@ -315,17 +324,46 @@ export function SignatureCard(props: SignatureCardProps) {
                             <HeaderText>
                                 Objective Quality Evidence (OQE)
                             </HeaderText>
-                            {oqesCollection.length ?
-                                oqesCollection.map((oqe, index: number) => (
-                                    oqe.name ? <KeyValueContainer key={`${id}-${oqe.name}-${index}`}>
+                            {(normalOqes.length || actualOqeCollections.length) ?
+                            <>
+                                {normalOqes.map((oqe, index: number) => (
+                                        oqe.name ? <KeyValueContainer key={`${id}-${oqe.name}-${index}`}>
+                                            <BodyKeyText>
+                                                {oqe.displayName}
+                                            </BodyKeyText>
+                                            <BodyValueText>
+                                                {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
+                                            </BodyValueText>
+                                        </KeyValueContainer> : <></>
+                                    )) 
+                                }
+                                {/* TODO Make sure to handle new title if ever new collection is added to the database, also to handle LEAD and POLY collections  */}
+                                {actualOqeCollections.map((oqe, index: number) => (
+                                    oqe.name ? <div>
+                                          {/* Handling the tile for Layers collection  */}
+                                        {oqe.displayName === 'ID Stamp Is Correct'?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
+                                            Layer {oqe.name.slice(-1)}
+                                        </Typography>:null}
+                                         {/* Handling the tile for Stations collection  */}
+                                        {oqe.displayName === 'Station Name'?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
+                                            Station {oqe.name.slice(-1)}
+                                        </Typography>:null}
+                                         {/* Handling the tile for Fillers collection  */}
+                                        {oqe.name === "FILLER_MIC"?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
+                                            Filler {oqe.displayName.slice(-1)}
+                                        </Typography>:null}
+                                    <KeyValueContainer key={`${id}-${oqe.name}-${index}`}>
                                         <BodyKeyText>
                                             {oqe.displayName}
                                         </BodyKeyText>
                                         <BodyValueText>
                                             {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
                                         </BodyValueText>
-                                    </KeyValueContainer> : <></>
-                                )) :
+                                    </KeyValueContainer> </div> : <></>
+                                )) 
+                            }
+                            </>
+                               :
                                 <BodyKeyText fontStyle={"italic"}>
                                     There is no OQE for this Signature Type.
                                 </BodyKeyText>}

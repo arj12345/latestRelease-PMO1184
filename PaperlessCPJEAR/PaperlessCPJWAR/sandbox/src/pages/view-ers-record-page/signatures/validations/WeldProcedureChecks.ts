@@ -206,6 +206,7 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
     setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
   }
 
+  // return {errors: false, warnings: !!techSheetErrorMessage, superUserStop: false};  //TODO Used to bypass tech sheet/rev error checks
   return {errors: !!techSheetErrorMessage, warnings: false, superUserStop: false};
 }
 

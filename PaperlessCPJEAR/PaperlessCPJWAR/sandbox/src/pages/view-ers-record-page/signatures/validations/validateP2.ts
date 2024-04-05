@@ -1,5 +1,5 @@
 import { P2_FIT, P2_PRETACK } from "../../../../constants/Strings";
-import { ErsDetails, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
+import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { DispatchType } from "../../../../redux/store";
 import {ErrorType, WarningType} from "../SignRoutingStepDrawer";
@@ -50,7 +50,7 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
     return anyErrorsOrWarnings;
 }
 
-export const validateP2 = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,
+export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,
     oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,
     requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[],
     userInfo: User) => {
@@ -70,20 +70,24 @@ export const validateP2 = (ersDetails: ErsDetails, signatures: SignatureWithOQES
 
 const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
     let errors = false;
-    if (signatureType === 'Sign' && oqe.oqe === 'PLUG_REMOVED') {
+    if (signatureType === 'Sign' && (oqe.oqe === "PLUG_REMOVED" || oqe.oqe === 'PLUG_SERIAL_NUMBER')) {
 
         //Check on FIT signatures for this sequence for Plug Serial Number entered by FIT signer, note that it can be No and blank
-        const fitSigns = signatures.filter((s) => s.signature.routingType === P2_FIT && s.signature.signType === "S" && s.signature.kicked === null)
+        const fitSign = signatures.find((s) => s.signature.routingType === P2_FIT && s.signature.signType === "S" && s.signature.kicked === null)
 
         //There should only be one valid fit Sign signature
-        const fitPlugSerialOQE = fitSigns[0].oqesCollection.filter((o) => o.name === "PLUG_SERIAL_NUMBER")
-        const fitPlugSerialValue = fitPlugSerialOQE[0].value
+        const fitPlugSerialOQE = fitSign?.oqesCollection.find((o) => o.name === "PLUG_SERIAL_NUMBER")
+        const fitPlugSerialValue = fitPlugSerialOQE?.value
 
         //First we need to make sure that a plug serial was entered in FIT since it is optional and can be empty. Also need to check if user entered in a plug serial on this routing
-        if (fitPlugSerialValue !== "" && !!oqe.value) {
-            if (fitPlugSerialValue.toUpperCase() !== oqe.value.toUpperCase()) {
+        if (fitPlugSerialValue) {
+            if(oqe?.value === "NO"){  //User did not input a plug value but there was one found on FIT sign
                 errors = true;
-                setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Plug Serial does not match FIT Plug Serial.' }));
+                setErrors((prev) => ({ ...prev, ["PLUG_SERIAL_NUMBER"]: 'A Plug was used on FIT' }));
+            }
+            else if ((oqe.oqe !== "PLUG_REMOVED") && fitPlugSerialValue.toUpperCase() !== oqe.value.toUpperCase()) { //Since this is conditional YES/NO on parent we only want to error on the child
+                errors = true;
+                setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Entered value not match FIT Plug Serial' }));
             }
         }
     }

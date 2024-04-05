@@ -234,7 +234,6 @@ const defaultState : IDefaultState = {
 };
 
 export default function ersReducer(state = defaultState, action: ActionArgs): IDefaultState  {
-    action.data = cleanDesktopData(action.data);
     const xrefSeqKey = action?.seq? `${action?.xref}_${action?.seq}` : `${action?.xref}`;
     const hullJointKey = `${action?.hull}_${action?.joint}`;
     const xrefActionKey = `${action?.xref}_${action?.action}`;
@@ -248,6 +247,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
         case GET_ERS_DETAILS_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_ERS_DETAILS_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
             return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_DETAILS_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_FAILURE_PROPS(action)}}};

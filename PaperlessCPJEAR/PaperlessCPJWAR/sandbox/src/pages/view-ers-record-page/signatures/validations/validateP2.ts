@@ -1,4 +1,4 @@
-import { P2_FIT, P2_PRETACK } from "../../../../constants/Strings";
+import {P2_TACK, P2_WELDROOT, P2_FIT, P2_PRETACK, WELDINT_OR_FINAL} from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { DispatchType } from "../../../../redux/store";
@@ -7,6 +7,7 @@ import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from ".
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP2} from "./MicChecks";
+import {validatePreHeatInterpass} from "./TemperatureChecks";
 
 export interface ErrorsAndWarnings {
   errors: boolean,
@@ -23,27 +24,32 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
     let errorsAndWarningsPQS: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
     let errorsAndWarningsWeldProcs: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
     let errorsAndWarningsMic: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
+    let errorsPreHeatInterpass: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
         errorsAndWarningsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
     }
 
-    if (welderQualValidationRequired(requiredValidations)) {
+    /*if (welderQualValidationRequired(requiredValidations)) {
         errorsAndWarningsWeldProcs= await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-    }
+    }*/
 
     if (micValidationRequired(requiredValidations)){
         errorsAndWarningsMic  = await validateMicsP2(dispatch, userInfo, ersDetails, setWarnings, signatureNonStructuralForm)
     }
 
-    if (errorsAndWarningsMic.errors || (errorsAndWarningsWeldProcs.errors) || (errorsAndWarningsPQS.errors)) {
+    if (currentRouting === P2_WELDROOT || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL) {
+        errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true)
+    }
+
+    if (errorsAndWarningsMic.errors || (errorsAndWarningsWeldProcs.errors) || (errorsAndWarningsPQS.errors) || (errorsPreHeatInterpass.errors)) {
         anyErrorsOrWarnings.errors = true
     }
-    if (errorsAndWarningsMic.warnings || (errorsAndWarningsWeldProcs.warnings) || (errorsAndWarningsPQS.warnings)) {
+    if (errorsAndWarningsMic.warnings || (errorsAndWarningsWeldProcs.warnings) || (errorsAndWarningsPQS.warnings) || (errorsPreHeatInterpass.warnings)) {
         anyErrorsOrWarnings.warnings = true
     }
-    if (errorsAndWarningsMic.superUserStop || (errorsAndWarningsWeldProcs.superUserStop) || (errorsAndWarningsPQS.superUserStop)) {
+    if (errorsAndWarningsMic.superUserStop || (errorsAndWarningsWeldProcs.superUserStop) || (errorsAndWarningsPQS.superUserStop) || (errorsPreHeatInterpass.superUserStop)) {
         anyErrorsOrWarnings.superUserStop = true
     }
 

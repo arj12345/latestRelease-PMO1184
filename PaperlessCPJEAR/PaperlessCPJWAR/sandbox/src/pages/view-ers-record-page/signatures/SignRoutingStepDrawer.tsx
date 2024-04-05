@@ -292,6 +292,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   const [correctionFactor, setCorrectionFactor] = React.useState<number>(0);
   const [selectCfOpen, setSelectCfOpen] = React.useState(false);
+  const [isValidating, setIsValidating] = React.useState(false);
 
   console.log(signatureNonStructuralFormCollections, 'signatureNonStructuralFormCollections');
 
@@ -302,7 +303,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   //  to keep track of what parent collection record was last changed in order to update the correct child collection records.
 
   const lastEventTriggered = React.useRef<LastEventTriggeredType>({ collectionCount: 0, eventObject: null });
-
+  const warningsRef = React.useRef<WarningType>({});
   const currentLayerResponse = useSelector((state: RootState) => selectCurrentLayer(state, xref, ersDetails?.sequence, processType, currentRouting));
   const currentLayerData = currentLayerResponse?.data || '';
   const routingPendingSign = findPendingSigns(signatures, currentRouting)
@@ -374,6 +375,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         leadInstallRequirements,
         disableCollections
       );
+
+  React.useEffect(() => {
+    warningsRef.current = warnings;
+  }, [warnings]);
 
   //Handling number of layers
   React.useEffect(() => {
@@ -972,7 +977,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function isStructuralPayloadValid() {
     if (signatureType === 'Partial' && !signatureStructuralForm.comment) return false;
-
+    setIsValidating(true);
     let valid: boolean = true;
     signatureStructuralForm.oqeFieldList.oqeField.forEach((oqe) => {
       if (oqe.type.toUpperCase() === 'NUMBER' || oqe.correctionFactor === 'T' || parseInt(oqe.precision) > 0 || oqe.roundValue === 'T') {
@@ -1003,7 +1008,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         }
       }
     });
-
+    setIsValidating(false);
     !valid && dispatch(setAlertDialogProps(alertDialogProps));
 
     return valid;
@@ -1079,7 +1084,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   async function validateServiceErrorsForNonStructural() {
-
+    setIsValidating(true);
     const signValidationProps: SignDrawerValidationProps = {
       userInfo,
       ersDetails,
@@ -1110,7 +1115,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       isValid.warnings = true
     }
     //if (isSuper && !superUserStop) return true;
-
+    setIsValidating(false);
     return isValid;
   }
 
@@ -1118,7 +1123,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
     let isValid = true;
     let superUserStop = false;
-
+    setIsValidating(true);
     signatureNonStructuralForm.forEach((oqe) => {
       if (
         !verifyValidOQE(
@@ -1263,7 +1268,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
 
     if (isSuper && !superUserStop) return true;
-
+    setIsValidating(false);
     return isValid;
   }
 
@@ -1326,12 +1331,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     if (errors) return;
 
     if(warningsBoolean){
+      console.log(warningsRef.current);
       const warningDialogProps: AlertDialogProps = {
         title: WARNINGS_TITLE,
         message:<div>
           <div>{WARNINGS_MESSAGE}</div>
           <ul style={{marginTop: '1rem', gap:'.5rem'}}>
-            {Object.values(warnings).map((warning) => <li key={warning}>{warning}</li>)}
+            {Object.values(warningsRef.current).map((warning) => <li key={warning}>{warning}</li>)}
           </ul>
         </div> ,
         open: true,
@@ -1660,8 +1666,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         )}
       </DrawerContainer>
       <div style={{ padding: '1rem 1.5rem' }}>
-        <Button disabled={isSubmitDisabled} variant='contained' fullWidth onClick={handleExecuteSign}>
-          Submit {isSignOffLoading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
+        <Button disabled={isSubmitDisabled || isValidating} variant='contained' fullWidth onClick={handleExecuteSign}>
+          Submit {isSignOffLoading || isValidating ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
         </Button>
       </div>
 

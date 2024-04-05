@@ -53,6 +53,7 @@ import {
     ValidateCpjPqsState
 } from '../../../model/ers/Ers';
 import { GET_CPJ_TEMPERATURES } from '../../../constants/Urls';
+import {cleanDesktopData} from "../../../utils/desktopDataCleaner";
 
 
 interface CpjAssignmentStateByXref {
@@ -233,6 +234,7 @@ const defaultState : IDefaultState = {
 };
 
 export default function ersReducer(state = defaultState, action: ActionArgs): IDefaultState  {
+    action.data = cleanDesktopData(action.data);
     const xrefSeqKey = action?.seq? `${action?.xref}_${action?.seq}` : `${action?.xref}`;
     const hullJointKey = `${action?.hull}_${action?.joint}`;
     const xrefActionKey = `${action?.xref}_${action?.action}`;
@@ -241,6 +243,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     const techSheetThicknessKey = `${action?.techSheet}_${action?.thickness2}`;
 
     let newState: IDefaultState;
+
     switch (action.type) {
         case GET_ERS_DETAILS_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_REQUEST_PROPS(action)}}};

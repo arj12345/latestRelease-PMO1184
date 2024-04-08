@@ -120,8 +120,10 @@ export const DELETE_ATTACHMENT_MESSAGE = "This will permanently delete the Attac
 export const SUCCESS_TITLE = "Success!";
 export const SUCCESS_SIGNATURE_MESSAGE = "Your Signature has been submitted successfully.";
 
-export const WARNINGS_TITLE = "We noticed some issues!";
-export const WARNINGS_MESSAGE = "Some of the OQE you entered doesn't match our records but won't prevent you from signing this record. Please review the following warning(s) and decide whether you would like to continue.";
+export const WARNINGS_TITLE = "We've noticed some issues!";
+export const WARNINGS_MESSAGE = "Some of the OQE you entered doesn't match our records but won't prevent you from signing " +
+                                "this record. Please review the following warning(s) and decide whether you would " +
+                                "like to continue or cancel your submittal in order to correct them.";
 
 export const ERROR_TITLE = "Error!";
                                       

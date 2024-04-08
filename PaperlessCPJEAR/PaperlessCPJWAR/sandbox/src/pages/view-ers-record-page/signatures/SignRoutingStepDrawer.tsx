@@ -157,6 +157,7 @@ import { validateLEAD, validateLeadServices } from './validations/validateLEAD';
 import { validatePOLY, validatePolyServices } from './validations/validatePOLY';
 import { MapCollection } from "../../../model/ers/Ers";
 import { SignDrawerValidationProps } from './validations/SignDrawerValidationProps';
+import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
 
 interface DrawerStyles {
   $width: string;
@@ -289,7 +290,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   );
 
   const [oqesRequiringComment, setOqesRequiringComment] = React.useState<string[]>([]);
-
+  const [confirmationOpen, setConfirmationOpen] = React.useState<boolean>(false);
   const [correctionFactor, setCorrectionFactor] = React.useState<number>(0);
   const [selectCfOpen, setSelectCfOpen] = React.useState(false);
   const [isValidating, setIsValidating] = React.useState(false);
@@ -1014,34 +1015,37 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     return valid;
   }
 
+  function executeStructuralSign() {
+    dispatch(
+        postErsSignatureSignOff({ forceRefresh: true, cancelTokenSource: cancelTokenSource }, xref || '', {
+          ...signatureStructuralForm,
+          signoffOption: signatureType,
+        })
+    )
+        .then((data) => {
+          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+
+          handleClose();
+          handleCloseAlertDialog();
+          const alertProps: AlertProps = {
+            severity: 'success',
+          };
+          dispatch(openAlertSnackbar('Signature submitted!', alertProps));
+        })
+        .catch((error) => {
+          const message = error?.message;
+          alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+          alertDialogProps.message = message ? message : DEFAULT_ERROR_ALERT_MESSAGE;
+          dispatch(setAlertDialogProps(alertDialogProps));
+          console.log(error, 'error');
+        });
+  }
+
   function handleSignStructuralRouting() {
     if (signatureStructuralForm) {
       if (isStructuralPayloadValid()) {
-        dispatch(
-          postErsSignatureSignOff({ forceRefresh: true, cancelTokenSource: cancelTokenSource }, xref || '', {
-            ...signatureStructuralForm,
-            signoffOption: signatureType,
-          })
-        )
-          .then((data) => {
-            dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-            dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-
-            handleClose();
-            handleCloseAlertDialog();
-            const alertProps: AlertProps = {
-              severity: 'success',
-            };
-            dispatch(openAlertSnackbar('Signature submitted!', alertProps));
-          })
-          .catch((error) => {
-            const message = error?.message
-            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-            alertDialogProps.message = message ? message : DEFAULT_ERROR_ALERT_MESSAGE;
-            dispatch(setAlertDialogProps(alertDialogProps));
-            console.log(error, 'error');
-          });
-      } else {
+        promptForSignatureConfirmation();
       }
     }
   }
@@ -1117,6 +1121,15 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     //if (isSuper && !superUserStop) return true;
     setIsValidating(false);
     return isValid;
+  }
+
+  function closeWarningsAndPromptForConfirmation() {
+    handleCloseAlertDialog();
+    promptForSignatureConfirmation();
+  }
+
+  function promptForSignatureConfirmation() {
+    setConfirmationOpen(true);
   }
 
   function validateErrorsForNonStructural() {
@@ -1273,7 +1286,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   console.log(errors, 'error');
-
   async function executeCPJFinalSignOff(newRouting?: string) {
     const cpjFinalSignoff = new CPJFinalSignoff(
       xref,
@@ -1331,7 +1343,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     if (errors) return;
 
     if(warningsBoolean){
-      console.log(warningsRef.current);
       const warningDialogProps: AlertDialogProps = {
         title: WARNINGS_TITLE,
         message:<div>
@@ -1345,22 +1356,26 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         action: 'Cancel',
         secondaryAction: 'Continue',
         onAction: handleWarningCancelClick,
-        onSecondaryAction: executeSignAndCloseDialog,
+        onSecondaryAction: closeWarningsAndPromptForConfirmation,
         variant: 'warning',
       };
       dispatch(setAlertDialogProps(warningDialogProps));
-      return
+    } else {
+      promptForSignatureConfirmation()
     }
-
-      executeCPJSignService()
-
   }
 
-  function executeSignAndCloseDialog (){
+  function handleCloseConfirmationDialog() {
+    setConfirmationOpen(false);
+  }
 
-    handleWarningCancelClick()
-
-    executeCPJSignService()
+  function handleSubmit() {
+    setConfirmationOpen(false);
+    if (processType === PROCESS_TYPES.OTHER) {
+      executeStructuralSign();
+    } else {
+      executeCPJSignService();
+    }
   }
 
   function executeCPJSignService(){
@@ -1570,6 +1585,31 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         sx: { height: '100%', overflowY: 'auto' },
       }}
     >
+      <AlertDialog
+          open={confirmationOpen}
+          onClose={handleCloseConfirmationDialog}
+          variant={"warning"}
+          title={"Submit Signature?"}
+          message={
+            <>
+              Signatures on this ERS Record are required to be accomplished in accordance with the following statement:
+              <Typography variant={"body2"} color={"error"}>
+                <br/>
+                <i>
+                  The person designated to sign for an action verifies, based on personal observation or certified records, and
+                  certifies by their signature that the action has been performed in accordance with the specified requirements.
+                </i>
+              </Typography>
+              <br/>
+              Your Signature on this ERS Record indicates that you are <b><UserFullNameAndBadge badge={userInfo.badge}/></b>
+              &nbsp;and that you have read, understood, and complied with this statement.
+            </>
+          }
+          action={"Cancel"}
+          secondaryAction={"Submit"}
+          onAction={handleCloseConfirmationDialog}
+          onSecondaryAction={handleSubmit}
+      />
       <AppBar
         position={'sticky'}
         color={'inherit'}

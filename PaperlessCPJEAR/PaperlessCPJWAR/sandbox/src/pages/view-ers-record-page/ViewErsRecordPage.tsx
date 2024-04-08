@@ -117,6 +117,7 @@ export default function ViewErsRecordPage() {
     const ersInfoData = ersInfoState?.data;
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const ersDetailsSelected = !isCurrentSequence ? ersDetailsBySeq : ersDetails
+    console.log(ersDetailsSelected);
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
     const isLoading = processType !== PROCESS_TYPES.OTHER ? (!overallDataResponse || overallDataResponse.isFetching)
         || (!ersDetailsState || ersDetailsState.isFetching)

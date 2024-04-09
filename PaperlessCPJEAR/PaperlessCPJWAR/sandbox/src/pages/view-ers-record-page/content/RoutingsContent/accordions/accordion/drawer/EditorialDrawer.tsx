@@ -33,6 +33,7 @@ import {
     closeEditorialDrawer, deprogress,
     gatherAllProcessData,
     getAllCPJSignatures,
+    getCurrentLayer,
     getERSDetails,
     getERSInfo,
     openAlertSnackbar,
@@ -322,7 +323,7 @@ export function EditorialDrawer() {
                 exclusionInspection: false,
                 currentRouting: actualCurrentRouting || ''
             };
-            dispatch(updateAdminAuditorial(options, userid, postBody)).then((_: any) => {
+            dispatch(updateAdminAuditorial(options, userid, postBody)).then((routing: string) => {
                 const alertProps: AlertProps = {
                     severity: "success"
                 };
@@ -338,6 +339,7 @@ export function EditorialDrawer() {
                 dispatch(getERSDetails(optionsB, xrefId));
                 dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
                 dispatch(getAllCPJSignatures(optionsB, xrefId));
+                dispatch(getCurrentLayer(optionsB, xrefId, xrefSeq, processType, routing));
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");

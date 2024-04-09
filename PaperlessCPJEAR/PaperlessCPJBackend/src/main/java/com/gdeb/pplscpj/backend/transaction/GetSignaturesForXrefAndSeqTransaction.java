@@ -50,7 +50,7 @@ public class GetSignaturesForXrefAndSeqTransaction extends Transaction {
 			// Create query to find all the matching signature Filler records using this
 			// foreign key id
 			Query signatureOQESQuery = em
-					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
+					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1, a.id.counter2");
 			signatureOQESQuery.setParameter("arg1", signatureId);
 
 			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();

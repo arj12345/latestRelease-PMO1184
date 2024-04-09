@@ -79,7 +79,7 @@ public class GetLeadThicknessTransaction extends Transaction {
                     long signatureId = rs.getId();
 
                     Query signatureOQEQuery = em
-                            .createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
+                            .createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1, a.id.counter2");
                     signatureOQEQuery.setParameter("arg1", signatureId);
                     List<SignatureOQES> signatureOQEs = signatureOQEQuery.getResultList();
                     for(SignatureOQES signatureOQE : signatureOQEs) {
@@ -89,7 +89,7 @@ public class GetLeadThicknessTransaction extends Transaction {
         			}
                     
                     /*Query signatureOQESQuery = em
-        					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
+        					.createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1, a.id.counter2");
         			signatureOQESQuery.setParameter("arg1", signatureId);
         			List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList(); 
         			for(SignatureOQES signatureOQE : signatureOQES) {

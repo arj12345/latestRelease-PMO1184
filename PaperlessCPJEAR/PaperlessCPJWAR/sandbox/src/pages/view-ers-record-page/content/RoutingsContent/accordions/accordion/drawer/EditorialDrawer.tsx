@@ -3,6 +3,7 @@ import {
     alpha,
     AppBar,
     Button,
+    Checkbox,
     Drawer,
     IconButton,
     MenuItem,
@@ -26,7 +27,9 @@ import {
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
     Drawers,
-    PROCESS_DROP_DOWN_VALUES, PROCESS_TYPES
+    POLY_CHECK,
+    POLY_LAYER,
+    PROCESS_DROP_DOWN_VALUES, PROCESS_TYPES, WELDINT_OR_FINAL
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {
@@ -72,11 +75,12 @@ import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dia
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
 import {CpjRouting, DeprogressParameters, PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
 import {AppContext} from "../../../../../../../utils/LayoutWrapper";
-import {ThemeProviderContext} from "@d604/origin-ui";
+import {D604DateFormat, ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
 import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import { getCurrentRouting } from "../../../../../../../utils/ers";
+import { UserFullNameAndBadge } from "../../../../../../../components/user/UserFullNameAndBadge";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -98,7 +102,7 @@ const InputsContainer = styled("div")(() => ({
     marginTop: "1rem"
 }));
 
-/*const SignatureContainer = styled("div")(({theme}) => ({
+const SignatureContainer = styled("div")(({theme}) => ({
     backgroundColor: theme.palette.mode === "light"? theme.palette.grey[200] : theme.palette.grey[900],
     borderRadius: ".5rem",
     padding: "1rem",
@@ -108,7 +112,7 @@ const InputsContainer = styled("div")(() => ({
 const SignatureControlContainer = styled("span")(() => ({
     display: "flex",
     alignItems: "center"
-}));*/
+}));
 
 /*
 *TODO: Commented out logic is for the additional signatures to kick functionality which will be implemented eventually.
@@ -117,7 +121,7 @@ export function EditorialDrawer() {
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
-    const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
+    const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state)) as AccordionRouting;
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
@@ -126,14 +130,14 @@ export function EditorialDrawer() {
     const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
-    const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures} = selectedRouting;
-    console.log(currentRouting,'currentRouting')
+    const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures } = selectedRouting;
+    console.log('selectedRouting', selectedRouting)
     const theme = useTheme();
     const [editorialReason, setEditorialReason] = useState<string>("");
     const [process, setProcess] = useState<string>("");
     const [deficiency, setDeficiency] = useState<string>("");
-    /*const [signaturesToKick, setSignaturesToKick] = useState<SignatureWithOQESAndFiller[]>([]);
-    const [signatureComments, setSignatureComments] = useState<SignatureComment[]>([]);*/
+    const [signaturesToKick, setSignaturesToKick] = useState<AccordionRoutingSignature[]>([]);
+
     const userInfoRequest = useSelector<RootState, UserState>(
         (state: RootState) => selectMyInfo(state)
     );
@@ -151,10 +155,7 @@ export function EditorialDrawer() {
     const stopLightStatus = stopLightStatusRequest?.data;
     const ersInfo = ersInfoRequest?.data;
     const userInfo = userInfoRequest.data;
-    /*const signaturesThatCanBeKicked = signatures?.filter((dummySignature: SignatureWithOQESAndFiller) => {
-        const {kicked} = dummySignature.signature;
-        return kicked?.toUpperCase() !== "K";
-    });*/
+
     const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xrefId || ''));
     const ersDetails = ersDetailsResponse?.data
     const actualCurrentRouting = (ersDetails && processType)? getCurrentRouting(processType, overallGatherData ||[], ersDetails) : '';
@@ -167,6 +168,19 @@ export function EditorialDrawer() {
         </Typography>
     );
     const successDialogMessage = `Editorial submitted! ${routingName} is now the current routing.`;
+
+    const doesRoutingHaveLayers = (routingType === WELDINT_OR_FINAL 
+                                || routingType === POLY_LAYER
+                                || routingType === POLY_CHECK); 
+    
+
+    const layeredSignatures = signatures.filter((sig)=>(sig.signType === 'S' || sig.signType === 'P') && sig.kicked === '').sort((a,b)=> new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
+    const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
+    const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0);
+          
+    console.log(doesRoutingHaveLayers, numberOfLayers,  signatures, layeredSignatures )
+
+
 
     useEffect(() => {
         return () => {
@@ -216,7 +230,7 @@ export function EditorialDrawer() {
         setProcess("");
         setDeficiency("");
         setEditorialReason("");
-        //setSignaturesToKick([]);
+        setSignaturesToKick([]);
         dispatch(closeEditorialDrawer());
         if (editorialDrawerPinned) {
             setEditorialDrawerPinned(false);
@@ -301,7 +315,7 @@ export function EditorialDrawer() {
             const {badge, userid, departmentnumber} = userInfo;
             const [processCode, processDescription] = process.split(" - ");
             const [deficiencyCode, deficiencyDescription] = deficiency.split(" - ");
-            const signaturesToKick = signatures.filter((cpjSignature: AccordionRoutingSignature) => {
+            const signaturesToKickDefault = signatures.filter((cpjSignature: AccordionRoutingSignature) => {
                 return cpjSignature.routingType.toUpperCase() === routingType.toUpperCase() &&
                     cpjSignature.xrefSeq === xrefSeq &&
                     cpjSignature.signType !== "K" &&
@@ -309,8 +323,12 @@ export function EditorialDrawer() {
             }).map((cpjSignature: AccordionRoutingSignature) => {
                 return oneAURecord(cpjSignature, userInfo, "K", ersInfo, processType, stopLightStatus);
             });
+
+            const layeredSignaturesToKick = signaturesToKick.map(sig=>{
+                return oneAURecord(sig, userInfo, "K", ersInfo, processType, stopLightStatus);
+            })
             const postBody: UpdateAdminAuditorialParams = {
-                signaturesWithOqesAndFillers: signaturesToKick,
+                signaturesWithOqesAndFillers: doesRoutingHaveLayers ? layeredSignaturesToKick : signaturesToKickDefault,
                 comment: editorialReason,
                 processCode: processCode,
                 processDescription: processDescription,
@@ -343,7 +361,7 @@ export function EditorialDrawer() {
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");
-                //setSignaturesToKick([]);
+                setSignaturesToKick([]);
                 dispatch(closeEditorialDrawer());
             }).catch((_: any) => {
                 const alertDialogProps: AlertDialogProps = {
@@ -422,16 +440,16 @@ export function EditorialDrawer() {
         }
     }
 
-    /*function handleCheckSignatureToKick(signature: SignatureWithOQESAndFiller) {
-        const signatureIndex = signaturesToKick.findIndex((signatureToKick: SignatureWithOQESAndFiller) => {
-            return signatureToKick.signature.id === signature.signature.id;
+    function handleCheckSignatureToKick(signature: AccordionRoutingSignature) {
+        const signatureIndex = signaturesToKick.findIndex((signatureToKick: AccordionRoutingSignature) => {
+            return signatureToKick.id === signature.id;
         });
 
         if (signatureIndex === -1) {
             const newSignaturesToKick = [...signaturesToKick, signature];
             setSignaturesToKick(newSignaturesToKick);
         } else {
-            let newSignaturesToKick: SignatureWithOQESAndFiller[];
+            let newSignaturesToKick: AccordionRoutingSignature[];
             if (signatureIndex === 0) {
                 newSignaturesToKick = signaturesToKick.slice(signatureIndex + 1);
             } else if (signatureIndex + 1 === signaturesToKick.length) {
@@ -443,27 +461,6 @@ export function EditorialDrawer() {
             setSignaturesToKick(newSignaturesToKick);
         }
     }
-
-    function handleChangeComments(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, signatureId: number) {
-        const newComments = event.target.value;
-        if (newComments.length <= REASON_INPUT_MAX_LENGTH) {
-            const signatureCommentIndex = signatureComments.findIndex((signatureComment: SignatureComment) => {
-                return signatureComment.id === signatureId;
-            });
-
-            if (signatureCommentIndex === -1) {
-                const newSignatureComment: SignatureComment = {
-                    id: signatureId,
-                    comments: newComments
-                };
-                setSignatureComments([...signatureComments, newSignatureComment]);
-            } else {
-                const signatureCommentsCopy = signatureComments;
-                signatureCommentsCopy[signatureCommentIndex].comments = newComments;
-                setSignatureComments(signatureCommentsCopy);
-            }
-        }
-    }*/
 
     function formatRoutingName(routing: string) {
         const firstCharacter = routing.slice(0, 1);
@@ -608,19 +605,16 @@ export function EditorialDrawer() {
                         </InputsContainer>
 
                     </DrawerSection>
-                    {/*<Divider sx={{margin: ".5rem 0 0 0"}}/>
-                    <DrawerSection>
+                    
+                    {doesRoutingHaveLayers && <DrawerSection>
                         <Typography variant={"h6"}>
-                            Do any of these additional Signatures <br/> need to be Kicked?
+                            Which of the following Signatures need to be Kicked as part of this Editorial?
                         </Typography>
-                        {signaturesThatCanBeKicked.map((signature: SignatureWithOQESAndFiller) => {
-                            const {id, routingType} = signature.signature;
-                            const comments = signatureComments.find((signatureComment: SignatureComment) => {
-                               return signatureComment.id === id;
-                            })?.comments;
-                            const isChecked = signaturesToKick.findIndex((signatureToKick: SignatureWithOQESAndFiller) => {
-                                return signatureToKick.signature.id === id;
-                            }) !== -1;
+                        {layeredSignatures.map((signature)=>{
+                            const {id, subRoute, dateTime, badge} = signature;
+                                const isChecked = signaturesToKick.findIndex((signatureToKick: AccordionRoutingSignature) => {
+                                        return signatureToKick.id === id;
+                                    }) !== -1;
 
                             return (
                                 <SignatureContainer key={id}>
@@ -629,36 +623,33 @@ export function EditorialDrawer() {
                                             checked={isChecked}
                                             onChange={() => handleCheckSignatureToKick(signature)}
                                         />
-                                        <Typography
-                                            variant={"subtitle1"}
-                                            sx={{
-                                                marginLeft: ".5rem",
-                                                textTransform: "capitalize"
-                                            }}
-                                            display={"inline"}
-                                        >
-                                            {routingType.toLowerCase()}
-                                        </Typography>
+                                        <div style={{marginLeft:'.5rem'}}>
+                                            <Typography
+                                                variant={"subtitle1"}
+                                              
+                                            >
+                                                Layer {subRoute}
+                                            </Typography>
+                                            <Typography
+                                                variant={"caption"}
+                                                color={'textSecondary'}
+                                               
+                                            >
+                                                Signed <b>{D604DateFormat(dateTime)}</b> by <b><UserFullNameAndBadge badge={badge}/></b>
+                                            </Typography>
+
+
+                                        </div>
                                     </SignatureControlContainer>
-                                    <Typography margin={".5rem 0 .5rem .5rem"} color={"textSecondary"}>
-                                        Kicked for Rework.
-                                    </Typography>
-                                    <TextField
-                                        fullWidth
-                                        required
-                                        variant={"outlined"}
-                                        label={"Comments"}
-                                        value={comments?? ""}
-                                        onChange={(event) => handleChangeComments(event, id)}
-                                        helperText={`${comments?.length || 0}/${REASON_INPUT_MAX_LENGTH}`}
-                                    />
+                                    
                                 </SignatureContainer>
                             );
+
                         })}
-                    </DrawerSection>*/}
+                    </DrawerSection>}
                 </div>
                 <Button
-                    disabled={process.length === 0 || deficiency.length === 0 || editorialReason.length === 0}
+                    disabled={isSubmitDisabled}
                     onClick={handleSubmitClick}
                     sx={{
                         justifySelf: "flex-end",

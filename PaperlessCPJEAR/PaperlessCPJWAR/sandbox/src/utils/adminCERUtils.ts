@@ -11,7 +11,7 @@ import {AccordionRoutingSignature} from "../model/general/AccordionRouting";
 
 export const oneAURecord = (record: AccordionRoutingSignature | SignatureWithOQESAndFiller, myUserInfo: User, signTypeAU: string,
                             ersInfo: ErsInfo, processType: string, stopLightStatus?: string | null) => {
-  const {badge: userBadge, surname} = myUserInfo;
+  const {badge: userBadge, userid} = myUserInfo;
   const {jointNum: jointNumber, hull, leadTrade, foremanCode, order} = ersInfo;
   const {xrefId, xrefSeq, id, correctiveSignerId, correctiveSignerBadge, modifiedTime, username, badge, routingType, subRoute} =
       isSignatureWithOQESAndFiller(record) ? record.signature : record;
@@ -26,7 +26,7 @@ export const oneAURecord = (record: AccordionRoutingSignature | SignatureWithOQE
       xrefId: xrefId,
       xrefSeq: xrefSeq,
       signType: signTypeAU,
-      username: surname.toUpperCase(), // Single Sign On ID
+      username: userid, // Single Sign On ID
       badge: userBadge,  // SS Badge
       correctiveSignerId: correctiveSignerId ? correctiveSignerId : username,  //Corrective user from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.
       correctiveSignerBadge: correctiveSignerBadge ? correctiveSignerBadge : badge,  //Corrective badge from original sign.  On following Prev and Kicks on Prevs pass the orig corrective signer through.

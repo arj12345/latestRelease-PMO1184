@@ -1450,8 +1450,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             }
           }
 
-          setIsSignOffLoading(false);
-
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
@@ -1479,7 +1477,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
           dispatch(setAlertDialogProps(alertDialogProps));
           console.log(error, 'error');
-        });
+        })
+        .finally(()=>{
+          setIsSignOffLoading(false);
+        })
   }
 
   React.useEffect(() => {

@@ -194,7 +194,7 @@ export default function HomePage() {
                     {
                         listItems: recentERS.map((ers) => {
                             const xref = ers.xref;
-                            const ersData = recentErsData.find(ers => ers.xref === xref);
+                            const ersData = recentErsData.find(ers => ers.xref.trim() === xref.trim());
                             return {
                                 key: xref || '',
                                 primaryText: `${ersData?.xref} / Seq ${ersData?.sequence}`,

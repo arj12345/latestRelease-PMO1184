@@ -31,9 +31,9 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
         errorsAndWarningsPQS = await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm)
     }
 
-    /*if (welderQualValidationRequired(requiredValidations)) {
+    if (welderQualValidationRequired(requiredValidations)) {
         errorsAndWarningsWeldProcs= await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
-    }*/
+    }
 
     if (micValidationRequired(requiredValidations)){
         errorsAndWarningsMic  = await validateMicsP2(dispatch, userInfo, ersDetails, setWarnings, signatureNonStructuralForm)
@@ -83,7 +83,7 @@ const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWith
 
         //There should only be one valid fit Sign signature
         const fitPlugSerialOQE = fitSign?.oqesCollection.find((o) => o.name === "PLUG_SERIAL_NUMBER")
-        const fitPlugSerialValue = fitPlugSerialOQE?.value
+        const fitPlugSerialValue = fitPlugSerialOQE?.value?.trim()
 
         //First we need to make sure that a plug serial was entered in FIT since it is optional and can be empty. Also need to check if user entered in a plug serial on this routing
         if (fitPlugSerialValue) {

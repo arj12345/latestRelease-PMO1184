@@ -148,7 +148,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] | null = overridesState?.data;
 
-    const isBadgeMismatchCorrective = checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
+    const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
 
     // const [requiredValidations, setRequiredValidations] = useState()
 

@@ -482,6 +482,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleWarningCancelClick() {
+    setWarnings({});
+
     const alertDialogProps: AlertDialogProps = {
       open: false,
       onClose: () => { },
@@ -1114,12 +1116,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     if (errorsAndWarningsP1.errors || errorsAndWarningsP2.errors || errorsAndWarningsPoly.errors || errorsAndWarningsLead.errors) {  //If there were at least one error true returned from any of the Process Type service validation checks.  Excludes Structural/Other
       isValid.errors = true
-      //superUserStop = true;  //TODO: For testing and demo's uncomment this to do Hard Stop! and see helper text error messages even if you are superUser
     }
     if (errorsAndWarningsP1.warnings || errorsAndWarningsP2.warnings || errorsAndWarningsPoly.warnings || errorsAndWarningsLead.warnings) {
       isValid.warnings = true
     }
-    //if (isSuper && !superUserStop) return true;
+    if (errorsAndWarningsP1.superUserStop || errorsAndWarningsP2.superUserStop || errorsAndWarningsPoly.superUserStop || errorsAndWarningsLead.superUserStop) {
+      isValid.superUserStop = true
+    }
+
     setIsValidating(false);
     return isValid;
   }
@@ -1340,7 +1344,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   async function handleSignNonStructuralRouting() {
     if (!validateErrorsForNonStructural()) return;
 
-    const {warnings: warningsBoolean, errors} = await validateServiceErrorsForNonStructural()
+    const {warnings: warningsBoolean, errors, superUserStop} = await validateServiceErrorsForNonStructural()
+
+    if (isSuper && superUserStop) return
+
     if (errors) return;
 
     if(warningsBoolean){

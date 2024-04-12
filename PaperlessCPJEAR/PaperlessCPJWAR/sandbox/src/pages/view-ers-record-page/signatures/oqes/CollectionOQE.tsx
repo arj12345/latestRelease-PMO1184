@@ -48,7 +48,7 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType, p
   }, [collectionMap]);
 
   React.useEffect(() => {
-    if(previousFillers){
+    if(previousFillers && Object.keys(previousFillers).length !== 0){
       setCollectionMap(previousFillers)
     }
   }, []);

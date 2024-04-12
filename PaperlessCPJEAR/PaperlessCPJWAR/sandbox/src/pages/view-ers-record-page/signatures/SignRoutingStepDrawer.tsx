@@ -1451,8 +1451,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             }
           }
 
-          setIsSignOffLoading(false);
-
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
@@ -1480,7 +1478,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
           dispatch(setAlertDialogProps(alertDialogProps));
           console.log(error, 'error');
-        });
+        })
+        .finally(()=>{
+          setIsSignOffLoading(false);
+        })
   }
 
   React.useEffect(() => {
@@ -1573,6 +1574,32 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     signatureNonStructuralForm.map((item) => item.displayType)
   );
 
+  function getConfirmationMessage() {
+    if (processType === PROCESS_TYPES.OTHER) {
+      return (
+          <>
+            Your Signature on this ERS Record indicates that you are <b><UserFullNameAndBadge badge={userInfo.badge}/></b>
+            &nbsp;and that you are authorized to sign for this routing.
+          </>
+      )
+    }
+
+    return (
+        <>
+          Signatures on this ERS Record are required to be accomplished in accordance with the following statement:
+          <Typography variant={"body2"} color={"error"}>
+            <br/>
+            <i>
+              The person designated to sign for an action verifies, based on personal observation or certified records, and
+              certifies by their signature that the action has been performed in accordance with the specified requirements.
+            </i>
+          </Typography>
+          <br/>
+          Your Signature on this ERS Record indicates that you are <b><UserFullNameAndBadge badge={userInfo.badge}/></b>
+          &nbsp;and that you have read, understood, and complied with this statement.
+        </>
+    );
+  }
   const commentHelperText = generateCommentHelperText();
 
   return (
@@ -1592,21 +1619,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           onClose={handleCloseConfirmationDialog}
           variant={"warning"}
           title={"Submit Signature?"}
-          message={
-            <>
-              Signatures on this ERS Record are required to be accomplished in accordance with the following statement:
-              <Typography variant={"body2"} color={"error"}>
-                <br/>
-                <i>
-                  The person designated to sign for an action verifies, based on personal observation or certified records, and
-                  certifies by their signature that the action has been performed in accordance with the specified requirements.
-                </i>
-              </Typography>
-              <br/>
-              Your Signature on this ERS Record indicates that you are <b><UserFullNameAndBadge badge={userInfo.badge}/></b>
-              &nbsp;and that you have read, understood, and complied with this statement.
-            </>
-          }
+          message={getConfirmationMessage()}
           action={"Cancel"}
           secondaryAction={"Submit"}
           onAction={handleCloseConfirmationDialog}

@@ -397,11 +397,11 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return {...state, currentLayer: {...state.currentLayer, [xrefSeqPTCurrentRTKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case POST_KAFKA_EVENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+            return {...state, postKafkaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
         case POST_KAFKA_EVENT_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:  
-            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+            return {...state, postKafkaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case POST_KAFKA_EVENT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, postKafaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+            return {...state, postKafkaEventRequest: {...state.postKafkaEventRequest, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_KAFKA_CODE_FOR_EVENT_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, kafkaCodeForEvent: {...state.kafkaCodeForEvent, [actionPTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};

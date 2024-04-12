@@ -546,14 +546,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
   }
 
-  const handleStructuralSignatureFieldChange = React.useCallback((labelName: string, value: string) => {
+  const handleStructuralSignatureFieldChange = React.useCallback((labelName: string, value: string, secondaryValue?: string) => {
     setSignatureStructuralForm((previous: PostOtherSignOffParameters) => {
       return {
         ...previous,
         oqeFieldList: {
           oqeField: previous.oqeFieldList.oqeField.map((obj) => {
             if (obj.labelName === labelName) {
-              return { ...obj, value: value };
+              return { ...obj, value: value, secondaryValue: secondaryValue};
             } else {
               return obj;
             }
@@ -1020,6 +1020,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         postErsSignatureSignOff({ forceRefresh: true, cancelTokenSource: cancelTokenSource }, xref || '', {
           ...signatureStructuralForm,
           signoffOption: signatureType,
+          oqeFieldList: {oqeField: signatureStructuralForm.oqeFieldList.oqeField.map(oqe => oqe.value === "Other" ? {...oqe, value: oqe?.secondaryValue || oqe?.value, secondaryValue: undefined} as OqeField : {...oqe, secondaryValue: undefined})}
         })
     )
         .then((data) => {
@@ -1484,6 +1485,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   React.useEffect(() => {
     if (processType === PROCESS_TYPES.OTHER) {
+      if(signatureStructuralForm?.oqeFieldList?.oqeField?.length>0) return
       dispatch(getMyInfoOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, xref || ''))
         .then((data) => {
           const isCorrectionFactor = (data.oqeField as OqeField[])?.find((oqe) => oqe.correctionFactor === 'T' && !!oqe.value);

@@ -16,7 +16,8 @@ export interface ErsSignoffResponse {
 
 
 interface OQEStructuralOption {
-    oqeOption: string
+    oqeOption: string,
+    textFieldLength: string | null
 }
 export interface OqeField {
     dropDown?: OQEStructuralOption[],
@@ -32,6 +33,7 @@ export interface OqeField {
     sequence: string,
     correctionFactor: string,
     roundValue: string
+    secondaryValue?: string
 }
 
 export interface OqeFieldShortened {

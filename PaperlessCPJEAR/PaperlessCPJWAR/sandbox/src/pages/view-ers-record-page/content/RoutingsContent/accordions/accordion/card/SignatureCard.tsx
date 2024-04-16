@@ -77,7 +77,7 @@ export function SignatureCard(props: SignatureCardProps) {
 
     const {
         badge, dateTime, signType, adminSignType, modifiedTime, kicked,
-        oqesCollection, comments, id
+        oqesCollection, comments, additionalInfo, id
     } = props.signature;
 
     // TODO filtering out collection titles that come from the backend (they can be removed now since we display oqes a bit differently )
@@ -284,7 +284,7 @@ export function SignatureCard(props: SignatureCardProps) {
                     <Grid item xs={12} md={8}>
                         <SectionContainer>
                             <HeaderText>
-                                Addition Signature Details
+                                Additional Signature Details
                             </HeaderText>
                             <KeyValueContainer>
                                 <BodyKeyText>
@@ -369,6 +369,13 @@ export function SignatureCard(props: SignatureCardProps) {
                     </Grid>
                     <Grid item xs={12} md={4}>
                         <SectionContainer>
+                            <HeaderText>
+                                Additional Info
+                            </HeaderText>
+                            <BodyValueText style={{width: '100%'}}>
+                                {additionalInfo || "--"}
+                            </BodyValueText>
+                            <div style={{height: '1rem'}}/>
                             <HeaderText>
                                 Comments
                             </HeaderText>

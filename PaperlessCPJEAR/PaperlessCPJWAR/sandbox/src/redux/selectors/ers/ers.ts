@@ -120,6 +120,11 @@ export const selectGetCpjMicRequest = (state: RootState, mic: string) => {
     return state.ers.getCpjMicRequests[mic];
 };
 
+export const selectGetMakeFromNNRequest = (state: RootState, hull: string, dypn: string) => {
+    const key = `${hull}_${dypn}`;
+    return state.ers.getMakeFromNNRequests[key];
+};
+
 export const selectValidateCpjPqsRequest = (state: RootState, badge: string, leadTrade: string) => {
     const key = `${badge}_${leadTrade}`;
     return state.ers.validateCpjPqsRequests[key];

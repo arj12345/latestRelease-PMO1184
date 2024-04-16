@@ -43,7 +43,7 @@ import {
   selectIncomingReworkRoutings,
   selectIncomingSelectedRouting,
   selectMyInfo,
-  selectNumberOfLeadLayers,
+  selectNumberOfLeadLayers, selectOverrides,
   selectPendingSignatures,
   selectPermissions,
   selectPolyFirstLayerType,
@@ -146,7 +146,7 @@ import {
 } from './utils';
 import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE, getFillersCollection } from './helpers';
 import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
-import { GatherAllData } from '../../../model/internal/Miscellaneous';
+import {GatherAllData, Override} from '../../../model/internal/Miscellaneous';
 import useStorage from '../../../custom-hooks/useStorage';
 import { getDrawerVariant } from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
@@ -324,6 +324,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const pendingSignatures = pendingSignaturesResponse?.data;
   const permissions = useSelector((state: RootState) => selectPermissions(state, processType));
   const isSuper = permissions?.data ? isSuperUser(permissions?.data) : false;
+  const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
+  const overrides: Override[] = overridesState?.data;
   //Filter out based on the current routing and if it is a Pending.
 
 
@@ -891,6 +893,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
               processType={processType}
               previousFillers={previousFillers}
+              errors={errors}
+              setErrors={setErrors}
             />
           </div>
         );
@@ -1054,6 +1058,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleExecuteSign() {
+    setErrors({});
+    setWarnings({});
     if (PROCESS_TYPES.OTHER === processType) {
       handleSignStructuralRouting();
     } else {
@@ -1102,7 +1108,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       setWarnings,
       requiredValidations,
       signatureNonStructuralForm,
-      dispatch
+      dispatch,
+      overrides
     }
 
     const defaultState = {errors: false, warnings: false, superUserStop: false}
@@ -1346,9 +1353,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     const {warnings: warningsBoolean, errors, superUserStop} = await validateServiceErrorsForNonStructural()
 
+    // if you are a super user but there are super user stop errors, you cannot sign
     if (isSuper && superUserStop) return
 
-    if (errors) return;
+    // if you are NOT a super user and there are any errors, you cannot sign
+    if (!isSuper && errors) return;
 
     if(warningsBoolean){
       const warningDialogProps: AlertDialogProps = {

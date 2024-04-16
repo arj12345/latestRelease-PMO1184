@@ -14,14 +14,8 @@ export default function DropDownStructuralOQE({ fieldObj, oqes, onChange }: Drop
   const isDisabled = React.useMemo(() => isStructuralOqeDisabledBasedOnOtherOqes(oqes, fieldObj.legacyName) || fieldObj.readOnly === 'Y', [oqes]);
   const optionsList = fieldObj?.dropDown?.map((obj) => obj.oqeOption).filter(Boolean);
   const isRequired = fieldObj.required === 'T';
-    const otherLength = fieldObj.radioButton?.find(oqe => oqe.oqeOption === "Other")?.textFieldLength
-    //TODO talk to victor to see if we need to remove Other logic from dropdowns
 
   if (!isRequired) optionsList?.unshift('');
-
-    const handleChangeOtherValue = (e: React.ChangeEvent<HTMLInputElement>) => {
-        onChange(fieldObj.labelName, fieldObj.value, e.target.value);
-    };
 
   return (
       <>
@@ -54,23 +48,6 @@ export default function DropDownStructuralOQE({ fieldObj, oqes, onChange }: Drop
         />
       )}
     />
-          <Collapse in={fieldObj.value === "Other"}>
-              <TextField
-                  fullWidth
-                  autoComplete='off'
-                  helperText=' '
-                  variant='filled'
-                  value={fieldObj.secondaryValue}
-                  key={"Other"}
-                  disabled={isDisabled}
-                  inputProps={{ maxLength: otherLength ? parseInt(otherLength) : undefined, style: { textTransform: 'uppercase' } }}
-                  maxRows={otherLength ? parseInt(otherLength) : 0 > 25 ? 2 : 1}
-                  multiline
-                  onChange={handleChangeOtherValue}
-                  required={true}
-                  label={"Please Specify"}
-              />
-          </Collapse>
     </>
   );
 }

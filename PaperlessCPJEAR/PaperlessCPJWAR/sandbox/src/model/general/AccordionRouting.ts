@@ -26,6 +26,7 @@ export interface AccordionRoutingSignature {
     username: string,
     routingType: string,
     comments?: string,
+    additionalInfo?: string,
     dateTime: string,
     signType: string,
     changeNumber: number,

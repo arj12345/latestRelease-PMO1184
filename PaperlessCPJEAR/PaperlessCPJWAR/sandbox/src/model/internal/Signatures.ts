@@ -4,6 +4,7 @@ export interface RoutingSignature {
     id: number | null,
     badge: string,
     comments: string | null,
+    additionalInfo?: string
     dateTime: string | null,
     routingType: string,
     xrefSeq: string,

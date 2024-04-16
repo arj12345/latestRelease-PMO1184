@@ -75,7 +75,7 @@ import {
   P1_RECORDS_REVIEW,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT,
+  P1_WELDROOT, PIP_SCRIBE_LINE_INSP_P1,
   POLY_CHECK,
   POLY_LAYER,
   PROCESS_TYPES,
@@ -805,6 +805,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <DropDownOQE
+              isSuperUser={isSuper}
+              isPartialSignature={signatureType === "Partial"}
               previousOQEValue={previousOQEValue}
               setErrors={setErrors}
               errors={errors}
@@ -1177,7 +1179,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
 
       if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
-
+      console.log(processType);
       if (isOqeRequired(oqe) && !oqe.value) {
         superUserStop = true;
         isValid = false;
@@ -1200,8 +1202,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         }
       } else if (allLEADTypes(processType)) {
         if (validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
-          superUserStop = true;
-          isValid = false;
+          /*superUserStop = true;
+          isValid = false;*/
         }
       }
 

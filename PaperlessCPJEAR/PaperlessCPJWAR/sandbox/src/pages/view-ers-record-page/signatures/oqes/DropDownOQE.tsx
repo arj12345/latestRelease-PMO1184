@@ -10,6 +10,8 @@ import Collapse from '@mui/material/Collapse';
 import usePrevious from '../../../../custom-hooks/usePrevious';
 
 interface DropDownOQEProps {
+  isPartialSignature?: boolean
+  isSuperUser?: boolean
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
@@ -37,6 +39,8 @@ interface DropDownOQEProps {
 }
 
 export default function DropDownOQE({
+  isPartialSignature = false,
+  isSuperUser= false,
   fieldObj,
   oqes,
   onChange,
@@ -73,6 +77,13 @@ export default function DropDownOQE({
      (id === 'LOCATION' && (checkForFitLocation(leadTrade)) ? fieldObj.dropdownList.replace(',NNS', '').split(',') || [] : fieldObj.dropdownList.split(','));
 
   if(additionalReqsObj){
+    const noShouldBeFiltered = !isPartialSignature &&
+                               additionalReqsObj.allowNo === false &&
+                               (!additionalReqsObj.superUserOverride ||
+                               (additionalReqsObj.superUserOverride && !isSuperUser));
+    if (noShouldBeFiltered) {
+      optionsList = optionsList.filter((option: string) => option !== "NO");
+    }
     const newList = updateDropdownOptionsBasedOnConditions(additionalReqsObj, specialConditions, parentOQEsValues, fieldObj, optionsList)
     optionsList = newList?.length === 0 ? fieldObj.dropdownList.split(',') : newList;
   }
@@ -278,7 +289,7 @@ export default function DropDownOQE({
         clearOnEscape
         fullWidth
         freeSolo={!!freeSolo}
-        options={optionsList.map((item) => item.trim()) || []}
+        options={optionsList.map((item) => item === "NA"? "N/A" : item.trim()) || []}
         value={fieldObj.value || ''}
         onInputChange={(event, newInputValue) => {
           handleInputChange(newInputValue);

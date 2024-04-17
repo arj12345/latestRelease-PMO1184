@@ -9,132 +9,181 @@ import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
 interface NumberOQEProps {
-    fieldObj: RoutingTypeOqe;
-    oqes: RoutingTypeOqe[];
-    onChange: (key: string, value: any) => void;
-    disableComponent: boolean;
-    oqeRequiredBool: boolean;
-    errors: ErrorType;
-    setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
-    id: string;
-    setCurrentWeldCountValue: (value: string) => void;
-    parentOQEsDefaults: Map<string, string>;
-    lastOQETriggered: React.MutableRefObject<LastOQETriggeredType | undefined>;
-    setParentOQEsDefaults: (map: Map<string, string>) => void;
-    defaultValues: Map<string, string>;
-    setDefaultValues: (map: Map<string, string>) => void;
-    previousOQEValue: string | undefined;
+  fieldObj: RoutingTypeOqe;
+  oqes: RoutingTypeOqe[];
+  onChange: (key: string, value: any) => void;
+  disableComponent: boolean;
+  oqeRequiredBool: boolean;
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
+  id: string;
+  setCurrentWeldCountValue: (value: string) => void;
+  parentOQEsDefaults: Map<string, string>;
+  lastOQETriggered: React.MutableRefObject<LastOQETriggeredType | undefined>;
+  setParentOQEsDefaults: (map: Map<string, string>) => void;
+  defaultValues: Map<string, string>;
+  setDefaultValues: (map: Map<string, string>) => void;
+  previousOQEValue:string|undefined;
 }
 
 export default function NumberOQE({
-                                      fieldObj,
-                                      oqes,
-                                      onChange,
-                                      disableComponent,
-                                      oqeRequiredBool,
-                                      errors,
-                                      setErrors,
-                                      setCurrentWeldCountValue,
-                                      id,
-                                      parentOQEsDefaults,
-                                      setParentOQEsDefaults,
-                                      lastOQETriggered,
-                                      defaultValues,
-                                      setDefaultValues,
-                                      previousOQEValue
-                                  }: NumberOQEProps) {
-    const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-    const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes]);
-    const error = errors[fieldObj.oqe]?.length <= 24 ? errors[fieldObj.oqe] : null;
-    const longError = errors[fieldObj.oqe]?.length > 24 ? errors[fieldObj.oqe] : null;
-    const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
-    const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
+  fieldObj,
+  oqes,
+  onChange,
+  disableComponent,
+  oqeRequiredBool,
+  errors,
+  setErrors,
+  setCurrentWeldCountValue,
+  id,
+  parentOQEsDefaults,
+  setParentOQEsDefaults,
+  lastOQETriggered,
+  defaultValues,
+  setDefaultValues,
+  previousOQEValue
+}: NumberOQEProps) {
+  const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes]);
+  const error = errors[fieldObj.oqe]?.length <= 24 ? errors[fieldObj.oqe] : null;
+  const longError = errors[fieldObj.oqe]?.length > 24 ? errors[fieldObj.oqe] : null;
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+  const additionalRequirementsObject = fieldObj.additionalRequirements? JSON.parse(fieldObj.additionalRequirements): null;
+  const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
-    React.useEffect(() => {
-        if (!previousOQEValue) return;
 
-        if (fieldObj?.value === undefined) {
-            onChange(fieldObj.oqe, previousOQEValue);
-        }
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
 
-    }, [previousOQEValue, fieldObj])
-
-    React.useEffect(() => {
-        if (isDisabled && isOQEConditional && !!fieldObj.value) {
-            onChange(fieldObj.oqe, defaultValues.get(id) || '');
-        }
-    }, [isDisabled, isOQEConditional])
-
-    function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-        isNumber(e.target.value) && onChange(fieldObj.oqe, e.target.value);
-        if (id === 'WELDER_COUNT') {
-            setCurrentWeldCountValue(e.target.value);
-        }
-
-        setErrors((prev) => ({...prev, [fieldObj.oqe]: ''}));
+    if(fieldObj?.value === undefined){
+      onChange(fieldObj.oqe, previousOQEValue);
     }
 
-    React.useEffect(() => {
-        if (lastOQETriggered && lastOQETriggered.current && lastOQETriggered.current.children && defaultValues.has(id)) {
-            lastOQETriggered.current.children.map((childOfLastOQEEvent, index) => {
-                // if(index === 1){console.log(`All Default Values` + JSON.stringify(defaultValues))}
-                if (childOfLastOQEEvent === id) {
-                    // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
-                    onChange(fieldObj.oqe, defaultValues.get(id));
+  },[previousOQEValue, fieldObj])
 
-                    const map = new Map(defaultValues);
-                    map.delete(id);
-                    setDefaultValues(new Map(map));
-                }
-            });
-        } else if (defaultValues.has(id)) {
-            // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
-            onChange(fieldObj.oqe, defaultValues.get(id));
+  React.useEffect(()=>{
+    if(isDisabled && isOQEConditional && !!fieldObj.value){
+      onChange(fieldObj.oqe, defaultValues.get(id)||'');
+    }
+  },[isDisabled, isOQEConditional])
 
-            const map = new Map(defaultValues);
-            map.delete(id);
-            setDefaultValues(new Map(map));
+  function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    if (isNumber(e.target.value)) {
+      let isValid = true;
+      if (additionalRequirementsObject) {
+        const {allowNegative, maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+        if (!allowNegative && e.target.value.includes("-")) {
+          isValid = false;
         }
-    }, [defaultValues.size]);
-
-    if (fieldObj.displayType2 === 'DECIMAL') {
-        //TODO
-        // if this is decimal do we need to return Textfiled with unique specification
+        if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+          const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
+          if (e.target.value.length > maxCharsBeforeDecimal) {
+            if (e.target.value.at(maxCharsBeforeDecimal) !== ".") {
+              isValid = false;
+            }
+          }
+          if (e.target.value.length > maximumNumberOfDigits) {
+            isValid = false;
+          }
+        }
+      }
+      isValid && onChange(fieldObj.oqe, e.target.value);
     }
 
-    return (
-        <>
-            <TextField
-                autoComplete='off'
-                helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-                error={!!error}
-                fullWidth
-                variant='filled'
-                value={fieldObj.value || ''}
-                key={fieldObj.oqe}
-                //TODO make sure to grab disabled from additionalRequirements json string
-                disabled={isDisabled}
-                inputProps={{maxLength: fieldObj.maxLength, style: {textTransform: 'uppercase'}}}
-                maxRows={fieldObj.maxLength > 25 ? 2 : 1}
-                multiline
-                onChange={handleInputChange}
-                required={isRequired}
-                label={fieldObj.oqeDisplayname}
-            />
-            <Collapse in={!!longError}>
-                <div style={{
-                    display: 'flex',
-                    marginTop: '.5rem',
-                    marginBottom: '1.5rem',
-                    alignItems: 'center',
-                    textAlign: 'left',
-                    gap: '.5rem'
-                }}>
-                    <ErrorOutlineIcon color='error'/>
-                    <Typography component={'div'} variant='caption'
-                                color={'textSecondary'}><i>{longError || ''}</i></Typography>
-                </div>
-            </Collapse>
-        </>
-    );
+    if (id === 'WELDER_COUNT') {
+      setCurrentWeldCountValue(e.target.value);
+    }
+
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
+  }
+
+  React.useEffect(() => {
+    if (lastOQETriggered && lastOQETriggered.current && lastOQETriggered.current.children && defaultValues.has(id)) {
+      lastOQETriggered.current.children.map((childOfLastOQEEvent, index) => {
+        // if(index === 1){console.log(`All Default Values` + JSON.stringify(defaultValues))}
+        if (childOfLastOQEEvent === id) {
+          // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
+          onChange(fieldObj.oqe, defaultValues.get(id));
+
+          const map = new Map(defaultValues);
+          map.delete(id);
+          setDefaultValues(new Map(map));
+        }
+      });
+    } else if (defaultValues.has(id)) {
+      // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
+      onChange(fieldObj.oqe, defaultValues.get(id));
+
+      const map = new Map(defaultValues);
+      map.delete(id);
+      setDefaultValues(new Map(map));
+    }
+  }, [defaultValues.size]);
+
+  if (fieldObj.displayType2 === 'DECIMAL') {
+    //TODO
+    // if this is decimal do we need to return Textfiled with unique specification
+  }
+
+  function getHelperText() {
+    if (error) {
+      return error;
+    }
+
+    if (additionalRequirementsObject) {
+      const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+      if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+        let beforeDecimal = "";
+        let afterDecimal = "";
+
+        for (let i = 0; i < maxCharsBeforeDecimal; ++i) {
+          beforeDecimal += "0";
+        }
+        for (let i = 0; i < maxCharsAfterDecimal; ++i) {
+          afterDecimal += "0";
+        }
+
+        return `Format ${beforeDecimal}.${afterDecimal}`;
+      }
+    }
+
+    return isOQEConditional ? "Conditionally required" : helperText ? helperText : ' ';
+  }
+
+  return (
+      <>
+    <TextField
+      autoComplete='off'
+      helperText={getHelperText()}
+      error={!!error}
+      fullWidth
+      variant='filled'
+      value={fieldObj.value || ''}
+      key={fieldObj.oqe}
+      //TODO make sure to grab disabled from additionalRequirements json string
+      disabled={isDisabled}
+      inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
+      maxRows={fieldObj.maxLength > 25 ? 2 : 1}
+      multiline
+      onChange={handleInputChange}
+      required={isRequired}
+      label={fieldObj.oqeDisplayname}
+    />
+  <Collapse in={!!longError}>
+    <div style={{
+      display: 'flex',
+      marginTop: '.5rem',
+      marginBottom: '1.5rem',
+      alignItems: 'center',
+      textAlign: 'left',
+      gap: '.5rem'
+    }}>
+      <ErrorOutlineIcon color='error'/>
+      <Typography component={'div'} variant='caption'
+                  color={'textSecondary'}><i>{longError || ''}</i></Typography>
+    </div>
+  </Collapse>
+      </>
+  );
+
 }

@@ -1235,6 +1235,21 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
     });
 
+    signatureNonStructuralForm.forEach((oqe) => {
+      if (oqe.additionalRequirements) {
+        const json = JSON.parse(oqe.additionalRequirements);
+        const {allowZero} = json;
+        const numericValue = parseInt(oqe.value);
+        if (!isNaN(numericValue)) {
+          if (!allowZero && numericValue === 0) {
+            isValid = false;
+            superUserStop = false;
+            setErrors((prev) => ({...prev, [oqe.oqe]: "Value must be greater than zero."}));
+          }
+        }
+      }
+    });
+
     let doesIncludeRStation = false;
     signatureNonStructuralFormCollections.forEach((oqe) => {
       if (

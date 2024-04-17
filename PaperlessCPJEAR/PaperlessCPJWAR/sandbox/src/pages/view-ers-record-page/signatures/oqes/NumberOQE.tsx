@@ -45,7 +45,8 @@ export default function NumberOQE({
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes]);
   const error = errors[fieldObj.oqe];
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
-
+  const additionalRequirementsObject = fieldObj.additionalRequirements? JSON.parse(fieldObj.additionalRequirements):
+                                                                        null;
 
   React.useEffect(()=>{
     if(!previousOQEValue) return;
@@ -63,7 +64,28 @@ export default function NumberOQE({
   },[isDisabled, isOQEConditional])
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    isNumber(e.target.value) && onChange(fieldObj.oqe, e.target.value);
+    if (isNumber(e.target.value)) {
+      let isValid = true;
+      if (additionalRequirementsObject) {
+        const {allowNegative, maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+        if (!allowNegative && e.target.value.includes("-")) {
+          isValid = false;
+        }
+        if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+          const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
+          if (e.target.value.length > maxCharsBeforeDecimal) {
+            if (e.target.value.at(maxCharsBeforeDecimal) !== ".") {
+              isValid = false;
+            }
+          }
+          if (e.target.value.length > maximumNumberOfDigits) {
+            isValid = false;
+          }
+        }
+      }
+      isValid && onChange(fieldObj.oqe, e.target.value);
+    }
+
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);
     }
@@ -99,10 +121,35 @@ export default function NumberOQE({
     // if this is decimal do we need to return Textfiled with unique specification
   }
 
+  function getHelperText() {
+    if (error) {
+      return error;
+    }
+
+    if (additionalRequirementsObject) {
+      const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+      if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+        let beforeDecimal = "";
+        let afterDecimal = "";
+
+        for (let i = 0; i < maxCharsBeforeDecimal; ++i) {
+          beforeDecimal += "0";
+        }
+        for (let i = 0; i < maxCharsAfterDecimal; ++i) {
+          afterDecimal += "0";
+        }
+
+        return `Format ${beforeDecimal}.${afterDecimal}`;
+      }
+    }
+
+    return isOQEConditional ? "Conditionally required" : " ";
+  }
+
   return (
     <TextField
       autoComplete='off'
-      helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+      helperText={getHelperText()}
       error={!!error}
       fullWidth
       variant='filled'

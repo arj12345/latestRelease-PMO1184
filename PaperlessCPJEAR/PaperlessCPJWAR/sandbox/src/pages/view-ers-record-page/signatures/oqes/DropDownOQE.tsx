@@ -289,7 +289,7 @@ export default function DropDownOQE({
         clearOnEscape
         fullWidth
         freeSolo={!!freeSolo}
-        options={optionsList.map((item) => item === "NA"? "N/A" : item.trim()) || []}
+        options={optionsList.map((item) => item.trim()) || []}
         value={fieldObj.value || ''}
         onInputChange={(event, newInputValue) => {
           handleInputChange(newInputValue);

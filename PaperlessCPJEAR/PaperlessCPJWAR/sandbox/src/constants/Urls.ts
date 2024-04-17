@@ -67,6 +67,7 @@ export const UPDATE_CPJ_TEST_CONSUMABLE = `${EBDTW_EJB_BASE}/rest/cpj/validci`;
 export const VALIDATE_CPJ_PQS = `${EBDTW_EJB_BASE}/rest/cpj/validwa`; 
 export const GET_WELD_PROCEDURE_BY_SEQUENCE = (xref: string, seq: string) =>`${EBDTW_EJB_BASE}/rest/ersso/weldprocedure/${xref}?seq=${seq}`; 
 export const GET_CPJ_MIC = (micNumber: string) => `${EBDTW_EJB_BASE}/rest/cpj/md/${micNumber}`;
+export const GET_MAKE_FROM_NN = (hull: string) => `${EBDTW_EJB_BASE}/rest/cpj/mfnn/${hull}`;
 export const POST_LEAD_SIGN_OFF = (xref: string) =>  `${EBDTW_EJB_BASE}/rest/shielding/lead/signature/signoff/${xref}`;
 export const POST_POLY_SIGN_OFF = (xref: string) =>  `${EBDTW_EJB_BASE}/rest/shielding/poly/signature/signoff/${xref}`;
 export const POST_CPJ_SIGN_OFF = (xref: string) =>  `${EBDTW_EJB_BASE}/rest/cpj/signature/signoff/${xref}`;

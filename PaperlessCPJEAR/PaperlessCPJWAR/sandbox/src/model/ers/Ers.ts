@@ -175,9 +175,27 @@ export interface MicData {
   holdStatus: string
 }
 
+export interface PartNoun {
+  part: string,
+  noun: string
+}
+
+export interface NNData {
+  ship: string,
+  part: string
+  lineNoRs: string,
+  partRs: string,
+  partnounlist: PartNoun[]
+}
+
 export interface CpjMic {
   status: Status,
-  materialnamedata: MicData
+  materialnamedata: MicData | null
+}
+
+export interface MakeFromNN {
+  status: Status,
+  nounnamedata: NNData | null
 }
 
 export interface CpjAssignment {
@@ -267,6 +285,10 @@ export interface GetWeldProcedureBySequenceState extends Omit<ReduxCache, 'data'
 
 export interface GetCpjMicState extends Omit<ReduxCache, 'data'> {
   data: CpjMic | null
+}
+
+export interface GetMakeFromNNState extends Omit<ReduxCache, 'data'> {
+  data: MakeFromNN | null
 }
 
 export interface ValidateCpjPqsState extends Omit<ReduxCache, 'data'> {

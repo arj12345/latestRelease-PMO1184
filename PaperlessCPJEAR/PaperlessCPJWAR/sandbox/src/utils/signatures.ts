@@ -50,6 +50,10 @@ function getRTType(info: ErsInfo) {
     return rtType;
 }
 
+export function getFillersName (counter: string) {
+    return `Filler_${counter}`
+}
+
 function jsiNoteInvoked(info: ErsInfo, note: string) {
     const jsi1 = info.jsiRemarks1;
     const jsi2 = info.jsiRemarks2;

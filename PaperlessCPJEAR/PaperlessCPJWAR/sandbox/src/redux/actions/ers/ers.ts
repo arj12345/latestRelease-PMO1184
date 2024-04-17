@@ -28,8 +28,8 @@ import {
   VALIDATE_CPJ_PQS,
   GET_ERS_DETAILS_BULK,
   GET_CPJ_ASSIGNMENTS,
-    DEPROGRESS,
-    GET_CPJ_TEMPERATURES
+  DEPROGRESS,
+  GET_CPJ_TEMPERATURES, GET_MAKE_FROM_NN
 } from '../../../constants/Urls';
 import {
   selectAddCommentToErsRequest,
@@ -59,7 +59,7 @@ import {
   selectUpdateWelderQualRequest,
   selectValidateCpjPqsRequest,
   selectCpjAssignments,
-  selectCpjTemperatures,
+  selectCpjTemperatures, selectGetMakeFromNNRequest,
 } from '../../selectors';
 import { ConvertShieldingParameters } from '../../../model';
 import { PostCpjSignOffParameters, PostOtherSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
@@ -552,6 +552,27 @@ export const getCpjMic = (userOptions: Options, mic: string) => {
             extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
           },
         })}, { mic }));
+    } else {
+      return selectCachedDataOnceResolved(cache);
+    }
+  };
+};
+
+
+export const GET_MAKE_FROM_NN_ACTION_TYPES = createActionTypes('GET_MAKE_FROM_NN_ACTION_TYPES');
+export const getMakeFromNN = (userOptions: Options, hull: string, dypn: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    const options = userOptions;
+    const cache = selectGetMakeFromNNRequest(getState(), hull, dypn);
+    const shouldExecute = shouldReload(cache, options);
+    if (shouldExecute) {
+      return dispatch(genericRequest(GET_MAKE_FROM_NN_ACTION_TYPES, options, { method: 'post', url: GET_MAKE_FROM_NN(hull), data: {dypn}, adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+          },
+        })}, { hull, dypn}));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

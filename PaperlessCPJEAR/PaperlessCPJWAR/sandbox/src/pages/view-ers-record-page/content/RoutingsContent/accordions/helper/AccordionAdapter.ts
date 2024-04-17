@@ -41,6 +41,7 @@ export function AccordionAdapter(props: AccordionAdapterProps): AccordionRouting
                                 username: signature.username,
                                 routingType: signature.routingType,
                                 comments: signature.comments || "",
+                                additionalInfo: signature.additionalInfo || "",
                                 dateTime: signature.dateTime || "",
                                 signType: signature.signType,
                                 changeNumber: signature.changeNumber || 0,

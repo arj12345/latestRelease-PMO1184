@@ -5,6 +5,7 @@ import {
     CONVERT_SHIELDING_LEAD_ACTION_TYPES,
     CONVERT_SHIELDING_POLY_ACTION_TYPES,
     GET_CPJ_MIC_ACTION_TYPES,
+    GET_MAKE_FROM_NN_ACTION_TYPES,
     GET_ERS_BY_HULL_AND_JOINT_ACTION_TYPES,
     GET_ERS_DETAILS_TYPES,
     GET_ERS_INFO_TYPES,
@@ -39,7 +40,7 @@ import {
     AddCommentToErsState,
     CpjAssignmentState,
     DeprogressState,
-    GetCpjMicState,
+    GetCpjMicState, GetMakeFromNNState,
     GetWeldProcedureBySequenceState,
     PostCpjRoutingState,
     PostWeldProcedureActionState,
@@ -153,6 +154,10 @@ interface GetCpjMicStateByMic {
     [key: string]: GetCpjMicState
 }
 
+interface GetMakeFromNNStateByHull {
+    [key: string]: GetMakeFromNNState
+}
+
 interface ValidateCpjPqsStateByBadgeLT {
     [key: string]: ValidateCpjPqsState
 }
@@ -194,6 +199,7 @@ interface IDefaultState {
     postWeldProcedureActionRequests: PostWeldProcedureActionStateByXrefAction,
     getWeldProcedureBySequenceRequests: GetWeldProcedureBySequenceStateByXrefSeq,
     getCpjMicRequests: GetCpjMicStateByMic,
+    getMakeFromNNRequests: GetMakeFromNNStateByHull,
     validateCpjPqsRequests: ValidateCpjPqsStateByBadgeLT,
     updateCpjTestConsumableRequests: UpdateCpjTestConsumableStateByTSRev,
     cpjAssignments: CpjAssignmentStateByXref,
@@ -226,6 +232,7 @@ const defaultState : IDefaultState = {
     postWeldProcedureActionRequests: {},
     getWeldProcedureBySequenceRequests: {},
     getCpjMicRequests: {},
+    getMakeFromNNRequests: {},
     validateCpjPqsRequests: {},
     updateCpjTestConsumableRequests: {},
     cpjAssignments: {},
@@ -240,6 +247,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     const badgeLTKey = `${action?.badge}_${action?.leadtrade}`;
     const techSheetRevKey = `${action?.techSheet}_${action?.rev}`;
     const techSheetThicknessKey = `${action?.techSheet}_${action?.thickness2}`;
+    const hullDypnKey =  `${action?.hull}_${action?.dypn}`;
 
     let newState: IDefaultState;
 
@@ -461,6 +469,14 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
             return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_MIC_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, getCpjMicRequests: {...state.getCpjMicRequests, [action?.mic]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case GET_MAKE_FROM_NN_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {...state, getMakeFromNNRequests: {...state.getMakeFromNNRequests, [hullDypnKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case GET_MAKE_FROM_NN_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
+            return {...state, getMakeFromNNRequests: {...state.getMakeFromNNRequests, [hullDypnKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case GET_MAKE_FROM_NN_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {...state, getMakeFromNNRequests: {...state.getMakeFromNNRequests, [hullDypnKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case VALIDATE_CPJ_PQS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, validateCpjPqsRequests: {...state.validateCpjPqsRequests, [badgeLTKey]: {...DEFAULT_REQUEST_PROPS(action)}}};

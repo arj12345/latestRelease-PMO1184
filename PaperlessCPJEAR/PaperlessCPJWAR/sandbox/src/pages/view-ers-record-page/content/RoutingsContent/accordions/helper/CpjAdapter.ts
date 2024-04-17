@@ -22,7 +22,8 @@ export function CpjAdapter(ersDetails: ErsDetails, desktopRoutings: Routing[]): 
                 signature: {
                     id: 0,
                     badge: signature.badge,
-                    comments: signature.additionalInfo,
+                    comments: "", // Set to "" for structural because there are no comments tied to signatures, only additional info
+                    additionalInfo: signature.additionalInfo,
                     dateTime: signature.date,
                     routingType: desktopRouting.operation,
                     xrefSeq: sequence,

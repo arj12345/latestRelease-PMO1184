@@ -21,12 +21,16 @@ import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { getCollectionMembers, getCollectionType } from '../helpers';
 import {MapCollection} from "../../../../model/ers/Ers";
+import {getFillersName} from "../../../../utils/signatures";
+import {ErrorType} from "../SignRoutingStepDrawer";
 
 interface CollectionOQEProps {
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
   processType: string;
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousFillers: MapCollection;
 }
 
@@ -36,7 +40,7 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
   return DEFAULT_FILLERS_COLLECTION_STATE(processType);
 }
 
-export default function CollectionOQE({ fieldObj, oqes, onChange, processType, previousFillers }: CollectionOQEProps) {
+export default function CollectionOQE({ fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors }: CollectionOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const defaultState = getCollectionArrayDefaultState(fieldObj, processType);
@@ -73,7 +77,11 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType, p
     });
   }
 
-  function handleInputChange(oqeKey: string, fieldKey: string, value: string) {
+  function handleInputChange(oqeKey: string, fieldKey: string, value: string, name?: string) {
+    if(name){
+      setErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+
     setCollectionMap((prev) => ({
       ...prev,
       [oqeKey]: {
@@ -94,11 +102,14 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType, p
   //TODO Ask Sean about the lable for each collection
 
   if (fieldObj.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION) {
+
     return (
       <>
       
         <Typography variant='subtitle1'>{label}</Typography>
         {Object.entries(collectionMap).map(([key, oqe]) => {
+          const name = getFillersName(oqe.Counter.toString())
+          const error = errors[name]
           const deleteDisabled = (parseInt(key)+1) !== Object.keys(collectionMap).length || (parseInt(key) === 0);
           return (
             <Paper
@@ -117,15 +128,16 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType, p
               </div>
               <TextField
                 autoComplete='off'
-                helperText=' '
                 variant='filled'
                 value={oqe.FillerMic || ''}
                 disabled={isDisabled}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
                 maxRows={maxLength > 25 ? 2 : 1}
+                error={!!error}
+                helperText={error || ' '}
                 multiline
                 fullWidth
-                onChange={(e) => handleInputChange(key, 'FillerMic', e.target.value)}
+                onChange={(e) => handleInputChange(key, 'FillerMic', e.target.value, name)}
                 required={fieldObj.oqeRequired === 'Y'}
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
               />

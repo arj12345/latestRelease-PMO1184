@@ -6,10 +6,11 @@ import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import { validatePreHeatInterpass } from "./TemperatureChecks";
 import { selectedTechSheetQualifiedRefit, validateRefitWelderQuals, validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 import { ErrorsAndWarnings } from "./validateP2";
+import {micValidationRequired, validateMicsP1, validateMicsP2} from "./MicChecks";
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [] } = signValidationProps;
 
     let anyErrorsOrWarnings = { errors: false, warnings: false, superUserStop: false };
 
@@ -17,6 +18,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     let errorsWeldProcs: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false };  //This can be a boolean but for now return string in case we need to debug the error messages
     let errorsRefitWeldProcs: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false }; //This can be a boolean but for now return string in case we need to debug the error messages
     let errorsPreHeatInterpass: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false }; //This can be a boolean but for now return string in case we need to debug the error messages
+    let errorsAndWarningsMic: ErrorsAndWarnings = { errors: false, warnings: false, superUserStop: false };
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
@@ -25,6 +27,10 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
 
     if (welderQualValidationRequired(requiredValidations)) {
         errorsWeldProcs = await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true)
+    }
+
+    if (micValidationRequired(requiredValidations)){
+        errorsAndWarningsMic  = await validateMicsP1(dispatch, userInfo, ersDetails, setWarnings, setErrors, signatureNonStructuralForm, currentRouting, overrides)
     }
 
     //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO
@@ -36,13 +42,13 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
         errorsPreHeatInterpass = await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true)
     }
 
-    if (errorsPQS.errors || (errorsWeldProcs.errors) || (errorsRefitWeldProcs.errors) || (errorsPreHeatInterpass.errors)) {
+    if (errorsPQS.errors || (errorsWeldProcs.errors) || (errorsRefitWeldProcs.errors) || (errorsPreHeatInterpass.errors) || (errorsAndWarningsMic.errors)) {
         anyErrorsOrWarnings.errors = true
     }
-    if (errorsPQS.warnings || (errorsWeldProcs.warnings) || (errorsRefitWeldProcs.warnings) || (errorsPreHeatInterpass.warnings)) {
+    if (errorsPQS.warnings || (errorsWeldProcs.warnings) || (errorsRefitWeldProcs.warnings) || (errorsPreHeatInterpass.warnings) || (errorsAndWarningsMic.warnings)) {
         anyErrorsOrWarnings.warnings = true
     }
-    if (errorsPQS.superUserStop || (errorsWeldProcs.superUserStop) || (errorsRefitWeldProcs.superUserStop) || (errorsPreHeatInterpass.superUserStop)) {
+    if (errorsPQS.superUserStop || (errorsWeldProcs.superUserStop) || (errorsRefitWeldProcs.superUserStop) || (errorsPreHeatInterpass.superUserStop) || (errorsAndWarningsMic.superUserStop)) {
         anyErrorsOrWarnings.superUserStop = true
     }
 

@@ -419,7 +419,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }
             return true;
         }
-    }, [loc, ersInfo, currentRouting, expiredTraining, isBadgeMismatchCorrective])
+    }, [loc, ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresTraining, isBadgeMismatchCorrective])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (

@@ -63,7 +63,7 @@ import {
   CONDITION_TYPE_APPEND,
   LIST_ITEM_DELIMITER,
   CONDITION_TYPE_FILTER,
-  P1_RT_VIEWER,
+  P1_RT_VIEWER, P1_FIT,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
@@ -920,6 +920,9 @@ export function generateNonStructuralOQEsPayload(
           specialCondition = 'INSPECTION_REQUIRED';
         }
       }
+    }
+    if(processType === PROCESS_TYPES.P1 && currentRouting === P1_FIT && ersInfo.jointType === "WB"){
+      specialCondition = "WB";
     }
     if (currentRouting === P1_FINAL_LAYER_VT) {
       specialCondition = determineFinalVTTransition(allSignatures || [], allSeqSignatures, ersInfo, signatureNonStructuralForm);

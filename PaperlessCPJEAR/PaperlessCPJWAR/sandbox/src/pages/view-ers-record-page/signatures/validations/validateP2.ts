@@ -17,7 +17,7 @@ export interface ErrorsAndWarnings {
 
 export const validateP2Services = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [], isSuper } = signValidationProps;
 
     const anyErrorsOrWarnings: ErrorsAndWarnings = {errors:false, warnings: false, superUserStop: false}
 

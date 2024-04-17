@@ -50,8 +50,8 @@ function getRTType(info: ErsInfo) {
     return rtType;
 }
 
-export function getFillersName (counter: string) {
-    return `Filler_${counter}`
+export function getFillersName (counter: string, label?: string) {
+    return `Filler_${counter}${label || ''}`
 }
 
 function jsiNoteInvoked(info: ErsInfo, note: string) {

@@ -10,7 +10,7 @@ import {micValidationRequired, validateMicsP1, validateMicsP2} from "./MicChecks
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [] } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [], isSuper } = signValidationProps;
 
     let anyErrorsOrWarnings = { errors: false, warnings: false, superUserStop: false };
 
@@ -30,7 +30,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     }
 
     if (micValidationRequired(requiredValidations)){
-        errorsAndWarningsMic  = await validateMicsP1(dispatch, userInfo, ersDetails, setWarnings, setErrors, signatureNonStructuralForm, currentRouting, overrides)
+        errorsAndWarningsMic  = await validateMicsP1(dispatch, userInfo, ersDetails, setWarnings, setErrors, signatureNonStructuralForm, currentRouting, overrides, isSuper)
     }
 
     //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO

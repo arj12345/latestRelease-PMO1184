@@ -155,9 +155,10 @@ import {ErrorsAndWarnings, validateP2, validateP2Services} from './validations/v
 import { validateP1, validateP1Services } from './validations/validateP1';
 import { validateLEAD, validateLeadServices } from './validations/validateLEAD';
 import { validatePOLY, validatePolyServices } from './validations/validatePOLY';
-import { MapCollection } from "../../../model/ers/Ers";
+import {CollectionType, MapCollection } from "../../../model/ers/Ers";
 import { SignDrawerValidationProps } from './validations/SignDrawerValidationProps';
 import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
+import {getFillersName} from "../../../utils/signatures";
 
 interface DrawerStyles {
   $width: string;
@@ -897,6 +898,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               previousFillers={previousFillers}
               errors={errors}
               setErrors={setErrors}
+              ersInfo={ersInfo}
             />
           </div>
         );
@@ -1111,7 +1113,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       requiredValidations,
       signatureNonStructuralForm,
       dispatch,
-      overrides
+      overrides,
+      isSuper
     }
 
     const defaultState = {errors: false, warnings: false, superUserStop: false}
@@ -1146,6 +1149,37 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     setConfirmationOpen(true);
   }
 
+  function checkForMissingFillers(oqe: RoutingTypeOqe) {
+    let isFillersMissing = false
+
+    const value = oqe?.value as MapCollection
+
+    Object.values(value).forEach((oqeFillerSet)=> {
+      const counter = oqeFillerSet.Counter
+      const fillerMic = oqeFillerSet.FillerMic
+      const fillerMatType = oqeFillerSet.FillerMatType
+      const fillerMatSize = oqeFillerSet.FillerMatSize
+
+        if(!fillerMic){
+          setErrors((prev) => ({ ...prev, [getFillersName(counter.toString())]: `Mic Number is required` }));
+          isFillersMissing = true
+        }
+        if(!fillerMatType){
+          setErrors((prev) => ({ ...prev, [getFillersName(counter.toString(), "Type")]: `Material Type is required` }));
+          isFillersMissing = true
+        }
+        if(!fillerMatSize){
+          setErrors((prev) => ({ ...prev, [getFillersName(counter.toString(), "Size")]: `Material Size is required` }));
+          isFillersMissing = true
+        }
+
+
+    })
+
+
+    return isFillersMissing
+  }
+
   function validateErrorsForNonStructural() {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
     let isValid = true;
@@ -1176,6 +1210,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
       if (signatureType === 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && currentRouting !== P1_RT_VIEWER) {
         return;
+      }
+
+      if(oqe.oqe === "FILLERS_COLLECTION"){
+        if(checkForMissingFillers(oqe)){
+          isValid = false;
+          superUserStop = true;
+        }
       }
 
       if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
@@ -1798,6 +1839,28 @@ function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signature
   return false;
 }
 
+function checkForFillersOqeRequired(oqe: RoutingTypeOqe, isJointButtWeld: boolean, processType: string) {
+  let isFillersRequired = false
+
+  const value = oqe?.value as MapCollection
+
+  Object.values(value).forEach((oqeFillerSet)=> {
+    const counter = oqeFillerSet.Counter
+    const fillerMic = oqeFillerSet.FillerMic
+    const fillerMatType = oqeFillerSet.FillerMatType
+    const fillerMatSize = oqeFillerSet.FillerMatSize
+
+    const isRequired = counter == 1 ? processType === PROCESS_TYPES.P1 || (processType === PROCESS_TYPES.P2 && !isJointButtWeld) : false
+
+    if(isRequired && !(fillerMic && fillerMatType && fillerMatSize)){
+      isFillersRequired = true
+    }
+  })
+
+
+  return isFillersRequired
+}
+
 function isNonStructuralSubmitDisabled(
   signatureNonStructuralForm: RoutingTypeOqe[],
   signatureNonStructuralFormCollections: RoutingTypeOqe[],
@@ -1825,6 +1888,14 @@ function isNonStructuralSubmitDisabled(
       return false;
     }
   }
+
+  const fillersCollectionOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === "FILLERS_COLLECTION")
+  if(fillersCollectionOqe?.value){
+    if(checkForFillersOqeRequired(fillersCollectionOqe, isJointButtWeld, processType)){
+      return true
+    }
+  }
+
 
   if (
     signatureNonStructuralForm

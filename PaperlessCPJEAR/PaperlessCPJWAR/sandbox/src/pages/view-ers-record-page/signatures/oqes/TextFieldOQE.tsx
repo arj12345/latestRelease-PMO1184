@@ -1,13 +1,16 @@
 import React, { ChangeEvent } from 'react';
 import { RoutingTypeOqe } from '../../../../model';
 import dayjs, { Dayjs } from 'dayjs';
-import { TextField, Theme, useMediaQuery } from '@mui/material';
+import {TextField, Theme, Typography, useMediaQuery} from '@mui/material';
 import { DesktopDatePicker, LocalizationProvider, MobileDatePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { JSONObject, getParentOQE, isOQERequiredBasedOnParent } from './additionalRequirements';
 import { ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
 import usePrevious from '../../../../custom-hooks/usePrevious';
+import Collapse from "@mui/material/Collapse";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 
 interface TextFieldOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -51,11 +54,14 @@ export default function TextFieldOQE({
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
-  const error = errors[fieldObj.oqe];
+  const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
+  const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const oqeDefaultValue =  defaultValues.get(id);
 
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+
+  const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
   function handleInputChange(value: string) {
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
@@ -170,7 +176,7 @@ export default function TextFieldOQE({
                   {...params}
                   autoComplete='off'
                   error={!!error}
-                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
                   variant='filled'
                   required={isRequired}
                 />
@@ -192,7 +198,7 @@ export default function TextFieldOQE({
                   {...params}
                   autoComplete='off'
                   error={!!error}
-                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
                   variant='filled'
                   required={isRequired}
                 />
@@ -203,7 +209,7 @@ export default function TextFieldOQE({
       ) : (
         <TextField
           autoComplete='off'
-          helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+          helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
           error={!!error}
           variant='filled'
           value={fieldObj.value || ''}
@@ -219,6 +225,12 @@ export default function TextFieldOQE({
           label={fieldObj.oqeDisplayname}
         />
       )}
+      <Collapse in={!!longError}>
+        <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
+          <ErrorOutlineIcon color='error' />
+          <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{longError||''}</i></Typography>
+        </div>
+      </Collapse>
     </>
   );
 }

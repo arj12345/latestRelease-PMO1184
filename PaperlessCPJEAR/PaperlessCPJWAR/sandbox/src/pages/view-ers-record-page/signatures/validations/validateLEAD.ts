@@ -6,7 +6,7 @@ import {ErrorsAndWarnings} from "./validateP2";
 
 export const validateLeadServices = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [], isSuper } = signValidationProps;
 
     let anyErrors : ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
 

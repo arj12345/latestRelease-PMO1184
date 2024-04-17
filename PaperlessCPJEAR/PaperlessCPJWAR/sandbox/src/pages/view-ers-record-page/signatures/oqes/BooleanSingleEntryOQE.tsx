@@ -5,6 +5,8 @@ import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
 import { ErrorType } from '../SignRoutingStepDrawer';
 import { getParentOQE } from './additionalRequirements';
+import Collapse from "@mui/material/Collapse";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
 interface BooleanSingleEntryOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -22,7 +24,9 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
   const [radio, setRadio] = React.useState<RadioButtonString>('NO');
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
-  const error = errors[fieldObj.oqe];
+  const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
+  const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
+  const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(fieldObj.oqe, e.target.value);
@@ -56,7 +60,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
       {radio === 'YES' ? (
         <TextField
           autoComplete='off'
-          helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+          helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
           fullWidth
           variant='filled'
           value={fieldObj.value || ''}
@@ -71,6 +75,20 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
           label={fieldObj.oqeDisplayname}
         />
       ) : undefined}
+      <Collapse in={!!longError}>
+        <div style={{
+          display: 'flex',
+          marginTop: '.5rem',
+          marginBottom: '1.5rem',
+          alignItems: 'center',
+          textAlign: 'left',
+          gap: '.5rem'
+        }}>
+          <ErrorOutlineIcon color='error'/>
+          <Typography component={'div'} variant='caption'
+                      color={'textSecondary'}><i>{longError || ''}</i></Typography>
+        </div>
+      </Collapse>
     </>
   );
 }

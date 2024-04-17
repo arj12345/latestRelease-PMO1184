@@ -87,6 +87,7 @@ import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAn
 import { allCPJ } from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
 import { getIsJointButtWeld, getUpdatedSequence } from "../../signatures/utils";
+import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
 
 interface DrawerStyles {
     $width: string;
@@ -216,7 +217,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: ersDetails.sequence,
-        dialog_work_order: isStructural ? undefined : "",
+        dialog_work_order: isStructural ? undefined : "", //ship 792
+        // dialog_work_order: isStructural ? undefined : "NK300151",//ship 071
+        // dialog_work_order: isStructural ? undefined : "XJ300023", //ship 792
         event_code: "CC",
         cause_code: "",
         reason_code: "",
@@ -444,6 +447,26 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         const reasonEntry = event.target.value;
         setCutChit({ ...cutChit, change_reason: reasonEntry });
         setCutChitCPJ({ ...cutChitCPJ, comment: reasonEntry })
+    }
+
+    function handleccNumber(event: React.ChangeEvent<HTMLInputElement>) {
+        const eValue = event.target.value;
+        setCutChitCPJ({ ...cutChitCPJ, ccNumber: eValue })
+    }
+
+    function handleccReason(event: React.ChangeEvent<HTMLInputElement>) {
+        const eValue = event.target.value;
+        setCutChitCPJ({ ...cutChitCPJ, ccReason: eValue })
+    }
+
+    function handleccDate(event: React.ChangeEvent<HTMLInputElement>) {
+        const eValue = event.target.value;
+        setCutChitCPJ({ ...cutChitCPJ, ccDate: eValue })
+    }
+
+    function handleccRemarks(event: React.ChangeEvent<HTMLInputElement>) {
+        const eValue = event.target.value;
+        setCutChitCPJ({ ...cutChitCPJ, ccRemarks: eValue })
     }
 
     function handleCutChitReviewOpen() {
@@ -774,17 +797,67 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
             {/* <Divider style={{ width: "100%", margin: "1.5rem 0" }} /> */}
 
-            <Typography style={{ marginBottom: "1rem", marginTop: "1.5rem" }} variant="subtitle1">What's the reason for
+            <Typography style={{ marginBottom: "1rem", marginTop: "1rem" }} variant="subtitle1">What's the reason for
                 this Cut Chit? *</Typography>
             <TexfieldWrapper
                 variant="filled"
-                inputProps={{ maxLength: 44 }}
+                inputProps={{ maxLength: REASON_INPUT_MAX_LENGTH }}
                 value={cutChit.change_reason}
                 onChange={handleCutChitChange}
-                helperText='44 character max'
+                helperText={`${cutChit.change_reason?.length}/${REASON_INPUT_MAX_LENGTH}`}
                 required
+                style={{ marginBottom: "1.5rem" }}
                 label='Reason for Change' />
             {/* <Divider style={{ width: "100%", margin: "1.5rem 0" }} /> */}
+
+            <div>
+                <TexfieldWrapper
+                    id={"ccNumber"}
+                    variant="filled"
+                    inputProps={{ maxLength: 6 }}
+                    value={cutChitCPJ.ccNumber}
+                    onChange={handleccNumber}
+                    helperText={`${cutChitCPJ.ccNumber?.length}/6`}
+                    style={{ marginTop: ".5rem" }}
+                    required={processType === PROCESS_TYPES.P1}
+                    label='CC Number' />
+            </div>
+            <div>
+                <TexfieldWrapper
+                    id={"ccReason"}
+                    variant="filled"
+                    inputProps={{ maxLength: 4 }}
+                    value={cutChitCPJ.ccReason}
+                    onChange={handleccReason}
+                    helperText={`${cutChitCPJ.ccReason?.length}/4`}
+                    style={{ marginTop: ".5rem" }}
+                    required={processType === PROCESS_TYPES.P1}
+                    label='Cut Reason Code' />
+            </div>
+            <div>
+                <TexfieldWrapper
+                    id={"ccDate"}
+                    variant="filled"
+                    inputProps={{ maxLength: 10 }}
+                    value={cutChitCPJ.ccDate}
+                    onChange={handleccDate}
+                    helperText={`${cutChitCPJ.ccDate?.length}/10`}
+                    style={{ marginTop: ".5rem" }}
+                    required={processType === PROCESS_TYPES.P1}
+                    label='Cut Date' />
+            </div>
+            <div>
+                <TexfieldWrapper
+                    variant="filled"
+                    inputProps={{ maxLength: 200 }}
+                    value={cutChitCPJ.ccRemarks}
+                    onChange={handleccRemarks}
+                    helperText={`${cutChitCPJ.ccRemarks?.length}/200`}
+                    style={{ marginTop: ".5rem" }}
+                    required={processType === PROCESS_TYPES.P1}
+                    label='Remarks' />
+            </div>
+
 
             <Typography
                 variant="subtitle1"

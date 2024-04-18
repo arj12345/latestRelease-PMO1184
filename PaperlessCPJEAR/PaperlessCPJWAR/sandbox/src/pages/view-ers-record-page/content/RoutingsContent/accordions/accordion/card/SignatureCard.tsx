@@ -169,6 +169,9 @@ export function SignatureCard(props: SignatureCardProps) {
             case("A"):
                 return "AUDIT";
 
+            case("P"):
+                return "PREV";
+
             default:
                 return "SAT";
 

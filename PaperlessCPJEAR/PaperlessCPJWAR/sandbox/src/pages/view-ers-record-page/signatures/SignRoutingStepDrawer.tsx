@@ -216,6 +216,9 @@ export interface ErrorType {
 export type WarningType = ErrorType
 
 export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
+
+  const {isFormDirty, setIsFormDirty} = useContext(ThemeProviderContext)
+
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
   const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
@@ -262,12 +265,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
-  const shouldShowDiscardDialog =
-    !!signatureNonStructuralForm.find((oqe) => !!oqe?.value) ||
-    !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
-    !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
-    !!nonStructuralComment ||
-    !!signatureStructuralForm.comment;
+  useEffect(() => {
+    setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value) ||
+        !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
+        !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
+        !!nonStructuralComment ||
+        !!signatureStructuralForm.comment)
+  }, [signatureNonStructuralForm, signatureNonStructuralForm, signatureStructuralForm, nonStructuralComment])
 
   const oqeStructuralData = oqeStructuralResponse?.data?.oqeField || [];
   const oqeNonStructuralData = oqeNonStructuralResponse?.data;
@@ -495,7 +499,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleCloseDrawer() {
-    if (shouldShowDiscardDialog) {
+    if (isFormDirty) {
       const alertDialogProps: AlertDialogProps = {
         title: DISCARD_CHANGES_TITLE,
         message: DISCARD_CHANGES_MESSAGE,

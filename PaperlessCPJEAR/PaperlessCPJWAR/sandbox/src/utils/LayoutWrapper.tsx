@@ -1,19 +1,29 @@
 import React, {createContext, useContext, useEffect, useState} from "react";
 import {Outlet, useLocation} from "react-router-dom";
-import {AlertProps, OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
+import {AlertDialogProps, AlertProps, OriginFooterBar, PinnedDrawer, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../constants/Urls";
 import {Alert, Container, Snackbar, styled, Theme, useTheme} from "@mui/material";
 import {Appbar, helpPopoverProps} from "../components/appbar/Appbar";
 import {IAppContext} from "../model/AppContext";
-import {StorageKeys} from "../constants/Strings";
-import { useSelector, useDispatch } from "react-redux";
+import {DISCARD_CHANGES_MESSAGE, DISCARD_CHANGES_TITLE, Drawers, StorageKeys} from "../constants/Strings";
+import {useDispatch, useSelector} from "react-redux";
 import {
-    selectPreferences, selectSnackbarAlertMessage,
+    selectPreferences,
+    selectSnackbarAlertMessage,
     selectSnackbarAlertProps,
     selectSnackbarIsOpen
 } from "../redux/selectors";
 import {DispatchType, RootState} from "../redux/store";
-import {closeAlertSnackbar, updatePreferences} from "../redux/actions";
+import {
+    closeAlertSnackbar,
+    closeEditorialDrawer,
+    closeReworkDrawer,
+    setAlertDialogProps,
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen,
+    updatePreferences
+} from "../redux/actions";
 import axios from "axios";
 import useEffectOnce from "../custom-hooks/useEffectOnce";
 
@@ -72,6 +82,12 @@ export default function LayoutWrapper(): JSX.Element {
 
     useEffect(() => {
         setAlerts([]);
+        setRightDrawerPinned(undefined)
+        setLeftDrawerPinned(undefined)
+        dispatch(setCutChitDrawerOpen(false))
+        dispatch(setSignDrawerOpen(false))
+        dispatch(closeReworkDrawer())
+        dispatch(closeEditorialDrawer())
     }, [location]);
 
     React.useEffect(()=>{

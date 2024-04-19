@@ -120,6 +120,7 @@ const SignatureControlContainer = styled("span")(() => ({
 export function EditorialDrawer() {
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const {isFormDirty, setIsFormDirty} = themeContext
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state)) as AccordionRouting;
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
@@ -206,9 +207,12 @@ export function EditorialDrawer() {
         }
     }, [open, incomingDrawer, dispatch]);
 
+    useEffect(() => {
+        setIsFormDirty(!!process.length || !!deficiency.length || !!editorialReason.length)
+    }, [process.length, deficiency.length, editorialReason.length])
+
     function handleCloseDrawer() {
-        const anythingChanged = process.length > 0 || deficiency.length > 0 || editorialReason.length > 0;
-        if (anythingChanged) {
+        if (isFormDirty) {
             const alertDialogProps: AlertDialogProps = {
                 title: DISCARD_CHANGES_TITLE,
                 message: DISCARD_CHANGES_MESSAGE,

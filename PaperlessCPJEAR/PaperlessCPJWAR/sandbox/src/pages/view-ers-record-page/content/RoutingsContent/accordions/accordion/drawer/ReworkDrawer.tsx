@@ -122,6 +122,7 @@ export function ReworkDrawer() {
 
     const dataContext = useContext(AppContext);
     const themeContext = useContext(ThemeProviderContext);
+    const {isFormDirty, setIsFormDirty} = themeContext
     const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
@@ -225,6 +226,11 @@ export function ReworkDrawer() {
     }, [open, incomingDrawer, dispatch]);
 
     useEffect(() => {
+    setIsFormDirty(!!process.length || !!deficiency.length || !!reworkReason.length ||
+        !!signaturesToPrev.length)
+    }, [process.length, deficiency.length, reworkReason.length, signaturesToPrev.length])
+
+    useEffect(() => {
         if (ersInfo && signaturesToPrev.length > 0) {
             const {jointType, leadTrade} = ersInfo;
             const isPolyXref = processType === PROCESS_TYPES.POLY;
@@ -253,9 +259,7 @@ export function ReworkDrawer() {
     }, [stopLightStatus, ersInfo, reworkSignatures, processType, signaturesToPrev]);
 
     function handleCloseDrawer() {
-        const anythingChanged = process.length > 0 || deficiency.length > 0 || reworkReason.length > 0 ||
-                                signaturesToPrev.length > 0;
-        if (anythingChanged) {
+        if (isFormDirty) {
             const alertDialogProps: AlertDialogProps = {
                 title: DISCARD_CHANGES_TITLE,
                 message: DISCARD_CHANGES_MESSAGE,

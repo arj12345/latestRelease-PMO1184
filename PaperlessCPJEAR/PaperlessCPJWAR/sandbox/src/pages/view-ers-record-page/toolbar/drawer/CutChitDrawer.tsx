@@ -1,5 +1,5 @@
-import { AlertDialog, ThemeProviderContext } from "@d604/origin-ui";
-import { PushPinOutlined } from "@mui/icons-material";
+import {AlertDialog, ThemeProviderContext} from "@d604/origin-ui";
+import {PushPinOutlined} from "@mui/icons-material";
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
 import {
@@ -14,7 +14,8 @@ import {
     Theme,
     Toolbar,
     Tooltip,
-    Typography, useMediaQuery,
+    Typography,
+    useMediaQuery,
     useTheme
 } from "@mui/material";
 import Button from '@mui/material/Button';
@@ -25,12 +26,13 @@ import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import axios from "axios";
 import * as React from 'react';
-import { useContext, useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import {useContext, useEffect, useRef, useState} from 'react';
+import {useDispatch, useSelector} from "react-redux";
+import {useParams} from "react-router-dom";
 import {
     AdminActions,
-    DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE,
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
     Drawers,
@@ -45,8 +47,8 @@ import {
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType
 } from "../../../../model";
-import { DeprogressParameters, PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters } from "../../../../model/ers/Ers";
-import { CutChitRequestParams } from "../../../../model/internal/Miscellaneous";
+import {PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters} from "../../../../model/ers/Ers";
+import {CutChitRequestParams} from "../../../../model/internal/Miscellaneous";
 import {
     deprogress,
     getAllCPJSignatures,
@@ -54,14 +56,19 @@ import {
     getERSDetails,
     getERSInfo,
     getERSOverallData,
-    getNextStateWithConditionCheck, openEditorialDrawer, openReworkDrawer,
+    getNextStateWithConditionCheck,
+    openEditorialDrawer,
+    openReworkDrawer,
     postCPJCutChit,
     postCpjRouting,
     postCpjSignOff,
     printCpjCard,
-    putCpjRouting, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen
+    putCpjRouting,
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen
 } from "../../../../redux/actions";
-import { Options } from "../../../../redux/common";
+import {Options} from "../../../../redux/common";
 import {
     selectCutChitDrawerOpenState,
     selectCutChitSignatures,
@@ -73,21 +80,22 @@ import {
     selectMyInfo,
     selectProcessData
 } from "../../../../redux/selectors";
-import { DispatchType, RootState } from "../../../../redux/store";
-import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
-import { oneAURecord } from "../../../../utils/adminCERUtils";
-import getProcessType, { getCurrentRouting } from "../../../../utils/ers";
-import { DrawerProps } from "./DrawerProps";
-import { RoutingsLabel } from "./Label/RoutingsLabel";
-import { AppContext } from "../../../../utils/LayoutWrapper";
+import {DispatchType, RootState} from "../../../../redux/store";
+import {ThisMayTakeFewMinutes} from "../../../../utils/ThisMayTakeFewMinutes";
+import {oneAURecord} from "../../../../utils/adminCERUtils";
+import getProcessType, {getCurrentRouting} from "../../../../utils/ers";
+import {DrawerProps} from "./DrawerProps";
+import {RoutingsLabel} from "./Label/RoutingsLabel";
+import {AppContext} from "../../../../utils/LayoutWrapper";
 import useStorage from "../../../../custom-hooks/useStorage";
-import { getDrawerVariant } from "../../../../utils/drawers";
-import { D604DateFormat } from "../../../../utils/DateFormatter";
-import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
-import { allCPJ } from "../../../../utils/processTypeChecks";
+import {getDrawerVariant} from "../../../../utils/drawers";
+import {D604DateFormat} from "../../../../utils/DateFormatter";
+import {UserFullNameAndBadge} from "../../../../components/user/UserFullNameAndBadge";
+import {allCPJ} from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
-import { getIsJointButtWeld, getUpdatedSequence } from "../../signatures/utils";
-import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
+import {getIsJointButtWeld, getUpdatedSequence} from "../../signatures/utils";
+import {REASON_INPUT_MAX_LENGTH} from "../../../../constants/Numbers";
+import {IThemeProviderContext} from "@d604/origin-ui/dist/model/theme_provider/theme_provider_context";
 
 interface DrawerStyles {
     $width: string;
@@ -119,8 +127,9 @@ type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     const open = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
+    const {isFormDirty, setIsFormDirty} = useContext(ThemeProviderContext)
     const dataContext = useContext(AppContext);
-    const themeContext = useContext(ThemeProviderContext);
+    const themeContext: IThemeProviderContext = useContext(ThemeProviderContext);
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
@@ -252,6 +261,12 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             }
         })()
     }, []);
+
+    useEffect(() => {
+        setIsFormDirty(process.length || deficiency.length || cutChit.change_reason.length ||
+            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length)
+    }, [process.length, deficiency.length, cutChit.change_reason.length,
+        prevRoutingsDesktop.current.length, prevRoutingsCPJ.current.length])
 
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
         if (ersInfo && prevRoutingsCPJ.current.length > 0) {
@@ -485,9 +500,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handleCloseDrawer() {
-        const anythingChanged = process.length || deficiency.length || cutChit.change_reason.length ||
-            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length;
-        if (anythingChanged) {
+        if (isFormDirty) {
             setDiscardOpen(true)
         } else {
             handleCancelClick()

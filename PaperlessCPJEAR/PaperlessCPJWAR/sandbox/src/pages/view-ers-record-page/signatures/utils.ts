@@ -247,7 +247,7 @@ export const getSpecialConditions = (info: ErsInfo): SpecialConditionsP1Type => 
 };
 
 export function getIsJointButtWeld(info: ErsInfo) {
-  return info.jointType === BUTT_WELD ? true : false;
+  return info?.jointType === BUTT_WELD;
 }
 
 const removeFieldFromArray = (array: string[], value: string) => {

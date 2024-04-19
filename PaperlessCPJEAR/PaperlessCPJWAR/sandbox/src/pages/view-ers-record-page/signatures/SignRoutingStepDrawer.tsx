@@ -278,7 +278,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
   useEffect(() => {
-    setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value) ||
+    setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe.value[0]).every((x) => x !== 'NO')) ||
         !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
         !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
         !!nonStructuralComment ||

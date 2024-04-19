@@ -17,7 +17,6 @@ import {
     Toolbar,
     Tooltip,
     Typography,
-    useMediaQuery,
     useTheme
 } from "@mui/material";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
@@ -122,7 +121,7 @@ const InputsContainer = styled("div")(() => ({
 export function ReworkDrawer() {
 
 
-    const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned} = useContext(ThemeProviderContext);
+    const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned, isMobile} = useContext(ThemeProviderContext);
 
     const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
@@ -131,7 +130,6 @@ export function ReworkDrawer() {
     const routings = useSelector((state: RootState) => selectReworkRoutings(state));
 
     const dispatch: DispatchType = useDispatch();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType} = selectedRouting;
     const theme = useTheme();
     const mode = theme.palette.mode;

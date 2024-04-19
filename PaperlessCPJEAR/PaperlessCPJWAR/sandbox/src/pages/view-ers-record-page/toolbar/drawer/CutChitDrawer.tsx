@@ -127,7 +127,7 @@ type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     const open = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
-    const {isFormDirty, setIsFormDirty, rightDrawerPinned, setRightDrawerPinned} = useContext(ThemeProviderContext)
+    const {isFormDirty, setIsFormDirty, rightDrawerPinned, setRightDrawerPinned, isMobile} = useContext(ThemeProviderContext)
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
@@ -141,7 +141,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const mode = theme.palette.mode;
     const greyColor = mode === "light" ? 200 : 900;
     const cancelTokenSource = axios.CancelToken.source();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const [cutChitReviewOpen, setCutChitReviewOpen] = useState(false);
     const [discardOpen, setDiscardOpen] = useState(false);
 

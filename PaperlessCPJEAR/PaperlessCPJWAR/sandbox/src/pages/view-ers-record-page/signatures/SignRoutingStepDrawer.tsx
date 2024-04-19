@@ -22,9 +22,7 @@ import {
   ToggleButtonGroup,
   Toolbar,
   Tooltip,
-  Typography,
-  useMediaQuery,
-  useTheme,
+  Typography, useTheme,
 } from '@mui/material';
 import React, {useContext, useEffect} from 'react';
 import CloseIcon from '@mui/icons-material/Close';
@@ -229,7 +227,9 @@ export type WarningType = ErrorType
 
 export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
-  const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned} = useContext(ThemeProviderContext)
+  const theme = useTheme()
+
+  const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned, isMobile} = useContext(ThemeProviderContext)
 
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
@@ -363,9 +363,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       !!pendingSignaturesResponse?.isFetching ||
       !pendingSignaturesResponse ||
       !!leadInstallRequirementsResponse?.isFetching) || generalLoader;
-
-  const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
-  const theme = useTheme();
 
   const isCommentRequired = isCommentRequiredBasedOnOtherKick(signatureNonStructuralForm) || oqesRequiringComment.length > 0;
 

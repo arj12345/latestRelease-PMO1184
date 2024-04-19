@@ -1,16 +1,16 @@
-import React, { ChangeEvent } from 'react';
-import { RoutingTypeOqe } from '../../../../model';
-import dayjs, { Dayjs } from 'dayjs';
-import {TextField, Theme, Typography, useMediaQuery} from '@mui/material';
-import { DesktopDatePicker, LocalizationProvider, MobileDatePicker } from '@mui/x-date-pickers';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
-import { JSONObject, getParentOQE, isOQERequiredBasedOnParent } from './additionalRequirements';
-import { ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
+import React, {useContext} from 'react';
+import {RoutingTypeOqe} from '../../../../model';
+import dayjs, {Dayjs} from 'dayjs';
+import {TextField, Typography} from '@mui/material';
+import {DesktopDatePicker, LocalizationProvider, MobileDatePicker} from '@mui/x-date-pickers';
+import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
+import {isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
+import {getParentOQE, JSONObject} from './additionalRequirements';
+import {ErrorType, LastOQETriggeredType} from '../SignRoutingStepDrawer';
 import usePrevious from '../../../../custom-hooks/usePrevious';
 import Collapse from "@mui/material/Collapse";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import {ThemeProviderContext} from '@d604/origin-ui';
 
 interface TextFieldOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -51,7 +51,7 @@ export default function TextFieldOQE({
   setErrors,
   previousOQEValue
 }: TextFieldOQEProps) {
-  const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
+  const {isMobile} = useContext(ThemeProviderContext)
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;

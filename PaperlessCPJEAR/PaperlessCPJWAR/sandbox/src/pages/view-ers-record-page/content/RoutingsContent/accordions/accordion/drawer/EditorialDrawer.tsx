@@ -13,7 +13,6 @@ import {
     Toolbar,
     Tooltip,
     Typography,
-    useMediaQuery,
     useTheme
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -29,11 +28,14 @@ import {
     Drawers,
     POLY_CHECK,
     POLY_LAYER,
-    PROCESS_DROP_DOWN_VALUES, PROCESS_TYPES, WELDINT_OR_FINAL
+    PROCESS_DROP_DOWN_VALUES,
+    PROCESS_TYPES,
+    WELDINT_OR_FINAL
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {
-    closeEditorialDrawer, deprogress,
+    closeEditorialDrawer,
+    deprogress,
     gatherAllProcessData,
     getAllCPJSignatures,
     getCurrentLayer,
@@ -74,13 +76,11 @@ import {
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
 import {CpjRouting, DeprogressParameters, PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
-import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {D604DateFormat, ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
-import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
-import { getCurrentRouting } from "../../../../../../../utils/ers";
-import { UserFullNameAndBadge } from "../../../../../../../components/user/UserFullNameAndBadge";
+import {getCurrentRouting} from "../../../../../../../utils/ers";
+import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -119,14 +119,13 @@ const SignatureControlContainer = styled("span")(() => ({
 */
 export function EditorialDrawer() {
 
-    const {setRightDrawerPinned, rightDrawerPinned, isFormDirty, setIsFormDirty} = useContext(ThemeProviderContext);
+    const {setRightDrawerPinned, rightDrawerPinned, isFormDirty, setIsFormDirty, isMobile} = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state)) as AccordionRouting;
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
     const dispatch: DispatchType = useDispatch();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures } = selectedRouting;
     console.log('selectedRouting', selectedRouting)
     const theme = useTheme();

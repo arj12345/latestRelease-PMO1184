@@ -6,9 +6,11 @@ import {
     Checkbox,
     Divider,
     Drawer,
-    FormControlLabel, FormGroup,
+    FormControlLabel,
+    FormGroup,
     IconButton,
-    MenuItem, Paper,
+    MenuItem,
+    Paper,
     styled,
     TextField,
     Theme,
@@ -20,13 +22,15 @@ import {
 } from "@mui/material";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import React, {ChangeEvent, useContext, useEffect, useState} from "react";
+import React, {useContext, useEffect, useState} from "react";
 import {
-    AdminUpdateReworkRequestParams, ErsDetailsState,
+    AdminUpdateReworkRequestParams,
+    ErsDetailsState,
     ErsInfoState,
     GetNextStateWithConditionCheckParams,
     GetNextStateWithConditionCheckState,
-    ReworkSignaturesState, Routing,
+    ReworkSignaturesState,
+    Routing,
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType,
     SignWithOQESRequestParams,
@@ -49,7 +53,6 @@ import {
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {
-    closeEditorialDrawer,
     closeReworkDrawer,
     deprogress,
     gatherAllProcessData,
@@ -85,10 +88,8 @@ import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dia
 import {CpjRouting, DeprogressParameters, PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
 import {GatherAllDataState, GetStopLightStatusState} from "../../../../../../../model/internal/Miscellaneous";
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
-import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting} from "../../../../../../../model/general/AccordionRouting";
-import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 
@@ -106,7 +107,7 @@ const DrawerSection = styled("div")(() => ({
 }));
 
 const SignatureContainer = styled(Paper)(({theme}) => ({
-    backgroundColor: theme.palette.mode === "light"? theme.palette.grey[200] : theme.palette.grey[900],
+    backgroundColor: theme.palette.mode === "light" ? theme.palette.grey[200] : theme.palette.grey[900],
     padding: "1rem",
     marginTop: ".5rem"
 }));
@@ -120,17 +121,15 @@ const InputsContainer = styled("div")(() => ({
 
 export function ReworkDrawer() {
 
-    const dataContext = useContext(AppContext);
-    const themeContext = useContext(ThemeProviderContext);
-    const {isFormDirty, setIsFormDirty} = themeContext
+
+    const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned} = useContext(ThemeProviderContext);
+
     const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const routings = useSelector((state: RootState) => selectReworkRoutings(state));
-    const [reworkDrawerPinned, setReworkDrawerPinned] = useStorage("reworkDrawerPinned", false);
-    const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
-    const {setRightDrawerPinned} = dataContext;
+
     const dispatch: DispatchType = useDispatch();
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType} = selectedRouting;
@@ -162,7 +161,7 @@ export function ReworkDrawer() {
         (state: RootState) => selectProcessData(state, xrefId, xrefSeq, processType)
     );
     const getNexStateRequest = useSelector<RootState, GetNextStateWithConditionCheckState | undefined>(
-        (state: RootState) => selectGetNextStateWithConditionCheckRequest(state, ersInfo?.jointType?? "", ersInfo?.leadTrade?? "")
+        (state: RootState) => selectGetNextStateWithConditionCheckRequest(state, ersInfo?.jointType ?? "", ersInfo?.leadTrade ?? "")
     );
 
 
@@ -177,13 +176,14 @@ export function ReworkDrawer() {
     const signaturesThatCanBePreved = reworkSignatures?.filter((reworkSignature: SignatureWithOQESAndFiller) => {
         return reworkSignature.signature.xrefSeq === previousSeq;
     });
-    const canPrevAtAll = reworkSignatures? reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
+    const canPrevAtAll = reworkSignatures ? reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
         return reworkSignature.signature.xrefSeq === xrefSeq && reworkSignature.signature.signType !== "K";
-    }).length === 0 && !isStructural: false;
+    }).length === 0 && !isStructural : false;
     const routingName = formatRoutingName(routingType);
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
-            This will Kick the Current Signatures for all Current Routing(s) up to and including the <b>{routingName}</b>
+            This will Kick the Current Signatures for all Current Routing(s) up to and including
+            the <b>{routingName}</b>
             &nbsp;Routing and reopen it for rework. This action can't be undone.
         </Typography>
     );
@@ -208,7 +208,7 @@ export function ReworkDrawer() {
     }, []);
 
     useEffect(() => {
-        if(ersDetails?.sequence && ersDetails?.sequence !== "01"){
+        if (ersDetails?.sequence && ersDetails?.sequence !== "01") {
             dispatch(getERSDetails(options, xrefId, previousSeq)).catch(Error)
         }
     }, [ersDetails, previousSeq]);
@@ -226,8 +226,8 @@ export function ReworkDrawer() {
     }, [open, incomingDrawer, dispatch]);
 
     useEffect(() => {
-    setIsFormDirty(!!process.length || !!deficiency.length || !!reworkReason.length ||
-        !!signaturesToPrev.length)
+        setIsFormDirty(!!process.length || !!deficiency.length || !!reworkReason.length ||
+            !!signaturesToPrev.length)
     }, [process.length, deficiency.length, reworkReason.length, signaturesToPrev.length])
 
     useEffect(() => {
@@ -247,7 +247,7 @@ export function ReworkDrawer() {
             });
             const postBody: GetNextStateWithConditionCheckParams = {
                 listOfSignatures: signatures,
-                stopLightStatus: isPolyXref? stopLightStatus ?? "" : "",
+                stopLightStatus: isPolyXref ? stopLightStatus ?? "" : "",
                 jointType: jointType,
                 leadTrade: leadTrade,
                 specialCondition: "NONE",
@@ -282,10 +282,8 @@ export function ReworkDrawer() {
         setProcess("");
         setDeficiency("");
         setReworkReason("");
-        if (reworkDrawerPinned) {
-            setReworkDrawerPinned(false);
+        if (rightDrawerPinned?.isPinned) {
             setRightDrawerPinned({isPinned: false, width: "0"});
-            setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
         }
         if (incomingDrawer !== Drawers.NONE) {
             switch (incomingDrawer) {
@@ -304,10 +302,11 @@ export function ReworkDrawer() {
     }
 
     function handlePin() {
-        const newValue = !reworkDrawerPinned;
-        setReworkDrawerPinned(newValue);
-        setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
-        setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
+        if(rightDrawerPinned?.isPinned) {
+            setRightDrawerPinned({isPinned: true, width: "20rem"});
+        }else {
+            setRightDrawerPinned({isPinned: false, width: "0"});
+        }
     }
 
     function handleProcessChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -330,7 +329,8 @@ export function ReworkDrawer() {
     function handleCancelClick() {
         const alertDialogProps: AlertDialogProps = {
             open: false,
-            onClose: () => {}
+            onClose: () => {
+            }
         };
         dispatch(setAlertDialogProps(alertDialogProps));
         dispatch(setIncomingDrawer(Drawers.NONE));
@@ -339,7 +339,8 @@ export function ReworkDrawer() {
     function handleCloseDiscardDialog() {
         const alertDialogProps: AlertDialogProps = {
             open: false,
-            onClose: () => {}
+            onClose: () => {
+            }
         };
         dispatch(setAlertDialogProps(alertDialogProps));
         handleClose();
@@ -366,7 +367,7 @@ export function ReworkDrawer() {
 
         if (e.currentTarget.checked) { //Routing signature has been checked.  push new prev CPJ record
 
-            if(!selectedPrevRoutings.find(routing => routing.operation===selectedOperation)){
+            if (!selectedPrevRoutings.find(routing => routing.operation === selectedOperation)) {
                 setSelectedPrevRoutings([...selectedPrevRoutings, routing])
             }
         } else { //Routing is unchecked so need to filter it out of prevs list.
@@ -400,7 +401,7 @@ export function ReworkDrawer() {
                 const isSelected = selectedPrevRoutings.findIndex((desktopRouting: any) => {
                     return desktopRouting.operation === routing.operation;
                 }) !== -1;
-                const isEnabled = isSelected? index === selectedPrevRoutings.length - 1 : index === selectedPrevRoutings.length;
+                const isEnabled = isSelected ? index === selectedPrevRoutings.length - 1 : index === selectedPrevRoutings.length;
                 return (
                     <Paper
                         key={`${routing.operation}-${index}`}
@@ -443,9 +444,9 @@ export function ReworkDrawer() {
             });
             const signaturesToKick: SignWithOQESRequestParams[] = reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller, index: number) => {
                 return routingTypeIndex <= index &&
-                       reworkSignature.signature.xrefSeq === xrefSeq &&
-                       reworkSignature.signature.signType !== "K" &&
-                       !reworkSignature.signature.kicked;
+                    reworkSignature.signature.xrefSeq === xrefSeq &&
+                    reworkSignature.signature.signType !== "K" &&
+                    !reworkSignature.signature.kicked;
             }).map((reworkSignature: SignatureWithOQESAndFiller) => {
                 return oneAURecord(reworkSignature, userInfo, "K", ersInfo, processType, stopLightStatus);
             });
@@ -453,7 +454,7 @@ export function ReworkDrawer() {
                 return oneAURecord(signatureToPrev, userInfo, "P", ersInfo, processType, stopLightStatus);
             });
             const postBody: AdminUpdateReworkRequestParams = {
-                signaturesWithOqesAndFillers: signaturesToPrev.length > 0? formattedSignaturesToPrev : signaturesToKick,
+                signaturesWithOqesAndFillers: signaturesToPrev.length > 0 ? formattedSignaturesToPrev : signaturesToKick,
                 comment: reworkReason,
                 processCode: processCode,
                 processDescription: processDescription,
@@ -464,7 +465,7 @@ export function ReworkDrawer() {
                 userDept: departmentnumber,
                 previousSeq: previousSeq,
                 processType: processType,
-                openRecordForPrevs: signaturesToPrev.length > 0? nextState ?? "" : routingType,
+                openRecordForPrevs: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                 lastModified: overallData[0].lastModified ?? "",
                 lastPrev: getLastPrev(),
             };
@@ -476,8 +477,8 @@ export function ReworkDrawer() {
                 const postBody2: PostCpjRoutingParameters = {
                     xref: xrefId,
                     seq: xrefSeq,
-                    cpj_status: signaturesToPrev.length > 0? nextState ?? "" : routingType,
-                    next_job: signaturesToPrev.length > 0? nextState ?? "" : routingType,
+                    cpj_status: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
+                    next_job: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                 };
                 dispatch(postCpjRouting(options, postBody2));
                 dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType));
@@ -518,14 +519,17 @@ export function ReworkDrawer() {
                 return routing.routingType === routingType;
             });
 
-            const routingsForPrev: CpjRouting[] = selectedPrevRoutings.map(routing => ({operation: routing.operation, status: "PREV"}))
+            const routingsForPrev: CpjRouting[] = selectedPrevRoutings.map(routing => ({
+                operation: routing.operation,
+                status: "PREV"
+            }))
             const cpjRoutings: CpjRouting[] = routings.filter((routing: AccordionRouting, index: number) => {
-                    return routingTypeIndex <= index && (routing.status === "S" || routing.status === "P");
+                return routingTypeIndex <= index && (routing.status === "S" || routing.status === "P");
             }).map((routing: AccordionRouting) => {
-                    return {
-                        operation: routing.routingType,
-                        status: "KICK"
-                    }
+                return {
+                    operation: routing.routingType,
+                    status: "KICK"
+                }
             });
             const postBody: DeprogressParameters = {
                 xref: xrefId,
@@ -535,22 +539,22 @@ export function ReworkDrawer() {
                 reason_code: deficiencyCode,
                 reason_and_cause: "",
                 change_reason: reworkReason,
-                routing: routingsForPrev.length>0 ? routingsForPrev : cpjRoutings
+                routing: routingsForPrev.length > 0 ? routingsForPrev : cpjRoutings
             };
             dispatch(deprogress(options, postBody)).then((response: any) => {
 
-                    const alertProps: AlertProps = {
-                        severity: "success"
-                    };
-                    dispatch(openAlertSnackbar(successDialogMessage, alertProps));
-                    dispatch(getERSDetails(optionsB, xrefId));
-                    dispatch(getERSInfo(optionsB, xrefId));
+                const alertProps: AlertProps = {
+                    severity: "success"
+                };
+                dispatch(openAlertSnackbar(successDialogMessage, alertProps));
+                dispatch(getERSDetails(optionsB, xrefId));
+                dispatch(getERSInfo(optionsB, xrefId));
 
-                    setProcess("");
-                    setDeficiency("");
-                    setReworkReason("");
-                    setSignaturesToPrev([]);
-                    dispatch(closeReworkDrawer());
+                setProcess("");
+                setDeficiency("");
+                setReworkReason("");
+                setSignaturesToPrev([]);
+                dispatch(closeReworkDrawer());
 
 
             }).catch((error: any) => {
@@ -643,9 +647,9 @@ export function ReworkDrawer() {
             hideBackdrop
             open={open}
             onClose={handleCloseDrawer}
-            variant={getDrawerVariant(open, reworkDrawerPinned, isMobile)}
+            variant={getDrawerVariant(open, !!rightDrawerPinned?.isPinned, isMobile)}
             anchor={"right"}
-            elevation={reworkDrawerPinned? 0 : 16}
+            elevation={rightDrawerPinned?.isPinned ? 0 : 16}
         >
             <AppBar
                 position={"sticky"}
@@ -673,9 +677,9 @@ export function ReworkDrawer() {
                         Rework
                     </Typography>
                     {!isMobile &&
-                    <Tooltip title={reworkDrawerPinned? "Unpin" : "Pin"}>
+                    <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
                         <IconButton
-                            color={reworkDrawerPinned? "primary" : "default"}
+                            color={rightDrawerPinned?.isPinned ? "primary" : "default"}
                             onClick={handlePin}
                         >
                             <PushPinOutlinedIcon/>
@@ -701,7 +705,7 @@ export function ReworkDrawer() {
                         </Typography>
                         <Typography
                             sx={{
-                                color: theme.palette.mode === "light"? theme.palette.primary.darker : theme.palette.primary.lighter,
+                                color: theme.palette.mode === "light" ? theme.palette.primary.darker : theme.palette.primary.lighter,
                                 textTransform: "capitalize"
                             }}
                             marginBottom={".5rem"}
@@ -774,56 +778,56 @@ export function ReworkDrawer() {
                         </InputsContainer>
 
                     </DrawerSection>
-                    {(canPrevAtAll && signaturesThatCanBePreved && signaturesThatCanBePreved.length > 0) ||  (desktopRoutings?.length > 0 && canPrevForStructural) &&
-                        <>
-                            <Divider sx={{margin: ".5rem 0 0 0"}}/>
-                            <DrawerSection>
-                                <Typography variant={"h6"}>
-                                    Do any of the following Signatures <br/>
-                                    need to be PREV'ed?
-                                </Typography>
-                                <Typography
-                                    variant={"caption"}
-                                    color={theme.palette.text.disabled}
-                                >
-                                    Signatures must be PREV'ed in sequence.
-                                </Typography>
-                                <FormGroup sx={{marginTop: "1rem"}}>
-                                    {(processType === "Other" && canPrevForStructural) ?
-                                        <>
+                    {(canPrevAtAll && signaturesThatCanBePreved && signaturesThatCanBePreved.length > 0) || (desktopRoutings?.length > 0 && canPrevForStructural) &&
+                    <>
+                        <Divider sx={{margin: ".5rem 0 0 0"}}/>
+                        <DrawerSection>
+                            <Typography variant={"h6"}>
+                                Do any of the following Signatures <br/>
+                                need to be PREV'ed?
+                            </Typography>
+                            <Typography
+                                variant={"caption"}
+                                color={theme.palette.text.disabled}
+                            >
+                                Signatures must be PREV'ed in sequence.
+                            </Typography>
+                            <FormGroup sx={{marginTop: "1rem"}}>
+                                {(processType === "Other" && canPrevForStructural) ?
+                                    <>
                                         {getDesktopPrevRoutings()}
-                                        </>
-                                        :
-                                        <>
-                                            {signaturesThatCanBePreved?.map((signature: SignatureWithOQESAndFiller, index: number) => {
-                                                const {id} = signature.signature;
-                                                const isChecked = signaturesToPrev.findIndex((signatureToPrev: SignatureWithOQESAndFiller) => {
-                                                    return signatureToPrev.signature.id === id;
-                                                }) !== -1;
-                                                const isEnabled = isChecked ?
-                                                    index === signaturesToPrev.length - 1 :
-                                                    index === signaturesToPrev.length;
-                                                return (
-                                                    <SignatureContainer key={id}>
-                                                        <FormControlLabel
-                                                            control={
-                                                                <Checkbox
-                                                                    disabled={!isEnabled}
-                                                                    checked={isChecked}
-                                                                    onChange={() => handleCheckSignatureToPrev(signature)}
-                                                                />
-                                                            }
-                                                            label={<RoutingsLabel routing={signature}
-                                                                                  processType={processType}/>}
-                                                        />
-                                                    </SignatureContainer>
-                                                );
-                                            })}
-                                        </>
-                                    }
-                                </FormGroup>
-                            </DrawerSection>
-                        </>
+                                    </>
+                                    :
+                                    <>
+                                        {signaturesThatCanBePreved?.map((signature: SignatureWithOQESAndFiller, index: number) => {
+                                            const {id} = signature.signature;
+                                            const isChecked = signaturesToPrev.findIndex((signatureToPrev: SignatureWithOQESAndFiller) => {
+                                                return signatureToPrev.signature.id === id;
+                                            }) !== -1;
+                                            const isEnabled = isChecked ?
+                                                index === signaturesToPrev.length - 1 :
+                                                index === signaturesToPrev.length;
+                                            return (
+                                                <SignatureContainer key={id}>
+                                                    <FormControlLabel
+                                                        control={
+                                                            <Checkbox
+                                                                disabled={!isEnabled}
+                                                                checked={isChecked}
+                                                                onChange={() => handleCheckSignatureToPrev(signature)}
+                                                            />
+                                                        }
+                                                        label={<RoutingsLabel routing={signature}
+                                                                              processType={processType}/>}
+                                                    />
+                                                </SignatureContainer>
+                                            );
+                                        })}
+                                    </>
+                                }
+                            </FormGroup>
+                        </DrawerSection>
+                    </>
                     }
                 </div>
                 <Button

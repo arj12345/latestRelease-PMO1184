@@ -127,15 +127,10 @@ type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     const open = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
-    const {isFormDirty, setIsFormDirty} = useContext(ThemeProviderContext)
-    const dataContext = useContext(AppContext);
-    const themeContext: IThemeProviderContext = useContext(ThemeProviderContext);
+    const {isFormDirty, setIsFormDirty, rightDrawerPinned, setRightDrawerPinned} = useContext(ThemeProviderContext)
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
-    const [cutChitDrawerPinned, setCutChitDrawerPinned] = useStorage("cutChitDrawerPinned", false);
-    const { setRightDrawerPinned: setRightDrawerPinnedForTheme } = themeContext;
-    const { setRightDrawerPinned } = dataContext;
     let { xref } = useParams();
     const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
@@ -493,10 +488,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handlePin() {
-        const newValue = !cutChitDrawerPinned;
-        setCutChitDrawerPinned(newValue);
+        const newValue = !rightDrawerPinned?.isPinned;
         setRightDrawerPinned({ isPinned: newValue, width: newValue ? "20rem" : "0" });
-        setRightDrawerPinnedForTheme({ isPinned: newValue, width: newValue ? "20rem" : "0" });
     }
 
     function handleCloseDrawer() {
@@ -515,10 +508,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             setDeficiency('');
             prevRoutingsCPJ.current = [];
             prevRoutingsDesktop.current = [];
-            if (cutChitDrawerPinned) {
-                setCutChitDrawerPinned(false);
+            if (rightDrawerPinned?.isPinned) {
                 setRightDrawerPinned({ isPinned: false, width: "0" });
-                setRightDrawerPinnedForTheme({ isPinned: false, width: "0" });
             }
             if (incomingDrawer !== Drawers.NONE) {
                 switch (incomingDrawer) {
@@ -942,10 +933,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         // width: '20rem'
                     }
                 }}
-                elevation={cutChitDrawerPinned ? 0 : 16}
+                elevation={rightDrawerPinned?.isPinned ? 0 : 16}
                 anchor={'right'}
                 open={open}
-                variant={getDrawerVariant(open, cutChitDrawerPinned, isMobile)}
+                variant={getDrawerVariant(open, !!rightDrawerPinned?.isPinned, isMobile)}
                 onClose={toggleDrawer('right', false)}
             >
                 <AppBarStyled position="sticky"
@@ -966,9 +957,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         <Typography variant={'h6'}>Cut Chit</Typography>
                         <div style={{ gap: "1rem" }}>
                             <span>
-                                <Tooltip title={cutChitDrawerPinned ? 'Unpin' : 'Pin'}>
+                                <Tooltip title={rightDrawerPinned?.isPinned ? 'Unpin' : 'Pin'}>
                                     <IconButton
-                                        color={cutChitDrawerPinned ? "primary" : "default"}
+                                        color={rightDrawerPinned?.isPinned ? "primary" : "default"}
                                         onClick={handlePin}
                                     >
                                         <PushPinOutlined />

@@ -46,9 +46,9 @@ const MOBILE_ERS_DYLAN = 'http://eb10006097:7001';
 
 module.exports = function(app) {
     // app.use('/rest', stdProxyConfig(DMYTRO_DEV));
-    app.use('/rest', stdProxyConfig(EBDTW_STG));
-    app.use('/rest_ejb', stdProxyConfig(EBDTW_STG));
-    app.use('/Mobile_ERS/rest', stdProxyConfig(EBDTW_STG));
+    app.use('/rest', stdProxyConfig(EBDTW_DEV));
+    app.use('/rest_ejb', stdProxyConfig(EBDTW_DEV));
+    app.use('/Mobile_ERS/rest', stdProxyConfig(MOBILE_ERS_DMYTRO));
     // app.use('/rest_ejb', stdProxyConfig(EBDT_STG));
     // app.use('/rest', stdProxyConfig(EBDT_STG));
     app.use('/searchlight/api/v1/view', stdProxyConfig(PMI_DEV));

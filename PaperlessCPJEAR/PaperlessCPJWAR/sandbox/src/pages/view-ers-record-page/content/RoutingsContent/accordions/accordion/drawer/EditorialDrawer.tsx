@@ -118,17 +118,13 @@ const SignatureControlContainer = styled("span")(() => ({
 *TODO: Commented out logic is for the additional signatures to kick functionality which will be implemented eventually.
 */
 export function EditorialDrawer() {
-    const dataContext = useContext(AppContext);
-    const themeContext = useContext(ThemeProviderContext);
-    const {isFormDirty, setIsFormDirty} = themeContext
+
+    const {setRightDrawerPinned, rightDrawerPinned, isFormDirty, setIsFormDirty} = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state)) as AccordionRouting;
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
-    const [editorialDrawerPinned, setEditorialDrawerPinned] = useStorage("editorialDrawerPinned", false);
-    const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
-    const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
     const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures } = selectedRouting;
@@ -236,10 +232,9 @@ export function EditorialDrawer() {
         setEditorialReason("");
         setSignaturesToKick([]);
         dispatch(closeEditorialDrawer());
-        if (editorialDrawerPinned) {
-            setEditorialDrawerPinned(false);
+        if (rightDrawerPinned?.isPinned) {
             setRightDrawerPinned({isPinned: false, width: "0"});
-            setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+
         }
         if (incomingDrawer !== Drawers.NONE) {
             switch (incomingDrawer) {
@@ -258,10 +253,8 @@ export function EditorialDrawer() {
     }
 
     function handlePin() {
-        const newValue = !editorialDrawerPinned;
-        setEditorialDrawerPinned(newValue);
+        const newValue = !rightDrawerPinned?.isPinned;
         setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
-        setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
     }
 
     function handleProcessChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -480,11 +473,11 @@ export function EditorialDrawer() {
                 }
             }}
             hideBackdrop
-            variant={getDrawerVariant(open, editorialDrawerPinned, isMobile)}
+            variant={getDrawerVariant(open, !!rightDrawerPinned?.isPinned, isMobile)}
             open={open}
             onClose={handleCloseDrawer}
             anchor={"right"}
-            elevation={editorialDrawerPinned? 0 : 16}
+            elevation={rightDrawerPinned?.isPinned ? 0 : 16}
         >
             <AppBar
                 position={"sticky"}
@@ -512,9 +505,9 @@ export function EditorialDrawer() {
                         Editorial
                     </Typography>
                     {!isMobile &&
-                    <Tooltip title={editorialDrawerPinned? "Unpin" : "Pin"}>
+                    <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
                         <IconButton
-                            color={editorialDrawerPinned? "primary" : "default"}
+                            color={rightDrawerPinned?.isPinned ? "primary" : "default"}
                             onClick={handlePin}
                         >
                             <PushPinOutlinedIcon/>

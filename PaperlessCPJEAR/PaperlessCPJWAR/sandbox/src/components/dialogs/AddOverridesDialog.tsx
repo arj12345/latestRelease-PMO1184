@@ -23,7 +23,7 @@ import {useParams} from "react-router-dom";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
-import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} from "../../constants/Strings";
+import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, P1_FIT, P1_RT_KICK_CORRECTED, PROCESS_TYPES} from "../../constants/Strings";
 import {GatherAllData, Override} from "../../model/internal/Miscellaneous";
 import {getOverrideTypesForProcessType} from "../../utils/ers";
 import {isNumber} from "../../utils/Strings";
@@ -83,6 +83,23 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
     const [badgeError, setBadgeError] = useState(false);
     const [routingTypeError, setRoutingTypeError] = useState(false);
     const [allFieldsPopulated, setAllFieldsPopulated] = useState(false);
+
+    const filteredOverrideTypeList = overrideTypeList.filter((override) => {
+        if(routingType === P1_FIT && (override.value !== "SUPERINTENDENT" && override.value !== "WELDING ENGINEERING")){
+            return true
+        }
+        if(routingType === P1_RT_KICK_CORRECTED && (override.value !== "SUPERINTENDENT" && override.value !== "MIC PART 1" && override.value !== "MIC PART 2")){
+            return true
+        }
+        if(routingType === "CUT CHIT" && (override.value === "SUPERINTENDENT")){
+            return true
+        }
+        if((routingType !== P1_FIT && routingType !== "CUT CHIT" && routingType !== "RT KICK REWORK") && (override.value !== "SUPERINTENDENT" && override.value !== "WELDING ENGINEERING" && override.value !== "MIC PART 1" && override.value !== "MIC PART 2")){
+            return true
+        }
+        return false
+
+    })
   
 
     const gatherAllRoutings = () => {
@@ -362,14 +379,15 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                                 helperText = {overrideTypeError?'This field is required': ' '}
                                 select
                                 required
-                                fullWidth 
+                                fullWidth
+                                disabled={!routingType}
                                 variant="filled"
                                 error={routingTypeError}
                                 value={overrideType}
                                 label="Override Type"
                                 onChange={handleChangeOverrideType}
                             >
-                                {overrideTypeList.map((item: { name: string, value: string }, index: number) => {
+                                {filteredOverrideTypeList.map((item: { name: string, value: string }, index: number) => {
                                     return (
                                         <MenuItem key={index} value={item.value}>{item.name}</MenuItem>
                                     );

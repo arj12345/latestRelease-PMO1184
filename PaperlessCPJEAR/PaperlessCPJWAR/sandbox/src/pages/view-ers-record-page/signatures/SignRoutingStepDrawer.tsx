@@ -1419,15 +1419,25 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
 
   async function handleSignNonStructuralRouting() {
-    if (!validateErrorsForNonStructural()) return;
+    const alertProps: AlertProps = {
+      severity: "error"
+    };
+
+    if (!validateErrorsForNonStructural()){
+      dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
+
+      return
+    }
 
     const {warnings: warningsBoolean, errors, superUserStop} = await validateServiceErrorsForNonStructural()
 
     // if you are a super user but there are super user stop errors, you cannot sign
-    if (isSuper && superUserStop) return
+    // OR if you are NOT a super user and there are any errors, you cannot sign
+    if ((isSuper && superUserStop) || (!isSuper && errors)) {
+      dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
 
-    // if you are NOT a super user and there are any errors, you cannot sign
-    if (!isSuper && errors) return;
+      return
+    }
 
     if(warningsBoolean){
       const warningDialogProps: AlertDialogProps = {

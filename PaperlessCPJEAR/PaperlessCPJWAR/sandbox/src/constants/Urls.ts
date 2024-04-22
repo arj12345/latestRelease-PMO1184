@@ -41,7 +41,18 @@ export const GET_ERS_SHIELDING_RELATED = (xref: string) =>`${EBDTW_EJB_BASE}/res
 export const GET_MY_INFO_OQE = (xref:string) =>`${EBDTW_EJB_BASE}/rest/ersso/signature/${xref}`;
 export const POST_ERS_SIGNATURE_SIGN_OFF = (xref: string) => `${EBDTW_EJB_BASE}/rest/ersso/signature/signoff/${xref}`;
 export const GET_ERS_BY_HULL_AND_JOINT = (hull:string, joint:string) =>`${EBDTW_EJB_BASE}/rest/cpj/xref/${hull}/${joint}`;
-export const GET_CPJ_ASSIGNMENTS = (xref:string) =>`${EBDTW_EJB_BASE}/rest/cpj/assignments/?xref=${xref}`;
+export const GET_CPJ_ASSIGNMENTS = (xref:string, hull: string, joint: string) => {
+    let query = `${EBDTW_EJB_BASE}/rest/cpj/assignments/`;
+    let firstParam = true;
+
+    const queryObject = {query, firstParam};
+
+    appendQueryParamToUrl(queryObject, 'xref', xref);
+    appendQueryParamToUrl(queryObject, "ship", hull);
+    appendQueryParamToUrl(queryObject, "joint", joint);
+
+    return queryObject.query;
+};
 export const GET_CPJ_TEMPERATURES = (techniqueSheet:string, thickness2:string) =>`${EBDTW_EJB_BASE}/rest/cpj/temperatures/${techniqueSheet}/${thickness2}`
 export const GET_ERS_SEARCH_HULL_OR_JOINT = (hull:string, joint:string) => {
     let query = `${EBDTW_EJB_BASE}/rest/ersso/search`;

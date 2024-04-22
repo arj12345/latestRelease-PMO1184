@@ -1,4 +1,4 @@
-import {AlertDialog, AppBarSearchProps, HelpPopoverProps, OriginAppBar} from "@d604/origin-ui"
+import {AlertDialog, AppBarSearchProps, HelpPopoverProps, OriginAppBar, ThemeProviderContext} from "@d604/origin-ui"
 import {AppBarLogo} from "../../svg/AppBarLogo";
 import {HelpPopoverLogo} from "../../svg/HelpPopoverLogo";
 import packageJson from "../../../package.json";
@@ -14,7 +14,6 @@ import WifiOffOutlinedIcon from '@mui/icons-material/WifiOffOutlined';
 import useOnlineStatus from "../../custom-hooks/useOnlineStatus";
 import {useNavigate, useParams} from "react-router-dom";
 import AdvancedSearchDialog from "../dialogs/AdvancedSearchDialog";
-import { AppContext } from "../../utils/LayoutWrapper";
 import {ErsDetails} from "../../model";
 import getProcessType from "../../utils/ers";
 
@@ -32,8 +31,7 @@ export const Appbar = ((props: AppbarProps) => {
     urlXref = urlXref?.toUpperCase();
 
     const nav = useNavigate();
-    const dataContext = useContext(AppContext);
-    const {rightDrawerPinned} = dataContext;
+    const {rightDrawerPinned} = useContext(ThemeProviderContext);
     const width = rightDrawerPinned?.width;
     const isRightDrawerPinned = rightDrawerPinned?.isPinned ?? false;
     const [xref, setXref] = useState(urlXref || "");

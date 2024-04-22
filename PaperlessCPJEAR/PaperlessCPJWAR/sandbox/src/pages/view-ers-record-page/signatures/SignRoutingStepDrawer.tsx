@@ -22,16 +22,23 @@ import {
   ToggleButtonGroup,
   Toolbar,
   Tooltip,
-  Typography,
-  useMediaQuery,
-  useTheme,
+  Typography, useTheme,
 } from '@mui/material';
-import React, { useContext, useEffect } from 'react';
+import React, {useContext, useEffect} from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
-import { useDispatch, useSelector } from 'react-redux';
-import { ErsDetails, ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from '../../../model';
+import {useDispatch, useSelector} from 'react-redux';
 import {
+  ErsDetails,
+  ErsInfo,
+  LeadInstallRequirements,
+  RelatedXref,
+  RoutingTypeOqe,
+  SignatureWithOQESAndFiller,
+  User
+} from '../../../model';
+import {
+  selectCpjAssignments,
   selectCPJSignatures,
   selectCurrentLayer, selectCutChitSignatures,
   selectErsDetails,
@@ -43,7 +50,8 @@ import {
   selectIncomingReworkRoutings,
   selectIncomingSelectedRouting,
   selectMyInfo,
-  selectNumberOfLeadLayers, selectOverrides,
+  selectNumberOfLeadLayers,
+  selectOverrides,
   selectPendingSignatures,
   selectPermissions,
   selectPolyFirstLayerType,
@@ -53,8 +61,8 @@ import {
   selectRoutingOqe,
   selectSignDrawerState,
 } from '../../../redux/selectors';
-import { DispatchType, RootState } from '../../../redux/store';
-import { useParams } from 'react-router-dom';
+import {DispatchType, RootState} from '../../../redux/store';
+import {useParams} from 'react-router-dom';
 import axios from 'axios';
 import {
   CORRECTION_FACTOR_VALUES,
@@ -75,17 +83,15 @@ import {
   P1_RECORDS_REVIEW,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT, PIP_SCRIBE_LINE_INSP_P1,
+  P1_WELDROOT,
   POLY_CHECK,
   POLY_LAYER,
   PROCESS_TYPES,
-  SUCCESS_SIGNATURE_MESSAGE,
-  SUCCESS_TITLE,
   WARNINGS_MESSAGE,
   WARNINGS_TITLE,
   WELDINT_OR_FINAL,
 } from '../../../constants/Strings';
-import getProcessType, { allLEADTypes, getCurrentRouting } from '../../../utils/ers';
+import getProcessType, {allLEADTypes, getCurrentRouting} from '../../../utils/ers';
 import {
   gatherAllProcessData,
   getAllCPJSignatures,
@@ -96,8 +102,11 @@ import {
   getNumberOfLeadLayers,
   getOqe,
   getPendingSignatures,
+  openAlertSnackbar,
   openEditorialDrawer,
   openReworkDrawer,
+  postCpjRouting,
+  postCpjSignOff,
   postErsSignatureSignOff,
   postExecuteSign,
   setAlertDialogProps,
@@ -109,8 +118,7 @@ import {
   updatePreferences,
   openAlertSnackbar, getAttachments,
 } from '../../../redux/actions';
-import { AppContext } from '../../../utils/LayoutWrapper';
-import { OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters } from '../../../model/ers/ErsSignoff';
+import {OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters} from '../../../model/ers/ErsSignoff';
 import TextFieldOQE from './oqes/TextFieldOQE';
 import NumberOQE from './oqes/NumberOQE';
 import BooleanOQE from './oqes/BooleanOQE';
@@ -122,41 +130,48 @@ import DisplayOQE from './oqes/DisplayOQE';
 import AttachmentOQE from './oqes/AttachmentOQE';
 import DropDownStructuralOQE from './oqes/structural/DropDownStructuralOQE';
 import RadioButtonOQE from './oqes/structural/RadioButtonOQE';
-import { checkForDefault, getOQEsWithAdditionalReqs, isOQERequiredBasedOnParent } from './oqes/additionalRequirements';
+import {checkForDefault, getOQEsWithAdditionalReqs, isOQERequiredBasedOnParent} from './oqes/additionalRequirements';
 import {
   checkForCorrectiveSignAdditionalReqs,
   checkIfTempOqeRequired,
   checkOnLengthAndRounding,
+  convertRoutingNameToDesktop,
   disableBasedOnAdditionalReqs,
+  doesWelderCountMatch,
   findPendingSigns,
-  generateCollectionLabel,
   generateNonStructuralOQEsPayload,
   getIsJointButtWeld,
+  getNumberOfStations,
+  getOQEPendingPreviousValues,
   getSpecialConditions,
+  getUpdatedSequence,
+  isCommentRequiredBasedOnOtherKick,
   isOQEDisabled,
   isOqeRequired,
-  SpecialConditionsP1Type,
-  getUpdatedSequence,
-  doesWelderCountMatch,
-  convertRoutingNameToDesktop,
-  getNumberOfStations,
   isSuperUser,
-  isCommentRequiredBasedOnOtherKick,
-  getOQEPendingPreviousValues,
+  SpecialConditionsP1Type,
 } from './utils';
-import { enablePtOqe, getChildsParent, getCollectionMembers, getCollectionType, getRelatedXREFAndSeqAtStatusLevel, handleF1, verifyValidOQE, getFillersCollection } from './helpers';
-import { AlertDialog, AlertDialogProps, ThemeProviderContext } from '@d604/origin-ui';
+import {
+  enablePtOqe,
+  getChildsParent,
+  getCollectionMembers,
+  getCollectionType,
+  getFillersCollection,
+  getRelatedXREFAndSeqAtStatusLevel,
+  handleF1,
+  verifyValidOQE
+} from './helpers';
+import {AlertDialog, AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
 import {GatherAllData, Override} from '../../../model/internal/Miscellaneous';
-import useStorage from '../../../custom-hooks/useStorage';
-import { getDrawerVariant } from '../../../utils/drawers';
+import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
-import { cpjP1NN, cpjP2, poly } from '../../../utils/processTypeChecks';
+import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
 import {ErrorsAndWarnings, validateP2, validateP2Services} from './validations/validateP2';
-import { validateP1, validateP1Services } from './validations/validateP1';
-import { validateLEAD, validateLeadServices } from './validations/validateLEAD';
-import { validatePOLY, validatePolyServices } from './validations/validatePOLY';
-import {CollectionType, MapCollection } from "../../../model/ers/Ers";
-import { SignDrawerValidationProps } from './validations/SignDrawerValidationProps';
+import {validateP1, validateP1Services} from './validations/validateP1';
+import {validateLEAD, validateLeadServices} from './validations/validateLEAD';
+import {validatePOLY, validatePolyServices} from './validations/validatePOLY';
+import {MapCollection} from "../../../model/ers/Ers";
+import {SignDrawerValidationProps} from './validations/SignDrawerValidationProps';
 import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
 import {getFillersName} from "../../../utils/signatures";
 
@@ -216,6 +231,11 @@ export interface ErrorType {
 export type WarningType = ErrorType
 
 export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
+
+  const theme = useTheme()
+
+  const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned, isMobile} = useContext(ThemeProviderContext)
+
   const dispatch: DispatchType = useDispatch();
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
   const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
@@ -244,6 +264,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   xref = xref?.toUpperCase();
   const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
   const ersDetails = ersDetailsResponse?.data as ErsDetails;
+  const hull = ersDetails.hull ?? "";
+  const jointNum = ersDetails.jointNum ?? "";
+  const cpjAssignmentsData = useSelector(
+      (state: RootState) => selectCpjAssignments(state, xref, hull, jointNum)
+  )?.data;
   const userPreferencesData = useSelector((state: RootState) => selectPreferences(state))?.data;
   const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
   const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
@@ -262,12 +287,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
-  const shouldShowDiscardDialog =
-    !!signatureNonStructuralForm.find((oqe) => !!oqe?.value) ||
-    !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
-    !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
-    !!nonStructuralComment ||
-    !!signatureStructuralForm.comment;
+  useEffect(() => {
+    setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe.value[0]).every((x) => x !== 'NO')) ||
+        !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
+        !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
+        !!nonStructuralComment ||
+        !!signatureStructuralForm.comment)
+  }, [signatureNonStructuralForm, signatureNonStructuralForm, signatureStructuralForm, nonStructuralComment])
 
   const oqeStructuralData = oqeStructuralResponse?.data?.oqeField || [];
   const oqeNonStructuralData = oqeNonStructuralResponse?.data;
@@ -348,14 +374,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       !pendingSignaturesResponse ||
       !!leadInstallRequirementsResponse?.isFetching) || generalLoader;
 
-  const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'));
-  const theme = useTheme();
-
-  const [signDrawerPinned, setSignDrawerPinned] = useStorage('signDrawerPinned', false);
-  const dataContext = useContext(AppContext);
-  const themeContext = useContext(ThemeProviderContext);
-  const { setRightDrawerPinned: setRightDrawerPinnedForTheme } = themeContext;
-  const { setRightDrawerPinned } = dataContext;
   const isCommentRequired = isCommentRequiredBasedOnOtherKick(signatureNonStructuralForm) || oqesRequiringComment.length > 0;
 
   const isSubmitDisabled =
@@ -495,7 +513,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleCloseDrawer() {
-    if (shouldShowDiscardDialog) {
+    if (isFormDirty) {
       const alertDialogProps: AlertDialogProps = {
         title: DISCARD_CHANGES_TITLE,
         message: DISCARD_CHANGES_MESSAGE,
@@ -528,13 +546,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     setSignatureNonStructuralForm([]);
     setSignatureNonStructuralFormCollections([]);
     setNonStructuralComment('');
-    setSignDrawerPinned(false);
     setParentOQEsDefaults(new Map());
     setParentOQEsValues(new Map());
     setCurrentWeldCountValue('');
     setDefaultValues(new Map())
     setRightDrawerPinned({ isPinned: false, width: '0' });
-    setRightDrawerPinnedForTheme({ isPinned: false, width: '0' });
     if (incomingDrawer !== Drawers.NONE) {
       switch (incomingDrawer) {
         case Drawers.REWORK:
@@ -607,10 +623,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handlePin() {
-    const currentValue = signDrawerPinned;
-    setSignDrawerPinned(!currentValue);
+    const currentValue = rightDrawerPinned?.isPinned;
     setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
-    setRightDrawerPinnedForTheme({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
   }
 
   function generateStructuralTypeSatFields(list: OqeField[]) {
@@ -891,6 +905,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <CollectionOQE
+              cpjAssignmentsData={cpjAssignmentsData}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -1684,10 +1699,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   return (
     <Drawer
-      elevation={signDrawerPinned ? 0 : 16}
+      elevation={rightDrawerPinned?.isPinned ? 0 : 16}
       hideBackdrop
       open={open}
-      variant={getDrawerVariant(open, signDrawerPinned, isMobile)}
+      variant={getDrawerVariant(open, !!rightDrawerPinned?.isPinned, isMobile)}
       onClose={handleCloseDrawer}
       anchor={'right'}
       PaperProps={{
@@ -1731,8 +1746,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             Sign Record
           </Typography>
           {!isMobile && (
-            <Tooltip title={signDrawerPinned ? 'Unpin' : 'Pin'}>
-              <IconButton color={signDrawerPinned ? 'primary' : 'default'} onClick={handlePin}>
+            <Tooltip title={rightDrawerPinned?.isPinned ? 'Unpin' : 'Pin'}>
+              <IconButton color={rightDrawerPinned?.isPinned ? 'primary' : 'default'} onClick={handlePin}>
                 <PushPinOutlinedIcon />
               </IconButton>
             </Tooltip>

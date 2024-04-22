@@ -198,6 +198,11 @@ export interface MakeFromNN {
   nounnamedata: NNData | null
 }
 
+export interface CpjAssignmentResponse {
+  status: Status,
+  assignments: CpjAssignment[] | null
+}
+
 export interface CpjAssignment {
   assignmentId: string
   person: string
@@ -244,7 +249,7 @@ export interface MapCollection {
 }
 
 export interface CpjAssignmentState extends Omit<ReduxCache, 'data'> {
-  data: CpjAssignment[] | null
+  data: CpjAssignmentResponse | null
 }
 
 export interface AddCommentToErsState extends Omit<ReduxCache, 'data'> {

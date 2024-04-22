@@ -1,4 +1,4 @@
-import {AlertProps} from "@d604/origin-ui";
+import {ThemeProviderContext} from "@d604/origin-ui";
 import {
     ArrowDropDown,
     DriveFileRenameOutlineOutlined,
@@ -19,8 +19,6 @@ import {
     MenuItem,
     styled,
     Tooltip,
-    Typography,
-    useMediaQuery,
     useTheme
 } from '@mui/material';
 import React, {useContext, useEffect, useMemo, useState} from 'react';
@@ -40,27 +38,30 @@ import {
 import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
 import {
-    getCornerStoneExpired, getERSDetails,
+    getCornerStoneExpired,
+    getERSDetails,
     getERSInfo,
     getERSOverallData,
     getRequiredValidations,
     setCutChitDrawerOpen,
     setIncomingDrawer,
     setSignDrawerOpen,
-    updateFavoriteErslist,
-    validateCpjPqs
+    updateFavoriteErslist
 } from '../../../redux/actions';
 import {
-    selectCornerStoneExpired, selectCPJSignatures,
+    selectCornerStoneExpired,
+    selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
     selectErsInfo,
-    selectMyInfo, selectOverrides,
+    selectMyInfo,
+    selectOverrides,
     selectPermissions,
     selectPreferences,
     selectProcessData,
     selectRequiredValidations,
-    selectReworkDrawerOpenState, selectSignDrawerState
+    selectReworkDrawerOpenState,
+    selectSignDrawerState
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
 import getProcessType, {checkForBadgeMismatchCorrective, getCurrentRouting} from "../../../utils/ers";
@@ -73,12 +74,15 @@ import {CutChitDrawer} from "./drawer/CutChitDrawer";
 import {ViewErsRecordToolbarProps} from './ViewErsRecordToolbarProps';
 import ThemedLink from "../../../components/custom-components/ThemedLink";
 import {ExpiredCornerStone} from "../../../model/internal/Validations";
-import {GatherAllData, Override} from "../../../model/internal/Miscellaneous";
-import {SignatureWithOQESAndFiller, User} from "../../../model";
+import {Override} from "../../../model/internal/Miscellaneous";
+import {SignatureWithOQESAndFiller} from "../../../model";
 import {findPendingSigns} from "../signatures/utils";
-import { getPQSErrors, pqsRoutingValidationRequired } from "../signatures/validations/PQSChecks";
-import { cornerStoneValidationRequired } from "../signatures/validations/CornerstoneChecks";
-import { getRequiredValidationForWeldProcedures, getWeldProceduresQualificationErrors, weldQualsForAllSelectableTechniqueSheets, weldQualsForAllSelectedTechniqueSheets } from "../signatures/validations/WeldProcedureChecks";
+import {getPQSErrors, pqsRoutingValidationRequired} from "../signatures/validations/PQSChecks";
+import {cornerStoneValidationRequired} from "../signatures/validations/CornerstoneChecks";
+import {
+    getRequiredValidationForWeldProcedures,
+    getWeldProceduresQualificationErrors
+} from "../signatures/validations/WeldProcedureChecks";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -101,7 +105,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const currentRouting = getCurrentRouting(processType, processData, ersDetails) || '';
 
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
     const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;

@@ -57,7 +57,7 @@ import { GET_CPJ_TEMPERATURES } from '../../../constants/Urls';
 import {cleanDesktopData} from "../../../utils/desktopDataCleaner";
 
 
-interface CpjAssignmentStateByXref {
+interface CpjAssignmentStateByXrefHullJoint {
     [key: string]: CpjAssignmentState
 } 
 
@@ -202,7 +202,7 @@ interface IDefaultState {
     getMakeFromNNRequests: GetMakeFromNNStateByHull,
     validateCpjPqsRequests: ValidateCpjPqsStateByBadgeLT,
     updateCpjTestConsumableRequests: UpdateCpjTestConsumableStateByTSRev,
-    cpjAssignments: CpjAssignmentStateByXref,
+    cpjAssignments: CpjAssignmentStateByXrefHullJoint,
     deprogressRequests: DeprogressStateByXrefSeq,
     temperatureRequests: TemperatureStateByTechSheetThickness2
 }
@@ -242,6 +242,7 @@ const defaultState : IDefaultState = {
 
 export default function ersReducer(state = defaultState, action: ActionArgs): IDefaultState  {
     const xrefSeqKey = action?.seq? `${action?.xref}_${action?.seq}` : `${action?.xref}`;
+    const xrefHullJointKey = `${action?.xref}_${action?.hull}_${action?.joint}`;
     const hullJointKey = `${action?.hull}_${action?.joint}`;
     const xrefActionKey = `${action?.xref}_${action?.action}`;
     const badgeLTKey = `${action?.badge}_${action?.leadtrade}`;
@@ -261,12 +262,12 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
             return {...state, ersDetails: {...state.ersDetails, [xrefSeqKey]:{...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.REQUEST_TYPE]:
-            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_REQUEST_PROPS(action)}}};
+            return {...state, cpjAssignments: {...state.cpjAssignments, [xrefHullJointKey]:{...DEFAULT_REQUEST_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.SUCCESS_TYPE]:
             action.data = cleanDesktopData(action.data);
-            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_SUCCESS_PROPS(action)}}};
+            return {...state, cpjAssignments: {...state.cpjAssignments, [xrefHullJointKey]:{...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_CPJ_ASSIGNMENTS_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, cpjAssignments: {...state.cpjAssignments, [action?.xref]:{...DEFAULT_FAILURE_PROPS(action)}}};
+            return {...state, cpjAssignments: {...state.cpjAssignments, [xrefHullJointKey]:{...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_CPJ_TEMPERATURES_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, temperatureRequests: {...state.temperatureRequests, [techSheetThicknessKey]:{...DEFAULT_REQUEST_PROPS(action)}}};

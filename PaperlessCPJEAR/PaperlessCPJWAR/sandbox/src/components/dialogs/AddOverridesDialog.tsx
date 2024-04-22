@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {selectMyInfo} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
@@ -9,27 +9,20 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
-    FormControl,
-    FormHelperText,
     Grid,
     IconButton,
-    InputLabel,
     MenuItem,
     Paper,
-    Select,
-    SelectChangeEvent,
     styled,
     TextField,
-    Theme,
-    Typography,
-    useMediaQuery
+    Typography
 } from "@mui/material";
 import {getOverrides, insertOverride, setAlertDialogProps} from "../../redux/actions";
 import CloseIcon from '@mui/icons-material/Close';
 import {useParams} from "react-router-dom";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
-import {AlertDialogProps} from "@d604/origin-ui";
+import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} from "../../constants/Strings";
 import {GatherAllData, Override} from "../../model/internal/Miscellaneous";
 import {getOverrideTypesForProcessType} from "../../utils/ers";
@@ -75,7 +68,7 @@ interface AddOverridesDialogProps {
 export default function AddOverridesDialog({isOpen, setIsOpen, processType, gatherAllData, sequence, setOpenSnackBar, setSnackBarMessage}: AddOverridesDialogProps) {
     const dispatch: DispatchType = useDispatch();
     const {xref = ""} = useParams();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
     const [routings, setRoutings] = React.useState([""]);
     const [overrideTypeList, setOverrideTypeList] = React.useState([{name: "", value: ""}]);
     const [overrideType, setOverrideType] = useState<string>("");

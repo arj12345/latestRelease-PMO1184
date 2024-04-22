@@ -111,14 +111,14 @@ export const getERSInfo = (userOptions: Options, xref: string, seq?: string) => 
 };
 
 export const GET_CPJ_ASSIGNMENTS_TYPES = createActionTypes('GET_CPJ_ASSIGNMENTS_TYPES');
-export const getCpjAssignments = (userOptions: Options, xref: string) => {
+export const getCpjAssignments = (userOptions: Options, xref: string, hull: string, joint: string) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
     if (!xref) return reportAndReject(dispatch, 'Unable to fetch ERS Details for unknown xref.');
     const options = userOptions;
-    const cache = selectCpjAssignments(getState(), xref);
+    const cache = selectCpjAssignments(getState(), xref, hull, joint);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(GET_CPJ_ASSIGNMENTS_TYPES, userOptions, { method: 'get', url: GET_CPJ_ASSIGNMENTS(xref) }, { xref }));
+      return dispatch(genericRequest(GET_CPJ_ASSIGNMENTS_TYPES, userOptions, { method: 'get', url: GET_CPJ_ASSIGNMENTS(xref, hull, joint) }, { xref, hull, joint }));
     } else {
       return await selectCachedDataOnceResolved(cache);
     }

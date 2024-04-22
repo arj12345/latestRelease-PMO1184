@@ -103,6 +103,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
     try {
       ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref)), dispatch(getERSInfo(userOptions, xref)), dispatch(getAllCPJSignatures(userOptions, xref))]);
       ersDetails = ersInfo?.[0] as ErsDetails;
+      const {hull, jointNum} = ersDetails;
 
       const processType = getProcessType(ersDetails);
 
@@ -139,7 +140,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       }
 
       if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
-        await dispatch(getCpjAssignments(userOptions, xref));
+        await dispatch(getCpjAssignments(userOptions, xref, hull, jointNum));
       }
 
       if (processType === PROCESS_TYPES.POLY) {

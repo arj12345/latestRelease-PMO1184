@@ -14,8 +14,6 @@ import {
     Tooltip,
     Typography,
     TypographyProps,
-    useMediaQuery,
-    useTheme,
 } from "@mui/material";
 import {
     AttachFileOutlined,
@@ -24,13 +22,13 @@ import {
     ImportContactsOutlined,
     PersonOutlineOutlined
 } from "@mui/icons-material";
-import React from "react";
+import React, {useContext} from "react";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
 import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
-import {AlertDialogProps} from "@d604/origin-ui";
+import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {setAlertDialogProps} from "../../../../../../../redux/actions";
 import {useDispatch, useSelector} from "react-redux";
 import {RootState} from "../../../../../../../redux/store";
@@ -88,8 +86,7 @@ export function SignatureCard(props: SignatureCardProps) {
     const normalOqes = oqesCollection.filter(oqe=> !oqe.collectionName?.includes("_COLLECTION"));
 
     const dispatch = useDispatch();
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
 
     const attachments = props.signature.attachments?.filter((attachment) => attachment.status !== "DELETED");
 
@@ -168,6 +165,9 @@ export function SignatureCard(props: SignatureCardProps) {
 
             case("A"):
                 return "AUDIT";
+
+            case("P"):
+                return "PREV";
 
             default:
                 return "SAT";

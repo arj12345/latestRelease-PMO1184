@@ -1,5 +1,5 @@
-import { AlertDialog, ThemeProviderContext } from "@d604/origin-ui";
-import { PushPinOutlined } from "@mui/icons-material";
+import {AlertDialog, ThemeProviderContext} from "@d604/origin-ui";
+import {PushPinOutlined} from "@mui/icons-material";
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CloseIcon from '@mui/icons-material/Close';
 import {
@@ -14,7 +14,8 @@ import {
     Theme,
     Toolbar,
     Tooltip,
-    Typography, useMediaQuery,
+    Typography,
+    useMediaQuery,
     useTheme
 } from "@mui/material";
 import Button from '@mui/material/Button';
@@ -25,12 +26,13 @@ import FormGroup from '@mui/material/FormGroup';
 import MenuItem from '@mui/material/MenuItem';
 import axios from "axios";
 import * as React from 'react';
-import { useContext, useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
+import {useContext, useEffect, useRef, useState} from 'react';
+import {useDispatch, useSelector} from "react-redux";
+import {useParams} from "react-router-dom";
 import {
     AdminActions,
-    DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE,
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
     Drawers,
@@ -49,19 +51,25 @@ import { DeprogressParameters, PostCpjRoutingParameters, PrintCpjCardParameters,
 import {CutChitRequestParams, Override} from "../../../../model/internal/Miscellaneous";
 import {
     deprogress,
-    getAllCPJSignatures, getAttachments,
+    getAllCPJSignatures,
+    getAttachments,
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
     getERSOverallData,
-    getNextStateWithConditionCheck, openEditorialDrawer, openReworkDrawer,
+    getNextStateWithConditionCheck,
+    openEditorialDrawer,
+    openReworkDrawer,
     postCPJCutChit,
     postCpjRouting,
     postCpjSignOff,
     printCpjCard,
-    putCpjRouting, setCutChitDrawerOpen, setIncomingDrawer, setSignDrawerOpen
+    putCpjRouting,
+    setCutChitDrawerOpen,
+    setIncomingDrawer,
+    setSignDrawerOpen
 } from "../../../../redux/actions";
-import { Options } from "../../../../redux/common";
+import {Options} from "../../../../redux/common";
 import {
     selectCutChitDrawerOpenState,
     selectCutChitSignatures,
@@ -70,27 +78,29 @@ import {
     selectIncomingDrawer,
     selectIncomingReworkRoutings,
     selectIncomingSelectedRouting,
-    selectMyInfo, selectOverrides,
+    selectMyInfo,
+    selectOverrides,
     selectProcessData
 } from "../../../../redux/selectors";
-import { DispatchType, RootState } from "../../../../redux/store";
-import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
-import { oneAURecord } from "../../../../utils/adminCERUtils";
-import getProcessType, { getCurrentRouting } from "../../../../utils/ers";
-import { DrawerProps } from "./DrawerProps";
-import { RoutingsLabel } from "./Label/RoutingsLabel";
-import { AppContext } from "../../../../utils/LayoutWrapper";
+import {DispatchType, RootState} from "../../../../redux/store";
+import {ThisMayTakeFewMinutes} from "../../../../utils/ThisMayTakeFewMinutes";
+import {oneAURecord} from "../../../../utils/adminCERUtils";
+import getProcessType, {getCurrentRouting} from "../../../../utils/ers";
+import {DrawerProps} from "./DrawerProps";
+import {RoutingsLabel} from "./Label/RoutingsLabel";
+import {AppContext} from "../../../../utils/LayoutWrapper";
 import useStorage from "../../../../custom-hooks/useStorage";
-import { getDrawerVariant } from "../../../../utils/drawers";
-import { D604DateFormat } from "../../../../utils/DateFormatter";
-import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
-import { allCPJ } from "../../../../utils/processTypeChecks";
+import {getDrawerVariant} from "../../../../utils/drawers";
+import {D604DateFormat} from "../../../../utils/DateFormatter";
+import {UserFullNameAndBadge} from "../../../../components/user/UserFullNameAndBadge";
+import {allCPJ} from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
 import { getIsJointButtWeld, getUpdatedSequence } from "../../signatures/utils";
 import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
 import {checkForSuperIntendentOverride} from "../../../../utils/overrides";
 import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import {IThemeProviderContext} from "@d604/origin-ui/dist/model/theme_provider/theme_provider_context";
 
 interface DrawerStyles {
     $width: string;
@@ -122,14 +132,10 @@ type Event = React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
 export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     const open = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
-    const dataContext = useContext(AppContext);
-    const themeContext = useContext(ThemeProviderContext);
+    const {isFormDirty, setIsFormDirty, rightDrawerPinned, setRightDrawerPinned, isMobile} = useContext(ThemeProviderContext)
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
-    const [cutChitDrawerPinned, setCutChitDrawerPinned] = useStorage("cutChitDrawerPinned", false);
-    const { setRightDrawerPinned: setRightDrawerPinnedForTheme } = themeContext;
-    const { setRightDrawerPinned } = dataContext;
     let { xref } = useParams();
     const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
@@ -140,7 +146,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const mode = theme.palette.mode;
     const greyColor = mode === "light" ? 200 : 900;
     const cancelTokenSource = axios.CancelToken.source();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const [cutChitReviewOpen, setCutChitReviewOpen] = useState(false);
     const [discardOpen, setDiscardOpen] = useState(false);
 
@@ -223,9 +228,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: ersDetails.sequence,
-       // dialog_work_order: isStructural ? undefined : "", //ship 792
+        dialog_work_order: isStructural ? undefined : "", //ship 792
         // dialog_work_order: isStructural ? undefined : "NK300151",//ship 071
-        dialog_work_order: isStructural ? undefined : "XJ300023", //ship 792
+        // dialog_work_order: isStructural ? undefined : "XJ300023", //ship 792
         event_code: "CC",
         cause_code: "",
         reason_code: "",
@@ -268,6 +273,12 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             }
         })()
     }, [xref, open]);
+
+    useEffect(() => {
+        setIsFormDirty(process.length || deficiency.length || cutChit.change_reason.length ||
+            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length || cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate || cutChitCPJ.ccRemarks)
+    }, [process.length, deficiency.length, cutChit.change_reason.length,
+        prevRoutingsDesktop.current.length, prevRoutingsCPJ.current.length,cutChitCPJ.ccNumber,cutChitCPJ.ccReason,cutChitCPJ.ccDate,cutChitCPJ.ccRemarks])
 
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
         if (ersInfo && prevRoutingsCPJ.current.length > 0) {
@@ -494,16 +505,12 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handlePin() {
-        const newValue = !cutChitDrawerPinned;
-        setCutChitDrawerPinned(newValue);
+        const newValue = !rightDrawerPinned?.isPinned;
         setRightDrawerPinned({ isPinned: newValue, width: newValue ? "20rem" : "0" });
-        setRightDrawerPinnedForTheme({ isPinned: newValue, width: newValue ? "20rem" : "0" });
     }
 
     function handleCloseDrawer() {
-        const anythingChanged = process.length || deficiency.length || cutChit.change_reason.length || cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate || cutChitCPJ.ccRemarks ||
-            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length;
-        if (anythingChanged) {
+        if (isFormDirty) {
             setDiscardOpen(true)
         } else {
             handleCancelClick()
@@ -519,10 +526,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             setDeficiency('');
             prevRoutingsCPJ.current = [];
             prevRoutingsDesktop.current = [];
-            if (cutChitDrawerPinned) {
-                setCutChitDrawerPinned(false);
+            if (rightDrawerPinned?.isPinned) {
                 setRightDrawerPinned({ isPinned: false, width: "0" });
-                setRightDrawerPinnedForTheme({ isPinned: false, width: "0" });
             }
             if (incomingDrawer !== Drawers.NONE) {
                 switch (incomingDrawer) {
@@ -962,10 +967,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         // width: '20rem'
                     }
                 }}
-                elevation={cutChitDrawerPinned ? 0 : 16}
+                elevation={rightDrawerPinned?.isPinned ? 0 : 16}
                 anchor={'right'}
                 open={open}
-                variant={getDrawerVariant(open, cutChitDrawerPinned, isMobile)}
+                variant={getDrawerVariant(open, !!rightDrawerPinned?.isPinned, isMobile)}
                 onClose={toggleDrawer('right', false)}
             >
                 <AppBarStyled position="sticky"
@@ -986,9 +991,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         <Typography variant={'h6'}>Cut Chit</Typography>
                         <div style={{ gap: "1rem" }}>
                             <span>
-                                <Tooltip title={cutChitDrawerPinned ? 'Unpin' : 'Pin'}>
+                                <Tooltip title={rightDrawerPinned?.isPinned ? 'Unpin' : 'Pin'}>
                                     <IconButton
-                                        color={cutChitDrawerPinned ? "primary" : "default"}
+                                        color={rightDrawerPinned?.isPinned ? "primary" : "default"}
                                         onClick={handlePin}
                                     >
                                         <PushPinOutlined />

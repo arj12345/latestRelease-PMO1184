@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {selectHullAndJointSearchRequest} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
@@ -14,18 +14,17 @@ import {
     IconButton,
     Paper,
     styled,
-    TextField, Theme,
-    Typography, useMediaQuery
+    TextField,
+    Typography
 } from "@mui/material";
 import {searchErsByHullOrJoint, setAlertDialogProps} from "../../redux/actions";
-import useWindowSize from "../../custom-hooks/useWindowSize";
 import CloseIcon from '@mui/icons-material/Close';
 import {useNavigate} from "react-router-dom";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
 import {ROUTES} from "../../constants/Urls";
 import {HullAndJointSearchResultsState} from "../../model/ers/ErsSearch";
-import {AlertDialogProps} from "@d604/origin-ui";
+import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../../constants/Strings";
 
 const MobileHeaderContainer = styled("div")({
@@ -63,7 +62,7 @@ interface AdvancedSearchDialogProps {
 export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearchDialogProps) {
     const dispatch: DispatchType = useDispatch();
     const nav = useNavigate();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
     const [joint, setJoint] = useState<string>("");
     const [hull, setHull] = useState<string>("");
     const [hullError, setHullError] = useState<boolean>(false);

@@ -32,6 +32,7 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import { useDispatch, useSelector } from 'react-redux';
 import { ErsDetails, ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from '../../../model';
 import {
+  selectCpjAssignments,
   selectCPJSignatures,
   selectCurrentLayer,
   selectErsDetails,
@@ -243,6 +244,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   xref = xref?.toUpperCase();
   const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
   const ersDetails = ersDetailsResponse?.data as ErsDetails;
+  const hull = ersDetails.hull ?? "";
+  const jointNum = ersDetails.jointNum ?? "";
+  const cpjAssignmentsData = useSelector(
+      (state: RootState) => selectCpjAssignments(state, xref, hull, jointNum)
+  )?.data;
   const userPreferencesData = useSelector((state: RootState) => selectPreferences(state))?.data;
   const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
   const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
@@ -890,6 +896,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <CollectionOQE
+              cpjAssignmentsData={cpjAssignmentsData}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}

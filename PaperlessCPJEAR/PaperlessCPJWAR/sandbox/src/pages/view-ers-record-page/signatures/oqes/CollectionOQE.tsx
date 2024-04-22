@@ -11,7 +11,7 @@ import {
   Typography,
   IconButton,
   Button,
-  Divider,
+  Divider, Autocomplete,
 } from '@mui/material';
 import { generateCollectionLabel, isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { OQE_COLLECTIONS, PROCESS_TYPES } from '../../../../constants/Strings';
@@ -20,11 +20,12 @@ import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { getCollectionMembers, getCollectionType } from '../helpers';
-import {MapCollection} from "../../../../model/ers/Ers";
+import {CpjAssignment, CpjAssignmentResponse, MapCollection} from "../../../../model/ers/Ers";
 import {getFillersName} from "../../../../utils/signatures";
 import {ErrorType} from "../SignRoutingStepDrawer";
 
 interface CollectionOQEProps {
+  cpjAssignmentsData: CpjAssignmentResponse | null,
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
@@ -40,12 +41,19 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
   return DEFAULT_FILLERS_COLLECTION_STATE(processType);
 }
 
-export default function CollectionOQE({ fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors }: CollectionOQEProps) {
+export default function CollectionOQE(props: CollectionOQEProps) {
+  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors} = props;
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const defaultState = getCollectionArrayDefaultState(fieldObj, processType);
   const [collectionMap, setCollectionMap] = React.useState<MapCollection>(fieldObj.value || { 0: defaultState });
   const maxLength = fieldObj.maxLength || DEFAULT_OQE_LENGTH;
+  const heatNumbers: string[] = [];
+  cpjAssignmentsData?.assignments?.forEach((assignment: CpjAssignment) => {
+    const {heatNumber1, heatNumber2, heatNumber3, heatNumber4} = assignment;
+    heatNumbers.push(...[heatNumber1, heatNumber2, heatNumber3, heatNumber4]);
+  });
+  const fillerMicOptions = Array.from(new Set(heatNumbers));
 
   React.useEffect(() => {
     onChange(fieldObj.oqe, collectionMap);
@@ -126,21 +134,57 @@ export default function CollectionOQE({ fieldObj, oqes, onChange, processType, p
                   <CancelOutlinedIcon color={deleteDisabled ? 'disabled' : 'error'} />
                 </IconButton>
               </div>
-              <TextField
-                autoComplete='off'
-                variant='filled'
-                value={oqe.FillerMic || ''}
-                disabled={isDisabled}
-                inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
-                maxRows={maxLength > 25 ? 2 : 1}
-                error={!!error}
-                helperText={error || ' '}
-                multiline
-                fullWidth
-                onChange={(e) => handleInputChange(key, 'FillerMic', e.target.value, name)}
-                required={fieldObj.oqeRequired === 'Y'}
-                label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
-              />
+              {fillerMicOptions.length > 0?
+                  <Autocomplete
+                      disabled={isDisabled}
+                      clearOnEscape
+                      autoComplete
+                      autoHighlight
+                      fullWidth
+                      options={fillerMicOptions}
+                      value={oqe.FillerMic || ''}
+                      onChange={(e, newValue) =>
+                          handleInputChange(key, 'FillerMic', newValue ?? "", name)
+                      }
+                      onInputChange={(e, newValue) =>
+                          handleInputChange(key, 'FillerMic', newValue, name)
+                      }
+                      renderInput={(params) => (
+                          <TextField
+                              {...params}
+                              autoComplete={"off"}
+                              required={fieldObj.oqeRequired === 'Y'}
+                              multiline
+                              helperText={error || ' '}
+                              error={!!error}
+                              maxRows={maxLength > 25 ? 2 : 1}
+                              variant={"filled"}
+                              inputProps={{
+                                ...params.inputProps,
+                                maxLength: maxLength,
+                                style: { textTransform: 'uppercase' }
+                              }}
+                              label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
+                          />
+                      )}
+                  />:
+                  <TextField
+                      autoComplete='off'
+                      variant='filled'
+                      value={oqe.FillerMic || ''}
+                      disabled={isDisabled}
+                      inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
+                      maxRows={maxLength > 25 ? 2 : 1}
+                      error={!!error}
+                      helperText={error || ' '}
+                      multiline
+                      fullWidth
+                      onChange={(e) => handleInputChange(key, 'FillerMic', e.target.value, name)}
+                      required={fieldObj.oqeRequired === 'Y'}
+                      label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
+                  />
+              }
+
               <TextField
                 autoComplete='off'
                 helperText=' '

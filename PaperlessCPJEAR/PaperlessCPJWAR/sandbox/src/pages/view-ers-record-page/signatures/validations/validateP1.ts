@@ -1,5 +1,12 @@
-import { P1_FIT, P1_TACK, P1_WELDROOT, WELDINT_OR_FINAL } from "../../../../constants/Strings";
-import { ErsDetails, ErsInfo, RoutingTypeOqe } from "../../../../model";
+import {
+    P1_FIT,
+    P1_RT_KICK_CORRECTED,
+    P1_TACK,
+    P1_WELD_ENG_REQ_OQE,
+    P1_WELDROOT,
+    WELDINT_OR_FINAL
+} from "../../../../constants/Strings";
+import {ErsDetails, ErsInfo, RoutingTypeOqe, User} from "../../../../model";
 import { ErrorType } from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
@@ -7,6 +14,9 @@ import { validatePreHeatInterpass } from "./TemperatureChecks";
 import { selectedTechSheetQualifiedRefit, validateRefitWelderQuals, validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 import { ErrorsAndWarnings } from "./validateP2";
 import {micValidationRequired, validateMicsP1, validateMicsP2} from "./MicChecks";
+import {checkForWeldEngOverride} from "../../../../utils/overrides";
+import {Override} from "../../../../model/internal/Miscellaneous";
+import {UserInfo} from "os";
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
@@ -55,7 +65,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     return anyErrorsOrWarnings;
 }
 
-export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, overrides: Override[], userInfo: User) => {
 
     let anyErrors = false;
 
@@ -67,8 +77,30 @@ export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRout
         anyErrors = preHeat2andInterpass2Required(ersInfo, signatureType, oqe, setErrors);
     }
 
+    if(currentRouting === P1_RT_KICK_CORRECTED){
+        anyErrors = weldEngineeringErrors(currentRouting, oqe, overrides, userInfo, setErrors)
+    }
+
     return anyErrors;
 
+}
+
+export const weldEngineeringErrors = (currentRouting: string, oqe: RoutingTypeOqe, overrides: Override[], userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+    let errors = false
+
+    if(oqe.oqe === P1_WELD_ENG_REQ_OQE){
+        if(oqe.value === "YES"){
+            //Engineering override required
+            if(!checkForWeldEngOverride(userInfo.badge, currentRouting, overrides)){
+                //No Welding Engineering authorization exists
+                setErrors((prev) => ({ ...prev, [oqe.oqe]: 'A Welding Engineering authorization override is required' }));
+                errors = true
+                //setSuperuserStop(true); this error is a super user stop, seems to be being handle at the higher level, if validateP1 returns any errors super user stop gets set to true
+            }
+        }
+    }
+
+    return errors
 }
 
 export const fitErrors = (ersDetails: ErsDetails, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {

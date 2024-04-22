@@ -46,10 +46,10 @@ import {
     SignatureWithOQESFillersAndProcessType
 } from "../../../../model";
 import { DeprogressParameters, PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters } from "../../../../model/ers/Ers";
-import { CutChitRequestParams } from "../../../../model/internal/Miscellaneous";
+import {CutChitRequestParams, Override} from "../../../../model/internal/Miscellaneous";
 import {
     deprogress,
-    getAllCPJSignatures,
+    getAllCPJSignatures, getAttachments,
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
@@ -70,7 +70,7 @@ import {
     selectIncomingDrawer,
     selectIncomingReworkRoutings,
     selectIncomingSelectedRouting,
-    selectMyInfo,
+    selectMyInfo, selectOverrides,
     selectProcessData
 } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
@@ -88,6 +88,9 @@ import { allCPJ } from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
 import { getIsJointButtWeld, getUpdatedSequence } from "../../signatures/utils";
 import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
+import {checkForSuperIntendentOverride} from "../../../../utils/overrides";
+import Collapse from "@mui/material/Collapse";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
 interface DrawerStyles {
     $width: string;
@@ -167,6 +170,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const currentRouting = getCurrentRouting(processType, overallData, ersDetails) || '';
     const isJointButtWeld = getIsJointButtWeld(ersInfo);
 
+    const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
+    const overrides: Override[] = overridesState?.data;
+
 
     const getNextSequenceAsString = (seq: string) => {
         const nextSequenceI = parseInt(seq) + 1;
@@ -217,9 +223,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const DEFAULT_CUTCHIT: PutCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: ersDetails.sequence,
-        dialog_work_order: isStructural ? undefined : "", //ship 792
+       // dialog_work_order: isStructural ? undefined : "", //ship 792
         // dialog_work_order: isStructural ? undefined : "NK300151",//ship 071
-        // dialog_work_order: isStructural ? undefined : "XJ300023", //ship 792
+        dialog_work_order: isStructural ? undefined : "XJ300023", //ship 792
         event_code: "CC",
         cause_code: "",
         reason_code: "",
@@ -233,7 +239,16 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const [updateWP] = useState<PrintCpjCardParameters>(DEFAULT_CC_UPDATE_WELD_PROCEDURES);
     const [cutChitCPJ, setCutChitCPJ] = useState<CutChitRequestParams>(DEFAULT_CPJ_CUTCHIT);
     const isLoading = false;
-    const isDisabled = !process || !deficiency || !cutChit.change_reason;
+    const superIntendentOverride = overrides && userInfo && processType === PROCESS_TYPES.P1 ? checkForSuperIntendentOverride(userInfo?.badge || "", overrides) : false
+    const isDisabled = isDisabledCheck()
+
+    function isDisabledCheck (){
+        if(!process || !deficiency || !cutChit.change_reason || (processType === PROCESS_TYPES.P1 && (!cutChitCPJ.ccNumber || !cutChitCPJ.ccReason ||
+            !cutChitCPJ.ccDate || !cutChitCPJ.ccRemarks)) || (processType === PROCESS_TYPES.P1 && !superIntendentOverride && cutChit.change_reason?.toUpperCase().trim() === "OTHER")){
+            return true
+        }
+        return false
+    }
 
     const [state, setState] = useState({
         top: false,
@@ -242,16 +257,17 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         right: true,
     });
 
+
     useEffect(() => {
         (async () => {
-            if (xref) {
+            if (xref && open) {
                 try {
-                    await dispatch(getCutChitSignatures({ cancelTokenSource: null }, xref.toUpperCase(), sequence, processType));
+                    await dispatch(getCutChitSignatures({ cancelTokenSource: null, forceRefresh: true }, xref.toUpperCase(), sequence, processType));
                 } catch (error) {
                 }
             }
         })()
-    }, []);
+    }, [xref, open]);
 
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
         if (ersInfo && prevRoutingsCPJ.current.length > 0) {
@@ -485,7 +501,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handleCloseDrawer() {
-        const anythingChanged = process.length || deficiency.length || cutChit.change_reason.length ||
+        const anythingChanged = process.length || deficiency.length || cutChit.change_reason.length || cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate || cutChitCPJ.ccRemarks ||
             prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length;
         if (anythingChanged) {
             setDiscardOpen(true)
@@ -498,6 +514,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         if (reason !== 'backdropClick') {
             dispatch(setCutChitDrawerOpen(false));
             setCutChit(DEFAULT_CUTCHIT);
+            setCutChitCPJ(DEFAULT_CPJ_CUTCHIT);
             setProcessChange('');
             setDeficiency('');
             prevRoutingsCPJ.current = [];
@@ -616,9 +633,11 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     function handleOnSuccessClose() {
         setCutChitSuccessMessage('');
 
-        dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
-        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
-        dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+        dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+        dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+        dispatch(getAllCPJSignatures({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+        dispatch(getAttachments({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
     }
 
     const toggleDrawer =
@@ -809,6 +828,20 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 style={{ marginBottom: "1.5rem" }}
                 label='Reason for Change' />
             {/* <Divider style={{ width: "100%", margin: "1.5rem 0" }} /> */}
+            <Collapse in={(processType === PROCESS_TYPES.P1 && !superIntendentOverride && cutChit.change_reason?.toUpperCase().trim() === "OTHER")}>
+                <div style={{
+                    display: 'flex',
+                    marginTop: '.5rem',
+                    marginBottom: '1.5rem',
+                    alignItems: 'center',
+                    textAlign: 'left',
+                    gap: '.5rem'
+                }}>
+                    <ErrorOutlineIcon color='error'/>
+                    <Typography component={'div'} variant='caption'
+                                color={'textSecondary'}><i>{`An entry of "Other" above requires Superintendent Override.`}</i></Typography>
+                </div>
+            </Collapse>
 
             <div>
                 <TexfieldWrapper

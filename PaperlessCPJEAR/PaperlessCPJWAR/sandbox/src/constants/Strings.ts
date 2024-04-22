@@ -8,7 +8,7 @@ export enum StorageKeys {
 
 export enum AttachmentStatuses {
     ACTIVE = "ACTIVE",
-    INACTIVE = "DEACTIVATED",
+    INACTIVE = "KICKED",
     DELETED = "DELETED"
 }
 

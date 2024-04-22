@@ -33,7 +33,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ErsDetails, ErsInfo, LeadInstallRequirements, RelatedXref, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from '../../../model';
 import {
   selectCPJSignatures,
-  selectCurrentLayer,
+  selectCurrentLayer, selectCutChitSignatures,
   selectErsDetails,
   selectErsInfo,
   selectErsLeadInstallRequirements,
@@ -107,7 +107,7 @@ import {
   postCpjRouting,
   postCpjSignOff,
   updatePreferences,
-  openAlertSnackbar,
+  openAlertSnackbar, getAttachments,
 } from '../../../redux/actions';
 import { AppContext } from '../../../utils/LayoutWrapper';
 import { OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters } from '../../../model/ers/ErsSignoff';
@@ -1232,7 +1232,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           isValid = false;
         }
       } else if (cpjP1NN(processType)) {
-        if (validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors)) {
+        if (validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, overrides, userInfo)) {
           superUserStop = true;
           isValid = false;
         }
@@ -1405,7 +1405,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
   }
 
-  console.log("WARNINGS", warnings)
+
   async function handleSignNonStructuralRouting() {
     if (!validateErrorsForNonStructural()) return;
 
@@ -1528,6 +1528,12 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+
+          // if we have added an attachment oqe, dispatch attachment service
+          if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
+            dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
+          }
+
 
           if (
               newRouting === WELDINT_OR_FINAL ||

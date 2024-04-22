@@ -285,11 +285,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
 
-        if (requiredValidations?.data && cornerStoneExpired?.data) {
+        if (requiredValidations?.data && cornerStoneExpired?.data && overridesState?.data) {
 
-            if (cornerStoneValidationRequired(requiredValidations?.data)) {
+
+            if (cornerStoneValidationRequired(requiredValidations?.data, userBadge, currentRouting, overrides || [])) {
                 const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
                 if (expiredCornerStoneTrainings.length > 0) {
+
                     let warningMessage = "It appears that some of your training needs attention. You won't be " +
                         "able to sign this record until all of your training " +
                         "is up to date. ";
@@ -320,7 +322,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 }
             }
         }
-    }, [cornerStoneExpired, xref]);
+    }, [cornerStoneExpired, xref, overridesState]);
 
 
     const handleEllipseClick = (event: React.MouseEvent<HTMLButtonElement>) => {

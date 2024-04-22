@@ -8,6 +8,7 @@ import { COMMENT_REQ_TYPE_ENTRY, COMMENT_REQ_TYPE_SELECT, CONDITION_TYPE_APPEND,
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import Collapse from '@mui/material/Collapse';
 import usePrevious from '../../../../custom-hooks/usePrevious';
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
 interface DropDownOQEProps {
   isPartialSignature?: boolean
@@ -70,6 +71,8 @@ export default function DropDownOQE({
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const oqeDefaultValue =  defaultValues.get(id);
+  const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
+
 
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   //TODO make sure to move fit location logic into conditions additional requironments;
@@ -92,9 +95,8 @@ export default function DropDownOQE({
   const isCommentRequiredBasedOnKick = isCommentRequiredBasedOnOtherKickOqe(fieldObj)
   let helperMessage = (oqesRequiringComment.includes(fieldObj.oqe) || isCommentRequiredBasedOnKick) ? 'Please note that a comment is required based on your entry above.' : null;
 
-  console.log(optionsList,'optionsList', oqesRequiringComment)
-
-  const error = errors[fieldObj.oqe];
+  const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
+  const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
   //TODO do we woant to enable error on required oqes ask Sean
   const [inputValue, setInputValue] = React.useState('');
 
@@ -305,7 +307,7 @@ export default function DropDownOQE({
         renderInput={(params) => (
           <TextField
             autoComplete='off'
-            helperText={error ? error : isOQEConditional ? 'Conditionally required' : ' '}
+            helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
             error={!!error}
             variant='filled'
             {...params}
@@ -324,6 +326,20 @@ export default function DropDownOQE({
         <WarningAmberOutlinedIcon color='warning' />
         <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{helperMessage||''}</i></Typography>
       </div>
+      </Collapse>
+      <Collapse in={!!longError}>
+        <div style={{
+          display: 'flex',
+          marginTop: '.5rem',
+          marginBottom: '1.5rem',
+          alignItems: 'center',
+          textAlign: 'left',
+          gap: '.5rem'
+        }}>
+          <ErrorOutlineIcon color='error'/>
+          <Typography component={'div'} variant='caption'
+                      color={'textSecondary'}><i>{longError || ''}</i></Typography>
+        </div>
       </Collapse>
     </div>
   );

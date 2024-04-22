@@ -13,7 +13,6 @@ import {
     Toolbar,
     Tooltip,
     Typography,
-    useMediaQuery,
     useTheme
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -29,11 +28,14 @@ import {
     Drawers,
     POLY_CHECK,
     POLY_LAYER,
-    PROCESS_DROP_DOWN_VALUES, PROCESS_TYPES, WELDINT_OR_FINAL
+    PROCESS_DROP_DOWN_VALUES,
+    PROCESS_TYPES,
+    WELDINT_OR_FINAL
 } from "../../../../../../../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {
-    closeEditorialDrawer, deprogress,
+    closeEditorialDrawer,
+    deprogress,
     gatherAllProcessData,
     getAllCPJSignatures,
     getCurrentLayer,
@@ -74,13 +76,11 @@ import {
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 import {oneAURecord} from "../../../../../../../utils/adminCERUtils";
 import {CpjRouting, DeprogressParameters, PostCpjRoutingParameters} from "../../../../../../../model/ers/Ers";
-import {AppContext} from "../../../../../../../utils/LayoutWrapper";
 import {D604DateFormat, ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../../model/general/AccordionRouting";
-import useStorage from "../../../../../../../custom-hooks/useStorage";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
-import { getCurrentRouting } from "../../../../../../../utils/ers";
-import { UserFullNameAndBadge } from "../../../../../../../components/user/UserFullNameAndBadge";
+import {getCurrentRouting} from "../../../../../../../utils/ers";
+import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -118,18 +118,14 @@ const SignatureControlContainer = styled("span")(() => ({
 *TODO: Commented out logic is for the additional signatures to kick functionality which will be implemented eventually.
 */
 export function EditorialDrawer() {
-    const dataContext = useContext(AppContext);
-    const themeContext = useContext(ThemeProviderContext);
+
+    const {setRightDrawerPinned, rightDrawerPinned, isFormDirty, setIsFormDirty, isMobile} = useContext(ThemeProviderContext);
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state)) as AccordionRouting;
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
-    const [editorialDrawerPinned, setEditorialDrawerPinned] = useStorage("editorialDrawerPinned", false);
-    const {setRightDrawerPinned: setRightDrawerPinnedForTheme} = themeContext;
-    const {setRightDrawerPinned} = dataContext;
     const dispatch: DispatchType = useDispatch();
-    const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures } = selectedRouting;
     console.log('selectedRouting', selectedRouting)
     const theme = useTheme();
@@ -206,9 +202,12 @@ export function EditorialDrawer() {
         }
     }, [open, incomingDrawer, dispatch]);
 
+    useEffect(() => {
+        setIsFormDirty(!!process.length || !!deficiency.length || !!editorialReason.length)
+    }, [process.length, deficiency.length, editorialReason.length])
+
     function handleCloseDrawer() {
-        const anythingChanged = process.length > 0 || deficiency.length > 0 || editorialReason.length > 0;
-        if (anythingChanged) {
+        if (isFormDirty) {
             const alertDialogProps: AlertDialogProps = {
                 title: DISCARD_CHANGES_TITLE,
                 message: DISCARD_CHANGES_MESSAGE,
@@ -232,10 +231,9 @@ export function EditorialDrawer() {
         setEditorialReason("");
         setSignaturesToKick([]);
         dispatch(closeEditorialDrawer());
-        if (editorialDrawerPinned) {
-            setEditorialDrawerPinned(false);
+        if (rightDrawerPinned?.isPinned) {
             setRightDrawerPinned({isPinned: false, width: "0"});
-            setRightDrawerPinnedForTheme({isPinned: false, width: "0"});
+
         }
         if (incomingDrawer !== Drawers.NONE) {
             switch (incomingDrawer) {
@@ -254,10 +252,8 @@ export function EditorialDrawer() {
     }
 
     function handlePin() {
-        const newValue = !editorialDrawerPinned;
-        setEditorialDrawerPinned(newValue);
+        const newValue = !rightDrawerPinned?.isPinned;
         setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
-        setRightDrawerPinnedForTheme({isPinned: newValue, width: newValue? "20rem" : "0"});
     }
 
     function handleProcessChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -476,11 +472,11 @@ export function EditorialDrawer() {
                 }
             }}
             hideBackdrop
-            variant={getDrawerVariant(open, editorialDrawerPinned, isMobile)}
+            variant={getDrawerVariant(open, !!rightDrawerPinned?.isPinned, isMobile)}
             open={open}
             onClose={handleCloseDrawer}
             anchor={"right"}
-            elevation={editorialDrawerPinned? 0 : 16}
+            elevation={rightDrawerPinned?.isPinned ? 0 : 16}
         >
             <AppBar
                 position={"sticky"}
@@ -508,9 +504,9 @@ export function EditorialDrawer() {
                         Editorial
                     </Typography>
                     {!isMobile &&
-                    <Tooltip title={editorialDrawerPinned? "Unpin" : "Pin"}>
+                    <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
                         <IconButton
-                            color={editorialDrawerPinned? "primary" : "default"}
+                            color={rightDrawerPinned?.isPinned ? "primary" : "default"}
                             onClick={handlePin}
                         >
                             <PushPinOutlinedIcon/>

@@ -1,5 +1,5 @@
 import {ErsRecordDetailsCardProps} from "./ErsRecordDetailsCardProps";
-import {Grid, Paper, styled, Typography, useMediaQuery, useTheme} from "@mui/material";
+import {Grid, Paper, styled, Typography} from "@mui/material";
 import {ErsRecordIcon} from "../../../svg/ErsRecordIcon";
 import {ErsRecordIconDisabled} from "../../../svg/ErsRecordIconDisabled";
 import {getCurrentRouting} from "../../../utils/ers";
@@ -7,6 +7,8 @@ import {useSelector} from "react-redux";
 import {RootState} from "../../../redux/store";
 import {selectProcessData} from "../../../redux/selectors";
 import {GatherAllData} from "../../../model/internal/Miscellaneous";
+import {useContext} from "react";
+import {ThemeProviderContext} from "@d604/origin-ui";
 
 
 const PaperStyled = styled(Paper)(({theme}) => ({
@@ -22,8 +24,7 @@ export function ErsRecordDetailsCard(props: ErsRecordDetailsCardProps) {
 
     const {ersInfoData, isCurrentSequence, seq, processType, ersDetails} = props
 
-    const theme = useTheme()
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"))
+    const {isMobile} = useContext(ThemeProviderContext)
 
     const {xref, rev, jointNum, hull, drawing} = ersInfoData
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));

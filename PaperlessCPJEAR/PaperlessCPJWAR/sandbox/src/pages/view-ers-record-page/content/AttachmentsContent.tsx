@@ -19,7 +19,6 @@ import {
     TextField,
     Tooltip,
     Typography,
-    useMediaQuery,
     useTheme
 } from "@mui/material";
 import {
@@ -29,7 +28,7 @@ import {
     InsertAttachmentState
 } from "../../../model/internal/Miscellaneous";
 import {ContentProps} from "./ContentProps";
-import React, {useCallback, useEffect, useState} from "react";
+import React, {useCallback, useContext, useEffect, useState} from "react";
 import ReportGmailerrorredIcon from '@mui/icons-material/ReportGmailerrorred';
 import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -40,7 +39,8 @@ import {isValidFileType, mapFileTypeToIcon, mapFileTypeToString} from "../../../
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../../../redux/store";
 import {
-    selectAttachments, selectCPJSignatures,
+    selectAttachments,
+    selectCPJSignatures,
     selectInsertAttachmentRequest,
     selectMyInfo,
     selectPermissions,
@@ -57,10 +57,10 @@ import {
 } from "../../../redux/actions";
 import {
     AttachmentStatuses,
-    DELETE_ATTACHMENT_MESSAGE,
-    DELETE_ATTACHMENT_TITLE,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
+    DELETE_ATTACHMENT_MESSAGE,
+    DELETE_ATTACHMENT_TITLE,
     KICK_ATTACHMENT_MESSAGE,
     KICK_ATTACHMENT_TITLE
 } from "../../../constants/Strings";
@@ -68,7 +68,8 @@ import {D604DateFormat} from "../../../utils/DateFormatter";
 import {
     CPJSignaturesState,
     ErsDetails,
-    Permissions, SignaturesOQES,
+    Permissions,
+    SignaturesOQES,
     SignatureWithOQESAndFiller,
     UserProfile,
     UserProfileState,
@@ -79,6 +80,7 @@ import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dia
 import axios from "axios";
 import {GET_ATTACHMENT_BLOB} from "../../../constants/Urls";
 import {ThisMayTakeFewMinutes} from "../../../utils/ThisMayTakeFewMinutes";
+import {ThemeProviderContext} from "@d604/origin-ui";
 
 const AvatarRed = styled(Avatar)(({theme}) => ({
     backgroundColor: theme.palette.error.main
@@ -135,7 +137,6 @@ export function AttachmentsContent({ersDetails, processType = "", selectedSequen
     const {xref} = ersDetails;
     const dispatch: DispatchType = useDispatch();
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
     const [badges, setBadges] = useState<string[]>([]);
     const attachments: AttachmentMetaData[] = useSelector(
         (state: RootState) => selectAttachments(state, xref, processType)
@@ -673,7 +674,7 @@ function AttachmentListItem(props: AttachmentListItem) {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
     const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
     const {isAuthorizedForAttAdd, isAuthorizedForAttDelete} = {...permissions};
     const isAttachmentDisabled = attachmentMetaData.routingType === "K" ||
         attachmentMetaData.status === AttachmentStatuses.INACTIVE;

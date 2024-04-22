@@ -15,5 +15,6 @@ export interface SignDrawerValidationProps {
   requiredValidations: any , 
   signatureNonStructuralForm: RoutingTypeOqe[], 
   dispatch: DispatchType,
-  overrides?: Override[]
+  overrides?: Override[],
+  isSuper: boolean
 }

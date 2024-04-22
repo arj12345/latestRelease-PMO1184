@@ -28,6 +28,6 @@ export const DEFAULT_FILLERS_COLLECTION_LABELS = {
   FillerMic: 'Filler MIC',
   FillerMatType: 'Filler Material Type',
   FillerMatSize: 'Filler Material Size',
-  FillerRmrNum: 'Record RMR # (If Part is on Hold or Rejected)',
+  FillerRmrNum: 'RMR Number',
   FillerNotRecordedMQS: 'Is this GFE/Navy Supply/MIL Strip/Vendor Material not recorded in MQS?',
 };

@@ -9,11 +9,10 @@ import {
     MenuItem,
     Switch,
     Typography,
-    useMediaQuery,
     useTheme
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, {useCallback, useContext, useEffect, useMemo, useState} from "react";
 import {ExpandMore} from "@mui/icons-material";
 import {RoutingAccordion} from "./accordion/RoutingAccordion";
 import {AccordionRouting} from "../../../../../model/general/AccordionRouting";
@@ -40,6 +39,7 @@ import getProcessType, {getCurrentRouting} from "../../../../../utils/ers";
 import {SignatureWithOQESAndFiller} from "../../../../../model";
 import {findPendingSigns} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
+import {ThemeProviderContext} from "@d604/origin-ui";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -61,8 +61,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     let {xref} = useParams();
 
     const {routings, title, ersDetails, loading} = props;
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
     const dispatch = useDispatch();
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [hideCompleted, setHideCompleted] = useState(false);

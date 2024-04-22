@@ -35,7 +35,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {selectCPJSignatures, selectErsDetails, selectErsInfo, selectProcessData} from "../../redux/selectors";
 import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
-import {AlertDialogProps} from "@d604/origin-ui";
+import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType from "../../utils/ers";
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
@@ -100,8 +100,7 @@ export default function ViewErsRecordPage() {
 
     const loc = useLocation();
     const nav = useNavigate();
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
 
     const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref || ""));
     const ersDetails: ErsDetails | null = ersDetailsState?.data;

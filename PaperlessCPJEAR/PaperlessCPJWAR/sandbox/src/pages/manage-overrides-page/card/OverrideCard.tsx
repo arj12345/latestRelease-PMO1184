@@ -1,15 +1,16 @@
-import { Card, CardContent, CardHeader, Divider, Grid, IconButton, Tooltip, Typography, useMediaQuery, useTheme } from '@mui/material';
+import {Card, CardContent, CardHeader, Divider, Grid, IconButton, Tooltip, Typography, useTheme} from '@mui/material';
 import PersonOffOutlinedIcon from '@mui/icons-material/PersonOffOutlined';
 import CategoryIcon from '@mui/icons-material/Category';
-import { D604DateFormat } from '../../../utils/DateFormatter';
-import React from 'react';
-import { OverrideCardProps } from './OverrideCardProps';
-import { UserFullNameAndBadge } from '../../../components/user/UserFullNameAndBadge';
+import {D604DateFormat} from '../../../utils/DateFormatter';
+import React, {useContext} from 'react';
+import {OverrideCardProps} from './OverrideCardProps';
+import {UserFullNameAndBadge} from '../../../components/user/UserFullNameAndBadge';
+import {ThemeProviderContext} from "@d604/origin-ui";
 
 export function OverrideCard(props: OverrideCardProps) {
   const theme = useTheme();
 
-  const isMobile = useMediaQuery(theme.breakpoints.between('xs', 'md'));
+  const {isMobile} = useContext(ThemeProviderContext)
 
   const { index, item, onDisableOverride } = props;
 

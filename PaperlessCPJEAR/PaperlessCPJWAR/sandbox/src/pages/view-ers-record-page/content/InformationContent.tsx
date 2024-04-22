@@ -28,7 +28,7 @@ import {
 } from "@mui/material";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {PmiViewsBlankCanvasState} from "../../../svg/PmiViewsBlankCanvasState";
-import {Lightbox} from "@d604/origin-ui";
+import {Lightbox, ThemeProviderContext} from "@d604/origin-ui";
 import getProcessType from "../../../utils/ers";
 import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../constants/Strings";
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
@@ -47,7 +47,6 @@ export function InformationContent(props: ContentProps) {
     const {ersDetails, selectedSequence, isCurrentSequence} = props;
     const {handleAddAlert} = useContext(AppContext);
     const {xref, sequence} = ersDetails;
-    const theme = useTheme();
     const dispatch: DispatchType = useDispatch();
     const cancelToken = axios.CancelToken.source();
     const [showWorkOrderViews, setShowWorkOrderViews] = useState<boolean>(false);
@@ -56,8 +55,7 @@ export function InformationContent(props: ContentProps) {
     const [lightBoxImage, setLightBoxImage] = useState<string>("");
     const [isLightBoxOpen, setIsLightBoxOpen] = useState<boolean>(false);
     const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
-    const [displayPmiAlert, setDisplayPmiAlert] = useStorage("displayPmiAlert", true);
-    const isMobile = useMediaQuery(theme.breakpoints.between("xs", "md"));
+    const {isMobile} = useContext(ThemeProviderContext)
     const processType = getProcessType(ersDetails);
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref)

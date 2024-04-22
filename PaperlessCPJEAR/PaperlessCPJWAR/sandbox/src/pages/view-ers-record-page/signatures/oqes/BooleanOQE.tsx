@@ -6,6 +6,8 @@ import { PROCESS_TYPES } from '../../../../constants/Strings';
 import { ErrorType, LastEventTriggeredType } from '../SignRoutingStepDrawer';
 import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
 import usePrevious from '../../../../custom-hooks/usePrevious';
+import Collapse from "@mui/material/Collapse";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 // import { JSONArray, JSONArray, JSONObject } from './additionalRequirements';
 
 interface BooleanOQEProps {
@@ -57,9 +59,11 @@ export default function BooleanOQE({
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
-  const error = errors[fieldObj.oqe];
+  const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
+  const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const oqeDefaultValue =  defaultValues.get(id);
+  const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
   const getChildOQE = () => {
     // console.log("RUnning Use EFFECT " + id );
@@ -162,15 +166,31 @@ export default function BooleanOQE({
   }, [fieldObj, oqeDefaultValue]);
 
   return (
+      <>
     <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled} error={!!error}>
       <FormLabel sx ={{marginTop:'1rem'}} component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>
-      {(error  || isOQEConditional)? <FormHelperText error ={!!error}  sx={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : ' '}</FormHelperText> : null}
+      {(error  || isOQEConditional)? <FormHelperText error ={!!error}  sx={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}</FormHelperText> : null}
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={previousOQEValue || defaultValues.get(fieldObj.oqe) || 'NO'} onChange={(e)=>handleChange(e.target.value)}>
         <FormControlLabel value='NO' control={<Radio />} label='NO' />
         <FormControlLabel value='YES' control={<Radio />} label='YES' />
       </RadioGroup>
     </FormControl>
+        <Collapse in={!!longError}>
+          <div style={{
+            display: 'flex',
+            marginTop: '.5rem',
+            marginBottom: '1.5rem',
+            alignItems: 'center',
+            textAlign: 'left',
+            gap: '.5rem'
+          }}>
+            <ErrorOutlineIcon color='error'/>
+            <Typography component={'div'} variant='caption'
+                        color={'textSecondary'}><i>{longError || ''}</i></Typography>
+          </div>
+        </Collapse>
+        </>
   );
 }

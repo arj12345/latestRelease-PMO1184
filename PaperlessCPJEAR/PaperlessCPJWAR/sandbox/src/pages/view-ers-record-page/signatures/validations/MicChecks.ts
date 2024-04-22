@@ -6,6 +6,7 @@ import {Override, RequiredValidations} from "../../../../model/internal/Miscella
 import {AUTHORIZATION_TABLE_MIC_VALIDATION, P1_FIT, WARNING_KEYS} from "../../../../constants/Strings";
 import {checkForMicPart1Override, checkForMicPart2Override} from "../../../../utils/overrides";
 import {getFillersName} from "../../../../utils/signatures";
+import {isSuperUser} from "../utils";
 
 interface MicNumMicType {
     micNumber: string,
@@ -81,7 +82,7 @@ export async function micService (dispatch: DispatchType, setWarnings: React.Dis
     return foundWarnings
 }
 
-export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,  micArray: MicNumMicTypeRMR[], hull: string, currentRouting: string){
+export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,  micArray: MicNumMicTypeRMR[], hull: string, currentRouting: string, isSuper: boolean){
     let foundWarnings = false
     let foundSuperUserStop = false
     let foundErrors = false
@@ -120,21 +121,21 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
 
                 // if the hold status is H or R and there is no RMR number
                 if((holdStatus?.trim() === "H" || holdStatus?.trim() === "R") && !rmrNum){
-                    setErrors((prev) => ({ ...prev, [oqeName]: `The mic ${micNumber} has the status ${holdStatus?.trim() === "H" ? "ON HOLD" : holdStatus?.trim() === "R" ? "REJECTED" : ""}. You must enter an RMR number to continue.`}));
+                    setErrors((prev) => ({ ...prev, [oqeName]: `MIC Number ${micNumber} has the status of ${holdStatus?.trim() === "H" ? "ON HOLD" : holdStatus?.trim() === "R" ? "REJECTED" : ""}. Please enter an RMR Number to proceed.`}));
                     foundErrors = true
                     foundSuperUserStop = true
                     continue
                 }
                 // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
                 else if((!holdStatus || (holdStatus?.trim() !== "H") || (holdStatus?.trim() !== "R")) && rmrNum){
-                    setErrors((prev) => ({ ...prev, [oqeName]: `The mic ${micNumber} is not on hold or rejected. Please remove the RMR number to continue.`}));
+                    setErrors((prev) => ({ ...prev, [oqeName]: `Mic Number ${micNumber} is not on hold or rejected. Please remove the RMR number to proceed.`}));
                     foundErrors = true
                     foundSuperUserStop = true
                     continue
                 }
 
                 if(gfeNavyValue && gfeNavyValue === "YES"){
-                    setErrors((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} exists in MQS, you cannot proceed with the GFE/NAVY/MIL/VENDOR oqe set to YES.`}));
+                    setErrors((prev) => ({ ...prev, [oqeName]: `MIC Number ${micNumber} exists in MQS, you won't be able to proceed while the GFE/NAVY/VENDOR OQE is set to Yes.`}));
                     foundErrors = true
                     foundSuperUserStop = true
                     continue
@@ -147,8 +148,15 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                         const mqsPartNum = response?.data?.materialnamedata?.partnumber?.toUpperCase();
 
                         if(makeFromPartNum !== mqsPartNum){
-                            setErrors((prev) => ({ ...prev, [oqeName]: `MQS part number ${mqsPartNum} does not match Make From part number ${makeFromPartNum}`}));
-                            foundErrors = true
+                            if(isSuper) {
+                                setWarnings((prev) => ({ ...prev, [oqeName]: `MQS part number ${mqsPartNum} does not match Make From part number ${makeFromPartNum}`}));
+                                foundWarnings = true
+                            }
+                            else{
+                                setErrors((prev) => ({ ...prev, [oqeName]: `MQS part number ${mqsPartNum} does not match Make From part number ${makeFromPartNum}`}));
+                                foundErrors = true
+                            }
+
                             continue
                         }
                     }
@@ -156,14 +164,27 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                         const statusCode = mfnnError?.status
                         //MFNN service call succeeded, but did not return a "Success" status, we map 200 "Failed" to 400 in jankServiceAdapter
                         if(statusCode == 400){
-                            setErrors((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} for Part ${dypn} does not exist in MQS`}));
-                            foundErrors = true
+                            if(isSuper) {
+                                setWarnings((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} for Part ${dypn} does not exist in MQS`}));
+                                foundWarnings = true
+                            }
+                            else{
+                                setErrors((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} for Part ${dypn} does not exist in MQS`}));
+                                foundErrors = true
+                            }
+
                             continue
                         }
                         //MFNN service call failed
                         else{
-                            setErrors((prev) => ({ ...prev, [oqeName]: `Number validation with MQS and DYPN Make From failed for part ${dypn} with network or server error: ${mfnnError?.response?.data?.message || mfnnError?.message || "Unknown Error"}`}));
-                            foundErrors = true
+                            if(isSuper){
+                                setWarnings((prev) => ({ ...prev, [oqeName]: `Number validation with MQS and DYPN Make From failed for part ${dypn} with network or server error: ${mfnnError?.response?.data?.message || mfnnError?.message || "Unknown Error"}`}));
+                                foundWarnings = true
+                            }
+                            else{
+                                setErrors((prev) => ({ ...prev, [oqeName]: `Number validation with MQS and DYPN Make From failed for part ${dypn} with network or server error: ${mfnnError?.response?.data?.message || mfnnError?.message || "Unknown Error"}`}));
+                                foundErrors = true
+                            }
                             continue
                         }
                     }
@@ -184,7 +205,8 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
         catch{
             if(micNumber) {
                 if(gfeNavyValue && gfeNavyValue === "NO"){
-                    setErrors((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} does not exist in MQS, you cannot proceed unless the GFE/NAVY/MIL/VENDOR oqe is YES.`}));
+                    setErrors((prev) => ({ ...prev, [oqeName]: `MIC Number ${micNumber} doesn't exist in MQS, you won't be able to proceed unless the GFE/NAVY/VENDOR OQE is set to Yes.
+`}));
                     foundErrors = true
                     foundSuperUserStop = true
                     continue
@@ -197,7 +219,7 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
 
                 // if the mic was not found and the user entered an RMR Num
                 if(rmrNum){
-                    setErrors((prev) => ({ ...prev, [oqeName]: `The mic ${micNumber} is not found and therefore not on hold or rejected. Please remove the RMR number to continue.`}));
+                    setErrors((prev) => ({ ...prev, [oqeName]: `Mic Number ${micNumber} doesn't exists in MQS and therefore can't be On Hold or Rejected. Please remove RMR Number to proceed.`}));
                     foundErrors = true
                     foundSuperUserStop = true
                     continue
@@ -211,7 +233,7 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
     return {errors: foundErrors, warnings: foundWarnings, superUserStop: foundSuperUserStop}
 }
 
-export const validateMicsP1 = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], currentRouting: string, overrides: Override[]) => {
+export const validateMicsP1 = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], currentRouting: string, overrides: Override[], isSuper: boolean) => {
 
     const hull = ersDetails.hull
     const part1 = ersDetails.Info?.part1
@@ -278,7 +300,7 @@ export const validateMicsP1 = async (dispatch: DispatchType, userInfo: User, ers
         }
     }
 
-    const errorsWarningsSuper = await micServiceRMR(dispatch,setWarnings, setErrors, micArray, hull, currentRouting)
+    const errorsWarningsSuper = await micServiceRMR(dispatch,setWarnings, setErrors, micArray, hull, currentRouting, isSuper)
 
     return errorsWarningsSuper
 }

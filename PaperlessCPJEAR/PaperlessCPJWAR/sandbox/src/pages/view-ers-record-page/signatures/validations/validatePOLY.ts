@@ -7,7 +7,7 @@ import {ErrorsAndWarnings} from "./validateP2";
 
 export const validatePolyServices = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [], isSuper } = signValidationProps;
 
     let anyErrors : ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
     //TODO: Add all Poly Service related validations here, return false for now

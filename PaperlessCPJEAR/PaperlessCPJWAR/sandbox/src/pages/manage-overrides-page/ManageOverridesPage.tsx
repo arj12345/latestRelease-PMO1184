@@ -1,5 +1,5 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {AlertDialogProps, PillTab} from '@d604/origin-ui';
+import React, {useCallback, useContext, useEffect, useState} from 'react';
+import {AlertDialogProps, PillTab, ThemeProviderContext} from '@d604/origin-ui';
 import {useNavigate, useParams} from 'react-router-dom';
 import {ROUTES} from '../../constants/Urls';
 import {PageHeader} from '../../components/header/PageHeader';
@@ -10,7 +10,7 @@ import {
   SEARCH_ERROR_ALERT_MESSAGE,
   SEARCH_ERROR_ALERT_TITLE
 } from '../../constants/Strings';
-import {Alert, Button, Grid, Snackbar, Tabs, Typography, useMediaQuery, useTheme} from '@mui/material';
+import {Alert, Button, Grid, Snackbar, Tabs, Typography} from '@mui/material';
 import {
   selectErsDetails,
   selectMyInfo,
@@ -39,11 +39,9 @@ import {ManageOverridesSkeleton} from './skeleton/ManageOverridesSkeleton';
 export default function ManageOverridesPage() {
   const dispatch: DispatchType = useDispatch();
 
-  const theme = useTheme();
-
   const nav = useNavigate();
 
-  const isMobile = useMediaQuery(theme.breakpoints.between('xs', 'md'));
+  const {isMobile} = useContext(ThemeProviderContext)
 
   const { xref = '' } = useParams();
 

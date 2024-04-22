@@ -1,5 +1,5 @@
 import React, { ChangeEvent } from 'react';
-import { RoutingTypeOqe } from '../../../../model';
+import {ErsInfo, RoutingTypeOqe} from '../../../../model';
 import {
   FormControl,
   FormControlLabel,
@@ -23,6 +23,8 @@ import { getCollectionMembers, getCollectionType } from '../helpers';
 import {CpjAssignment, CpjAssignmentResponse, MapCollection} from "../../../../model/ers/Ers";
 import {getFillersName} from "../../../../utils/signatures";
 import {ErrorType} from "../SignRoutingStepDrawer";
+import Collapse from "@mui/material/Collapse";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 
 interface CollectionOQEProps {
   cpjAssignmentsData: CpjAssignmentResponse | null,
@@ -33,6 +35,7 @@ interface CollectionOQEProps {
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousFillers: MapCollection;
+  ersInfo: ErsInfo
 }
 
 function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: string, counter?: number) {
@@ -42,7 +45,7 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
 }
 
 export default function CollectionOQE(props: CollectionOQEProps) {
-  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors} = props;
+  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors, ersInfo} = props;
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const defaultState = getCollectionArrayDefaultState(fieldObj, processType);
@@ -117,8 +120,21 @@ export default function CollectionOQE(props: CollectionOQEProps) {
         <Typography variant='subtitle1'>{label}</Typography>
         {Object.entries(collectionMap).map(([key, oqe]) => {
           const name = getFillersName(oqe.Counter.toString())
-          const error = errors[name]
+          const error = errors[name]?.length<=24 ? errors[name] : null;
+          const longError = errors[name]?.length>24 ? errors[name] : null;
+
+          const nameType = getFillersName(oqe.Counter.toString(), "Type")
+          const errorType = errors[nameType]?.length<=24 ? errors[nameType] : null;
+          const longErrorType = errors[nameType]?.length>24 ? errors[nameType] : null;
+
+          const nameSize = getFillersName(oqe.Counter.toString(), "Size")
+          const errorSize= errors[nameSize]?.length<=24 ? errors[nameSize] : null;
+          const longErrorSize = errors[nameSize]?.length>24 ? errors[nameSize] : null;
+
           const deleteDisabled = (parseInt(key)+1) !== Object.keys(collectionMap).length || (parseInt(key) === 0);
+          const isJointButtWeld = ersInfo?.jointType === "WB"
+
+          const isRequired = key === '0' ? processType === PROCESS_TYPES.P1 || (processType === PROCESS_TYPES.P2 && !isJointButtWeld) : false
           return (
             <Paper
               variant='outlined'
@@ -184,39 +200,58 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                       label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
                   />
               }
-
+              <Collapse in={!!longError}>
+                <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
+                  <ErrorOutlineIcon color='error' />
+                  <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{longError||''}</i></Typography>
+                </div>
+              </Collapse>
               <TextField
                 autoComplete='off'
-                helperText=' '
                 variant='filled'
                 fullWidth
                 value={oqe.FillerMatType || ''}
                 disabled={isDisabled}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
                 maxRows={maxLength > 25 ? 2 : 1}
+                error={!!errorType}
+                helperText={errorType || ' '}
                 multiline
-                onChange={(e) => handleInputChange(key, 'FillerMatType', e.target.value)}
-                required={fieldObj.oqeRequired === 'Y'}
+                onChange={(e) => handleInputChange(key, 'FillerMatType', e.target.value, nameType)}
+                required={isRequired}
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMatType}
               />
+              <Collapse in={!!longErrorType}>
+                <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
+                  <ErrorOutlineIcon color='error' />
+                  <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{longErrorType||''}</i></Typography>
+                </div>
+              </Collapse>
               <TextField
                 autoComplete='off'
-                helperText=' '
                 variant='filled'
                 fullWidth
                 value={oqe.FillerMatSize || ''}
                 disabled={isDisabled}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
                 maxRows={maxLength > 25 ? 2 : 1}
+                error={!!errorSize}
+                helperText={errorSize || ' '}
                 multiline
-                onChange={(e) => handleInputChange(key, 'FillerMatSize', e.target.value)}
-                required={fieldObj.oqeRequired === 'Y'}
+                onChange={(e) => handleInputChange(key, 'FillerMatSize', e.target.value, nameSize)}
+                required={isRequired}
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMatSize}
               />
+              <Collapse in={!!longErrorSize}>
+                <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
+                  <ErrorOutlineIcon color='error' />
+                  <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{longErrorSize||''}</i></Typography>
+                </div>
+              </Collapse>
               {PROCESS_TYPES.P1 !== processType ? undefined : (
                 <TextField
                   autoComplete='off'
-                  helperText=' '
+                  helperText='If Part on Hold or Rejected'
                   fullWidth
                   variant='filled'
                   value={oqe.FillerRmrNum || ''}

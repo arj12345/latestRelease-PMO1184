@@ -102,7 +102,6 @@ import {
   getNumberOfLeadLayers,
   getOqe,
   getPendingSignatures,
-  openAlertSnackbar,
   openEditorialDrawer,
   openReworkDrawer,
   postCpjRouting,
@@ -113,8 +112,6 @@ import {
   setCutChitDrawerOpen,
   setIncomingDrawer,
   setSignDrawerOpen,
-  postCpjRouting,
-  postCpjSignOff,
   updatePreferences,
   openAlertSnackbar, getAttachments,
 } from '../../../redux/actions';

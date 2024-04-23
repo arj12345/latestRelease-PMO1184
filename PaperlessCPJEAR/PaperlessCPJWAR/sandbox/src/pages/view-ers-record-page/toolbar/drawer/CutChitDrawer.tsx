@@ -57,7 +57,7 @@ import {
     getERSDetails,
     getERSInfo,
     getERSOverallData,
-    getNextStateWithConditionCheck,
+    getNextStateWithConditionCheck, getStopLightStatus,
     openEditorialDrawer,
     openReworkDrawer,
     postCPJCutChit,
@@ -95,7 +95,7 @@ import {D604DateFormat} from "../../../../utils/DateFormatter";
 import {UserFullNameAndBadge} from "../../../../components/user/UserFullNameAndBadge";
 import {allCPJ} from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
-import { getIsJointButtWeld, getUpdatedSequence } from "../../signatures/utils";
+import {getIsJointButtWeld, getProcessTypeNextJob, getUpdatedSequence} from "../../signatures/utils";
 import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
 import {checkForSuperIntendentOverride} from "../../../../utils/overrides";
 import Collapse from "@mui/material/Collapse";
@@ -192,7 +192,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         xref: ersDetails.xref,
         seq: nextSequence,
         cpj_status: cutOpenRouting.current,
-        next_job: "REFIT"
+        next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true)
     };
 
     const DEFAULT_CC_UPDATE_WELD_PROCEDURES: PrintCpjCardParameters = {
@@ -614,7 +614,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     }
 
                     await dispatch(putCpjRouting(options, cutChit));
-                    await dispatch(postCpjRouting(options, nextJob));
+                    await dispatch(postCpjRouting(options, nextJob, processType));
                     await dispatch(postCPJCutChit({ cancelTokenSource: null, forceRefresh: true }, cutChitCPJ));
 
                     //Only run the update Weld Procedures if there are Prev'd records and XREF not preved up to COMPLETE else 622 error will occur on the service call.
@@ -643,6 +643,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
         dispatch(getAllCPJSignatures({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
         dispatch(getAttachments({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
+        if(processType === PROCESS_TYPES.POLY){
+            dispatch(getStopLightStatus({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
+        }
     }
 
     const toggleDrawer =

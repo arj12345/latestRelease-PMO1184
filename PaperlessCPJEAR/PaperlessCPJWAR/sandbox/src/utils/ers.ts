@@ -1,5 +1,12 @@
 import {ErsDetails, Info, SignatureWithOQESAndFiller, User} from '../model';
-import { COMPLM, FINAL_CPJ_ROUTING, P1_FILE_RT_FILM_PACKS, PROCESS_TYPES, RTFILE } from '../constants/Strings';
+import {
+  COMPLM,
+  FINAL_CPJ_ROUTING,
+  INITIAL_CPJ_ROUTING,
+  P1_FILE_RT_FILM_PACKS,
+  PROCESS_TYPES,
+  RTFILE
+} from '../constants/Strings';
 import {GatherAllData, Override} from '../model/internal/Miscellaneous';
 import {checkForEditorialOverride} from "./overrides";
 
@@ -259,6 +266,10 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
     if (overallData?.overallData?.length) {
       return overallData?.overallData?.[0]?.currentRouting;
     }
+  }
+
+  if(!ersDetails?.nextJob?.trim()){
+    return INITIAL_CPJ_ROUTING
   }
   return ersDetails?.nextJob;
 }

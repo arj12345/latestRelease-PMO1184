@@ -7,7 +7,7 @@ import {
     LinearProgress,
     Menu,
     MenuItem,
-    Switch,
+    Switch, Tooltip,
     Typography,
     useTheme
 } from "@mui/material";
@@ -31,7 +31,7 @@ import {
     selectEditorialDrawerOpenState,
     selectProcessData,
     selectReworkDrawerOpenState,
-    selectSignDrawerState
+    selectSignDrawerState, selectStopLightStatus
 } from "../../../../../redux/selectors";
 import {Drawers, PROCESS_TYPES} from "../../../../../constants/Strings";
 import {GatherAllData} from "../../../../../model/internal/Miscellaneous";
@@ -40,6 +40,7 @@ import {SignatureWithOQESAndFiller} from "../../../../../model";
 import {findPendingSigns} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 import {ThemeProviderContext} from "@d604/origin-ui";
+import TrafficOutlinedIcon from '@mui/icons-material/TrafficOutlined';
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -93,6 +94,9 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
     const routingPendingSign = findPendingSigns(signatures, currentRouting)
     const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
+
+    const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', ersDetails.sequence));
+    const stopLightStatus = stopLightResponse?.data;
 
     useEffect(() => {
         if (filteredRoutings?.length) {
@@ -257,9 +261,24 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                         width: '100%',
                     }}
                 >
+                    <div style={{
+                        display: "flex",
+                        alignItems: 'center',
+                    }}>
                     <Typography style={{marginRight: '1.5rem'}} variant={'h6'}>
                         {title}
                     </Typography>
+                    {!title.startsWith("Electronic Desktop") && stopLightStatus ?
+                        <Tooltip title={'Stoplight Status'}>
+                        <TrafficOutlinedIcon
+                            color={stopLightStatus === "RED" ? "error" : stopLightStatus === "YELLOW" ? "warning"  :  stopLightStatus === "GREEN" ? "success" : "disabled" }
+                        />
+                        </Tooltip>
+                    :
+                    null
+                    }
+                    </div>
+
                     <div style={{display: 'flex', marginRight: '1.5rem'}}>
                         <FormControlLabel
                             disabled={!(routings || []).some((routing) => routing.status === "S" || routing.status === "P" || routing.status === "Z")}

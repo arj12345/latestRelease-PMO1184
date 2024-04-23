@@ -81,7 +81,7 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: Conv
         await dispatch(convertShieldingPoly(options, convertPoly))
       }
 
-      await dispatch(postCpjRouting(options, nextJob))
+      await dispatch(postCpjRouting(options, nextJob, processType))
       await dispatch(deletePPLSRecords(options, xref || "", ersDetails.sequence, processType))
       setIsConverting(false);
       setSuccessMessage(`${xref} (${processType}) has been converted back to Desktop`)

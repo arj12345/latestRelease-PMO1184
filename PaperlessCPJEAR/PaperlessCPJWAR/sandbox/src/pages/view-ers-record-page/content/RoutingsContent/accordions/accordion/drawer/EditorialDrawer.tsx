@@ -348,7 +348,7 @@ export function EditorialDrawer() {
                     cpj_status: currentRouting,
                     next_job: currentRouting,
                 };
-                dispatch(postCpjRouting(options, postBody2));
+                dispatch(postCpjRouting(options, postBody2, processType));
                 dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
                 dispatch(getERSDetails(optionsB, xrefId));
                 dispatch(getERSInfo(optionsB, xrefId, xrefSeq));

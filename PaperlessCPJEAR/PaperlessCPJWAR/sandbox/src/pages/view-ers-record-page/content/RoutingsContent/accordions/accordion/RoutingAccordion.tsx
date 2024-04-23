@@ -42,6 +42,7 @@ import {ErsDetails} from "../../../../../../model";
 import {GatherAllData} from "../../../../../../model/internal/Miscellaneous";
 import {getCurrentRouting} from "../../../../../../utils/ers";
 import { useParams } from "react-router-dom";
+import AdjustIcon from '@mui/icons-material/Adjust';
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -56,6 +57,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const isSuperUser = permissions?.isSuperUser === 'Y'
     const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([]);
     const [currentLayer, setCurrentLayer] = useState('');
+    const [plyCheckLayer, setPlyCheckLayer] = useState(''); // if we are on ply layer, we dont want the ply check number to update
     const [isExpanded, setIsExpanded] = useState(false);
 
     // const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
@@ -90,13 +92,21 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 try {
                     const response = await axios.get(GET_CURRENT_LAYER(xrefId, xrefSeq, processType, currentRoutingName));
 
-                    if(currentRoutingName!==WELDINT_OR_FINAL && response.data.data !== "1"){
+                    if(currentRoutingName!==WELDINT_OR_FINAL && currentRoutingName !== POLY_LAYER && currentRoutingName !== POLY_CHECK && response.data.data !== "1"){
                         const newLayerCount = parseInt(response.data.data) - 1
                         const layerString = newLayerCount.toString()
                         setCurrentLayer(layerString);
+                        setPlyCheckLayer(layerString);
+                    }
+                    else if(currentRoutingName === POLY_LAYER && response.data.data !== "1"){
+                        const newLayerCount = parseInt(response.data.data) - 1
+                        const layerString = newLayerCount.toString()
+                        setPlyCheckLayer(layerString);
+                        setCurrentLayer(response.data.data);
                     }
                     else{
                         setCurrentLayer(response.data.data);
+                        setPlyCheckLayer(response.data.data);
                     }
                 } catch (error: any) {
 
@@ -134,6 +144,13 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 <span>
                     <Icon sx={{color: 'text.disabled'}}>
                         <CommentOutlined/>
+                    </Icon>
+                </span>
+            </Tooltip>}
+            {routing.signatures.some(signature => signature.oqesCollection.find((oqe) => oqe.name === "WASHER_LAYER" && oqe.value === "YES")) && <Tooltip title={"Has Washer Layer(s)"}>
+                <span>
+                    <Icon sx={{color: 'text.disabled'}}>
+                        <AdjustIcon/>
                     </Icon>
                 </span>
             </Tooltip>}
@@ -405,7 +422,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
                         <Typography variant={isExpanded ? 'h5' : 'subtitle2'}>
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
-                            {currentLayer && " • Layer " + currentLayer}
+                            {routing.routingType === POLY_CHECK ? plyCheckLayer && " • Layer " + plyCheckLayer : currentLayer && " • Layer " + currentLayer}
                         </Typography>
                         <Typography variant={"caption"} color={'text.secondary'}>
                             {routing.signatures.length ?

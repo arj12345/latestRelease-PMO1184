@@ -59,7 +59,7 @@ import {
   selectProcessData,
   selectRequiredValidations,
   selectRoutingOqe,
-  selectSignDrawerState,
+  selectSignDrawerState, selectStopLightStatus,
 } from '../../../redux/selectors';
 import {DispatchType, RootState} from '../../../redux/store';
 import {useParams} from 'react-router-dom';
@@ -85,7 +85,7 @@ import {
   P1_TACK,
   P1_WELDROOT,
   POLY_CHECK,
-  POLY_LAYER,
+  POLY_LAYER, POLY_PRE,
   PROCESS_TYPES,
   WARNINGS_MESSAGE,
   WARNINGS_TITLE,
@@ -113,7 +113,7 @@ import {
   setIncomingDrawer,
   setSignDrawerOpen,
   updatePreferences,
-  openAlertSnackbar, getAttachments,
+  openAlertSnackbar, getAttachments, getStopLightStatus,
 } from '../../../redux/actions';
 import {OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters} from '../../../model/ers/ErsSignoff';
 import TextFieldOQE from './oqes/TextFieldOQE';
@@ -159,7 +159,7 @@ import {
   verifyValidOQE
 } from './helpers';
 import {AlertDialog, AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
-import {GatherAllData, Override} from '../../../model/internal/Miscellaneous';
+import {GatherAllData, Override, StopLightStatus} from '../../../model/internal/Miscellaneous';
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
@@ -350,6 +350,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const isSuper = permissions?.data ? isSuperUser(permissions?.data) : false;
   const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
   const overrides: Override[] = overridesState?.data;
+  const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref, ersDetails.sequence));
+  const stopLightStatus = stopLightResponse?.data;
+
   //Filter out based on the current routing and if it is a Pending.
 
 
@@ -1250,8 +1253,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         }
       } else if (poly(processType)) {
         if (validatePOLY(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
-          superUserStop = true;
-          isValid = false;
+          // superUserStop = true;
+          // isValid = false;
         }
       } else if (allLEADTypes(processType)) {
         if (validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
@@ -1394,19 +1397,21 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                 seq: ersDetails.sequence,
                 cpj_status: 'SOLD',
                 next_job: 'RTFILE',
-              }
+              },
+                processType
             )
           );
         } else {
           await dispatch(
             postCpjRouting(
               { forceRefresh: true, cancelTokenSource: null },
-              {
-                xref: xref,
-                seq: ersDetails.sequence,
-                cpj_status: 'SOLD',
-                next_job: 'COMPLM',
-              }
+                {
+                  xref: xref,
+                  seq: ersDetails.sequence,
+                  cpj_status: 'SOLD',
+                  next_job: 'COMPLM',
+                },
+                processType
             )
           );
         }
@@ -1492,7 +1497,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         numberOfLayers,
         processType,
         currentRouting,
-        null,
+        stopLightStatus,
         currentLayerData,
         false,
         pendingSignatures,
@@ -1540,7 +1545,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                           seq: ersDetails.sequence,
                           cpj_status: status,
                           next_job: status,
-                        }
+                        },
+                        processType
                     )
                 );
               }
@@ -1554,6 +1560,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           // if we have added an attachment oqe, dispatch attachment service
           if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
             dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
+          }
+
+          if(currentRouting === POLY_PRE){
+            dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
           }
 
 

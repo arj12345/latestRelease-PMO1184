@@ -33,7 +33,13 @@ import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
-import {selectCPJSignatures, selectErsDetails, selectErsInfo, selectProcessData} from "../../redux/selectors";
+import {
+    selectCPJSignatures,
+    selectErsDetails,
+    selectErsInfo,
+    selectProcessData,
+    selectStopLightStatus
+} from "../../redux/selectors";
 import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
@@ -116,15 +122,13 @@ export default function ViewErsRecordPage() {
     const ersInfoData = ersInfoState?.data;
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const ersDetailsSelected = !isCurrentSequence ? ersDetailsBySeq : ersDetails
-    console.log(ersDetailsSelected);
+
+    const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', ersDetails?.sequence || ''));
+
+
+
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
-    const isLoading = processType !== PROCESS_TYPES.OTHER ? (!overallDataResponse || overallDataResponse.isFetching)
-        || (!ersDetailsState || ersDetailsState.isFetching)
-        || (!ersInfoState || ersInfoState.isFetching)
-        || (!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching)) :
-        (!ersDetailsState || ersDetailsState.isFetching)
-        || (!ersInfoState || ersInfoState.isFetching)
-        || (!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching));
+    const isLoading = isLoadingChecks()
 
     const LIST_OF_TABS = {
         INFORMATION: 0,
@@ -138,6 +142,29 @@ export default function ViewErsRecordPage() {
             setSelectedSequence(ersDetails?.sequence)
         }
     }, [ersDetails]);
+
+    function isLoadingChecks () {
+
+        if((!ersDetailsState || ersDetailsState.isFetching)){
+            return true
+        }
+        if((!ersInfoState || ersInfoState.isFetching)){
+            return true
+        }
+        if((!isCurrentSequence && (!ersDetailsBySeqState || ersDetailsBySeqState.isFetching))){
+            return true
+        }
+        if(processType !== PROCESS_TYPES.OTHER){
+            if(!overallDataResponse || overallDataResponse.isFetching){
+                return true
+            }
+        }
+        if((processType === PROCESS_TYPES.POLY && (!stopLightResponse || stopLightResponse.isFetching))){
+            return true
+        }
+
+        return false
+    }
 
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)

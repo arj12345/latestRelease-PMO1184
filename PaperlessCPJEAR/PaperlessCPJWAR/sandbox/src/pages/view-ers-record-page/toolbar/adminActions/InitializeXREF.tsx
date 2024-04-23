@@ -7,7 +7,16 @@ import { useParams } from "react-router-dom";
 import { ConvertShieldingParameters, ErsDetails } from "../../../../model";
 import { PostCpjRoutingParameters, PrintCpjCardParameters } from "../../../../model/ers/Ers";
 import { ERSOverallData, InitializeJointRequestParams } from "../../../../model/internal/Miscellaneous";
-import { convertShieldingPoly, gatherAllProcessData, getERSDetails, getERSInfo, initiateCPJJoint, postCpjRouting, printCpjCard } from "../../../../redux/actions";
+import {
+  convertShieldingLead,
+  convertShieldingPoly,
+  gatherAllProcessData,
+  getERSDetails,
+  getERSInfo,
+  initiateCPJJoint,
+  postCpjRouting,
+  printCpjCard
+} from "../../../../redux/actions";
 import { Options } from "../../../../redux/common";
 import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
@@ -20,10 +29,11 @@ import {
   P1_FIT,
   P1_REFIT,
   P2_FIT,
-  P2_REFIT,
+  P2_REFIT, POLY_PRE,
   PROCESS_TYPES
 } from "../../../../constants/Strings";
 import { allCPJ, poly } from "../../../../utils/processTypeChecks";
+import {getProcessTypeNextJob} from "../../signatures/utils";
 
 
 interface InitializeProps {
@@ -33,27 +43,6 @@ interface InitializeProps {
 }
 
 export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: InitializeProps) {
-
-  const getProcessTypeNextJob = (processType: string, sequence: string) => {
-
-    if(PROCESS_TYPES.P1 && sequence === "01"){
-      return P1_FIT
-    }
-    if(PROCESS_TYPES.P1 && sequence !== "01"){
-      return P1_REFIT
-    }
-    if(PROCESS_TYPES.P2 && sequence === "01"){
-      return P2_FIT
-    }
-    if(PROCESS_TYPES.P2 && sequence !== "01"){
-      return P2_REFIT
-    }
-    if(PROCESS_TYPES.POLY){
-      return "PLY PRE"
-    }
-
-    return "Unknown"
-  }
 
   const dispatch: DispatchType = useDispatch();
 
@@ -106,17 +95,10 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
     info: JSON.stringify(ersDetails.Info),
   }
 
-  const CONVERT_POLY: ConvertShieldingParameters = {
+  const CONVERT_POLY_OR_LEAD: ConvertShieldingParameters = {
     xref: ersDetails.xref,
     revert: false
   }
-
-  const [convertPoly] = useState<ConvertShieldingParameters>(CONVERT_POLY);
-
-  const [forceToFit] = useState<PostCpjRoutingParameters>(FORCE_TO_FIT);
-  const [cpjInitialize] = useState<InitializeJointRequestParams>(DEFAULT_CPJ_INITIALIZE);
-  const [nextJob] = useState<PostCpjRoutingParameters>(SET_INITIALIZE_NEXTJOB);
-  const [printCard] = useState<PrintCpjCardParameters>(PRINT_CPJ_CARD);
 
   useEffect(() => {
     return () => {
@@ -126,19 +108,18 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
 
   useEffect(() => {
     (async () => {
+      const options: Options = {
+        cancelTokenSource: cancelTokenSource,
+        forceRefresh: true
+      };
       try {
         if (initializeXREF) {
 
           let successMessage = `Initialize completed for ${xref} (${processType})`
 
-          const options: Options = {
-            cancelTokenSource: cancelTokenSource,
-            forceRefresh: true
-          };
-
           //If the nextJob is JFP2 or JFP1, usually from a brand new P2 Joint after download.  Use the cpjStatus/nextJob DXC Service and force it to be NOT ISSUED/FIT to be compatible with paperlessCPJ
           if (ersDetails?.nextJob?.trim() === JFP1 || ersDetails?.nextJob?.trim() === JFP2) {
-            const forceToFITResponse = await dispatch(postCpjRouting(options, forceToFit))
+            const forceToFITResponse = await dispatch(postCpjRouting(options, FORCE_TO_FIT, processType))
 
             //A Failed Service call can still return 200 and StatusText = "OK".  Need deeper check to determine if Service really did "Succes" or Failed.
             if (forceToFITResponse.status.status !== "Success") {
@@ -146,16 +127,21 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
             }
           }
 
-          await dispatch(initiateCPJJoint(options, cpjInitialize))
+          await dispatch(initiateCPJJoint(options, DEFAULT_CPJ_INITIALIZE))
 
-          if (poly(processType)) {
-            await dispatch(convertShieldingPoly(options, convertPoly))
+          CONVERT_POLY_OR_LEAD.revert = false
+
+          if (poly(processType) && ersDetails.sequence === '01') {
+            await dispatch(convertShieldingPoly(options, CONVERT_POLY_OR_LEAD))
+          }
+          else if (poly(processType) && ersDetails.sequence === '01') {
+            await dispatch(convertShieldingLead(options, CONVERT_POLY_OR_LEAD))
           }
           else if (allCPJ(processType)) {
 
             successMessage = `Initialize joint (PrintCPJ Card) completed for ${xref} (${processType})`
 
-            const printCPJResponse = await dispatch(printCpjCard(options, printCard))
+            const printCPJResponse = await dispatch(printCpjCard(options, PRINT_CPJ_CARD))
 
             if (printCPJResponse.status.status === "Failed") {
               setIssueJointErrorMessage(printCPJResponse.status.description)
@@ -163,12 +149,22 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
             }
           }
 
-          await dispatch(postCpjRouting(options, nextJob))
+          await dispatch(postCpjRouting(options, SET_INITIALIZE_NEXTJOB, processType))
           setIssueJointSuccessMessage(successMessage)
         }
       } catch (error) {
         setIssueJointErrorMessage(`Initialized failed for ${xref} (${processType})`)
         setInitializeXREF(false)
+
+        CONVERT_POLY_OR_LEAD.revert = true
+
+        // if the initialize service failed and we are on seq 1 we want to convert back to 3 desktop routings
+        if (poly(processType) && ersDetails.sequence === '01') {
+          await dispatch(convertShieldingPoly(options, CONVERT_POLY_OR_LEAD))
+        }
+        else if (poly(processType) && ersDetails.sequence === '01') {
+          await dispatch(convertShieldingLead(options, CONVERT_POLY_OR_LEAD))
+        }
       }
     })()
 

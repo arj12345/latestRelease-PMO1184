@@ -452,7 +452,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
         const cpjStatusT = ersInfo?.cpjStatus.trim();
 
-        return cpjStatusT !== INITIAL_CPJ_ROUTING || !isCurrentSequence; //disable conditions
+        return (cpjStatusT !== INITIAL_CPJ_ROUTING && currentRouting !== INITIAL_CPJ_ROUTING) ||  !isCurrentSequence; //disable conditions
     };
 
     const checkDisableConvertToDesktopStates = () => {

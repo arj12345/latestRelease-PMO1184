@@ -63,7 +63,7 @@ import {
   CONDITION_TYPE_APPEND,
   LIST_ITEM_DELIMITER,
   CONDITION_TYPE_FILTER,
-  P1_RT_VIEWER, P1_FIT,
+  P1_RT_VIEWER, P1_FIT, P1_TACK, P1_REFIT, P2_REFIT, POLY_PRE, P2_FIT,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
@@ -856,6 +856,7 @@ export function generateNonStructuralOQEsPayload(
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
+
   let adminUpdatePrevsList: any = [];
   if (pendingSignatures && pendingSignatures.length > 0) {
     const pendingSignChangeNumber =  pendingSignatures?.[0]?.changeNumber || 0;
@@ -882,6 +883,8 @@ export function generateNonStructuralOQEsPayload(
   }
 
   const currentRouting = overallData?.[0]?.currentRouting || '';
+
+  let subRoute = getSubRoute(currentRouting, currentLayer || '');
 
   let specialCondition = 'NONE';
   signatureNonStructuralForm.concat(signatureNonStructuralFormCollections).forEach((oqe) => {
@@ -943,11 +946,21 @@ export function generateNonStructuralOQEsPayload(
       if (error) return error;
       specialCondition = stateTransitionValue;
     }
+    if(currentRouting === POLY_LAYER || currentRouting === POLY_CHECK){
+      const condition = getSpecialConditionsForPoly(allSeqSignatures, signatureType, stopLightStatus || "", currentRouting, subRoute || 0, signatureNonStructuralForm)
+      if(condition){
+        specialCondition = condition;
+      }
+    }
   } else {
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons.
     if (currentRouting === P1_ROOT_NDT && checkForUnderWeldedKickReasons(signatureNonStructuralForm)) {
       specialCondition = KICK_TO_WELD_ROOT;
+    }
+    // if WB we want to kick back to consumable insert from tack
+    if(processType === PROCESS_TYPES.P1 && currentRouting === P1_TACK && ersInfo.jointType === "WB"){
+      specialCondition = "WB";
     }
   }
 
@@ -989,8 +1002,6 @@ export function generateNonStructuralOQEsPayload(
       }
     }
   });
-
-  let subRoute = getSubRoute(currentRouting, currentLayer || '');
 
   let payload: SignWithOQESRequestParams = {
     processType: processTypeT || '',
@@ -1045,6 +1056,41 @@ const setTransitionBasedOnFinalDisp = (cpjSignatures: SignatureWithOQESAndFiller
     return 'RT_SHOOTER';
   }
 };
+
+export function getProcessTypeNextJob(processType: string, sequence: string, isCutChit?: boolean){
+
+  if(isCutChit){
+    if(processType === PROCESS_TYPES.P1){
+      return P1_REFIT
+    }
+    if(processType === PROCESS_TYPES.P2){
+      return P2_REFIT
+    }
+    if(processType === PROCESS_TYPES.POLY){
+      return POLY_PRE
+    }
+  }
+  else{
+    if(processType === PROCESS_TYPES.P1 && sequence === "01"){
+      return P1_FIT
+    }
+    if(processType === PROCESS_TYPES.P1 && sequence !== "01"){
+      return P1_REFIT
+    }
+    if(processType === PROCESS_TYPES.P2 && sequence === "01"){
+      return P2_FIT
+    }
+    if(processType === PROCESS_TYPES.P2 && sequence !== "01"){
+      return P2_REFIT
+    }
+    if(processType === PROCESS_TYPES.POLY){
+      return POLY_PRE
+    }
+  }
+
+
+  return "Unknown"
+}
 
 // gta used on all steps
 const gtaUsedOnAllSteps = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
@@ -1312,6 +1358,67 @@ export const determineFinalVTTransition = (cpjSignatures: SignatureWithOQESAndFi
 
   return specialCondition;
 };
+
+function checkPolyFinalLayerOqe (signatureNonStructuralForm: RoutingTypeOqe[]) : string | null{
+  let derivedCondition = null
+
+  const finalLayerOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === "LAST_LAYER")
+  if(finalLayerOqe){
+    if (finalLayerOqe.value === "YES") {
+      derivedCondition = "FINAL_LAYER=YES";
+    }
+    else if (finalLayerOqe.value === "NO") {
+      derivedCondition = "FINAL_LAYER=NO";
+    }
+  }
+
+  return derivedCondition
+}
+
+function getSpecialConditionsForPoly (cpjSignatures: SignatureWithOQESAndFiller[], signatureType: string, stopLightStatus: string, routingType: string, subRoute: number, signatureNonStructuralForm: RoutingTypeOqe[]) : string | null  {
+
+  let derivedCondition = null;
+
+  if (signatureType === "Sign" || signatureType === "SAT") {
+    if (routingType === POLY_LAYER) {
+      if (stopLightStatus === "RED") {
+        derivedCondition = "RED";
+      }
+      else if (stopLightStatus === "YELLOW") {
+
+        const modulusThree = (subRoute - 1) % 3;
+
+        if (subRoute === 1 || (modulusThree === 0)) {
+          derivedCondition = "YELLOW";
+        }
+        else{
+          derivedCondition = checkPolyFinalLayerOqe(signatureNonStructuralForm)
+        }
+      }
+      else if(stopLightStatus === "GREEN" ){
+        derivedCondition = checkPolyFinalLayerOqe(signatureNonStructuralForm)
+      }
+    }
+
+    //If on Supervisor Layer Check routing we will need to find the matching Layer installation sign to determine final layer yes or no oqe
+    else if (routingType === "PLY CHECK") {
+
+      //Given all the signatures filter out the Install Layer that matches this supervisor check layer.
+
+      const matchingPolyLayerSignature = cpjSignatures.filter(
+          s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === POLY_LAYER && s.signature.subRoute == subRoute)
+      );
+      let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqesCollection.find(oqe => oqe.name.trim() === "LAST_LAYER") : null;
+
+      if (lastLayerOQE) {
+        if (lastLayerOQE.value === "YES") { (derivedCondition = "FINAL_LAYER=YES") };
+      }
+
+    }
+  }
+
+  return derivedCondition;
+}
 
 export const convertRoutingNameToDesktop = (routingName: string, processType: string) => {
   let nineCharacterRoutingName = routingName;

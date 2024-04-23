@@ -170,39 +170,3 @@ export const poly = (processType : string) => {
   return correctProcess;
 }
 
-export const allLEADTypes = (processType : string) => {
-
-  let correctProcess = false;
-
-  switch (processType) {
-    case PROCESS_TYPES.LEAD:
-      correctProcess = true;
-      break;
-    case PROCESS_TYPES.LEADF1:
-      correctProcess = true;
-      break;
-    case PROCESS_TYPES.LEADP1:
-      correctProcess = true;
-      break;
-    case PROCESS_TYPES.LEADL3:
-      correctProcess = true;
-      break;
-    case PROCESS_TYPES.LEADC4:
-      correctProcess = true;
-      break;
-    case PROCESS_TYPES.LEADF4:
-      correctProcess = true;
-      break;
-    case PROCESS_TYPES.LEADB4:
-      correctProcess = true
-      break
-    case PROCESS_TYPES.LEADL6:
-      correctProcess = true;
-      break;
-    default:
-      break;
-  }
-
-  return correctProcess;
-}
-

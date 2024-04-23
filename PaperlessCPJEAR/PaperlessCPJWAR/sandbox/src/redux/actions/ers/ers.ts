@@ -29,7 +29,7 @@ import {
   GET_ERS_DETAILS_BULK,
   GET_CPJ_ASSIGNMENTS,
   DEPROGRESS,
-  GET_CPJ_TEMPERATURES, GET_MAKE_FROM_NN
+  GET_CPJ_TEMPERATURES, GET_MAKE_FROM_NN, POST_POLY_ROUTING, POST_LEAD_ROUTING
 } from '../../../constants/Urls';
 import {
   selectAddCommentToErsRequest,
@@ -77,6 +77,8 @@ import {
 } from '../../../model/ers/Ers';
 import chunk from '../../../utils/chunk';
 import { ErsDetails, ErsDetailsState } from '../../../model';
+import {PROCESS_TYPES} from "../../../constants/Strings";
+import {allLEADTypes} from "../../../utils/ers";
 
 export const GET_ERS_DETAILS_TYPES = createActionTypes('GET_ERS_DETAILS_TYPES');
 export const getERSDetails = (userOptions: Options, xref: string, seq?: string) => {
@@ -365,13 +367,32 @@ export const pqsUpdate = (userOptions: Options, pqsUpdateParameters: PqsUpdatePa
   };
 };
 
+function determineURLBasedOnProcessType (processType: string) {
+  if(processType === PROCESS_TYPES.P1 ||  processType === PROCESS_TYPES.P2){
+    return POST_CPJ_ROUTING
+  }
+  if(processType === PROCESS_TYPES.POLY){
+    return POST_POLY_ROUTING
+  }
+  if(allLEADTypes(processType)){
+    return POST_LEAD_ROUTING
+  }
+
+  return POST_CPJ_ROUTING
+}
+
 export const POST_CPJ_ROUTING_ACTION_TYPES = createActionTypes('POST_CPJ_ROUTING_ACTION_TYPES');
-export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: PostCpjRoutingParameters) => {
+export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: PostCpjRoutingParameters, processType: string) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
     const { xref, seq } = postCpjRoutingParameters;
     const options = userOptions;
     const cache = selectPostCpjRoutingRequest(getState(), xref, seq);
     const shouldExecute = shouldReload(cache, options);
+    // cpj status is not used on payloads for poly and lead
+    if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
+      postCpjRoutingParameters.cpj_status = undefined
+    }
+
     if (shouldExecute) {
       return dispatch(
         genericRequest(
@@ -379,7 +400,7 @@ export const postCpjRouting = (userOptions: Options, postCpjRoutingParameters: P
           options,
           {
             method: 'post',
-            url: POST_CPJ_ROUTING,
+            url:  determineURLBasedOnProcessType(processType),
             data: postCpjRoutingParameters,
             adapter: jankServiceAdapter({
               200: {

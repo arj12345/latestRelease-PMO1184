@@ -59,7 +59,7 @@ import {
     getERSDetails,
     getERSInfo,
     getNextStateWithConditionCheck,
-    getReworkSignatures,
+    getReworkSignatures, getStopLightStatus,
     openAlertSnackbar,
     openEditorialDrawer,
     postAdminUpdateRework,
@@ -177,6 +177,8 @@ export function ReworkDrawer() {
     const canPrevAtAll = reworkSignatures ? reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
         return reworkSignature.signature.xrefSeq === xrefSeq && reworkSignature.signature.signType !== "K";
     }).length === 0 && !isStructural : false;
+
+
     const routingName = formatRoutingName(routingType);
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
@@ -193,7 +195,8 @@ export function ReworkDrawer() {
     const successDialogMessage = `Rework submitted! ${routingName} is now the current routing.`;
     const desktopRoutings = previousSeqErsDetails?.routings || [];
     const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([])
-    const canPrevForStructural = ersDetails?.routings?.every(routing => routing.status === "O")
+    const canPrevForStructural = processType === PROCESS_TYPES.OTHER && ersDetails?.routings?.every(routing => routing.status === "O")
+
 
     const options: Options = {
         cancelTokenSource: cancelTokenSource
@@ -478,12 +481,15 @@ export function ReworkDrawer() {
                     cpj_status: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                     next_job: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                 };
-                dispatch(postCpjRouting(options, postBody2)).catch(Error);
+                dispatch(postCpjRouting(options, postBody2, processType)).catch(Error);
                 dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType)).catch(Error);
                 dispatch(getERSDetails(options, xrefId)).catch(Error);
                 dispatch(getERSInfo(options, xrefId, xrefSeq)).catch(Error);
                 dispatch(getAllCPJSignatures(options, xrefId)).catch(Error);
                 dispatch(getAttachments(options, xrefId, processType)).catch(Error);
+                if(processType === PROCESS_TYPES.POLY){
+                    dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xrefId, xrefSeq)).catch(Error);
+                }
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");

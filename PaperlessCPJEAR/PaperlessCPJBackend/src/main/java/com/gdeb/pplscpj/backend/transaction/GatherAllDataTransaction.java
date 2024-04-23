@@ -72,9 +72,9 @@ public class GatherAllDataTransaction extends Transaction {
 
 		// CGOLDM-2028 Updated for P1 NN. This filter was originally put in only for
 		// POLY xref types to ignore special PLY LAYER, PLY CHECK routings
-		if (processType.equals("POLY")) {
-			filterOutPolyRoutingsSummary(routingResultList, routingsSummaryResultList);
-		}
+//		if (processType.equals("POLY")) {
+//			filterOutPolyRoutingsSummary(routingResultList, routingsSummaryResultList);
+//		}
 
 		GatherAllDataJson converted = convert(commentResultList, overallDataResultList, routingsSummaryResultList,
 				signatureResultList);

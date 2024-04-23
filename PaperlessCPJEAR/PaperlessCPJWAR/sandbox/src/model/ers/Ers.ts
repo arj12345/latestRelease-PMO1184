@@ -32,7 +32,7 @@ export interface PqsUpdateParameters {
 export interface PostCpjRoutingParameters {
   xref: string,
   seq: string,
-  cpj_status: string,
+  cpj_status?: string,
   next_job: string
 }
 

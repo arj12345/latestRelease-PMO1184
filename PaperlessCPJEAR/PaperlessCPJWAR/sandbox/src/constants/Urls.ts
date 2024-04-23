@@ -71,7 +71,9 @@ export const ADD_COMMENT_TO_ERS = (xref:string) =>`${EBDTW_EJB_BASE}/rest/ersso/
 export const CONVERT_SHIELDING_POLY = `${EBDTW_EJB_BASE}/rest/shielding/poly/convert`;
 export const CONVERT_SHIELDING_LEAD = `${EBDTW_EJB_BASE}/rest/shielding/lead/convert`;
 export const PQS_UPDATE = `${EBDTW_EJB_BASE}/rest/shielding/lead/qual/date`;
-export const POST_CPJ_ROUTING = `${EBDTW_EJB_BASE}/rest/cpj/routing`; 
+export const POST_CPJ_ROUTING = `${EBDTW_EJB_BASE}/rest/cpj/routing`;
+export const POST_POLY_ROUTING = `${EBDTW_EJB_BASE}/rest/shielding/poly/routing`;
+export const POST_LEAD_ROUTING = `${EBDTW_EJB_BASE}/rest/shielding/lead/routing`;
 export const PRINT_CPJ_CARD_RESPONSE = `${EBDTW_EJB_BASE}/rest/cpj/weldproc`; 
 export const UPDATE_CPJ_WELDER_QUAL = `${EBDTW_EJB_BASE}/rest/cpj/weldqual`; 
 export const UPDATE_CPJ_TEST_CONSUMABLE = `${EBDTW_EJB_BASE}/rest/cpj/validci`; 

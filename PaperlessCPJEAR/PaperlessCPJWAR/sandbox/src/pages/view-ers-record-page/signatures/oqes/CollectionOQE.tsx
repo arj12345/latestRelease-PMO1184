@@ -196,7 +196,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                       multiline
                       fullWidth
                       onChange={(e) => handleInputChange(key, 'FillerMic', e.target.value, name)}
-                      required={fieldObj.oqeRequired === 'Y'}
+                      required={isRequired}
                       label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
                   />
               }

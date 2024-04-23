@@ -1,7 +1,12 @@
 import {ContentProps} from "../ContentProps";
 import {useSelector} from "react-redux";
 import {RootState} from "../../../../redux/store";
-import {selectAttachments, selectCPJSignatures, selectProcessData} from "../../../../redux/selectors";
+import {
+    selectAttachments,
+    selectCPJSignatures,
+    selectProcessData,
+    selectStopLightStatus
+} from "../../../../redux/selectors";
 import getProcessType from "../../../../utils/ers";
 import {PROCESS_TYPES} from "../../../../constants/Strings";
 import React, {useContext, useMemo} from "react";
@@ -18,6 +23,7 @@ import {AccordionRoutingToCardCommentAdapter} from "./card/helper/AccordionRouti
 import {AppContext} from "../../../../utils/LayoutWrapper";
 
 
+
 export function RoutingsContent(props: ContentProps) {
     const {handleAddAlert} = useContext(AppContext)
     const {ersDetails, isCurrentSequence, selectedSequence = '', isSequenceLoading} = props
@@ -29,9 +35,10 @@ export function RoutingsContent(props: ContentProps) {
     const gatherAllData: GatherAllData = useSelector((state: RootState) => selectProcessData(state, xref, selectedSequence, processType))?.data || []
     const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
     const attachments: AttachmentMetaData[] = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data || []
+    const selectedSequenceSignatures = cpjSignatures.filter((sig) => sig?.signature?.xrefSeq === selectedSequence)
     const cpjRoutings: AccordionRouting[] = AccordionAdapter({
         routingsSummary: gatherAllData.routingsSummary,
-        cpjSignatures: cpjSignatures,
+        cpjSignatures: selectedSequenceSignatures,
         attachments: attachments,
         nextJob: ersDetails.nextJob
     })

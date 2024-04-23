@@ -34,6 +34,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {RootState} from "../../../../../../../redux/store";
 import {selectUserProfileRequest} from "../../../../../../../redux/selectors";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
+import AdjustIcon from '@mui/icons-material/Adjust';
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -261,6 +262,7 @@ export function SignatureCard(props: SignatureCardProps) {
                             </Typography>
                         </>}
                     </div>
+
                     <div style={{display: 'flex', alignItems: 'center'}}>
                         {!!attachments?.length &&
                         <Box sx={{display: "flex", gap: '.25rem', marginRight: '.5rem', color: 'text.secondary'}}>
@@ -268,6 +270,16 @@ export function SignatureCard(props: SignatureCardProps) {
                             <Typography>
                                 {attachments.length}
                             </Typography>
+                        </Box>}
+                    </div>
+                    <div style={{display: 'flex', alignItems: 'center'}}>
+                        {normalOqes.find((oqe) => oqe.name === "WASHER_LAYER" && oqe.value === "YES") &&
+                        <Box sx={{display: "flex", gap: '.25rem', marginRight: '.5rem', color: 'text.secondary'}}>
+                            <Tooltip title={"Washer Layer"}>
+                            <Icon sx={{color: 'text.disabled'}}>
+                                <AdjustIcon/>
+                            </Icon>
+                            </Tooltip>
                         </Box>}
                     </div>
                 </div>}

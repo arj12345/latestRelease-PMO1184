@@ -16,7 +16,7 @@ import {
     Theme,
     Toolbar,
     Tooltip,
-    Typography,
+    Typography, useMediaQuery,
     useTheme
 } from "@mui/material";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
@@ -91,6 +91,7 @@ import {ThemeProviderContext} from "@d604/origin-ui";
 import {AccordionRouting} from "../../../../../../../model/general/AccordionRouting";
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
+import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -122,7 +123,8 @@ export function ReworkDrawer() {
 
 
     const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned, isMobile} = useContext(ThemeProviderContext);
-
+    const theme = useTheme();
+    const lgDown = useMediaQuery(theme.breakpoints.between("xs", 'lg'))
     const open = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state));
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
@@ -131,7 +133,7 @@ export function ReworkDrawer() {
 
     const dispatch: DispatchType = useDispatch();
     const {xrefId, xrefSeq, processType, routingType} = selectedRouting;
-    const theme = useTheme();
+
     const mode = theme.palette.mode;
     const greyColor = mode === "light" ? 200 : 900;
     const [reworkReason, setReworkReason] = useState<string>("");
@@ -284,7 +286,7 @@ export function ReworkDrawer() {
         setDeficiency("");
         setReworkReason("");
         if (rightDrawerPinned?.isPinned) {
-            setRightDrawerPinned({isPinned: false, width: "0"});
+            setRightDrawerPinned(undefined);
         }
         if (incomingDrawer !== Drawers.NONE) {
             switch (incomingDrawer) {
@@ -304,9 +306,9 @@ export function ReworkDrawer() {
 
     function handlePin() {
         if(rightDrawerPinned?.isPinned) {
-            setRightDrawerPinned({isPinned: true, width: "20rem"});
+            setRightDrawerPinned({isPinned: true});
         }else {
-            setRightDrawerPinned({isPinned: false, width: "0"});
+            setRightDrawerPinned(undefined);
         }
     }
 
@@ -646,7 +648,7 @@ export function ReworkDrawer() {
         <Drawer
             PaperProps={{
                 sx: {
-                    width: "20rem"
+                    width: DRAWER_WIDTH
                 }
             }}
             hideBackdrop
@@ -681,7 +683,7 @@ export function ReworkDrawer() {
                     >
                         Rework
                     </Typography>
-                    {!isMobile &&
+                    {!lgDown &&
                     <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
                         <IconButton
                             color={rightDrawerPinned?.isPinned ? "primary" : "default"}

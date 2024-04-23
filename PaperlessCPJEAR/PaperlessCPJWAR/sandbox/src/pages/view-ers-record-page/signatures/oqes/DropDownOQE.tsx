@@ -70,7 +70,6 @@ export default function DropDownOQE({
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
-  const oqeDefaultValue =  defaultValues.get(id);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
 
@@ -170,15 +169,15 @@ export default function DropDownOQE({
   },[previousOQEValue, fieldObj])
 
   React.useEffect(() => {
+    const oqeDefaultValue =  defaultValues.get(id);
     if (lastOQETriggered && lastOQETriggered.current && defaultValues.has(id)) {
       lastOQETriggered.current.children.map((childOfLastOQEEvent: string) => {
         if (childOfLastOQEEvent === id) {
           // console.log(
           //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
           // );
-          onChange(fieldObj.oqe, defaultValues.get(id));
-
-          handleCommentRequired(defaultValues.get(id) || '');
+          onChange(fieldObj.oqe, oqeDefaultValue);
+          handleCommentRequired(oqeDefaultValue || '');
 
           const map = new Map(defaultValues);
           map.delete(id);
@@ -190,15 +189,15 @@ export default function DropDownOQE({
       //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
       // );
 
-      onChange(fieldObj.oqe, defaultValues.get(id));
+      onChange(fieldObj.oqe, oqeDefaultValue);
 
-      handleCommentRequired(defaultValues.get(id) || '');
+      handleCommentRequired(oqeDefaultValue || '');
 
       const map = new Map(defaultValues);
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [oqeDefaultValue]);
+  }, [defaultValues.size]);
 
   function handleInputChange(value: string) {
     let upperCaseValue = '';

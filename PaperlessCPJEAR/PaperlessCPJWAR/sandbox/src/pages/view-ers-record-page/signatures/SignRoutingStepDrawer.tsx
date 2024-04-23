@@ -22,7 +22,7 @@ import {
   ToggleButtonGroup,
   Toolbar,
   Tooltip,
-  Typography, useTheme,
+  Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import React, {useContext, useEffect} from 'react';
 import CloseIcon from '@mui/icons-material/Close';
@@ -171,6 +171,7 @@ import {MapCollection} from "../../../model/ers/Ers";
 import {SignDrawerValidationProps} from './validations/SignDrawerValidationProps';
 import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
 import {getFillersName} from "../../../utils/signatures";
+import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 
 interface DrawerStyles {
   $width: string;
@@ -196,7 +197,7 @@ const ToggleButtonGroupWrapped = styled(ToggleButtonGroup)(({ theme }) => ({
 const DrawerContainer = styled('div', {
   shouldForwardProp: (propName: string) => !propName.startsWith('$'),
 })<DrawerStyles>(({ $width }) => ({
-  width: '20rem',
+  width: DRAWER_WIDTH,
   height: '100%',
   overflowY: 'auto',
   padding: '.5rem .25rem 1.5rem 1.5rem',
@@ -230,10 +231,12 @@ export type WarningType = ErrorType
 export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   const theme = useTheme()
+  const lgDown = useMediaQuery(theme.breakpoints.between("xs", 'lg'))
 
   const {isFormDirty, setIsFormDirty, setRightDrawerPinned, rightDrawerPinned, isMobile} = useContext(ThemeProviderContext)
 
   const dispatch: DispatchType = useDispatch();
+
   const open = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
   const setOpen = (open: boolean) => dispatch(setSignDrawerOpen(open));
   const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
@@ -550,7 +553,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     setParentOQEsValues(new Map());
     setCurrentWeldCountValue('');
     setDefaultValues(new Map())
-    setRightDrawerPinned({ isPinned: false, width: '0' });
+    setRightDrawerPinned(undefined);
     if (incomingDrawer !== Drawers.NONE) {
       switch (incomingDrawer) {
         case Drawers.REWORK:
@@ -624,7 +627,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function handlePin() {
     const currentValue = rightDrawerPinned?.isPinned;
-    setRightDrawerPinned({ isPinned: !currentValue, width: !currentValue ? '20rem' : '0' });
+    setRightDrawerPinned({ isPinned: !currentValue });
   }
 
   function generateStructuralTypeSatFields(list: OqeField[]) {
@@ -1762,7 +1765,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           >
             Sign Record
           </Typography>
-          {!isMobile && (
+          {!lgDown && (
             <Tooltip title={rightDrawerPinned?.isPinned ? 'Unpin' : 'Pin'}>
               <IconButton color={rightDrawerPinned?.isPinned ? 'primary' : 'default'} onClick={handlePin}>
                 <PushPinOutlinedIcon />
@@ -1777,7 +1780,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         </Toolbar>
       </AppBar>
       <DrawerContainer $width={isMobile ? '100%' : ''}>
-        {isLoading === true ? (
+        {isLoading ? (
           <Skeleton height={'100vh'} width={'100%'} />
         ) : (
           <>

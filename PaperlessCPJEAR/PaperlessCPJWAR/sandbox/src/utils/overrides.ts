@@ -13,7 +13,7 @@ export const checkForWeldEngOverride = (badge: string, routingType: string, over
 }
 
 export const checkForSuperIntendentOverride = (badge: string, overrides: Override[]) => {
-    return overrides.some(override=> (override.active === "Y" && override.id.badge === badge && override.id.validationType === "SUPER INTENDENT"))
+    return overrides.some(override=> (override.active === "Y" && override.id.badge === badge && override.id.validationType === "SUPERINTENDENT"))
 }
 
 export const checkForMicPart1Override = (badge: string, overrides: Override[]) => {

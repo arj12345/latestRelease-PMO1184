@@ -68,7 +68,7 @@ public class InsertOverrideTransaction extends Transaction{
 			if(validationType != null && validationType.equals("WELDING ENGINEERING")){
 				authValidationType = "OVERRIDE_WELD_ENG";
 			}
-			else if(validationType != null && validationType.equals("SUPER INTENDENT")) {
+			else if(validationType != null && validationType.equals("SUPERINTENDENT")) {
 				authValidationType = "OVERRIDE_SUP_INT";
 			}
 			else if(validationType != null && (validationType.equals("MIC PART 1") || validationType.equals("MIC PART 2"))) {

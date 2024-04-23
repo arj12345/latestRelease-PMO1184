@@ -55,7 +55,7 @@ import {
     closeReworkDrawer,
     deprogress,
     gatherAllProcessData,
-    getAllCPJSignatures,
+    getAllCPJSignatures, getAttachments,
     getERSDetails,
     getERSInfo,
     getNextStateWithConditionCheck,
@@ -478,11 +478,12 @@ export function ReworkDrawer() {
                     cpj_status: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                     next_job: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                 };
-                dispatch(postCpjRouting(options, postBody2));
-                dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType));
-                dispatch(getERSDetails(options, xrefId));
-                dispatch(getERSInfo(options, xrefId, xrefSeq));
-                dispatch(getAllCPJSignatures(options, xrefId));
+                dispatch(postCpjRouting(options, postBody2)).catch(Error);
+                dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType)).catch(Error);
+                dispatch(getERSDetails(options, xrefId)).catch(Error);
+                dispatch(getERSInfo(options, xrefId, xrefSeq)).catch(Error);
+                dispatch(getAllCPJSignatures(options, xrefId)).catch(Error);
+                dispatch(getAttachments(options, xrefId, processType)).catch(Error);
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");

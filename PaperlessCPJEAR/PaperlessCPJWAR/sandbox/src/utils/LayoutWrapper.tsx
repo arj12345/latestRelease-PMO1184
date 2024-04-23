@@ -7,7 +7,8 @@ import {Appbar, helpPopoverProps} from "../components/appbar/Appbar";
 import {IAppContext} from "../model/AppContext";
 import {useDispatch, useSelector} from "react-redux";
 import {
-    selectPreferences,
+    selectCutChitDrawerOpenState, selectEditorialDrawerOpenState,
+    selectPreferences, selectReworkDrawerOpenState, selectSignDrawerState,
     selectSnackbarAlertMessage,
     selectSnackbarAlertProps,
     selectSnackbarIsOpen
@@ -23,21 +24,21 @@ import {
 } from "../redux/actions";
 import axios from "axios";
 import useEffectOnce from "../custom-hooks/useEffectOnce";
+import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
+
 
 export const Main = styled('main', {shouldForwardProp: (prop: string) => !prop.startsWith('$')})<{
     open?: boolean;
     $leftDrawerWidth?: string;
     $rightDrawerWidth?: string;
-}>(({theme, open, $leftDrawerWidth, $rightDrawerWidth}) => ({
+}>(({theme, $rightDrawerWidth}) => ({
     flex: '1 1 0%',
     marginBottom: '1.5rem',
     transition: (theme as Theme).transitions.create('margin', {
         easing: (theme as Theme).transitions.easing.sharp,
         duration: (theme as Theme).transitions.duration.leavingScreen,
     }),
-    marginLeft: $leftDrawerWidth,
     marginRight: $rightDrawerWidth,
-
 }));
 
 export const AppContext = createContext<IAppContext>({
@@ -51,6 +52,10 @@ export const AppContext = createContext<IAppContext>({
 
 export default function LayoutWrapper(): JSX.Element {
     const location = useLocation();
+    const cutChitDrawer = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
+    const editorialDrawer = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
+    const signDrawer = useSelector((state: RootState) => selectSignDrawerState(state)) as boolean;
+    const reworkDrawer = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
     const preferencesResponse = useSelector((state: RootState) => selectPreferences(state));
     const isStretched = useSelector((state: RootState) => selectPreferences(state))?.data?.isStretched || false;
     const preferencesMode = useSelector((state: RootState) => selectPreferences(state)?.data?.mode) || 'system';
@@ -69,6 +74,13 @@ export default function LayoutWrapper(): JSX.Element {
             setColorMode(preferencesMode || 'system');
         }
     });
+
+    //Makes sure to turn off pinned if drawer closes
+    useEffect(() => {
+        if(!cutChitDrawer || !editorialDrawer || !reworkDrawer || !signDrawer) {
+            setRightDrawerPinned(undefined)
+        }
+    }, [cutChitDrawer, reworkDrawer, editorialDrawer, signDrawer])
 
     useEffect(() => {
         setAlerts([]);
@@ -121,8 +133,7 @@ export default function LayoutWrapper(): JSX.Element {
                     handleOnStretch={handleOnStretch}
                 />
                 <Main
-
-                    $rightDrawerWidth={rightDrawerPinned?.isPinned ? rightDrawerPinned?.width : undefined}
+                    $rightDrawerWidth={rightDrawerPinned?.isPinned ? rightDrawerPinned?.width ?? DRAWER_WIDTH : undefined}
                 >
                     <Container maxWidth={isStretched ? false : 'xl'}>
                         <Outlet/>

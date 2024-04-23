@@ -67,10 +67,6 @@ export const Appbar = ((props: AppbarProps) => {
             <AdvancedSearchDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
             {alertDialogProps.open &&  <AlertDialog {...alertDialogProps}/>}
             <OriginAppBar
-                 style={{
-                    marginRight: isRightDrawerPinned? width : "0",
-                    width: isRightDrawerPinned? `calc(100% - ${width})` : "100%"
-                }}
                 SvgIcon={<AppBarLogo/>}
                 path={ROUTES.HOME}
                 title={"Mobile ERS"}

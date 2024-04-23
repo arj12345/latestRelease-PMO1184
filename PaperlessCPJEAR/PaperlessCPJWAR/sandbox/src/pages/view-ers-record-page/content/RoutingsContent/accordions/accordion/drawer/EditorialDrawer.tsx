@@ -12,7 +12,7 @@ import {
     Theme,
     Toolbar,
     Tooltip,
-    Typography,
+    Typography, useMediaQuery,
     useTheme
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -81,6 +81,7 @@ import {AccordionRouting, AccordionRoutingSignature} from "../../../../../../../
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {getCurrentRouting} from "../../../../../../../utils/ers";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
+import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -120,6 +121,8 @@ const SignatureControlContainer = styled("span")(() => ({
 export function EditorialDrawer() {
 
     const {setRightDrawerPinned, rightDrawerPinned, isFormDirty, setIsFormDirty, isMobile} = useContext(ThemeProviderContext);
+    const theme = useTheme();
+    const lgDown = useMediaQuery(theme.breakpoints.between("xs", 'lg'))
     const open = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const selectedRouting = useSelector((state: RootState) => selectSelectedRouting(state)) as AccordionRouting;
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
@@ -128,7 +131,6 @@ export function EditorialDrawer() {
     const dispatch: DispatchType = useDispatch();
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures } = selectedRouting;
     console.log('selectedRouting', selectedRouting)
-    const theme = useTheme();
     const [editorialReason, setEditorialReason] = useState<string>("");
     const [process, setProcess] = useState<string>("");
     const [deficiency, setDeficiency] = useState<string>("");
@@ -232,7 +234,7 @@ export function EditorialDrawer() {
         setSignaturesToKick([]);
         dispatch(closeEditorialDrawer());
         if (rightDrawerPinned?.isPinned) {
-            setRightDrawerPinned({isPinned: false, width: "0"});
+            setRightDrawerPinned(undefined);
 
         }
         if (incomingDrawer !== Drawers.NONE) {
@@ -253,7 +255,7 @@ export function EditorialDrawer() {
 
     function handlePin() {
         const newValue = !rightDrawerPinned?.isPinned;
-        setRightDrawerPinned({isPinned: newValue, width: newValue? "20rem" : "0"});
+        setRightDrawerPinned({isPinned: newValue});
     }
 
     function handleProcessChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -468,7 +470,7 @@ export function EditorialDrawer() {
         <Drawer
             PaperProps={{
                 sx: {
-                    width: "20rem"
+                    width: DRAWER_WIDTH
                 }
             }}
             hideBackdrop
@@ -503,7 +505,7 @@ export function EditorialDrawer() {
                     >
                         Editorial
                     </Typography>
-                    {!isMobile &&
+                    {!lgDown &&
                     <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
                         <IconButton
                             color={rightDrawerPinned?.isPinned ? "primary" : "default"}

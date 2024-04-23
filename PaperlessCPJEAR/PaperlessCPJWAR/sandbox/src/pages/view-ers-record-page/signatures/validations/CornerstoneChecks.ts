@@ -8,15 +8,18 @@
 //    "validations": ["CORNERSTONE",  "PQS"]
 //   }
 
-import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
+import {Override, RequiredValidations} from "../../../../model/internal/Miscellaneous";
 import { getCornerStoneExpired } from "../../../../redux/actions";
 import { CornerStoneProps } from "./CornerstoneProps";
+import {checkForCornerstoneOverride} from "../../../../utils/overrides";
 
 export const CORNERSTONE_REQUIRED = 'CORNERSTONE';
 
-export const cornerStoneValidationRequired = (requiredValidations: RequiredValidations[]) => {
+export const cornerStoneValidationRequired = (requiredValidations: RequiredValidations[], userBadge: string, currentRouting: string, overrides: Override[]) => {
 
   let cornerStoneValidationRequired = false;
+
+  if (!checkForCornerstoneOverride(userBadge, currentRouting, overrides)) {
 
   requiredValidations && requiredValidations.forEach((rv: RequiredValidations) => {
 
@@ -30,6 +33,7 @@ export const cornerStoneValidationRequired = (requiredValidations: RequiredValid
       })
     }
   })
+}
 
   return cornerStoneValidationRequired;
 };

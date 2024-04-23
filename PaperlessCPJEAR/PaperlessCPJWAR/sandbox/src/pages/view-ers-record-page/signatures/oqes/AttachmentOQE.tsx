@@ -53,8 +53,14 @@ interface AttachmentOQEMap {
 }
 
 export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }: AttachmentOQEProps) {
+  const permissionState = useSelector((state: RootState) => selectPermissions(state, processType));
+
+  const permissions = permissionState?.data;
+
+  const hasUploadPermissions = permissions?.isAuthorizedForAttAdd === 'Y';
+
   const isRequired = isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+  const isDisabled = React.useMemo(() => (isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || !hasUploadPermissions), [oqes, hasUploadPermissions]);
   const [open, setOpen] = React.useState(false);
   const [attachments, setAttachments] = React.useState<AttachmentOQEMap>(fieldObj.value || {});
 
@@ -89,7 +95,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }:
   return (
     <>
       <Typography sx ={{marginBottom:'1rem', marginTop:'1.5rem'}} variant='subtitle1'>Attachments</Typography>
-      {open ? <AddAttachmentDialog open={open} onClose={() => setOpen(false)} onAdd={handleAttachmentAdd} processType={processType} /> : null}
+      {open ? <AddAttachmentDialog open={open} onClose={() => setOpen(false)} onAdd={handleAttachmentAdd} hasUploadPermissions={hasUploadPermissions}/> : null}
 
       {Object.values(attachments).length === 0 ? (
         <BlankCanvas><Typography variant='body2'> There are no Attachments for this Signature yet. </Typography></BlankCanvas>
@@ -132,9 +138,9 @@ interface AddAttachmentDialogProps {
   open: boolean;
   onClose: () => void;
   onAdd: (att: AttachmentOQEType) => void;
-  processType: string;
+  hasUploadPermissions: boolean;
 }
-function AddAttachmentDialog({ open, onClose, onAdd, processType }: AddAttachmentDialogProps) {
+function AddAttachmentDialog({ open, onClose, onAdd, hasUploadPermissions }: AddAttachmentDialogProps) {
   const [attachment, setAttachment] = React.useState<AttachmentOQEType>({
     file: null,
     name: '',
@@ -142,11 +148,6 @@ function AddAttachmentDialog({ open, onClose, onAdd, processType }: AddAttachmen
     blobContent: '',
   });
 
-  const permissionState = useSelector((state: RootState) => selectPermissions(state, processType));
-
-  const permissions = permissionState?.data;
-
-  const hasUploadPermissions = permissions?.isAuthorizedForAttAdd === 'Y';
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
   const [uploadError, setUploadError] = React.useState<boolean>(false);

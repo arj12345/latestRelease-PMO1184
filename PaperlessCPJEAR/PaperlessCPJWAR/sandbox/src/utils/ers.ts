@@ -224,8 +224,8 @@ export const getOverrideTypesForProcessType = (processType: string) => {
 
     // If a user selects "Other" for a cut chit reason, this override is required for them to execute the cut chit
     overrideTypes.push({
-      name: 'SUPER INTENDENT',
-      value: 'SUPER INTENDENT',
+      name: 'SUPERINTENDENT',
+      value: 'SUPERINTENDENT',
     });
 
     overrideTypes.push({

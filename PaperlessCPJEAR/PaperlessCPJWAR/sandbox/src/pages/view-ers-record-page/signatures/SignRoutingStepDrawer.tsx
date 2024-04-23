@@ -38,8 +38,9 @@ import {
   User
 } from '../../../model';
 import {
+  selectCpjAssignments,
   selectCPJSignatures,
-  selectCurrentLayer,
+  selectCurrentLayer, selectCutChitSignatures,
   selectErsDetails,
   selectErsInfo,
   selectErsLeadInstallRequirements,
@@ -101,7 +102,6 @@ import {
   getNumberOfLeadLayers,
   getOqe,
   getPendingSignatures,
-  openAlertSnackbar,
   openEditorialDrawer,
   openReworkDrawer,
   postCpjRouting,
@@ -112,6 +112,8 @@ import {
   setCutChitDrawerOpen,
   setIncomingDrawer,
   setSignDrawerOpen,
+  updatePreferences,
+  openAlertSnackbar, getAttachments,
 } from '../../../redux/actions';
 import {OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters} from '../../../model/ers/ErsSignoff';
 import TextFieldOQE from './oqes/TextFieldOQE';
@@ -262,6 +264,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   xref = xref?.toUpperCase();
   const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
   const ersDetails = ersDetailsResponse?.data as ErsDetails;
+  const hull = ersDetails.hull ?? "";
+  const jointNum = ersDetails.jointNum ?? "";
+  const cpjAssignmentsData = useSelector(
+      (state: RootState) => selectCpjAssignments(state, xref, hull, jointNum)
+  )?.data;
   const userPreferencesData = useSelector((state: RootState) => selectPreferences(state))?.data;
   const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
   const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
@@ -898,6 +905,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <CollectionOQE
+              cpjAssignmentsData={cpjAssignmentsData}
               fieldObj={field}
               oqes={signatureNonStructuralForm}
               onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
@@ -1239,7 +1247,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           isValid = false;
         }
       } else if (cpjP1NN(processType)) {
-        if (validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors)) {
+        if (validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, overrides, userInfo)) {
           superUserStop = true;
           isValid = false;
         }
@@ -1412,17 +1420,27 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
   }
 
-  console.log("WARNINGS", warnings)
+
   async function handleSignNonStructuralRouting() {
-    if (!validateErrorsForNonStructural()) return;
+    const alertProps: AlertProps = {
+      severity: "error"
+    };
+
+    if (!validateErrorsForNonStructural()){
+      dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
+
+      return
+    }
 
     const {warnings: warningsBoolean, errors, superUserStop} = await validateServiceErrorsForNonStructural()
 
     // if you are a super user but there are super user stop errors, you cannot sign
-    if (isSuper && superUserStop) return
+    // OR if you are NOT a super user and there are any errors, you cannot sign
+    if ((isSuper && superUserStop) || (!isSuper && errors)) {
+      dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
 
-    // if you are NOT a super user and there are any errors, you cannot sign
-    if (!isSuper && errors) return;
+      return
+    }
 
     if(warningsBoolean){
       const warningDialogProps: AlertDialogProps = {
@@ -1535,6 +1553,12 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+
+          // if we have added an attachment oqe, dispatch attachment service
+          if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
+            dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
+          }
+
 
           if (
               newRouting === WELDINT_OR_FINAL ||

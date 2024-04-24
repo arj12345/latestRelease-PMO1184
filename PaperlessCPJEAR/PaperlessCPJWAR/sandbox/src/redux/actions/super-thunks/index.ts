@@ -8,7 +8,7 @@ import {
 } from '../../../constants/Strings';
 import {ErsDetails, ModelView, WeldProc} from '../../../model';
 import {GatherAllData} from '../../../model/internal/Miscellaneous';
-import getProcessType, {allLEADTypes} from '../../../utils/ers';
+import getProcessType, {allLEADTypes, isLayeredRouting} from '../../../utils/ers';
 import {executeOption, Options, reportAndReject} from '../../common';
 import {selectPmiViewsRequest, selectPreferences} from '../../selectors';
 import {DispatchType, RootState} from '../../store';
@@ -121,13 +121,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         if (currentRouting) {
             await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
 
-          if (
-            currentRouting === WELDINT_OR_FINAL ||
-            currentRouting === P1_INT_LAYER_INSPECTION ||
-            currentRouting === P1_INT_KICK_CORRECTED ||
-            currentRouting === POLY_LAYER ||
-            currentRouting === POLY_CHECK
-          ) {
+          if (isLayeredRouting(currentRouting)) {
             await dispatch(getCurrentLayer(userOptions, xref, ersDetails.sequence, processType, currentRouting));
           }
 

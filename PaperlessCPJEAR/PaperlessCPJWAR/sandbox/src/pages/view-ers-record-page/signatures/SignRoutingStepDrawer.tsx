@@ -91,7 +91,7 @@ import {
   WARNINGS_TITLE,
   WELDINT_OR_FINAL,
 } from '../../../constants/Strings';
-import getProcessType, {allLEADTypes, getCurrentRouting} from '../../../utils/ers';
+import getProcessType, {allLEADTypes, getCurrentRouting, isLayeredRouting} from '../../../utils/ers';
 import {
   gatherAllProcessData,
   getAllCPJSignatures,
@@ -1570,13 +1570,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           }
 
 
-          if (
-              newRouting === WELDINT_OR_FINAL ||
-              newRouting === P1_INT_LAYER_INSPECTION ||
-              newRouting === P1_INT_KICK_CORRECTED ||
-              newRouting === POLY_LAYER ||
-              newRouting === POLY_CHECK
-          ) {
+          if (isLayeredRouting(newRouting)) {
             dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
           }
           dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
@@ -1717,6 +1711,20 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
   const commentHelperText = generateCommentHelperText();
 
+  function getSignDrawerTitle(){
+    let title = currentRouting
+
+    if(isLayeredRouting(currentRouting)){
+      title+= ` • Layer ${currentLayerData || ''}`
+    }
+
+    if(routingPendingSign?.length > 0){
+      title+= ` - Corrective Sign`
+    }
+
+    return title
+  }
+
   return (
     <Drawer
       elevation={rightDrawerPinned?.isPinned ? 0 : 16}
@@ -1787,15 +1795,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             <Typography color={'primary.light'} variant='subtitle2'>
               Routing
             </Typography>
-            {routingPendingSign?.length > 0 ?
               <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-                {currentRouting} - Corrective Sign
+                {getSignDrawerTitle()}
               </Typography>
-              :
-              <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-                {currentRouting}
-              </Typography>
-            }
             <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
               * Indicates required fields
             </Typography>

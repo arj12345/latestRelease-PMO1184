@@ -176,15 +176,13 @@ public class GetCurrentLayerTransaction extends Transaction {
 			}
 		}
 
-		if (currentRouting.equals("PLY LAYER")) {
-			Integer nextLayer = highestLayer + 1;
-
-			return nextLayer.toString();
-		} else if(currentRouting.equals("PLY CHECK")){
+		Integer nextLayer = highestLayer + 1;
+		
+		if(currentRouting.equals("PLY CHECK")){
 			return highestLayer.toString();
 		}
-		else {
-			return "";
+		else { // if ply check or any other routing
+			return nextLayer.toString();
 		}
 	}
 	

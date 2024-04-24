@@ -69,6 +69,7 @@ import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
 import { AttachmentOQEType } from './oqes/AttachmentOQE';
 import { Condition } from './SignRoutingStepDrawer';
+import {isLayeredRouting} from "../../../utils/ers";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -783,7 +784,7 @@ export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], c
       sig.signature.routingType === WELDINT_OR_FINAL &&
       sig.signature.subRoute == parseInt(currentLayer) &&
       (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
-      sig.signature.kicked == null
+      !sig.signature.kicked
   );
 
   let sig;
@@ -827,7 +828,7 @@ export const checkForRTPerformed = (signatures: SignatureWithOQESAndFiller[]) =>
 };
 
 function getSubRoute(currentRouting: string, currentLayer: string): number | null {
-  if (currentRouting === WELDINT_OR_FINAL || currentRouting === P1_INT_LAYER_INSPECTION || currentRouting === P1_INT_KICK_CORRECTED || currentRouting === POLY_LAYER || currentRouting === POLY_CHECK) {
+  if (isLayeredRouting(currentRouting)) {
     return currentLayer ? parseInt(currentLayer) : null;
   } else {
     return null;

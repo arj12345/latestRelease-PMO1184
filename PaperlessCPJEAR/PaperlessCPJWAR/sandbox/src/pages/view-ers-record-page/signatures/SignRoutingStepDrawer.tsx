@@ -1139,6 +1139,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     const isValid = {errors: false, warnings: false, superUserStop: false};
 
+    if(signatureType === "Kick") return isValid
+
     const errorsAndWarningsP1: ErrorsAndWarnings = (cpjP1NN(processType)) ? await validateP1Services(signValidationProps) : defaultState;
     const errorsAndWarningsP2: ErrorsAndWarnings = (cpjP2(processType)) ? await validateP2Services(signValidationProps) : defaultState;
     const errorsAndWarningsPoly: ErrorsAndWarnings = (poly(processType)) ? await validatePolyServices(signValidationProps) : defaultState;

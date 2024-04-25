@@ -91,7 +91,7 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
   const stopLightStatusesRequest = useSelector((state: RootState) => selectStopLightStatuses(state, xref));
   const stopLightStatuses = stopLightStatusesRequest?.data;
   const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
-      (state: RootState) => selectPmiViewsRequest(state, xref, true)
+      (state: RootState) => selectPmiViewsRequest(state, xref, false)
   );
   const viewKeys: ViewKey[] = pmiViewsRequest?.data?.map((modelView: ModelView) => {
     return {
@@ -165,7 +165,7 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
       if (!pmiViewsRequest) {
         (async () => {
           try {
-            await dispatch(loadPmiViews(options, xref, true));
+            await dispatch(loadPmiViews(options, xref, false));
           } catch (error: any) {
             if (error.response.status !== 400) {
               const alertProps: AlertProps = {

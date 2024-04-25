@@ -33,7 +33,7 @@ import {
     INITIAL_CPJ_ROUTING,
     JFP1,
     JFP2,
-    P1_FILE_RT_FILM_PACKS
+    P1_FILE_RT_FILM_PACKS, PROCESS_TYPES
 } from "../../../constants/Strings";
 import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
@@ -99,6 +99,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const {ersDetails, setSelectedSequence, cpjSignaturesState, selectedSequence, isCurrentSequence} = props;
     const processType = getProcessType(ersDetails);
+    const isStructural = processType === PROCESS_TYPES.OTHER;
     const processData = useSelector(
         (state: RootState) => selectProcessData(state, ersDetails.xref, ersDetails.sequence, processType)
     )?.data;
@@ -570,7 +571,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                             <Divider/>
                         </div>
                     )}
-                    <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
+                    <MenuItem disabled={isStructural} onClick={handlePrintReportClick}>Print Report</MenuItem>
                     <Divider/>
                     <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
                     <Divider/>

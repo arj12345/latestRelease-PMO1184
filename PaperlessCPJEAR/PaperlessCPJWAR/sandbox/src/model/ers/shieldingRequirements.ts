@@ -59,7 +59,8 @@ export interface PolyRequirements {
     washerLayers3: string,
     installMethod: string,
     ppcCode: string,
-    remarks: string
+    remarks: string,
+    bayStatus: string
 }
 
 export interface PolyInstallRequirements {

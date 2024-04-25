@@ -6,7 +6,13 @@ import {Options} from "../../../redux/common";
 import {loadPmiViews} from "../../../redux/actions/super-thunks";
 import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../model";
 import {DispatchType, RootState} from "../../../redux/store";
-import {selectErsInfo, selectPmiViews, selectPmiViewsRequest} from "../../../redux/selectors";
+import {
+    selectErsInfo,
+    selectErsLeadInstallRequirements,
+    selectErsPolyInstallRequirements,
+    selectPmiViews,
+    selectPmiViewsRequest
+} from "../../../redux/selectors";
 import {
     Alert,
     Box,
@@ -29,7 +35,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {PmiViewsBlankCanvasState} from "../../../svg/PmiViewsBlankCanvasState";
 import {Lightbox, ThemeProviderContext} from "@d604/origin-ui";
-import getProcessType from "../../../utils/ers";
+import getProcessType, {allLEADTypes} from "../../../utils/ers";
 import {DEFAULT_ERROR_ALERT_MESSAGE, PROCESS_TYPES} from "../../../constants/Strings";
 import ThicknessSummaryTable from "../../../components/thicknessSumary/ThicknessSummaryTable";
 import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
@@ -75,6 +81,12 @@ export function InformationContent(props: ContentProps) {
         };
     }) || [];
     const views = useSelector<RootState, View[]>((state: RootState) => selectPmiViews(state, viewKeys));
+
+    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref));
+    const polyBayReqData = polyBayReqsResponse?.data
+
+    const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref));
+    const leadBayReqData = leadBayReqsResponse?.data
 
     useEffect(() => {
         const options: Options = {
@@ -336,6 +348,57 @@ export function InformationContent(props: ContentProps) {
                                     </Grid>
                                 </ErsInfoCard>
                             </Grid>
+                            {(processType === PROCESS_TYPES.POLY && polyBayReqData) &&
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("Design Space T1", polyBayReqData?.polyInstallReq?.designSpace1)}
+                                        {generateInformationCardRow("Minimum Neutron Shld Thk T1", polyBayReqData?.polyInstallReq?.minNeutronShieldThickness1)}
+                                        {generateInformationCardRow("No. of Spacer Washer Layers T1", polyBayReqData?.polyInstallReq?.washerLayers1)}
+                                        {generateInformationCardRow("Design Space T2", polyBayReqData?.polyInstallReq?.designSpace2)}
+                                        {generateInformationCardRow("Minimum Neutron Shld Thk T2", polyBayReqData?.polyInstallReq?.minNeutronShieldThickness2)}
+                                        {generateInformationCardRow("No. of Spacer Washer Layers T2", polyBayReqData?.polyInstallReq?.washerLayers2)}
+                                        {generateInformationCardRow("Design Space T3", polyBayReqData?.polyInstallReq?.designSpace3)}
+                                        {generateInformationCardRow("Minimum Neutron Shld Thk T3", polyBayReqData?.polyInstallReq?.minNeutronShieldThickness3)}
+                                        {generateInformationCardRow("No. of Spacer Washer Layers T3", polyBayReqData?.polyInstallReq?.washerLayers3)}
+                                        {generateInformationCardRow("Remarks", polyBayReqData?.polyInstallReq?.remarks)}
+                                        {generateInformationCardRow("Installation Method", polyBayReqData?.polyInstallReq?.installMethod)}
+                                        {generateInformationCardRow("PPC", polyBayReqData?.polyInstallReq?.ppcCode)}
+                                        {generateInformationCardRow("Bay Status", polyBayReqData?.polyInstallReq?.bayStatus)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            }
+                            {(allLEADTypes(processType) && leadBayReqData) &&
+                            <Grid item xs={12} md={4}>
+                                <ErsInfoCard elevation={0}>
+                                    <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("Panel No.", leadBayReqData?.leadInstallReq?.panelNum)}
+                                        {generateInformationCardRow("Cast Lead Thickness", leadBayReqData?.leadInstallReq?.castLeadThickness)}
+                                        {generateInformationCardRow("Tellurium Alloy Lead Thickness", leadBayReqData?.leadInstallReq?.teAlloyLeadThickness)}
+                                        {generateInformationCardRow("Exclusion of Inspection Panel Side", leadBayReqData?.leadInstallReq?.exclusionInspPanelSide)}
+                                        {generateInformationCardRow("Change Doc", leadBayReqData?.leadInstallReq?.changeDoc)}
+                                        {generateInformationCardRow("Last Mod User", leadBayReqData?.leadInstallReq?.lastModUser)}
+                                        {generateInformationCardRow("Last Mod Date", leadBayReqData?.leadInstallReq?.lastModDate)}
+                                        {generateInformationCardRow("Comment", leadBayReqData?.leadInstallReq?.comment)}
+                                        {generateInformationCardRow("Side 1 Detail No.", leadBayReqData?.leadInstallReq?.side1DetailNum)}
+                                        {generateInformationCardRow("Side 1 Joint Surface Index", leadBayReqData?.leadInstallReq?.side1Jsi)}
+                                        {generateInformationCardRow("Side 2 Detail No.", leadBayReqData?.leadInstallReq?.side2DetailNum)}
+                                        {generateInformationCardRow("Side 2 Joint Surface Index", leadBayReqData?.leadInstallReq?.side2Jsi)}
+                                        {generateInformationCardRow("Side 3 Detail No.", leadBayReqData?.leadInstallReq?.side3DetailNum)}
+                                        {generateInformationCardRow("Side 3 Joint Surface Index", leadBayReqData?.leadInstallReq?.side3Jsi)}
+                                        {generateInformationCardRow("Side 4 Detail No.", leadBayReqData?.leadInstallReq?.side4DetailNum)}
+                                        {generateInformationCardRow("Side 4 Joint Surface Index", leadBayReqData?.leadInstallReq?.side4Jsi)}
+                                        {generateInformationCardRow("Side 5 Detail No.", leadBayReqData?.leadInstallReq?.side5DetailNum)}
+                                        {generateInformationCardRow("Side 5 Joint Surface Index", leadBayReqData?.leadInstallReq?.side5Jsi)}
+                                        {generateInformationCardRow("Side 6 Detail No.", leadBayReqData?.leadInstallReq?.side6DetailNum)}
+                                        {generateInformationCardRow("Side 6 Joint Surface Index", leadBayReqData?.leadInstallReq?.side6Jsi)}
+                                        {generateInformationCardRow("Remarks", leadBayReqData?.leadInstallReq?.remarks)}
+                                    </Grid>
+                                </ErsInfoCard>
+                            </Grid>
+                            }
+
                         </Grid>
                     </CardContent>
                 </Collapse>

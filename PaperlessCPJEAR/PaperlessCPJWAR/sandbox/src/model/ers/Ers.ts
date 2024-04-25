@@ -38,7 +38,8 @@ export interface PostCpjRoutingParameters {
 
 export interface CpjRouting {
   operation: string,
-  status: string
+  status: string,
+  reason_for_kick?: string
 }
 
 export interface PutCpjRoutingParameters {

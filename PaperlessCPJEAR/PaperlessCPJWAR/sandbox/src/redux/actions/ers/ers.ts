@@ -257,7 +257,13 @@ export const postLeadSignOff = (userOptions: Options, xref: string, postSignOffP
     const cache = selectPostLeadSignOffRequest(getState(), xref);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(POST_LEAD_SIGN_OFF_ACTION_TYPES, options, { method: 'post', url: POST_LEAD_SIGN_OFF(xref), data: postSignOffParameters }, { xref }));
+      return dispatch(genericRequest(POST_LEAD_SIGN_OFF_ACTION_TYPES, options, { method: 'post', url: POST_LEAD_SIGN_OFF(xref), data: postSignOffParameters, adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.description || 'An unknown error occurred',
+          },
+        }), }, { xref }));
     } else {
       return selectCachedDataOnceResolved(cache);
     }
@@ -271,7 +277,13 @@ export const postPolySignOff = (userOptions: Options, xref: string, postSignOffP
     const cache = selectPostPolySignOffRequest(getState(), xref);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(POST_LEAD_SIGN_OFF_ACTION_TYPES, options, { method: 'post', url: POST_POLY_SIGN_OFF(xref), data: postSignOffParameters }, { xref }));
+      return dispatch(genericRequest(POST_LEAD_SIGN_OFF_ACTION_TYPES, options, { method: 'post', url: POST_POLY_SIGN_OFF(xref), data: postSignOffParameters, adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.description || 'An unknown error occurred',
+          },
+        }), }, { xref }));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

@@ -92,15 +92,30 @@ public class PolySummaryThicknessDataJson {
 				String name = signatureOqe.getName();
 				switch(name) {
 					case "LAYER_THICKNESS1" :
-						this.T1 = signatureOqe.getValue().trim();
+						if(signatureOqe.getValue().trim() != null && !signatureOqe.getValue().trim().isEmpty()) {
+							this.T1 = new DecimalFormat("0.00000").format(Float.parseFloat(signatureOqe.getValue().trim()));
+						}
+						else {
+							this.T1 = "0.00000";
+						}
 						this.T1Number = convertStringToNumber(this.T1);
 						break;
 					case "LAYER_THICKNESS2" :
-						this.T2 = signatureOqe.getValue().trim();
+						if(signatureOqe.getValue().trim() != null && !signatureOqe.getValue().trim().isEmpty()) {
+							this.T2 = new DecimalFormat("0.00000").format(Float.parseFloat(signatureOqe.getValue().trim()));
+						}
+						else {
+							this.T2 = "0.00000";
+						}
 						this.T2Number = convertStringToNumber(this.T2);
 						break;
 					case "LAYER_THICKNESS3" :
-						this.T3 = signatureOqe.getValue().trim();
+						if(signatureOqe.getValue().trim() != null && !signatureOqe.getValue().trim().isEmpty()) {
+							this.T3 = new DecimalFormat("0.00000").format(Float.parseFloat(signatureOqe.getValue().trim()));
+						}
+						else {
+							this.T3 = "0.00000";
+						}
 						this.T3Number = convertStringToNumber(this.T3);
 						break;
 					case "POLY_TYPE":

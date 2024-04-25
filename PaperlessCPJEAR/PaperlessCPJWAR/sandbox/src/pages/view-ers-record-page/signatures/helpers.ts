@@ -279,7 +279,7 @@ export function checkForExistingSignsOnLayer(signatures: SignatureWithOQESAndFil
       sig.signature.routingType === WELDINT_OR_FINAL &&
       sig.signature.subRoute === parseInt(currentLayer) &&
       (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
-      sig.signature.kicked == null
+      !sig.signature.kicked
   );
   console.log('WELD INT OR FINAL SIGNS LENGTH = ' + weldIntOrFinalLayerSignatures.length);
 
@@ -301,7 +301,7 @@ export const determineFinalSignForLayer = (signatures: SignatureWithOQESAndFille
 
   // need to filter down signatures to be just S, P and kicked = null
   const weldIntOrFinalLayerSignatures = signatures.filter(
-    (sig) => sig.signature.subRoute === parseInt(currentLayer) && (sig.signature.signType == 'P' || sig.signature.signType == 'S') && sig.signature.kicked == null
+    (sig) => sig.signature.subRoute === parseInt(currentLayer) && (sig.signature.signType == 'P' || sig.signature.signType == 'S') && !sig.signature.kicked
   );
 
   for (sig of weldIntOrFinalLayerSignatures) {

@@ -218,7 +218,7 @@ export function ReworkDrawer() {
 
     useEffect(() => {
         if (open && xrefId && xrefSeq && processType) {
-            dispatch(getReworkSignatures(options, xrefId, xrefSeq, processType));
+            dispatch(getReworkSignatures({cancelTokenSource: cancelTokenSource, forceRefresh: true}, xrefId, xrefSeq, processType));
         }
     }, [open, xrefId, xrefSeq, processType]);
 
@@ -445,6 +445,7 @@ export function ReworkDrawer() {
             const routingTypeIndex = reworkSignatures.findIndex((reworkSignature: SignatureWithOQESAndFiller) => {
                 return reworkSignature.signature.routingType.toUpperCase() === routingType;
             });
+            debugger
             const signaturesToKick: SignWithOQESRequestParams[] = reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller, index: number) => {
                 return routingTypeIndex <= index &&
                     reworkSignature.signature.xrefSeq === xrefSeq &&

@@ -69,6 +69,7 @@ import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
 import { AttachmentOQEType } from './oqes/AttachmentOQE';
 import { Condition } from './SignRoutingStepDrawer';
+import {isLayeredRouting} from "../../../utils/ers";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -625,7 +626,7 @@ function generateOqesCollectionsForPayload(
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
 
   signatureNonStructuralForm.forEach((oqe) => {
-    if (oqe.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION) {
+    if (oqe.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION && signatureType !== 'Kick') {
       console.log(oqe, 'oqeFILLERS');
       const value = oqe.value;
       if (value) {
@@ -783,7 +784,7 @@ export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], c
       sig.signature.routingType === WELDINT_OR_FINAL &&
       sig.signature.subRoute == parseInt(currentLayer) &&
       (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
-      sig.signature.kicked == null
+      !sig.signature.kicked
   );
 
   let sig;
@@ -827,7 +828,7 @@ export const checkForRTPerformed = (signatures: SignatureWithOQESAndFiller[]) =>
 };
 
 function getSubRoute(currentRouting: string, currentLayer: string): number | null {
-  if (currentRouting === WELDINT_OR_FINAL || currentRouting === P1_INT_LAYER_INSPECTION || currentRouting === P1_INT_KICK_CORRECTED || currentRouting === POLY_LAYER || currentRouting === POLY_CHECK) {
+  if (isLayeredRouting(currentRouting)) {
     return currentLayer ? parseInt(currentLayer) : null;
   } else {
     return null;
@@ -885,12 +886,13 @@ export function generateNonStructuralOQEsPayload(
   const currentRouting = overallData?.[0]?.currentRouting || '';
 
   let subRoute = getSubRoute(currentRouting, currentLayer || '');
-
   let specialCondition = 'NONE';
   signatureNonStructuralForm.concat(signatureNonStructuralFormCollections).forEach((oqe) => {
     //If Special Condition (from OQE DB table) field is not empty and not equal to "NONE" we need to assign this to stateTransitionCondition if needed.
     // For this case we check that the user selected YES in radio option, if so then set condition.
-    if (oqe.condition !== null && oqe.condition !== 'NONE') {
+    //TODO: filter out kick signs except for special P1 case for RT VIEWER where oqe outside of KICKREASON appear and special condition SHOT_QUAL_SAT is needed.
+    //       first noticed when trying to do standard kick on TACK routing and BUDDY_CHECK_REQUIRED special condition was activated.
+    if (oqe.condition !== null && oqe.condition !== 'NONE' && (signatureType !== "Kick" || (signatureType === "Kick" && oqe.oqe === "SHOT_QUAL_SAT"))) {
       console.log(`Special Condition Found for this routing. Special Condition=${oqe.condition}`);
       console.log(oqe.value);
       if (oqe.value === 'YES') {

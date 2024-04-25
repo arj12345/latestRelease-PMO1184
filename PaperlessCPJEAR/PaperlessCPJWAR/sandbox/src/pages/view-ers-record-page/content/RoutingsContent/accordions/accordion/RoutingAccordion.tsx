@@ -32,15 +32,21 @@ import {useSelector} from "react-redux";
 import {
     selectErsDetails,
     selectPermissions,
-    selectProcessData,
+    selectProcessData, selectStopLightStatus,
     selectUserProfileRequest
 } from "../../../../../../redux/selectors";
 import {EmptySignatureCard} from "./card/EmptySignatureCard";
 import {UserFullNameAndBadge} from "../../../../../../components/user/UserFullNameAndBadge";
-import {KICK_MESSAGE_IDENTIFIERS, POLY_CHECK, POLY_LAYER, WELDINT_OR_FINAL} from "../../../../../../constants/Strings";
+import {
+    KICK_MESSAGE_IDENTIFIERS,
+    POLY_CHECK,
+    POLY_LAYER,
+    PROCESS_TYPES,
+    WELDINT_OR_FINAL
+} from "../../../../../../constants/Strings";
 import {ErsDetails} from "../../../../../../model";
 import {GatherAllData} from "../../../../../../model/internal/Miscellaneous";
-import {getCurrentRouting} from "../../../../../../utils/ers";
+import {getCurrentRouting, isLayeredRouting} from "../../../../../../utils/ers";
 import { useParams } from "react-router-dom";
 import AdjustIcon from '@mui/icons-material/Adjust';
 
@@ -66,6 +72,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const overallData = overallDataResponse?.data as GatherAllData;
     const currentRoutingName = getCurrentRouting(processType, overallData, ersDetails) || '';
 
+    const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', ersDetails.sequence));
+    const stopLightStatus = stopLightResponse?.data;
+
     const layers: number[] = (() => {
 
         const temp: number[] = [];
@@ -83,31 +92,42 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const layeredCurrentSignatures = signatures.filter(x => x.subRoute && !x.kicked);
     const layeredPreviousSignatures = signatures.filter(x => x.subRoute && x.kicked);
 
+    function getLastSignedPlyCheckLayer() {
+        return signatures.reduce((previous, current) => {
+            // check the valid ply check signs for the highest subroute
+            if(current.routingType === POLY_CHECK && (current.signType == 'P' || current.signType == 'S') && !current.kicked && current.subRoute && (current.subRoute > previous)){
+                return current.subRoute
+            }
+
+            return previous
+        }, 1)
+    }
+
     useEffect(() => {
-        if (routing.routingType === WELDINT_OR_FINAL ||
-            routing.routingType === POLY_LAYER ||
-            routing.routingType === POLY_CHECK
-        ) {
+        if (isLayeredRouting(routing.routingType)) {
             (async () => {
                 try {
                     const response = await axios.get(GET_CURRENT_LAYER(xrefId, xrefSeq, processType, currentRoutingName));
+
+                    if(processType === PROCESS_TYPES.POLY && currentRoutingName !== POLY_CHECK){
+                        const lastSignedLayer = getLastSignedPlyCheckLayer()
+                        setPlyCheckLayer(lastSignedLayer.toString());
+                    }
+                    else{
+                        setPlyCheckLayer(response.data.data);
+                    }
+
 
                     if(currentRoutingName!==WELDINT_OR_FINAL && currentRoutingName !== POLY_LAYER && currentRoutingName !== POLY_CHECK && response.data.data !== "1"){
                         const newLayerCount = parseInt(response.data.data) - 1
                         const layerString = newLayerCount.toString()
                         setCurrentLayer(layerString);
-                        setPlyCheckLayer(layerString);
+                        return
                     }
-                    else if(currentRoutingName === POLY_LAYER && response.data.data !== "1"){
-                        const newLayerCount = parseInt(response.data.data) - 1
-                        const layerString = newLayerCount.toString()
-                        setPlyCheckLayer(layerString);
-                        setCurrentLayer(response.data.data);
-                    }
-                    else{
-                        setCurrentLayer(response.data.data);
-                        setPlyCheckLayer(response.data.data);
-                    }
+
+                    setCurrentLayer(response.data.data);
+
+
                 } catch (error: any) {
 
                 }

@@ -3,9 +3,9 @@ import {
   COMPLM,
   FINAL_CPJ_ROUTING,
   INITIAL_CPJ_ROUTING,
-  P1_FILE_RT_FILM_PACKS,
+  P1_FILE_RT_FILM_PACKS, P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, POLY_CHECK, POLY_LAYER,
   PROCESS_TYPES,
-  RTFILE
+  RTFILE, WELDINT_OR_FINAL
 } from '../constants/Strings';
 import {GatherAllData, Override} from '../model/internal/Miscellaneous';
 import {checkForEditorialOverride} from "./overrides";
@@ -274,6 +274,9 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
   return ersDetails?.nextJob;
 }
 
+export function isLayeredRouting (currentRouting: string) {
+  return (currentRouting === WELDINT_OR_FINAL || currentRouting === P1_INT_LAYER_INSPECTION || currentRouting === P1_INT_KICK_CORRECTED || currentRouting === POLY_LAYER || currentRouting === POLY_CHECK)
+}
 
 export function checkForBadgeMismatchCorrective(isSuperUser: boolean, pendingSign: SignatureWithOQESAndFiller[], userInfo: User | null, routingType: string, overrides: Override[]): boolean {
   const badge = userInfo?.badge

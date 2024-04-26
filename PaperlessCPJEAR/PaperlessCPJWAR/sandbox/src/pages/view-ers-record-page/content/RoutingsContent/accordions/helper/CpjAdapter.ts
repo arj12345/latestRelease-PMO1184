@@ -54,7 +54,7 @@ export function CpjAdapter(ersDetails: ErsDetails, desktopRoutings: Routing[]): 
                     name: oqe.labelName,
                     value: oqe.value,
                     oqeType: ""
-                }))
+                })) || []
             }));
             newRoutings.push({
                 xrefId: xref,

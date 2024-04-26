@@ -64,7 +64,7 @@ export interface OqeFieldListCPJSignOff {
 
 
 export interface PostSignOffParameters {
-    signOffOption: string,
+    signoffOption: string,
     comment: string
 }
 

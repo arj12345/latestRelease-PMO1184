@@ -71,9 +71,9 @@ import {
   DISCARD_CHANGES_MESSAGE,
   DISCARD_CHANGES_TITLE,
   Drawers,
-  ERROR_TITLE,
+  ERROR_TITLE, FINAL_CPJ_ROUTING,
   KICK_IDENTIFIER,
-  NON_STRUCTURAL_OQE_TYPES,
+  NON_STRUCTURAL_OQE_TYPES, NQCE,
   OQE_COLLECTIONS,
   P1_FILE_RT_FILM_PACKS,
   P1_FINAL_LAYER_VT,
@@ -113,9 +113,14 @@ import {
   setIncomingDrawer,
   setSignDrawerOpen,
   updatePreferences,
-  openAlertSnackbar, getAttachments, getStopLightStatus,
+  openAlertSnackbar, getAttachments, getStopLightStatus, postPolySignOff, postLeadSignOff,
 } from '../../../redux/actions';
-import {OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters} from '../../../model/ers/ErsSignoff';
+import {
+  OqeField,
+  PostCpjSignOffParameters,
+  PostOtherSignOffParameters,
+  PostSignOffParameters
+} from '../../../model/ers/ErsSignoff';
 import TextFieldOQE from './oqes/TextFieldOQE';
 import NumberOQE from './oqes/NumberOQE';
 import BooleanOQE from './oqes/BooleanOQE';
@@ -1375,7 +1380,34 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     return isValid;
   }
 
-  console.log(errors, 'error');
+  async function executePolyLeadFinalSignOff() {
+
+    const payload: PostSignOffParameters = {
+      comment: processType === PROCESS_TYPES.POLY ? 'Mobile POLY Final Signoff' : 'Mobile LEAD Final Signoff',
+      signoffOption: "Sign"
+    }
+    const options = {cancelTokenSource:null , forceRefresh: true}
+
+    if(processType === PROCESS_TYPES.POLY){
+      try{
+        await dispatch(postPolySignOff(options, xref, payload))
+        return Promise.resolve();
+      }
+      catch(error){
+        return Promise.reject();
+      }
+    }
+    else{
+      try{
+        await dispatch(postLeadSignOff(options, xref, payload))
+        return Promise.resolve();
+      }
+      catch(error){
+        return Promise.reject();
+      }
+    }
+  }
+
   async function executeCPJFinalSignOff(newRouting?: string) {
     const cpjFinalSignoff = new CPJFinalSignoff(
       xref,
@@ -1537,6 +1569,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                 isPostCpjRoutingExecuted = true;
               }
             }
+            if (processType === PROCESS_TYPES.POLY) {
+              if (currentRouting === NQCE || newRouting === FINAL_CPJ_ROUTING) {
+                await executePolyLeadFinalSignOff();
+                isPostCpjRoutingExecuted = true;
+              }
+            }
+
           }
 
           if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {

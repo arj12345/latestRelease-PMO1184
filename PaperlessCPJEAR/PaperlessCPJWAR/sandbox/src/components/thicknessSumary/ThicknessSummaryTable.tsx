@@ -64,25 +64,25 @@ export default function ThicknessSummaryTable({ersDetails}: ThicknessSummaryTabl
                                         Washer
                                     </TableCell>
                                     <TableCell>
-                                        T1
-                                    </TableCell>
-                                    <TableCell>
-                                        T2
-                                    </TableCell>
-                                    <TableCell>
-                                        T3
-                                    </TableCell>
-                                    <TableCell>
                                         Kind
                                     </TableCell>
                                     <TableCell>
                                         Type
                                     </TableCell>
+                                    <TableCell align={"right"}>
+                                        T1
+                                    </TableCell>
+                                    <TableCell align={"right"}>
+                                        T2
+                                    </TableCell>
+                                    <TableCell align={"right"}>
+                                        T3
+                                    </TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {thicknessSummaryData?.layers.map((layer: Layer, index: number) => {
-                                    const {washer, T1Number, T2Number, T3Number, kind, type} = layer;
+                                    const {washer, T1, T2, T3, kind, type} = layer;
                                     return (
                                         <TableRow>
                                             <TableCell>
@@ -92,76 +92,76 @@ export default function ThicknessSummaryTable({ersDetails}: ThicknessSummaryTabl
                                                 {washer}
                                             </TableCell>
                                             <TableCell>
-                                                {T1Number}
-                                            </TableCell>
-                                            <TableCell>
-                                                {T2Number}
-                                            </TableCell>
-                                            <TableCell>
-                                                {T3Number}
-                                            </TableCell>
-                                            <TableCell>
                                                 {kind}
                                             </TableCell>
                                             <TableCell>
                                                 {type}
                                             </TableCell>
+                                            <TableCell align={"right"}>
+                                                {T1}
+                                            </TableCell>
+                                            <TableCell align={"right"}>
+                                                {T2}
+                                            </TableCell>
+                                            <TableCell align={"right"}>
+                                                {T3}
+                                            </TableCell>
                                         </TableRow>
                                     )
                                 })}
                                 <TableRow>
-                                    <TableCell colSpan={2} align={"right"}>
+                                    <TableCell colSpan={4} align={"right"}>
                                         Overall Total
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.overallTotal.T1Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.overallTotal.T2Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.overallTotal.T3Display}
                                     </TableCell>
                                 </TableRow>
                                 <TableRow>
-                                    <TableCell colSpan={2} align={"right"}>
+                                    <TableCell colSpan={4} align={"right"}>
                                         HDPE Total
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.HDPETotal.T1Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.HDPETotal.T2Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.HDPETotal.T3Display}
                                     </TableCell>
                                 </TableRow>
                                 <TableRow>
-                                    <TableCell colSpan={2} align={"right"}>
+                                    <TableCell colSpan={4} align={"right"}>
                                         PPC Total
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.PPCTotal.T1Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.PPCTotal.T2Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.PPCTotal.T3Display}
                                     </TableCell>
                                 </TableRow>
                                 <TableRow>
-                                    <TableCell colSpan={2} align={"right"}>
+                                    <TableCell colSpan={4} align={"right"}>
                                         Beads Total
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.beadsTotal.T1Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.beadsTotal.T2Display}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align={"right"}>
                                         {thicknessSummaryData?.beadsTotal.T3Display}
                                     </TableCell>
                                 </TableRow>

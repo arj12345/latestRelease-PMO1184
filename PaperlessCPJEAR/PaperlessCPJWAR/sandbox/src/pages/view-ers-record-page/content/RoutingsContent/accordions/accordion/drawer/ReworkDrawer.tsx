@@ -21,9 +21,10 @@ import {
 } from "@mui/material";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
-import React, {useContext, useEffect, useState} from "react";
+import React, {useContext, useEffect, useMemo, useState} from "react";
 import {
     AdminUpdateReworkRequestParams,
+    DesktopSignature,
     ErsDetailsState,
     ErsInfoState,
     GetNextStateWithConditionCheckParams,
@@ -130,7 +131,6 @@ export function ReworkDrawer() {
     const incomingDrawer = useSelector((state: RootState) => selectIncomingDrawer(state));
     const incomingSelectedRouting = useSelector((state: RootState) => selectIncomingSelectedRouting(state));
     const routings = useSelector((state: RootState) => selectReworkRoutings(state));
-
     const dispatch: DispatchType = useDispatch();
     const {xrefId, xrefSeq, processType, routingType} = selectedRouting;
 
@@ -173,14 +173,40 @@ export function ReworkDrawer() {
     const cancelTokenSource = axios.CancelToken.source();
     const isStructural = processType === PROCESS_TYPES.OTHER;
     const previousSeq = getPreviousSeq();
-    const signaturesThatCanBePreved = reworkSignatures?.filter((reworkSignature: SignatureWithOQESAndFiller) => {
-        return reworkSignature.signature.xrefSeq === previousSeq;
-    });
-    const canPrevAtAll = reworkSignatures ? reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
-        return reworkSignature.signature.xrefSeq === xrefSeq && reworkSignature.signature.signType !== "K";
-    }).length === 0 && !isStructural : false;
-
-
+    const previousSeqErsDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
+        (state: RootState) => selectErsDetails(state, xrefId, previousSeq)
+    );
+    const previousSeqErsDetails = previousSeqErsDetailsRequest?.data;
+    const signaturesThatCanBePreved = useMemo(() => {
+        if (!reworkSignatures) {
+            return [];
+        }
+        return reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
+            return reworkSignature.signature.xrefSeq === previousSeq ||
+                   (reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === xrefSeq);
+        });
+    }, [reworkSignatures]);
+    const canPrevAtAll = useMemo(() => {
+        if (selectedRouting.status === "S" || selectedRouting.status === "P") {
+            return false;
+        }
+        if (isStructural) {
+            if (previousSeqErsDetails?.routings) {
+                const prevable = previousSeqErsDetails.routings.filter((routing: Routing) => {
+                    let canRoutingBePrevd = false;
+                    routing.signatures?.forEach((signature: DesktopSignature) => {
+                        if (signature.sigStatus === "P" || signature.sigStatus === "S") {
+                            canRoutingBePrevd = true;
+                        }
+                    });
+                    return canRoutingBePrevd;
+                });
+                return prevable.length > 0;
+            }
+            return false;
+        }
+        return true;
+    }, [isStructural, previousSeqErsDetails, selectedRouting]);
     const routingName = formatRoutingName(routingType);
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
@@ -189,17 +215,12 @@ export function ReworkDrawer() {
             &nbsp;Routing and reopen it for rework. This action can't be undone.
         </Typography>
     );
-    const previousSeqErsDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
-        (state: RootState) => selectErsDetails(state, xrefId, previousSeq)
-    );
-    const previousSeqErsDetails = previousSeqErsDetailsRequest?.data;
+
 
     const successDialogMessage = `Rework submitted! ${routingName} is now the current routing.`;
     const desktopRoutings = previousSeqErsDetails?.routings || [];
-    const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([])
-    const canPrevForStructural = processType === PROCESS_TYPES.OTHER && ersDetails?.routings?.every(routing => routing.status === "O")
-
-
+    const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
+  
     const options: Options = {
         cancelTokenSource: cancelTokenSource
     };
@@ -394,7 +415,11 @@ export function ReworkDrawer() {
 
     const getDesktopPrevRoutings = () => {
         const filteredRoutings = desktopRoutings?.filter((r: Routing) => {
-            return r.status === "S" && r.signatures?.length > 0;
+            const currentSeqRouting = ersDetails?.routings?.find((r2) => r2.operation === r.operation);
+            return r.status === "S" &&
+                   r.signatures?.length > 0 &&
+                   currentSeqRouting?.status !== "S" &&
+                   currentSeqRouting?.status !== "P";
         }) ?? [];
 
         console.log("we made it")
@@ -445,7 +470,6 @@ export function ReworkDrawer() {
             const routingTypeIndex = reworkSignatures.findIndex((reworkSignature: SignatureWithOQESAndFiller) => {
                 return reworkSignature.signature.routingType.toUpperCase() === routingType;
             });
-            debugger
             const signaturesToKick: SignWithOQESRequestParams[] = reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller, index: number) => {
                 return routingTypeIndex <= index &&
                     reworkSignature.signature.xrefSeq === xrefSeq &&
@@ -786,13 +810,12 @@ export function ReworkDrawer() {
                         </InputsContainer>
 
                     </DrawerSection>
-                    {(canPrevAtAll && signaturesThatCanBePreved && signaturesThatCanBePreved.length > 0) || (desktopRoutings?.length > 0 && canPrevForStructural) &&
+                    {canPrevAtAll && (signaturesThatCanBePreved.length > 0 || (isStructural && desktopRoutings?.length > 0)) &&
                     <>
                         <Divider sx={{margin: ".5rem 0 0 0"}}/>
                         <DrawerSection>
-                            <Typography variant={"h6"}>
-                                Do any of the following Signatures <br/>
-                                need to be PREV'ed?
+                            <Typography variant={"subtitle1"}>
+                                Do any of the following Signatures need to be marked for PREV?
                             </Typography>
                             <Typography
                                 variant={"caption"}
@@ -801,7 +824,7 @@ export function ReworkDrawer() {
                                 Signatures must be PREV'ed in sequence.
                             </Typography>
                             <FormGroup sx={{marginTop: "1rem"}}>
-                                {(processType === "Other" && canPrevForStructural) ?
+                                {(isStructural) ?
                                     <>
                                         {getDesktopPrevRoutings()}
                                     </>
@@ -843,7 +866,8 @@ export function ReworkDrawer() {
                         process.length === 0 ||
                         deficiency.length === 0 ||
                         reworkReason.length === 0 ||
-                        signaturesToPrev.length === 0 && canPrevAtAll ||
+                        !isStructural && signaturesToPrev.length === 0 && canPrevAtAll ||
+                        isStructural && selectedPrevRoutings.length === 0 && canPrevAtAll ||
                         (!isStructural && reworkSignatures?.length === 0)
                     }
                     onClick={handleSubmitClick}

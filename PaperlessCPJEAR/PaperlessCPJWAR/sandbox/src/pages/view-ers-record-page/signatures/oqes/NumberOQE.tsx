@@ -77,12 +77,16 @@ export default function NumberOQE({
         }
         if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
           const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
+          const afterDecimalString = e.target.value.split(".")[1];
           if (e.target.value.length > maxCharsBeforeDecimal) {
-            if (e.target.value.at(maxCharsBeforeDecimal) !== ".") {
+            if (!e.target.value.includes(".")) {
               isValid = false;
             }
           }
           if (e.target.value.length > maximumNumberOfDigits) {
+            isValid = false;
+          }
+          if (e.target.value.includes(".") && afterDecimalString.length > maxCharsAfterDecimal) {
             isValid = false;
           }
         }
@@ -133,17 +137,7 @@ export default function NumberOQE({
     if (additionalRequirementsObject) {
       const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
       if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
-        let beforeDecimal = "";
-        let afterDecimal = "";
-
-        for (let i = 0; i < maxCharsBeforeDecimal; ++i) {
-          beforeDecimal += "0";
-        }
-        for (let i = 0; i < maxCharsAfterDecimal; ++i) {
-          afterDecimal += "0";
-        }
-
-        return `Format ${beforeDecimal}.${afterDecimal}`;
+        return `Max of ${maxCharsAfterDecimal} characters after the decimal`;
       }
     }
 

@@ -907,7 +907,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
                 variant="subtitle1"
                 marginTop={"1.5rem"}
             >
-                Do any of the following Signatures need to be PREV'ed?
+                Do any of the following Signatures need to be marked for PREV?
             </Typography>
             <Typography
                 variant={"caption"}

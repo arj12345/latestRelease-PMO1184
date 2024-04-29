@@ -577,7 +577,8 @@ export function ReworkDrawer() {
                 routing: routingsForPrev.length > 0 ? routingsForPrev : cpjRoutings
             };
             dispatch(deprogress(options, postBody)).then((response: any) => {
-                const routing = routingsForPrev? routingsForPrev[routingsForPrev.length - 1].operation : routingName;
+                const routing = routingsForPrev.length > 0? desktopRoutings[routingsForPrev.length + 1].operation :
+                                                            routingName;
                 const alertProps: AlertProps = {
                     severity: "success"
                 };

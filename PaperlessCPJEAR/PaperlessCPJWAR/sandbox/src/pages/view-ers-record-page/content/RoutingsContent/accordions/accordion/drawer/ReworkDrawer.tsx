@@ -216,8 +216,6 @@ export function ReworkDrawer() {
         </Typography>
     );
 
-
-    const successDialogMessage = `Rework submitted! ${routingName} is now the current routing.`;
     const desktopRoutings = previousSeqErsDetails?.routings || [];
     const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
   
@@ -263,8 +261,12 @@ export function ReworkDrawer() {
                 forceRefresh: true
             };
             const signatures: SignatureWithOQESFillersAndProcessType[] = signaturesToPrev.map((signatureToPrev: SignatureWithOQESAndFiller) => {
+                const {signature} = signatureToPrev;
                 return {
-                    signature: signatureToPrev.signature,
+                    signature: {
+                        ...signature,
+                        signType: "S"
+                    },
                     oqesCollection: signatureToPrev.oqesCollection,
                     processType: processType
                 }
@@ -501,6 +503,7 @@ export function ReworkDrawer() {
                 const alertProps: AlertProps = {
                     severity: "success"
                 };
+                const successDialogMessage = `Rework submitted! ${nextState} is now the current routing.`;
                 dispatch(openAlertSnackbar(successDialogMessage, alertProps));
                 const postBody2: PostCpjRoutingParameters = {
                     xref: xrefId,
@@ -554,7 +557,7 @@ export function ReworkDrawer() {
             const routingsForPrev: CpjRouting[] = selectedPrevRoutings.map(routing => ({
                 operation: routing.operation,
                 status: "PREV"
-            }))
+            }));
             const cpjRoutings: CpjRouting[] = routings.filter((routing: AccordionRouting, index: number) => {
                 return routingTypeIndex <= index && (routing.status === "S" || routing.status === "P");
             }).map((routing: AccordionRouting) => {
@@ -574,10 +577,11 @@ export function ReworkDrawer() {
                 routing: routingsForPrev.length > 0 ? routingsForPrev : cpjRoutings
             };
             dispatch(deprogress(options, postBody)).then((response: any) => {
-
+                const routing = routingsForPrev? routingsForPrev[routingsForPrev.length - 1].operation : routingName;
                 const alertProps: AlertProps = {
                     severity: "success"
                 };
+                const successDialogMessage = `Rework submitted! ${routing} is now the current routing.`;
                 dispatch(openAlertSnackbar(successDialogMessage, alertProps));
                 dispatch(getERSDetails(optionsB, xrefId));
                 dispatch(getERSInfo(optionsB, xrefId));

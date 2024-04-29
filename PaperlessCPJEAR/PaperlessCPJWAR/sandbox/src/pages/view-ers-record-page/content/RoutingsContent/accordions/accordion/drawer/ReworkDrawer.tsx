@@ -182,8 +182,9 @@ export function ReworkDrawer() {
             return [];
         }
         return reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
-            return reworkSignature.signature.xrefSeq === previousSeq ||
-                   (reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === xrefSeq);
+            return reworkSignature.signature.signType !== "P" &&
+                    (reworkSignature.signature.xrefSeq === previousSeq ||
+                    (reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === xrefSeq));
         });
     }, [reworkSignatures]);
     const canPrevAtAll = useMemo(() => {
@@ -500,10 +501,11 @@ export function ReworkDrawer() {
                 lastPrev: getLastPrev(),
             };
             dispatch(postAdminUpdateRework(options, postBody)).then((_: any) => {
+                const routing = signaturesToPrev.length > 0? nextState : routingType;
                 const alertProps: AlertProps = {
                     severity: "success"
                 };
-                const successDialogMessage = `Rework submitted! ${nextState} is now the current routing.`;
+                const successDialogMessage = `Rework submitted! ${routing} is now the current routing.`;
                 dispatch(openAlertSnackbar(successDialogMessage, alertProps));
                 const postBody2: PostCpjRoutingParameters = {
                     xref: xrefId,
@@ -583,7 +585,7 @@ export function ReworkDrawer() {
                 const lastPrevIndex = desktopRoutings.findIndex((dr) => dr.operation === lastPrevRouting);
                 const routing = routingsForPrev.length > 0 && lastPrevIndex > -1?
                                                             desktopRoutings[lastPrevIndex + 1].operation :
-                                                            routingName;
+                                                            routingType;
                 const alertProps: AlertProps = {
                     severity: "success"
                 };

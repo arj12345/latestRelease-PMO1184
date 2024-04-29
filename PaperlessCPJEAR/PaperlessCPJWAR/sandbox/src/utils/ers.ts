@@ -1,4 +1,4 @@
-import {ErsDetails, Info, SignatureWithOQESAndFiller, User} from '../model';
+import {ErsDetails, Info, RelatedXref, SignatureWithOQESAndFiller, User} from '../model';
 import {
   COMPLM,
   FINAL_CPJ_ROUTING,
@@ -259,6 +259,22 @@ export const getOverrideTypesForProcessType = (processType: string) => {
 
   return overrideTypes;
 };
+
+export function getRelatedXREFsUNSAT(relatedXref: RelatedXref[], ersDetails: ErsDetails | null) {
+  debugger
+  const currentXrefLevel = ersDetails?.Info?.secondaryId?.substring(19, 20).trim() || "";
+
+  const unsatXREFs: string[] = []
+
+  relatedXref.map(xref => {
+
+    if (parseInt(xref.level) < parseInt(currentXrefLevel) && xref.status === "U") {
+      unsatXREFs.push(xref.xref)
+    }
+  })
+
+  return unsatXREFs;
+}
 
 export function getCurrentRouting(processType: string, overallData: GatherAllData, ersDetails: ErsDetails) {
   if (processType !== PROCESS_TYPES.OTHER) {

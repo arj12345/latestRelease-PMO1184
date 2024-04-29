@@ -36,14 +36,14 @@ import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/su
 import {
     selectCPJSignatures,
     selectErsDetails,
-    selectErsInfo, selectErsLeadInstallRequirements, selectErsPolyInstallRequirements,
+    selectErsInfo, selectErsLeadInstallRequirements, selectErsPolyInstallRequirements, selectErsRelatedShielding,
     selectProcessData,
     selectStopLightStatus
 } from "../../redux/selectors";
 import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
-import getProcessType, {allLEADTypes, getCurrentRouting} from "../../utils/ers";
+import getProcessType, {allLEADTypes, getCurrentRouting, getRelatedXREFsUNSAT} from "../../utils/ers";
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 import {AppContext} from "../../utils/LayoutWrapper";
@@ -134,6 +134,9 @@ export default function ViewErsRecordPage() {
         (state: RootState) => selectProcessData(state, ersDetails?.xref || '', ersDetails?.sequence || '', processType)
     )?.data;
 
+    const relatedXrefResponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
+    const relatedXrefData = relatedXrefResponse?.data
+
     const currentRouting = ersDetails ? getCurrentRouting(processType, processData, ersDetails) : '';
 
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
@@ -169,12 +172,12 @@ export default function ViewErsRecordPage() {
             }
         }
         if(processType === PROCESS_TYPES.POLY){
-            if((!stopLightResponse || stopLightResponse.isFetching) || (!polyBayReqsResponse || polyBayReqsResponse.isFetching)){
+            if((!stopLightResponse || stopLightResponse.isFetching) || (!polyBayReqsResponse || polyBayReqsResponse.isFetching) || (!relatedXrefResponse || relatedXrefResponse.isFetching)){
                 return true
             }
         }
         if(allLEADTypes(processType)){
-            if((!leadBayReqsResponse || leadBayReqsResponse.isFetching)){
+            if((!leadBayReqsResponse || leadBayReqsResponse.isFetching) || (!relatedXrefResponse || relatedXrefResponse.isFetching)){
                 return true
             }
         }
@@ -284,13 +287,35 @@ export default function ViewErsRecordPage() {
 
             handleAddAlert({
                 severity: 'error',
-                key: title,
+                key: "Bay Status Error",
                 title: title,
                 message: `The Bay Status needs to be at AP in order to ${isInitialized ? 'continue working on' : 'initialize'} the record. Please contact NQCE for support.`
             })
         }
 
     }, [polyBayReqData, currentRouting]);
+
+    useEffect(() => {
+        //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then add to alert stack. Notify user of error with a list of Unsat XREFs
+
+        if((processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) && relatedXrefData){
+
+
+            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData.relatedXref || [], ersDetails)
+
+            if(unsatXrefs.length > 0){
+                const unsatDisplay = unsatXrefs.join(', ')
+
+                handleAddAlert({
+                    severity: 'error',
+                    key: "Related Xrefs Error",
+                    title: "This record can't be worked!",
+                    message: `Prior shielding lines are not complete for bay(s): ${unsatDisplay}`
+                })
+            }
+        }
+
+    }, [relatedXrefData, ersDetails]);
 
     useEffect(() => {
         if (ersDetails) {

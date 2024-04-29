@@ -53,7 +53,7 @@ import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
-    selectErsInfo, selectErsPolyInstallRequirements,
+    selectErsInfo, selectErsPolyInstallRequirements, selectErsRelatedShielding,
     selectMyInfo,
     selectOverrides,
     selectPermissions,
@@ -64,7 +64,12 @@ import {
     selectSignDrawerState
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
-import getProcessType, {checkForBadgeMismatchCorrective, getCurrentRouting} from "../../../utils/ers";
+import getProcessType, {
+    allLEADTypes,
+    checkForBadgeMismatchCorrective,
+    getCurrentRouting,
+    getRelatedXREFsUNSAT
+} from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
@@ -157,6 +162,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const polyBayReqData = polyBayReqsResponse?.data
 
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
+
+    const relatedXrefData = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''))?.data;
 
     // const [requiredValidations, setRequiredValidations] = useState()
 
@@ -489,6 +496,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
         if(processType === PROCESS_TYPES.POLY && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
             return true
+        }
+
+        if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
+            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData?.relatedXref || [], ersDetails)
+
+            if(unsatXrefs.length > 0){
+                return true
+            }
         }
 
         return false

@@ -1,7 +1,7 @@
 import React, {useContext, useEffect, useLayoutEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {
-    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_MESSAGE, INITIAL_CPJ_ROUTING,
     Labels,
     NO_PROCEDURES_MESSAGE,
     NO_PROCEDURES_TITLE,
@@ -36,14 +36,14 @@ import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/su
 import {
     selectCPJSignatures,
     selectErsDetails,
-    selectErsInfo,
+    selectErsInfo, selectErsLeadInstallRequirements, selectErsPolyInstallRequirements,
     selectProcessData,
     selectStopLightStatus
 } from "../../redux/selectors";
 import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
-import getProcessType from "../../utils/ers";
+import getProcessType, {allLEADTypes, getCurrentRouting} from "../../utils/ers";
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 import {AppContext} from "../../utils/LayoutWrapper";
@@ -125,7 +125,16 @@ export default function ViewErsRecordPage() {
 
     const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', ersDetails?.sequence || ''));
 
+    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || ''));
+    const polyBayReqData = polyBayReqsResponse?.data
 
+    const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref || ''));
+
+    const processData = useSelector(
+        (state: RootState) => selectProcessData(state, ersDetails?.xref || '', ersDetails?.sequence || '', processType)
+    )?.data;
+
+    const currentRouting = ersDetails ? getCurrentRouting(processType, processData, ersDetails) : '';
 
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
     const isLoading = isLoadingChecks()
@@ -159,8 +168,15 @@ export default function ViewErsRecordPage() {
                 return true
             }
         }
-        if((processType === PROCESS_TYPES.POLY && (!stopLightResponse || stopLightResponse.isFetching))){
-            return true
+        if(processType === PROCESS_TYPES.POLY){
+            if((!stopLightResponse || stopLightResponse.isFetching) || (!polyBayReqsResponse || polyBayReqsResponse.isFetching)){
+                return true
+            }
+        }
+        if(allLEADTypes(processType)){
+            if((!leadBayReqsResponse || leadBayReqsResponse.isFetching)){
+                return true
+            }
         }
 
         return false
@@ -258,6 +274,23 @@ export default function ViewErsRecordPage() {
             })
         }
     }, [isCurrentSequence]);
+
+    useEffect(() => {
+
+        if(processType === PROCESS_TYPES.POLY && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
+            const isInitialized = (currentRouting !== INITIAL_CPJ_ROUTING)
+            const title = isInitialized ? "This record can't be worked!" : "This record can't be initialized!"
+
+
+            handleAddAlert({
+                severity: 'error',
+                key: title,
+                title: title,
+                message: `The Bay Status needs to be at AP in order to ${isInitialized ? 'continue working on' : 'initialize'} the record. Please contact NQCE for support.`
+            })
+        }
+
+    }, [polyBayReqData, currentRouting]);
 
     useEffect(() => {
         if (ersDetails) {

@@ -19,7 +19,7 @@ import { WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import {getCpjMic, updateCpjWeldQual} from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
-import { ErrorType } from "../SignRoutingStepDrawer";
+import {ErrorsAndWarnings, ErrorType} from "../SignRoutingStepDrawer";
 
 export const welderQualValidationRequired = (requiredValidations: RequiredValidations[]) => {
 
@@ -88,7 +88,7 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
   return errorMessage;
 }
 
-export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
+export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
   let errorMessage = `It appears that you're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
@@ -144,10 +144,10 @@ export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo:
     // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER2": errorMessage }));
   }
 
-  return {errors: !!errorMessage, warnings: false, superUserStop: false};
+  errorsAndWarnings.errors = !!errorMessage
 }
 
-export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
+export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
   let techSheetErrorMessage = ""
   let techSheetRevErrorMessage = ""
@@ -206,8 +206,8 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
     setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
   }
 
+  errorsAndWarnings.errors = !!techSheetErrorMessage
   // return {errors: false, warnings: !!techSheetErrorMessage, superUserStop: false};  //TODO Used to bypass tech sheet/rev error checks
-  return {errors: !!techSheetErrorMessage, warnings: false, superUserStop: false};
 }
 
 

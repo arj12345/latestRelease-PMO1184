@@ -196,7 +196,6 @@ export function EditorialDrawer() {
 
     useEffect(() => {
         if (open && incomingDrawer !== Drawers.NONE) {
-            debugger;
             handleCloseDrawer();
         }
     }, [open, incomingDrawer, dispatch]);

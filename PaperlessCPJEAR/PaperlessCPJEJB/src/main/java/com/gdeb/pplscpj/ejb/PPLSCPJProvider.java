@@ -43,7 +43,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	private static final String GENERIC_FAILURE = "Unable to process your request.";
 	private static final String GENERIC_UNAUTH = "You are not authorized to use this function.";
 
-//	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
+	private static final org.apache.logging.log4j.Logger logger = org.apache.logging.log4j.LogManager.getLogger();
 	
 	@Resource(authenticationType=AuthenticationType.CONTAINER)
 	private SessionContext sc;
@@ -57,7 +57,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
 	@Override
 	public Response getUserPreferences() {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getUserPreferences");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getUserPreferences");
 		GetUserPreferencesTransaction transaction = new GetUserPreferencesTransaction(em, sc);
 		return executeTransaction(transaction);		
 	}
@@ -65,7 +65,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
 	@Override
 	public Response saveUserPreferences(byte[] content) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling saveUserPreferences");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "saveUserPreferences");
 		SaveUserPreferencesTransaction transaction = new SaveUserPreferencesTransaction(em, sc, content);
 		return executeTransaction(transaction);		
 	}
@@ -73,13 +73,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@RolesAllowed({AccessRoles.EDT_VIEWONLY})
 	@Override
 	public Response deleteUserPreferences() {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling deleteUserPreferences");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "deleteUserPreferences");
 		DeleteUserPreferencesTransaction transaction = new DeleteUserPreferencesTransaction(em, sc);
 		return executeTransaction(transaction);		
 	}
 	
 	@Override
 	public Response getStopLightStatus(String xref, String sequence) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getStopLightStatus");
 		GetStopLightStatus transaction = new GetStopLightStatus(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
@@ -87,6 +88,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getAllStopLightStatus(String xref) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAllStopLightStatus");
 		GetAllStopLightStatus transaction = new GetAllStopLightStatus(em,sc, xref);
 		
 		return executeTransaction(transaction);
@@ -94,7 +96,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getUsefulInfo(String joint, String hull) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getUsefulInfo");
 		GetUsefulInfoByJointHullTransaction transaction = new GetUsefulInfoByJointHullTransaction(em,sc, joint, hull);
 		
 		return executeTransaction(transaction);
@@ -103,7 +105,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getUsefulInfo() {
 
-			
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getUsefulInfo");	
 		GetUsefulInfoTransaction transaction = new GetUsefulInfoTransaction(em,sc);
 			
 			return executeTransaction(transaction);
@@ -112,7 +114,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignatures(String xref) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getSignatures");
 		
 		GetSignaturesForXrefTransaction transaction = new GetSignaturesForXrefTransaction(em,sc, xref);
 		
@@ -121,7 +123,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignatures(String xref, String sequence) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getSignatures");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getSignatures");
 		
 		GetSignaturesForXrefAndSeqTransaction transaction = new GetSignaturesForXrefAndSeqTransaction(em,sc, xref, sequence);
 		
@@ -130,7 +132,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getPendingSignatures(String xref, String sequence) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getPendingSigns");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getPendingSignatures");
 		
 		GetPendingSignsTransaction transaction = new GetPendingSignsTransaction(em,sc, xref, sequence);
 		
@@ -139,7 +141,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCommentsForXref(String xref) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getCommentsForXref");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getCommentsForXref");
 		
 		GetCommentsForXrefTransaction transaction = new GetCommentsForXrefTransaction(em,sc, xref);
 		
@@ -148,7 +150,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOverallDataForXref(String xref) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getOverallDataForXref");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getOverallDataForXref");
 		
 		GetOverallDataForXrefTransaction transaction = new GetOverallDataForXrefTransaction(em,sc, xref);
 		
@@ -157,7 +159,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response gatherAllData(String xref, String sequence, String processType) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling gatherAllData");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "gatherAllData");
 		
 		GatherAllDataTransaction transaction = new GatherAllDataTransaction(em,sc, xref, sequence, processType);
 		
@@ -166,7 +168,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOqe(String processType, String routing) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getOqe");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getOqe");
 		
 		GetOqeTransaction transaction = new GetOqeTransaction(em,sc, processType, routing);
 		
@@ -176,7 +178,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	@Override
 	public Response getRoutings() {
 
-			System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutings");
+			logger.info(sc.getCallerPrincipal().getName() + " called " + "getRoutings");
 			
 			GetRoutingsTransactions  transaction = new GetRoutingsTransactions(em,sc);
 			
@@ -186,7 +188,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRoutingsSummary(String xref) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getRoutingsSummary");
 		
 		GetAllRoutingsSummaryTransactions transaction = new GetAllRoutingsSummaryTransactions(em,sc, xref, RoutingSummaryQueryTypes.ALL_ROUTINGS_SUMMARY_QUERY);
 		
@@ -195,7 +197,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRoutingsSummary(String xref, String sequence) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getRoutingsSummary");
 		
 		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.ROUTINGS_SUMMARY_QUERY);
 		
@@ -204,7 +206,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCurrentRouting(String xref, String sequence) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling getRoutingsSummary");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getCurrentRouting");
 		
 		GetRoutingsSummaryTransactions transaction = new GetRoutingsSummaryTransactions(em,sc, xref, sequence, RoutingSummaryQueryTypes.CURRENT_ROUTING_QUERY);
 		
@@ -213,14 +215,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response insertRouting(byte[] body) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "insertRouting");
 		InsertRoutingTransaction transaction = new InsertRoutingTransaction(em, sc, body);
 		return executeTransaction(transaction);
 	}
 	
 	@Override
 	public Response insertComment(String xref, byte[] body) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "insertComment");
 		InsertCommentTransaction transaction = new InsertCommentTransaction(em, sc, xref, body);
 		
 		return executeTransaction(transaction);
@@ -228,7 +230,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response insertOrUpdateRoutingSummary(String xref, String sequence, byte[] body) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "insertOrUpdateRoutingSummary");
 		InsertOrUpdateRoutingSummaryTransaction transaction = new InsertOrUpdateRoutingSummaryTransaction(em, sc, xref, sequence, body);
 		
 		return executeTransaction(transaction);
@@ -236,7 +238,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response insertOrUpdateRoutingSummaryMethod2(String command, String xref, String sequence, byte[] body) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "insertOrUpdateRoutingSummaryMethod2");
 		InsertOrUpdateRoutingSummaryTransactionMethod2 transaction = new InsertOrUpdateRoutingSummaryTransactionMethod2(em, sc, command, xref, sequence, body);
 		
 		return executeTransaction(transaction);
@@ -244,7 +246,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response executeSign(byte[] body) {
-		System.out.println("User [" + sc.getCallerPrincipal().getName() + "] calling executeSign");
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "executeSign");
 		
 		ExecuteSignTransaction transaction = new ExecuteSignTransaction(em,sc, body);
 		
@@ -253,7 +255,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response initAllRoutingsSummary(String xref, String sequence, String processType) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "initAllRoutingsSummary");
 		InitializeRoutingsSummaryTransaction transaction = new InitializeRoutingsSummaryTransaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
@@ -261,7 +263,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response initializeJoint(byte[] body) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "initializeJoint");
 		InitializeJointTransaction transaction = new InitializeJointTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
@@ -269,7 +271,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getNextState(String processType, String routingType, String action, String condition) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getNextState");
 		GetNextStateTransaction transaction = new GetNextStateTransaction(em,sc, processType, routingType, action, condition);
 		
 		return executeTransaction(transaction);
@@ -277,7 +279,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response getStateTransition(String processType, String routingType) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getStateTransition");
 		GetStateTransitionTransaction transaction = new GetStateTransitionTransaction(em,sc, processType, routingType);
 
 		return executeTransaction(transaction);
@@ -286,6 +288,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response getCurrentLayer(String xref, String sequence, String processType, String currentRouting) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getCurrentLayer");
 		GetCurrentLayerTransaction transaction = new GetCurrentLayerTransaction(em,sc, xref, sequence, processType, currentRouting);
 		
 		return executeTransaction(transaction);
@@ -293,6 +296,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response verifyWelderCount(String xref, String sequence, String welderCount, String currentLayer) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "verifyWelderCount");
 		VerifyWelderCountTransaction transaction = new VerifyWelderCountTransaction(em,sc, xref, sequence, welderCount, currentLayer);
 		
 		return executeTransaction(transaction);
@@ -300,6 +304,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response adminUpdateEditorial(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "adminUpdateEditorial");
 		AdminUpdateEditorialTransaction transaction = new AdminUpdateEditorialTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
@@ -307,6 +312,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response executeCutChit(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "executeCutChit");
 		ExecuteCutChitTransaction transaction = new ExecuteCutChitTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
@@ -314,6 +320,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOQEForFinalLayer(String xref, String sequence, String weldLayer){
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getOQEForFinalLayer");
 		CheckOQEForFinalLayerTransaction transaction = new CheckOQEForFinalLayerTransaction(em,sc, xref, sequence, weldLayer);
 		
 		return executeTransaction(transaction);
@@ -321,12 +328,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getSignaturesForRework(String xref, String sequence, String processType) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getSignaturesForRework");
 		GetSignaturesForAdminUpdateReworkTransaction transaction = new GetSignaturesForAdminUpdateReworkTransaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
 	}
 	@Override
 	public Response getSignaturesForCutChit(String xref, String sequence, String processType) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getSignaturesForCutChit");
 		GetSignaturesForCutChitTransaction transaction = new GetSignaturesForCutChitTransaction(em,sc, xref, sequence, processType);
 
 		return executeTransaction(transaction);
@@ -334,6 +343,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getPreviousSequenceStatus(String xref, String sequence) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getPreviousSequenceStatus");
 		GetPreviousSequenceStatusTransaction transaction = new GetPreviousSequenceStatusTransaction(em,sc, xref, sequence);
 		
 		return executeTransaction(transaction);
@@ -341,6 +351,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response adminUpdateRework(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "adminUpdateRework");
 		AdminUpdateReworkTransaction transaction = new AdminUpdateReworkTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
@@ -348,6 +359,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getKafkaCodeForEvent(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getKafkaCodeForEvent");
 		GetKafkaCodeForEventTransaction transaction = new GetKafkaCodeForEventTransaction(em,sc, body);
 		
 		return executeTransaction(transaction);
@@ -355,6 +367,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getAllKafkaCodes() {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAllKafkaCodes");
 		GetAllKafkaCodsTransaction transaction = new GetAllKafkaCodsTransaction(em, sc);
 		
 		return executeTransaction(transaction);
@@ -362,6 +375,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getKafkaConsumerData(String environment, String auth) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getKafkaConsumerData");
 		GetKafkaConsumerData transaction = new GetKafkaConsumerData(em, sc, environment, auth);
 		
 		return executeTransaction(transaction);
@@ -369,6 +383,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response checkForPermissions(String processType) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "checkForPermissions");
 		CheckForPermissionsTransaction transaction = new CheckForPermissionsTransaction(em,sc, processType);
 		
 		return executeTransaction(transaction);
@@ -376,6 +391,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOverallSeqDataForXref(String xref) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getOverallSeqDataForXref");
 		GetOverallSeqDataForXrefTransaction transaction = new GetOverallSeqDataForXrefTransaction(em,sc, xref);
 		
 		return executeTransaction(transaction);
@@ -383,6 +399,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response deleteForJFP2(String xref, String sequence, String processType) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "deleteForJFP2");
 		DeleteForJFP2Transaction transaction = new DeleteForJFP2Transaction(em,sc, xref, sequence, processType);
 		
 		return executeTransaction(transaction);
@@ -390,6 +407,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response initialize() {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "initialize");
 		InitializeCPJ transaction = new InitializeCPJ(em,sc);
 		
 		return executeTransaction(transaction);
@@ -397,6 +415,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response testKafkaService() {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "testKafkaService");
 		TestKafkaServiceTransaction transaction = new TestKafkaServiceTransaction(em,sc);
 		
 		return executeTransaction(transaction);
@@ -405,6 +424,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response postKafkaEvent(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "postKafkaEvent");
 		PostKafkaEventCode transaction = new PostKafkaEventCode(em,sc,body);
 		
 		return executeTransaction(transaction);
@@ -412,6 +432,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getNextStateWithConditionCheck(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getNextStateWithConditionCheck");
 		GetNextStateWithConditionCheckTransaction transaction = new GetNextStateWithConditionCheckTransaction(em,sc,body);
 		
 		return executeTransaction(transaction);
@@ -419,7 +440,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getThicknessSummary(String xref, String sequence) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getThicknessSummary");
 		GetSummaryThicknessTransaction transaction = new GetSummaryThicknessTransaction(em,sc,xref, sequence);
 
 		return executeTransaction(transaction);
@@ -427,7 +448,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getAllThicknessSummarys(String xref, String sequence) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAllThicknessSummarys");
 		GetAllSummaryThicknessTransaction transaction = new GetAllSummaryThicknessTransaction(em,sc,xref, sequence);
 
 		return executeTransaction(transaction);
@@ -435,7 +456,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response validateMultipleSigners(String xref, String sequence, String processType, String routingType, String badge) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "validateMultipleSigners");
 		ValidateMultipleSignersTransaction transaction = new ValidateMultipleSignersTransaction(em,sc, xref, sequence, processType, routingType, badge);
 
 		return executeTransaction(transaction);
@@ -443,7 +464,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getNumberOfLeadLayers(String xref, String sequence) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getNumberOfLeadLayers");
 		GetNumberOfLeadLayersTransaction transaction = new GetNumberOfLeadLayersTransaction(em,sc, xref, sequence);
 
 		return executeTransaction(transaction);
@@ -451,7 +472,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response getLeadThickness(String xref, String sequence, String processType) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getLeadThickness");
 		GetLeadThicknessTransaction transaction = new GetLeadThicknessTransaction(em,sc,xref, sequence, processType);
 
 		return executeTransaction(transaction);
@@ -459,7 +480,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getPolyFirstLayerType(String xref, String sequence) {
-		
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getPolyFirstLayerType");
 		GetPolyFirstLayerTypeTransaction transaction = new GetPolyFirstLayerTypeTransaction(em,sc,xref, sequence);
 
 		return executeTransaction(transaction);
@@ -467,6 +488,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response isXrefUpToDate(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "isXrefUpToDate");
 		IsXrefUpToDateTransaction transaction = new IsXrefUpToDateTransaction(em,sc,body);
 		
 		return executeTransaction(transaction);
@@ -474,6 +496,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOqeForProcessType(String processType) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getOqeForProcessType");
 		GetOqeForProcessTypeTransaction transaction = new GetOqeForProcessTypeTransaction(em,sc,processType);
 		
 		return executeTransaction(transaction);
@@ -481,6 +504,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 
 	@Override
 	public Response insertOverride(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "insertOverride");
 		InsertOverrideTransaction transaction = new InsertOverrideTransaction(em, sc, body);
 		
 		return executeTransaction(transaction);
@@ -488,6 +512,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response disableOverride(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "disableOverride");
 		DisableOverrideTransaction transaction = new DisableOverrideTransaction(em, sc, body);
 		
 		return executeTransaction(transaction);
@@ -495,7 +520,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getOverrides(String xref, String sequence, String processType) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getOverrides");
 		GetOverridesTransaction transaction = new GetOverridesTransaction(em,sc,xref, sequence, processType);
 
 		return executeTransaction(transaction);
@@ -503,6 +528,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response insertAttachment(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "insertAttachment");
 		InsertAttachmentTransaction transaction = new InsertAttachmentTransaction(em, sc, body);
 		
 		return executeTransaction(transaction);
@@ -510,6 +536,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response deleteAttachment(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "deleteAttachment");
 		DeleteAttachmentTransaction transaction = new DeleteAttachmentTransaction(em, sc, body);
 		
 		return executeTransaction(transaction);
@@ -517,7 +544,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getAttachments(String xref, String processType) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAttachments");
 		GetAttachmentsTransaction transaction = new GetAttachmentsTransaction(em,sc,xref, processType);
 
 		return executeTransaction(transaction);
@@ -525,6 +552,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response deactivateAttachment(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "deactivateAttachment");
 		DeactivateAttachmentTransaction transaction = new DeactivateAttachmentTransaction(em, sc, body);
 		
 		return executeTransaction(transaction);
@@ -532,7 +560,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getCornerstoneExpired(String badge) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getCornerstoneExpired");
 		GetCornerstoneExpiredTransaction transaction = new GetCornerstoneExpiredTransaction(em,sc, badge);
 
 		return executeTransaction(transaction);
@@ -540,7 +568,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getRequiredValidations(String processType, String routingType) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getRequiredValidations");
 		GetRequiredValidationsTransaction transaction = new GetRequiredValidationsTransaction(em,sc, processType, routingType);
 
 		return executeTransaction(transaction);
@@ -548,7 +576,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response criticalDataChange(String xref) {
-
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "criticalDataChange");
 		CriticalDataChangeTransaction transaction = new CriticalDataChangeTransaction(em,sc, xref);
 
 		return executeTransaction(transaction);
@@ -556,6 +584,7 @@ public class PPLSCPJProvider implements PPLSCPJLocal{
 	
 	@Override
 	public Response getAttachmentBlobs(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAttachmentBlobs");
 		GetAttachmentBlobsTransaction transaction = new GetAttachmentBlobsTransaction(em, sc, body);
 		
 		return executeTransaction(transaction);

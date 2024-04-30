@@ -53,7 +53,7 @@ import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
-    selectErsInfo,
+    selectErsInfo, selectErsPolyInstallRequirements, selectErsRelatedShielding,
     selectMyInfo,
     selectOverrides,
     selectPermissions,
@@ -64,7 +64,12 @@ import {
     selectSignDrawerState
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
-import getProcessType, {checkForBadgeMismatchCorrective, getCurrentRouting} from "../../../utils/ers";
+import getProcessType, {
+    allLEADTypes,
+    checkForBadgeMismatchCorrective,
+    getCurrentRouting,
+    getRelatedXREFsUNSAT
+} from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
 import {paperlessProcessType} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
@@ -153,7 +158,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] | null = overridesState?.data;
 
+    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || ""));
+    const polyBayReqData = polyBayReqsResponse?.data
+
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
+
+    const relatedXrefData = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''))?.data;
 
     // const [requiredValidations, setRequiredValidations] = useState()
 
@@ -451,6 +461,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             return true;
         }
 
+        if(processType === PROCESS_TYPES.POLY && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
+            return true
+        }
+
         const cpjStatusT = ersInfo?.cpjStatus.trim();
 
         return (cpjStatusT !== INITIAL_CPJ_ROUTING && currentRouting !== INITIAL_CPJ_ROUTING) ||  !isCurrentSequence; //disable conditions
@@ -474,6 +488,26 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
         return nextJobT === 'JFP1' || nextJobT === 'JFP2' || nextJobT === 'NONWELD' || !isCurrentSequence;
     };
+
+    const isSignButtonDisabled = () => {
+        if(!isCurrentSequence || !canUserSignRecord){
+            return true
+        }
+
+        if(processType === PROCESS_TYPES.POLY && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
+            return true
+        }
+
+        if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
+            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData?.relatedXref || [], ersDetails)
+
+            if(unsatXrefs.length > 0){
+                return true
+            }
+        }
+
+        return false
+    }
 
     return (
         <>
@@ -587,7 +621,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 </Menu>
             </Grid>
             <Grid item xs={isMobile ? 12 : undefined} style={{ paddingLeft: isMobile ? '' : '.5rem', paddingTop: isMobile ? '1.5rem' : '' }}>
-                <Button style={{ width: '100%' }} onClick={handleSignRecordClick} disabled={!isCurrentSequence || !canUserSignRecord} startIcon={<DriveFileRenameOutlineOutlined />} variant={'contained'}>
+                <Button style={{ width: '100%' }} onClick={handleSignRecordClick} disabled={isSignButtonDisabled()} startIcon={<DriveFileRenameOutlineOutlined />} variant={'contained'}>
                     Sign Record
                 </Button>
             </Grid>

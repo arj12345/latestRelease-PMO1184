@@ -1,12 +1,12 @@
 import { ErsInfo, RoutingTypeOqe, User } from "../../../../model"
 import { getCpjTemperatures } from "../../../../redux/actions"
 import { DispatchType } from "../../../../redux/store"
-import {ErrorType, WarningType} from "../SignRoutingStepDrawer"
+import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer"
 import {WARNING_KEYS} from "../../../../constants/Strings";
 
 
 //Reference CGOLDM-2001 for mor detailed requirements
-export const validatePreHeatInterpass = async (dispatch: DispatchType, userInfo: User, ersInfo: ErsInfo, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean) => {
+export const validatePreHeatInterpass = async (dispatch: DispatchType, userInfo: User, ersInfo: ErsInfo, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
     let warningMessage: string = ""
 
@@ -66,5 +66,5 @@ export const validatePreHeatInterpass = async (dispatch: DispatchType, userInfo:
         warningMessage = "Errors validating Preheat and Interpass temperatures."
     }
 
-    return {errors: false, warnings: !!warningMessage, superUserStop: false};
+    errorsAndWarnings.warnings = !!warningMessage
 }

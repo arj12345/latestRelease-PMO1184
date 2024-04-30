@@ -1,12 +1,14 @@
 import {DispatchType} from "../../../../redux/store";
 import {ErsDetails, RoutingTypeOqe, User} from "../../../../model";
-import {ErrorType, WarningType} from "../SignRoutingStepDrawer";
+import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import {getCpjMic, getMakeFromNN} from "../../../../redux/actions";
 import {Override, RequiredValidations} from "../../../../model/internal/Miscellaneous";
 import {AUTHORIZATION_TABLE_MIC_VALIDATION, P1_FIT, WARNING_KEYS} from "../../../../constants/Strings";
 import {checkForMicPart1Override, checkForMicPart2Override} from "../../../../utils/overrides";
 import {getFillersName} from "../../../../utils/signatures";
 import {isSuperUser} from "../utils";
+import ts from "typescript/lib/tsserverlibrary";
+import Errors = ts.server.Errors;
 
 interface MicNumMicType {
     micNumber: string,
@@ -42,8 +44,7 @@ export const micValidationRequired = (requiredValidations: RequiredValidations[]
     return micValidationRequired;
 };
 
-export async function micService (dispatch: DispatchType, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, micArray: MicNumMicType[]){
-    let foundWarnings = false
+export async function micService (dispatch: DispatchType, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, micArray: MicNumMicType[], errorsAndWarnings: ErrorsAndWarnings){
 
     for(let i = 0; i<micArray.length; i++){
         const micNumber = micArray[i].micNumber
@@ -64,7 +65,7 @@ export async function micService (dispatch: DispatchType, setWarnings: React.Dis
                     micMaterialType.trim() === remarks)){
 
                     const message = `The material ${micMaterialType.trim()} for the MIC Number: ${micNumber.trim()} does not match the material in MQS`
-                    foundWarnings = true
+                    errorsAndWarnings.warnings = true
                     setWarnings((prev) => ({ ...prev, [WARNING_KEYS.MIC(micNumber.trim())]: message }));
                 }
             }
@@ -73,20 +74,14 @@ export async function micService (dispatch: DispatchType, setWarnings: React.Dis
         catch{
             if(micNumber) {
                 const message = `The MIC Number: ${micNumber.trim()} does not exist in MQS`
-                foundWarnings = true
+                errorsAndWarnings.warnings = true
                 setWarnings((prev) => ({ ...prev, [WARNING_KEYS.MIC(micNumber.trim())]: message }));
             }
         }
     }
-
-    return foundWarnings
 }
 
-export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,  micArray: MicNumMicTypeRMR[], hull: string, currentRouting: string, isSuper: boolean){
-    let foundWarnings = false
-    let foundSuperUserStop = false
-    let foundErrors = false
-
+export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>,  micArray: MicNumMicTypeRMR[], hull: string, currentRouting: string, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings){
     for(let i = 0; i<micArray.length; i++){
         const micNumber = micArray[i].micNumber
         const micMaterialType = micArray[i].micType
@@ -122,22 +117,22 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                 // if the hold status is H or R and there is no RMR number
                 if((holdStatus?.trim() === "H" || holdStatus?.trim() === "R") && !rmrNum){
                     setErrors((prev) => ({ ...prev, [oqeName]: `MIC Number ${micNumber} has the status of ${holdStatus?.trim() === "H" ? "ON HOLD" : holdStatus?.trim() === "R" ? "REJECTED" : ""}. Please enter an RMR Number to proceed.`}));
-                    foundErrors = true
-                    foundSuperUserStop = true
+                    errorsAndWarnings.errors = true
+                    errorsAndWarnings.superUserStop = true
                     continue
                 }
                 // if there is no hold status, OR the hold status is not H and the user entered an RMR Num
                 else if((!holdStatus || (holdStatus?.trim() !== "H") || (holdStatus?.trim() !== "R")) && rmrNum){
                     setErrors((prev) => ({ ...prev, [oqeName]: `Mic Number ${micNumber} is not on hold or rejected. Please remove the RMR number to proceed.`}));
-                    foundErrors = true
-                    foundSuperUserStop = true
+                    errorsAndWarnings.errors = true
+                    errorsAndWarnings.superUserStop = true
                     continue
                 }
 
                 if(gfeNavyValue && gfeNavyValue === "YES"){
                     setErrors((prev) => ({ ...prev, [oqeName]: `MIC Number ${micNumber} exists in MQS, you won't be able to proceed while the GFE/NAVY/VENDOR OQE is set to Yes.`}));
-                    foundErrors = true
-                    foundSuperUserStop = true
+                    errorsAndWarnings.errors = true
+                    errorsAndWarnings.superUserStop = true
                     continue
                 }
 
@@ -150,11 +145,11 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                         if(makeFromPartNum !== mqsPartNum){
                             if(isSuper) {
                                 setWarnings((prev) => ({ ...prev, [oqeName]: `MQS part number ${mqsPartNum} does not match Make From part number ${makeFromPartNum}`}));
-                                foundWarnings = true
+                                errorsAndWarnings.warnings = true
                             }
                             else{
                                 setErrors((prev) => ({ ...prev, [oqeName]: `MQS part number ${mqsPartNum} does not match Make From part number ${makeFromPartNum}`}));
-                                foundErrors = true
+                                errorsAndWarnings.errors = true
                             }
 
                             continue
@@ -166,11 +161,11 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                         if(statusCode == 400){
                             if(isSuper) {
                                 setWarnings((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} for Part ${dypn} does not exist in MQS`}));
-                                foundWarnings = true
+                                errorsAndWarnings.warnings = true
                             }
                             else{
                                 setErrors((prev) => ({ ...prev, [oqeName]: `The MIC Number: ${micNumber} for Part ${dypn} does not exist in MQS`}));
-                                foundErrors = true
+                                errorsAndWarnings.errors = true
                             }
 
                             continue
@@ -179,11 +174,11 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                         else{
                             if(isSuper){
                                 setWarnings((prev) => ({ ...prev, [oqeName]: `Number validation with MQS and DYPN Make From failed for part ${dypn} with network or server error: ${mfnnError?.response?.data?.message || mfnnError?.message || "Unknown Error"}`}));
-                                foundWarnings = true
+                                errorsAndWarnings.warnings = true
                             }
                             else{
                                 setErrors((prev) => ({ ...prev, [oqeName]: `Number validation with MQS and DYPN Make From failed for part ${dypn} with network or server error: ${mfnnError?.response?.data?.message || mfnnError?.message || "Unknown Error"}`}));
-                                foundErrors = true
+                                errorsAndWarnings.errors = true
                             }
                             continue
                         }
@@ -195,7 +190,7 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                         micMaterialType.trim() === remarks)){
 
                         const message = `The material ${micMaterialType.trim()} for the MIC Number: ${micNumber.trim()} does not match the material in MQS`
-                        foundWarnings = true
+                        errorsAndWarnings.warnings = true
                         setWarnings((prev) => ({ ...prev, [WARNING_KEYS.MIC(micNumber.trim())]: message }));
                     }
                 }
@@ -207,21 +202,21 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
                 if(gfeNavyValue && gfeNavyValue === "NO"){
                     setErrors((prev) => ({ ...prev, [oqeName]: `MIC Number ${micNumber} doesn't exist in MQS, you won't be able to proceed unless the GFE/NAVY/VENDOR OQE is set to Yes.
 `}));
-                    foundErrors = true
-                    foundSuperUserStop = true
+                    errorsAndWarnings.errors = true
+                    errorsAndWarnings.superUserStop = true
                     continue
                 }
                 else{
                     const message = `The MIC Number: ${micNumber.trim()} does not exist in MQS`
-                    foundWarnings = true
+                    errorsAndWarnings.warnings = true
                     setWarnings((prev) => ({ ...prev, [WARNING_KEYS.MIC(micNumber.trim())]: message }));
                 }
 
                 // if the mic was not found and the user entered an RMR Num
                 if(rmrNum){
                     setErrors((prev) => ({ ...prev, [oqeName]: `Mic Number ${micNumber} doesn't exists in MQS and therefore can't be On Hold or Rejected. Please remove RMR Number to proceed.`}));
-                    foundErrors = true
-                    foundSuperUserStop = true
+                    errorsAndWarnings.errors = true
+                    errorsAndWarnings.superUserStop = true
                     continue
                 }
 
@@ -229,11 +224,9 @@ export async function micServiceRMR (dispatch: DispatchType, setWarnings: React.
             }
         }
     }
-
-    return {errors: foundErrors, warnings: foundWarnings, superUserStop: foundSuperUserStop}
 }
 
-export const validateMicsP1 = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], currentRouting: string, overrides: Override[], isSuper: boolean) => {
+export const validateMicsP1 = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], currentRouting: string, overrides: Override[], isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
     const hull = ersDetails.hull
     const part1 = ersDetails.Info?.part1
@@ -300,12 +293,11 @@ export const validateMicsP1 = async (dispatch: DispatchType, userInfo: User, ers
         }
     }
 
-    const errorsWarningsSuper = await micServiceRMR(dispatch,setWarnings, setErrors, micArray, hull, currentRouting, isSuper)
+    await micServiceRMR(dispatch,setWarnings, setErrors, micArray, hull, currentRouting, isSuper, errorsAndWarnings)
 
-    return errorsWarningsSuper
 }
 
-export const validateMicsP2 = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, signatureNonStructuralForm: RoutingTypeOqe[]) => {
+export const validateMicsP2 = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings) => {
 
     let foundWarnings = false
 
@@ -340,8 +332,6 @@ export const validateMicsP2 = async (dispatch: DispatchType, userInfo: User, ers
     }
 
 
-    foundWarnings = await micService(dispatch,setWarnings, micArray)
-
-    return {errors: false, warnings: foundWarnings, superUserStop: false}
+    await micService(dispatch,setWarnings, micArray, errorsAndWarnings)
 }
 

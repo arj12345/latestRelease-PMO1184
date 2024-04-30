@@ -31,7 +31,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   ErsDetails,
   ErsInfo,
-  LeadInstallRequirements,
+  LeadInstallRequirements, PolyInstallRequirements,
   RelatedXref,
   RoutingTypeOqe,
   SignatureWithOQESAndFiller,
@@ -43,7 +43,7 @@ import {
   selectCurrentLayer, selectCutChitSignatures,
   selectErsDetails,
   selectErsInfo,
-  selectErsLeadInstallRequirements,
+  selectErsLeadInstallRequirements, selectErsPolyInstallRequirements,
   selectErsRelatedShielding,
   selectGetMyInfoOqeRequest,
   selectIncomingDrawer,
@@ -168,7 +168,7 @@ import {GatherAllData, Override, StopLightStatus} from '../../../model/internal/
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
-import {ErrorsAndWarnings, validateP2, validateP2Services} from './validations/validateP2';
+import {validateP2, validateP2Services} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
 import {validateLEAD, validateLeadServices} from './validations/validateLEAD';
 import {validatePOLY, validatePolyServices} from './validations/validatePOLY';
@@ -190,6 +190,12 @@ export interface Condition {
 }
 export interface Conditions {
   conditions: Condition[];
+}
+
+export interface ErrorsAndWarnings {
+  errors: boolean,
+  warnings: boolean,
+  superUserStop: boolean
 }
 
 const ToggleButtonGroupWrapped = styled(ToggleButtonGroup)(({ theme }) => ({
@@ -360,6 +366,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const overrides: Override[] = overridesState?.data;
   const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref, ersDetails.sequence));
   const stopLightStatus = stopLightResponse?.data;
+
+  const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || ""));
+  const polyBayReqData = polyBayReqsResponse?.data
 
   //Filter out based on the current routing and if it is a Pending.
 
@@ -1125,6 +1134,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   async function validateServiceErrorsForNonStructural() {
     setIsValidating(true);
+
+    const errorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
+
     const signValidationProps: SignDrawerValidationProps = {
       userInfo,
       ersDetails,
@@ -1137,32 +1149,33 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       signatureNonStructuralForm,
       dispatch,
       overrides,
-      isSuper
+      isSuper,
+      errorsAndWarnings
     }
 
-    const defaultState = {errors: false, warnings: false, superUserStop: false}
 
-    const isValid = {errors: false, warnings: false, superUserStop: false};
 
-    if(signatureType === "Kick") return isValid
+    if(signatureType === "Kick") return errorsAndWarnings
 
-    const errorsAndWarningsP1: ErrorsAndWarnings = (cpjP1NN(processType)) ? await validateP1Services(signValidationProps) : defaultState;
-    const errorsAndWarningsP2: ErrorsAndWarnings = (cpjP2(processType)) ? await validateP2Services(signValidationProps) : defaultState;
-    const errorsAndWarningsPoly: ErrorsAndWarnings = (poly(processType)) ? await validatePolyServices(signValidationProps) : defaultState;
-    const errorsAndWarningsLead: ErrorsAndWarnings = (allLEADTypes(processType)) ? await validateLeadServices(signValidationProps) : defaultState;
-
-    if (errorsAndWarningsP1.errors || errorsAndWarningsP2.errors || errorsAndWarningsPoly.errors || errorsAndWarningsLead.errors) {  //If there were at least one error true returned from any of the Process Type service validation checks.  Excludes Structural/Other
-      isValid.errors = true
+    if(cpjP1NN(processType)){
+      await validateP1Services(signValidationProps);
     }
-    if (errorsAndWarningsP1.warnings || errorsAndWarningsP2.warnings || errorsAndWarningsPoly.warnings || errorsAndWarningsLead.warnings) {
-      isValid.warnings = true
+
+    if(cpjP2(processType)){
+      await validateP2Services(signValidationProps)
     }
-    if (errorsAndWarningsP1.superUserStop || errorsAndWarningsP2.superUserStop || errorsAndWarningsPoly.superUserStop || errorsAndWarningsLead.superUserStop) {
-      isValid.superUserStop = true
+
+    if(poly(processType)){
+      await validatePolyServices(signValidationProps)
     }
+
+    if(allLEADTypes(processType)){
+      await validateLeadServices(signValidationProps)
+    }
+
 
     setIsValidating(false);
-    return isValid;
+    return errorsAndWarnings;
   }
 
   function closeWarningsAndPromptForConfirmation() {
@@ -1207,8 +1220,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function validateErrorsForNonStructural() {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
-    let isValid = true;
-    let superUserStop = false;
+
+    const errorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
+
     setIsValidating(true);
     signatureNonStructuralForm.forEach((oqe) => {
       if (
@@ -1237,87 +1251,80 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         return;
       }
 
+      if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
+
       if(oqe.oqe === "FILLERS_COLLECTION"){
         if(checkForMissingFillers(oqe)){
-          isValid = false;
-          superUserStop = true;
+          errorsAndWarnings.errors = true;
+          errorsAndWarnings.superUserStop = true;
         }
       }
 
-      if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
-      console.log(processType);
       if (isOqeRequired(oqe) && !oqe.value) {
-        superUserStop = true;
-        isValid = false;
+        errorsAndWarnings.superUserStop = true;
+        errorsAndWarnings.errors = true;
         setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
       }
+
       if (cpjP2(processType)) {
-        if (validateP2(ersDetails, ersInfo, signatures, currentRouting, signatureType, oqe, setErrors, requiredValidations.data, signatureNonStructuralForm, userInfo)) {
-          superUserStop = true;
-          isValid = false;
-        }
+        validateP2(ersDetails, ersInfo, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, requiredValidations.data, signatureNonStructuralForm, errorsAndWarnings, userInfo)
       } else if (cpjP1NN(processType)) {
-        if (validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, overrides, userInfo)) {
-          superUserStop = true;
-          isValid = false;
-        }
+        validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings)
       } else if (poly(processType)) {
-        if (validatePOLY(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
-          // superUserStop = true;
-          // isValid = false;
-        }
+        validatePOLY(ersDetails, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings)
       } else if (allLEADTypes(processType)) {
-        if (validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors)) {
-          /*superUserStop = true;
-          isValid = false;*/
-        }
+        validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings)
       }
 
       if (currentRouting === 'RT VIEWER') {
         if (signatureType === 'Sign' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value !== 'A') {
-          isValid = false;
-          superUserStop = true;
+          errorsAndWarnings.errors = true;
+          errorsAndWarnings.superUserStop = true;
           setErrors((prev) => ({ ...prev, [oqe.oqe]: `If not 'A', a Kick sign is required` }));
         }
         if (signatureType === 'Kick' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value === 'A') {
-          isValid = false;
-          superUserStop = true;
+          errorsAndWarnings.errors = true;
+          errorsAndWarnings.superUserStop = true;
           setErrors((prev) => ({ ...prev, [oqe.oqe]: 'A Sat sign must be done if Final Disposition is A.' }));
         }
         if (signatureType === 'Kick' && oqe.oqe.startsWith('FINAL_DISPOSITION') && oqe.value !== 'A') {
           const defect1OqeVal = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'DEFECT_CODE_1')?.value;
           if (!defect1OqeVal) {
-            isValid = false;
-            superUserStop = true;
+            errorsAndWarnings.errors = true;
+            errorsAndWarnings.superUserStop = true;
             setErrors((prev) => ({ ...prev, ['DEFECT_CODE_1']: `Final Disposition ${oqe.value} requires a Defect Code 1 entry.` }));
           }
         }
         if (oqe.oqe.startsWith('SHOT_QUAL_SAT') && (oqe.value === 'NO' || !oqe.value) && signatureType === 'Sign') {
-          isValid = false;
-          superUserStop = true;
+          errorsAndWarnings.errors = true;
+          errorsAndWarnings.superUserStop = true;
           setErrors((prev) => ({ ...prev, [oqe.oqe]: 'A Kick sign must be done if RT Shot Quality is not SAT.' }));
         }
         if (oqe.oqe === 'RT_DEGREE') {
           const rtDegree = ersInfo.rtdeg ? parseInt(ersInfo.rtdeg) : 0;
           if (rtDegree > parseInt(oqe?.value)) {
-            superUserStop = true;
-            isValid = false;
+            errorsAndWarnings.errors = true
+            errorsAndWarnings.superUserStop = true;
             setErrors((prev) => ({ ...prev, [oqe.oqe]: `Value must be greater than or equal to ${rtDegree}` }));
           }
         }
       }
-    });
 
-    signatureNonStructuralForm.forEach((oqe) => {
       if (oqe.additionalRequirements) {
         const json = JSON.parse(oqe.additionalRequirements);
         const {allowZero} = json;
         const numericValue = parseInt(oqe.value);
         if (!isNaN(numericValue)) {
           if (!allowZero && numericValue === 0) {
-            isValid = false;
-            superUserStop = false;
-            setErrors((prev) => ({...prev, [oqe.oqe]: "Value must be greater than zero."}));
+            if(isSuper){
+              errorsAndWarnings.warnings = true;
+              setWarnings((prev) => ({...prev, [oqe.oqe]: `${oqe.oqeDisplayname} value must be greater than zero.`}));
+            }
+            else{
+              errorsAndWarnings.errors = true;
+              setErrors((prev) => ({...prev, [oqe.oqe]: "Value must be greater than zero."}));
+            }
+
           }
         }
       }
@@ -1352,8 +1359,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         }
         if (signatureType === 'Sign') {
           if (oqe.oqe.startsWith('STATION_DISP') && oqe.value === 'R') {
-            isValid = false;
-            superUserStop = true;
+            errorsAndWarnings.errors = true
+            errorsAndWarnings.superUserStop = true;
             setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This station must be approved.' }));
           }
         }
@@ -1361,13 +1368,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     });
 
     if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(allSignatures, currentLayerData, currentWeldCountValue)) {
-      isValid = false;
+      errorsAndWarnings.errors = true
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
 
     if (currentRouting === P1_RT_VIEWER && !doesIncludeRStation && signatureType === 'Kick') {
-      isValid = false;
-      superUserStop = true;
+      errorsAndWarnings.errors = true
+      errorsAndWarnings.superUserStop = true;
       alertDialogProps.title = 'Error';
       alertDialogProps.message = 'At least one Station must be Rejected.';
       alertDialogProps.action = 'Close';
@@ -1375,9 +1382,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       dispatch(setAlertDialogProps(alertDialogProps));
     }
 
-    if (isSuper && !superUserStop) return true;
+    //if (isSuper && !superUserStop) return true;
     setIsValidating(false);
-    return isValid;
+    return errorsAndWarnings;
   }
 
   async function executePolyLeadFinalSignOff() {
@@ -1465,23 +1472,25 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       severity: "error"
     };
 
-    if (!validateErrorsForNonStructural()){
-      dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
+    const {warnings: warningsBoolean, errors, superUserStop} = validateErrorsForNonStructural()
 
-      return
-    }
+    // if (!validateErrorsForNonStructural()){
+    //   dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
+    //
+    //   return
+    // }
 
-    const {warnings: warningsBoolean, errors, superUserStop} = await validateServiceErrorsForNonStructural()
+    const {warnings: warningsServices, errors: errorsServices, superUserStop: superUserStopServices} = await validateServiceErrorsForNonStructural()
 
     // if you are a super user but there are super user stop errors, you cannot sign
     // OR if you are NOT a super user and there are any errors, you cannot sign
-    if ((isSuper && superUserStop) || (!isSuper && errors)) {
+    if ((isSuper && (superUserStopServices || superUserStop)) || (!isSuper && (errorsServices || errors))) {
       dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
 
       return
     }
 
-    if(warningsBoolean){
+    if(warningsServices || warningsBoolean){
       const warningDialogProps: AlertDialogProps = {
         title: WARNINGS_TITLE,
         message:<div>

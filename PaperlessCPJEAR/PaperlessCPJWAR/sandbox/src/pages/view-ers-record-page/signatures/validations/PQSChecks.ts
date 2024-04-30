@@ -12,7 +12,7 @@ import axios from "axios";
 import { VALIDATE_CPJ_PQS } from "../../../../constants/Urls";
 import { RoutingTypeOqe, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import { ErrorType } from "../SignRoutingStepDrawer";
+import {ErrorsAndWarnings, ErrorType} from "../SignRoutingStepDrawer";
 import { validateCpjPqs } from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
 
@@ -171,7 +171,7 @@ export const getPQSValidationPayload = (targetOQE: RoutingTypeOqe, userInfo: Use
   return payloadPQS;
 }
 
-export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, pqsOQEsToValidate: any, signatureNonStructuralForm: RoutingTypeOqe[]) => {
+export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, pqsOQEsToValidate: any, signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings) => {
 
   const validateAllPQSQualifications = pqsOQEsToValidate.map((oqeToValidate: string) =>
     validatePQSQualification(userInfo, signatureNonStructuralForm, setErrors, oqeToValidate)
@@ -181,10 +181,12 @@ export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Di
   //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
   return Promise.all(validateAllPQSQualifications)
     .then((anyPQSErrors) => {
-      return Promise.resolve({errors: anyPQSErrors[0], warnings: false, superUserStop: false})
+      errorsAndWarnings.errors = anyPQSErrors[0]
+      return Promise.resolve()
     })
     .catch(e => {
-      return Promise.reject({errors: true, warnings: false, superUserStop: false});
+      errorsAndWarnings.errors = true
+      return Promise.reject();
     });
 }
 

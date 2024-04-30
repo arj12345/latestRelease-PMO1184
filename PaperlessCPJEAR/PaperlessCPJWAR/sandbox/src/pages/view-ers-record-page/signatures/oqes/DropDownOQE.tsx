@@ -76,7 +76,7 @@ export default function DropDownOQE({
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   //TODO make sure to move fit location logic into conditions additional requironments;
   let optionsList =
-     (id === 'LOCATION' && (checkForFitLocation(leadTrade)) ? fieldObj.dropdownList.replace(',NNS', '').split(',') || [] : fieldObj.dropdownList.split(','));
+     (id === 'LOCATION' && (checkForFitLocation(leadTrade)) ? fieldObj.dropdownList.replace(',NNS', '').split(',').map((item) => item.trim()) || [] : fieldObj.dropdownList.split(',').map((item) => item.trim()));
 
   if(additionalReqsObj){
     const noShouldBeFiltered = !isPartialSignature &&

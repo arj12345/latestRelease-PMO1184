@@ -130,7 +130,7 @@ export function EditorialDrawer() {
     const incomingReworkRoutings = useSelector((state: RootState) => selectIncomingReworkRoutings(state));
     const dispatch: DispatchType = useDispatch();
     const {xrefId, xrefSeq, processType, routingType, currentRouting, signatures } = selectedRouting;
-    console.log('selectedRouting', selectedRouting)
+
     const [editorialReason, setEditorialReason] = useState<string>("");
     const [process, setProcess] = useState<string>("");
     const [deficiency, setDeficiency] = useState<string>("");
@@ -176,17 +176,13 @@ export function EditorialDrawer() {
     const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
     const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0);
           
-    console.log(doesRoutingHaveLayers, numberOfLayers,  signatures, layeredSignatures )
-
-
+        console.log(layeredSignatures,'layeredSignatures')
 
     useEffect(() => {
         return () => {
             cancelTokenSource.cancel();
         }
     }, []);
-
-    console.log(actualCurrentRouting,'actualCurrentRouting')
 
     useEffect(() => {
         if (open && xrefId && xrefSeq) {
@@ -200,6 +196,7 @@ export function EditorialDrawer() {
 
     useEffect(() => {
         if (open && incomingDrawer !== Drawers.NONE) {
+            debugger;
             handleCloseDrawer();
         }
     }, [open, incomingDrawer, dispatch]);
@@ -604,7 +601,7 @@ export function EditorialDrawer() {
 
                     </DrawerSection>
                     
-                    {doesRoutingHaveLayers && <DrawerSection>
+                    {doesRoutingHaveLayers && layeredSignatures.length > 0 && <DrawerSection>
                         <Typography variant={"h6"}>
                             Which of the following Signatures need to be Kicked as part of this Editorial?
                         </Typography>

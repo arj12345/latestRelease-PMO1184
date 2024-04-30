@@ -1736,17 +1736,17 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   function getConfirmationMessage() {
     if (processType === PROCESS_TYPES.OTHER) {
       return (
-          <>
+          <div>
             Your Signature on this ERS Record indicates that you are <b><UserFullNameAndBadge badge={userInfo.badge}/></b>
             &nbsp;and that you are authorized to sign for this routing.
-          </>
+          </div>
       )
     }
 
     return (
-        <>
+        <div>
           Signatures on this ERS Record are required to be accomplished in accordance with the following statement:
-          <Typography variant={"body2"} color={"error"}>
+          <Typography component={'span'} variant={"body2"} color={"error"}>
             <br/>
             <i>
               The person designated to sign for an action verifies, based on personal observation or certified records, and
@@ -1756,7 +1756,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           <br/>
           Your Signature on this ERS Record indicates that you are <b><UserFullNameAndBadge badge={userInfo.badge}/></b>
           &nbsp;and that you have read, understood, and complied with this statement.
-        </>
+        </div>
     );
   }
   const commentHelperText = generateCommentHelperText();

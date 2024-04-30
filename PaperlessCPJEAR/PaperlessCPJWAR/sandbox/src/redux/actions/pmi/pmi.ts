@@ -1,4 +1,4 @@
-import { GET_PMI_VIEWS, GET_PMI_VIEW_IMAGE } from "../../../constants/Urls";
+import { GET_PMI_VIEWS, GET_PMI_VIEW_IMAGE, isDev, isLocal } from "../../../constants/Urls";
 import { Options, createActionTypes, genericRequest, selectCachedDataOnceResolved, shouldReload } from "../../common";
 import {selectPmiView, selectPmiViewImageRequest, selectPmiViewsRequest} from "../../selectors";
 import { DispatchType, RootState } from "../../store";
@@ -12,7 +12,7 @@ export const getPmiViews = (userOptions: Options, xref: string, woSpecific: bool
         if (shouldExecute) {
             return dispatch(genericRequest(GET_PMI_VIEWS_ACTION_TYPES,
                                            options,
-                                           {method: 'get', url: GET_PMI_VIEWS(xref, woSpecific)},
+                                           {method: 'get', url: GET_PMI_VIEWS(xref, woSpecific), timeout:isDev||isLocal?5000:undefined}, //TODO remove timeout once PMI is fixed in dev
                                            {xref, woSpecific}));
         } else {
             return selectCachedDataOnceResolved(cache);

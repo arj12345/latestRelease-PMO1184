@@ -167,7 +167,7 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
           try {
             await dispatch(loadPmiViews(options, xref, false));
           } catch (error: any) {
-            if (error.response.status !== 400) {
+            if (error?.response?.status !== 400) {
               const alertProps: AlertProps = {
                 key: "PMI_ERROR",
                 severity: "error",

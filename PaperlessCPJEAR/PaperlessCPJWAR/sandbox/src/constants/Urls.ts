@@ -1,7 +1,7 @@
 const subdomain = window.location.hostname.split('.')[0];
 
-const isLocal = subdomain === 'localhost';
-const isDev = subdomain.indexOf('-dev') === (subdomain.length - 4);
+export const isLocal = subdomain === 'localhost';
+export const isDev = subdomain.indexOf('-dev') === (subdomain.length - 4);
 const isStage = subdomain.indexOf('-stg') === (subdomain.length - 4);
 const isProd = subdomain.indexOf('-prd') === (subdomain.length - 4);
 

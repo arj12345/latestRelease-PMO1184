@@ -349,7 +349,7 @@ export function SignatureCard(props: SignatureCardProps) {
                                 }
                                 {/* TODO Make sure to handle new title if ever new collection is added to the database, also to handle LEAD and POLY collections  */}
                                 {actualOqeCollections.map((oqe, index: number) => (
-                                    oqe.name ? <div>
+                                    oqe.name ? <div key={`${index}-${id}-${oqe.name}-`}>
                                           {/* Handling the tile for Layers collection  */}
                                         {oqe.displayName === 'ID Stamp Is Correct'?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
                                             Layer {oqe.name.slice(-1)}
@@ -362,7 +362,7 @@ export function SignatureCard(props: SignatureCardProps) {
                                         {oqe.name === "FILLER_MIC"?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
                                             Filler {oqe.displayName.slice(-1)}
                                         </Typography>:null}
-                                    <KeyValueContainer key={`${id}-${oqe.name}-${index}`}>
+                                    <KeyValueContainer >
                                         <BodyKeyText>
                                             {oqe.displayName}
                                         </BodyKeyText>

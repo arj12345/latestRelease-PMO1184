@@ -16,7 +16,6 @@ export function openAlertSnackbar(message: string, alertProps: AlertProps) {
 export function closeAlertSnackbar() {
     return {
         type: SnackbarActions.CLOSE_SNACKBAR,
-        message: "",
-        alertProps: {}
+        message: ""
     };
 }

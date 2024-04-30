@@ -18,7 +18,7 @@ export default function snackbarsReducer(state: SnackbarState = defaultState, ac
         case SnackbarActions.OPEN_SNACKBAR:
             return {open: true, message: action.message, alertProps: action.alertProps};
         case SnackbarActions.CLOSE_SNACKBAR:
-            return {open: false, message: action.message, alertProps: action.alertProps};
+            return {...state, open: false, message: action.message};
         default:
             return state;
     }

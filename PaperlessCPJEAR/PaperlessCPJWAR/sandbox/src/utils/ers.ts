@@ -261,7 +261,6 @@ export const getOverrideTypesForProcessType = (processType: string) => {
 };
 
 export function getRelatedXREFsUNSAT(relatedXref: RelatedXref[], ersDetails: ErsDetails | null) {
-  debugger
   const currentXrefLevel = ersDetails?.Info?.secondaryId?.substring(19, 20).trim() || "";
 
   const unsatXREFs: string[] = []

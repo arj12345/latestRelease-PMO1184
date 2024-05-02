@@ -97,7 +97,7 @@ export function InformationContent(props: ContentProps) {
             try {
                 await dispatch(loadPmiViews(options, xref, showWorkOrderViews));
             } catch (error: any) {
-                if (error.response.status !== 400) {
+                if (error?.response?.status !== 400) {
                     const alertProps: AlertProps = {
                         key: "PMI_ERROR",
                         severity: "error",

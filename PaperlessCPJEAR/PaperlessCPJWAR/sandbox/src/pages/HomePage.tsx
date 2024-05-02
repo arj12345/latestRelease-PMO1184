@@ -93,6 +93,12 @@ export default function HomePage() {
         setXref(xref)
     }
 
+    function handleEnterKeyPress(event: React.KeyboardEvent<HTMLDivElement> & { defaultMuiPrevented?: boolean }) {
+        if (event.key === "Enter") {
+            handleSearchOnClick();
+        }
+    }
+
     async function handleSearchOnClick() {
         setIsVerifyLoading(true);
 
@@ -172,6 +178,7 @@ export default function HomePage() {
 
                                 variant={"filled"}
                                 helperText='Example: 6F276'
+                                onKeyDown={handleEnterKeyPress}
                                 inputProps={{
                                     ...params.inputProps,
                                     maxLength: 5,

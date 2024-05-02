@@ -1179,7 +1179,11 @@ public class ExecuteSignTransaction extends Transaction {
 		// System.out.println("CONDITION IS " + condition);
 
 		if (nextRoutingList != null) {
-			nextRouting = nextRoutingList.get(0);
+			try {		
+				nextRouting = nextRoutingList.get(0);
+			}catch(Throwable e) {
+				throw new BadRequestException("Unable to find next routing/state in the state transition table");
+			}
 		} else {
 			throw new BadRequestException("Unable to find next routing/state in the state transition table");
 		}
@@ -1303,7 +1307,11 @@ public class ExecuteSignTransaction extends Transaction {
 			RoutingsSummary nextRouting;
 
 			if (nextRoutingList != null) {
-				nextRouting = nextRoutingList.get(0);
+				try {		
+					nextRouting = nextRoutingList.get(0);
+				}catch(Throwable e) {
+					throw new BadRequestException("Unable to find record for xref in routing summary table");
+				}
 			} else {
 				throw new BadRequestException("Unable to find record for xref in routing summary table");
 			}

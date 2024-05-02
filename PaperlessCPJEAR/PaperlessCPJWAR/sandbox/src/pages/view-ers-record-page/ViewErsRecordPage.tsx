@@ -38,15 +38,22 @@ import {
     selectErsDetails,
     selectErsInfo, selectErsLeadInstallRequirements, selectErsPolyInstallRequirements, selectErsRelatedShielding,
     selectProcessData,
-    selectStopLightStatus
+    selectStopLightStatus, selectSummaryThicknessData, selectThicknessSummarysData
 } from "../../redux/selectors";
-import {gatherAllProcessData, getAllCPJSignatures, getAttachments, setAlertDialogProps} from "../../redux/actions";
+import {
+    gatherAllProcessData,
+    getAllCPJSignatures,
+    getAttachments, getERSShieldingPolyReq,
+    getStopLightStatus, getThicknessSummary,
+    setAlertDialogProps
+} from "../../redux/actions";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
 import getProcessType, {allLEADTypes, getCurrentRouting, getRelatedXREFsUNSAT} from "../../utils/ers";
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 import {AppContext} from "../../utils/LayoutWrapper";
+import { poly } from "../../utils/processTypeChecks";
 
 
 interface TabPanelProps {
@@ -118,26 +125,25 @@ export default function ViewErsRecordPage() {
     const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""));
     const ersDetailsBySeqState = useSelector((state: RootState) => selectErsDetails(state, xref || "", selectedSequence));
     const ersDetailsBySeq: ErsDetails | null = ersDetailsBySeqState?.data;
-    const ersInfoState = useSelector((state: RootState) => isCurrentSequence ? selectErsInfo(state, xref || "") : selectErsInfo(state, xref || "", selectedSequence));
+    const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || "", selectedSequence));
     const ersInfoData = ersInfoState?.data;
-    const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
+    const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', selectedSequence || '', processType));
+    const overallData = overallDataResponse?.data
     const ersDetailsSelected = !isCurrentSequence ? ersDetailsBySeq : ersDetails
 
-    const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', ersDetails?.sequence || ''));
+    const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', selectedSequence || ''));
 
-    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || ''));
+    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || '', selectedSequence));
     const polyBayReqData = polyBayReqsResponse?.data
 
     const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref || ''));
 
-    const processData = useSelector(
-        (state: RootState) => selectProcessData(state, ersDetails?.xref || '', ersDetails?.sequence || '', processType)
-    )?.data;
+    const thicknessSummaryResponse = useSelector((state: RootState) => selectSummaryThicknessData(state, xref || '', selectedSequence || ''));
 
     const relatedXrefResponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
     const relatedXrefData = relatedXrefResponse?.data
 
-    const currentRouting = ersDetails ? getCurrentRouting(processType, processData, ersDetails) : '';
+    const currentRouting = ersDetails ? getCurrentRouting(processType, overallData, ersDetails) : '';
 
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
     const isLoading = isLoadingChecks()
@@ -170,9 +176,13 @@ export default function ViewErsRecordPage() {
             if(!overallDataResponse || overallDataResponse.isFetching){
                 return true
             }
+            if(!cpjSignaturesState || cpjSignaturesState.isFetching){
+                return true
+            }
         }
         if(processType === PROCESS_TYPES.POLY){
-            if((!stopLightResponse || stopLightResponse.isFetching) || (!polyBayReqsResponse || polyBayReqsResponse.isFetching) || (!relatedXrefResponse || relatedXrefResponse.isFetching)){
+            debugger
+            if((!stopLightResponse || stopLightResponse.isFetching) || (!polyBayReqsResponse || polyBayReqsResponse.isFetching) || (!thicknessSummaryResponse || thicknessSummaryResponse.isFetching) ||  (isCurrentSequence && (!relatedXrefResponse || relatedXrefResponse.isFetching))){
                 return true
             }
         }
@@ -193,6 +203,11 @@ export default function ViewErsRecordPage() {
                 try {
                     setIsSequenceLoading(true)
                     await dispatch(gatherAllProcessData({cancelTokenSource: null}, xref.toUpperCase(), selectedSequence, processType));
+                    if(poly(processType)){
+                        await dispatch(getStopLightStatus({cancelTokenSource: null}, xref, selectedSequence));
+                        await dispatch(getThicknessSummary({cancelTokenSource: null}, xref, selectedSequence));
+                        await dispatch(getERSShieldingPolyReq({cancelTokenSource: null}, xref, selectedSequence));
+                    }
                 } catch {
 
                 } finally {
@@ -280,7 +295,7 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
 
-        if(processType === PROCESS_TYPES.POLY && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
+        if(processType === PROCESS_TYPES.POLY && polyBayReqData && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
             const isInitialized = (currentRouting !== INITIAL_CPJ_ROUTING)
             const title = isInitialized ? "This record can't be worked!" : "This record can't be initialized!"
 
@@ -392,7 +407,7 @@ export default function ViewErsRecordPage() {
         setValue(newValue);
     };
 
-    return (!isLoading && ersDetailsSelected && ersInfoData && selectedSequence && cpjSignaturesState?.data ?
+    return (!isLoading && ersDetailsSelected && ersInfoData && selectedSequence ?
             <>
                 {ersDetails ?
                     <PageHeader
@@ -468,7 +483,7 @@ export default function ViewErsRecordPage() {
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     {processType === PROCESS_TYPES.POLY ?
-                        <AttachmentsContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence}/> :
+                        <AttachmentsContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence} processType={processType}/> :
                         <ProceduresContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence}
                                            isCurrentSequence={isCurrentSequence}/>}
                 </TabPanel>

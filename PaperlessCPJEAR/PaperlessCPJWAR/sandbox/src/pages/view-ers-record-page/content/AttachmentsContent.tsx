@@ -154,13 +154,16 @@ export function AttachmentsContent({ersDetails, processType = "", selectedSequen
             cancelTokenSource: null,
             forceRefresh: forceRefresh
         };
-        dispatch(getAttachments(options, xref, processType)).then((attachments) => {
-            const userBadges = attachments.map((attachment: AttachmentMetaData) => attachment.badge);
-            setBadges(userBadges);
-            userBadges.forEach((userBadge: string) => {
-                dispatch(getUserProfile(options, userBadge)).catch(Error);
+
+
+            dispatch(getAttachments(options, xref, processType)).then((attachments) => {
+                const userBadges = attachments.map((attachment: AttachmentMetaData) => attachment.badge);
+                setBadges(userBadges);
+                userBadges.forEach((userBadge: string) => {
+                    dispatch(getUserProfile(options, userBadge)).catch(Error);
+                });
             });
-        });
+
     }, [xref, processType]);
 
     useEffect(() => {

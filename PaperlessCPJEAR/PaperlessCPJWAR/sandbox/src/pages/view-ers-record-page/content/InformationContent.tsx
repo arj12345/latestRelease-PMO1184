@@ -51,8 +51,11 @@ const ErsInfoCard = styled(Card)(({theme}) => ({
 
 export function InformationContent(props: ContentProps) {
     const {ersDetails, selectedSequence, isCurrentSequence} = props;
+
     const {handleAddAlert} = useContext(AppContext);
     const {xref, sequence} = ersDetails;
+
+
     const dispatch: DispatchType = useDispatch();
     const cancelToken = axios.CancelToken.source();
     const [showWorkOrderViews, setShowWorkOrderViews] = useState<boolean>(false);
@@ -64,12 +67,11 @@ export function InformationContent(props: ContentProps) {
     const {isMobile} = useContext(ThemeProviderContext)
     const processType = getProcessType(ersDetails);
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
-        (state: RootState) => selectErsInfo(state, xref)
-    );
-    const ersInfoSelectedSequenceRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xref, selectedSequence)
     );
-    const ersInfo = isCurrentSequence ? ersInfoRequest?.data : ersInfoSelectedSequenceRequest?.data;
+    const ersInfo = ersInfoRequest?.data
+
+    console.log("selected sequencee ", selectedSequence, ersInfo)
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );
@@ -82,7 +84,7 @@ export function InformationContent(props: ContentProps) {
     }) || [];
     const views = useSelector<RootState, View[]>((state: RootState) => selectPmiViews(state, viewKeys));
 
-    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref));
+    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref, selectedSequence));
     const polyBayReqData = polyBayReqsResponse?.data
 
     const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref));

@@ -167,7 +167,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            {routing.signatures.some(signature => signature.oqesCollection.find((oqe) => oqe.name === "WASHER_LAYER" && oqe.value === "YES")) && <Tooltip title={"Has Washer Layer(s)"}>
+            {routing.signatures.some(signature => ((signature.signType === "S" || signature.signType === "P") && !signature.kicked) && signature.oqesCollection.find((oqe) => oqe.name === "WASHER_LAYER" && oqe.value === "YES")) && <Tooltip title={"Has Washer Layer(s)"}>
                 <span>
                     <Icon sx={{color: 'text.disabled'}}>
                         <AdjustIcon/>

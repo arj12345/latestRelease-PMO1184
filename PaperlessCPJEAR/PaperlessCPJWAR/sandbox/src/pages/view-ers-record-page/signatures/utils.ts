@@ -820,7 +820,7 @@ export const checkForRTPerformed = (signatures: SignatureWithOQESAndFiller[]) =>
   let i;
   for (i of signatures) {
     // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
-    if (i.signature.routingType === P1_RT_VIEWER && (i.signature.signType === 'S' || i.signature.signType === 'P') && (i.signature.kicked === null || !i.signature.kicked)) {
+    if (i.signature.routingType === P1_RT_VIEWER && (i.signature.signType === 'S' || i.signature.signType === 'P') && !i.signature.kicked) {
       rtFound = true;
     }
   }
@@ -1830,7 +1830,7 @@ export function updateDropdownOptionsBasedOnConditions(additionalReqsObj: any, s
 
 
 export const getOQEPendingPreviousValues = (find_OQE_ID: string, pendingSign:SignatureWithOQESAndFiller[]):string|undefined => {
-  const matchingOQEValue = pendingSign?.[0]?.oqesCollection?.filter(oqe => oqe.name === find_OQE_ID)?.[0]?.value;
+  const matchingOQEValue = pendingSign?.[0]?.oqesCollection?.filter(oqe => oqe.name === find_OQE_ID)?.[0]?.value?.trim();
  
   console.log("FIND OQE ID: " + find_OQE_ID + " Value=" + matchingOQEValue);
 

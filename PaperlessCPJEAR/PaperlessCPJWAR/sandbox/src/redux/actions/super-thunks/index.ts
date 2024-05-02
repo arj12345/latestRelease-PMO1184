@@ -101,16 +101,20 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
     let ersInfo;
 
     try {
-      ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref)), dispatch(getERSInfo(userOptions, xref)), dispatch(getAllCPJSignatures(userOptions, xref))]);
+      ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref))]);
       ersDetails = ersInfo?.[0] as ErsDetails;
-      const {hull, jointNum} = ersDetails;
+      const {hull, jointNum, sequence} = ersDetails;
 
       const processType = getProcessType(ersDetails);
 
-      //Getting permissions based on process type
-      await dispatch(getPermissions(userOptions, processType));
+      await dispatch(getERSInfo(userOptions, xref, sequence))
 
       if (processType !== PROCESS_TYPES.OTHER) {
+        await dispatch(getAllCPJSignatures(userOptions, xref))
+        await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
+
+        //Getting permissions based on process type
+        await dispatch(getPermissions(userOptions, processType));
         await dispatch(getCPJRoutings(userOptions, xref));
         await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
         //Getting all related process data for xref
@@ -140,7 +144,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       if (processType === PROCESS_TYPES.POLY) {
         await dispatch(getStopLightStatus(userOptions, xref, ersDetails.sequence));
         await dispatch(getThicknessSummary(userOptions, xref, ersDetails.sequence));
-        await dispatch(getERSShieldingPolyReq(userOptions, xref));
+        await dispatch(getERSShieldingPolyReq(userOptions, xref, ersDetails.sequence));
       }
       if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
         await dispatch(getERSRelatedShielding(userOptions, xref));
@@ -151,7 +155,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
       }
 
-      await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
+
       return ersDetails;
 
 

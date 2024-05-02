@@ -113,7 +113,7 @@ import {
   setIncomingDrawer,
   setSignDrawerOpen,
   updatePreferences,
-  openAlertSnackbar, getAttachments, getStopLightStatus, postPolySignOff, postLeadSignOff,
+  openAlertSnackbar, getAttachments, getStopLightStatus, postPolySignOff, postLeadSignOff, getThicknessSummary,
 } from '../../../redux/actions';
 import {
   OqeField,
@@ -287,7 +287,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const currentRouting = getCurrentRouting(processType, overallData, ersDetails) || '';
   const oqeStructuralResponse = useSelector((state: RootState) => selectGetMyInfoOqeRequest(state, xref || ''));
   const oqeNonStructuralResponse = useSelector((state: RootState) => selectRoutingOqe(state, currentRouting || '', processType));
-  const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref));
+  const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref, ersDetails?.sequence));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
@@ -299,7 +299,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
   useEffect(() => {
-    setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe.value[0]).every((x) => x !== 'NO')) ||
+    setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe?.value?.[0] || {} )?.every((x) => x !== 'NO')) ||
         !!signatureNonStructuralFormCollections.find((oqe) => !!oqe?.value) ||
         !!signatureStructuralForm.oqeFieldList.oqeField.find((oqe) => !!oqe.value) ||
         !!nonStructuralComment ||
@@ -1067,7 +1067,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     )
         .then((data) => {
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails?.sequence)).catch(Error);
 
           handleClose();
           handleCloseAlertDialog();
@@ -1617,6 +1617,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
           if(currentRouting === POLY_PRE){
             dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          }
+
+          if(allLEADTypes(processType) || poly(processType)){
+            dispatch(getThicknessSummary({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
           }
 
 

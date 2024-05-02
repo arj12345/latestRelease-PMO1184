@@ -150,7 +150,7 @@ export function ReworkDrawer() {
         (state: RootState) => selectStopLightStatus(state, xrefId, xrefSeq)
     );
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
-        (state: RootState) => selectErsInfo(state, xrefId)
+        (state: RootState) => selectErsInfo(state, xrefId, xrefSeq)
     );
     const ersInfo = ersInfoRequest?.data;
     const ersDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
@@ -458,7 +458,7 @@ export function ReworkDrawer() {
         );
     };
 
-    function handleCpjSubmit() {
+    async function handleCpjSubmit() {
         if (reworkSignatures && userInfo && ersInfo && overallData && overallData.length > 0) {
             // const options: Options = {
             //     cancelTokenSource: cancelTokenSource
@@ -500,7 +500,7 @@ export function ReworkDrawer() {
                 lastModified: overallData[0].lastModified ?? "",
                 lastPrev: getLastPrev(),
             };
-            dispatch(postAdminUpdateRework(options, postBody)).then((_: any) => {
+            dispatch(postAdminUpdateRework(options, postBody)).then(async(_: any) => {
                 const routing = signaturesToPrev.length > 0? nextState : routingType;
                 const alertProps: AlertProps = {
                     severity: "success"
@@ -513,7 +513,10 @@ export function ReworkDrawer() {
                     cpj_status: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                     next_job: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
                 };
-                dispatch(postCpjRouting(options, postBody2, processType)).catch(Error);
+                try{
+                    await dispatch(postCpjRouting(options, postBody2, processType));
+                }
+                catch{}
                 dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType)).catch(Error);
                 dispatch(getERSDetails(options, xrefId)).catch(Error);
                 dispatch(getERSInfo(options, xrefId, xrefSeq)).catch(Error);
@@ -592,7 +595,7 @@ export function ReworkDrawer() {
                 const successDialogMessage = `Rework submitted! ${routing} is now the current routing.`;
                 dispatch(openAlertSnackbar(successDialogMessage, alertProps));
                 dispatch(getERSDetails(optionsB, xrefId));
-                dispatch(getERSInfo(optionsB, xrefId));
+                dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
 
                 setProcess("");
                 setDeficiency("");

@@ -143,7 +143,7 @@ export function EditorialDrawer() {
         (state: RootState) => selectStopLightStatus(state, xrefId, xrefSeq)
     );
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
-        (state: RootState) => selectErsInfo(state, xrefId)
+        (state: RootState) => selectErsInfo(state, xrefId, xrefSeq)
     );
     const overallDataRequest = useSelector<RootState, GatherAllDataState | undefined>(
         (state: RootState) => selectProcessData(state, xrefId, xrefSeq, processType)
@@ -297,7 +297,7 @@ export function EditorialDrawer() {
         }
     }
 
-    function handleCPJSubmit() {
+    async function handleCPJSubmit() {
         if (signatures && userInfo && overallData && overallData.length > 0 && ersInfo && xrefId && xrefSeq) {
             const options: Options = {
                 cancelTokenSource: cancelTokenSource
@@ -321,6 +321,9 @@ export function EditorialDrawer() {
             const layeredSignaturesToKick = signaturesToKick.map(sig=>{
                 return oneAURecord(sig, userInfo, "K", ersInfo, processType, stopLightStatus);
             })
+
+            const nextRouting = doesRoutingHaveLayers ? layeredSignaturesToKick?.[0].routingSignatureRecord?.routingType : signaturesToKickDefault?.[0].routingSignatureRecord?.routingType
+
             const postBody: UpdateAdminAuditorialParams = {
                 signaturesWithOqesAndFillers: doesRoutingHaveLayers ? layeredSignaturesToKick : signaturesToKickDefault,
                 comment: editorialReason,
@@ -335,7 +338,7 @@ export function EditorialDrawer() {
                 exclusionInspection: false,
                 currentRouting: actualCurrentRouting || ''
             };
-            dispatch(updateAdminAuditorial(options, userid, postBody)).then((routing: string) => {
+            dispatch(updateAdminAuditorial(options, userid, postBody)).then(async(routing: string) => {
                 const alertProps: AlertProps = {
                     severity: "success"
                 };
@@ -343,10 +346,13 @@ export function EditorialDrawer() {
                 const postBody2: PostCpjRoutingParameters = {
                     xref: xrefId,
                     seq: xrefSeq,
-                    cpj_status: currentRouting,
-                    next_job: currentRouting,
+                    cpj_status: nextRouting,
+                    next_job: nextRouting,
                 };
-                dispatch(postCpjRouting(options, postBody2, processType));
+                try{
+                    await dispatch(postCpjRouting(optionsB, postBody2, processType));
+                }
+                catch{}
                 dispatch(gatherAllProcessData(optionsB, xrefId, xrefSeq, processType));
                 dispatch(getERSDetails(optionsB, xrefId));
                 dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
@@ -383,7 +389,8 @@ export function EditorialDrawer() {
         const [deficiencyCode] = deficiency.split(" - ");
         const routing: CpjRouting = {
             operation: selectedRouting.routingType,
-            status: "KICK"
+            status: "KICK",
+           // reason_for_kick: editorialReason
         };
         const postBody: DeprogressParameters = {
             xref: xrefId,
@@ -402,7 +409,7 @@ export function EditorialDrawer() {
             };
             dispatch(openAlertSnackbar(successDialogMessage, alertProps));
             dispatch(getERSDetails(optionsB, xrefId));
-            dispatch(getERSInfo(optionsB, xrefId));
+            dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
 
             setProcess("");
             setDeficiency("");

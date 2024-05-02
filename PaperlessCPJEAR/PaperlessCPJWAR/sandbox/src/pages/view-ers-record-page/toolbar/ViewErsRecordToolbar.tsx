@@ -53,6 +53,7 @@ import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
+    selectErsDetails,
     selectErsInfo, selectErsPolyInstallRequirements, selectErsRelatedShielding,
     selectMyInfo,
     selectOverrides,
@@ -134,8 +135,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     // const userBadge = "149387"  //not qualified, 
     const userBadge = userData?.badge || "";
 
+    // needed to add call to get ers details without sequence here
+    const selectErsDetailsByXrefOnly = useSelector((state: RootState) => selectErsDetails(state, xref || ""))?.data;
+
+    const selectedSequenceString = selectErsDetailsByXrefOnly?.sequence || "01"
+
     const sequences: string[] = (() => {
-        return [...Array(+ersDetails.sequence).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
+        return [...Array(+selectedSequenceString).keys()].map((k) => (k + 1).toString().padStart(2, '0')).reverse();
     })();
 
     const reworkDrawerOpen = useSelector((state: RootState) => selectReworkDrawerOpenState(state));
@@ -158,7 +164,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] | null = overridesState?.data;
 
-    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || ""));
+    const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || "", selectedSequence));
     const polyBayReqData = polyBayReqsResponse?.data
 
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
@@ -518,7 +524,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             <ConvertToDesktop open={convertToDesktop} ersDetails={ersDetails}
                               setConvertToDesktop={setConvertToDesktop}/>
             <Grid item style={{display: 'flex', gap: '.5rem', alignItems: 'center'}}>
-                <SignRoutingStepDrawer/>
+                {signDrawerOpen && <SignRoutingStepDrawer/>}
                 {!isMobile &&
                 <>
                     <Chip

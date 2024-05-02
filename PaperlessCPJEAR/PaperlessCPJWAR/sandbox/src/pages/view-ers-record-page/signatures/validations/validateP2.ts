@@ -52,7 +52,7 @@ const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWith
     if (signatureType === 'Sign' && (oqe.oqe === "PLUG_REMOVED" || oqe.oqe === 'PLUG_SERIAL_NUMBER')) {
 
         //Check on FIT signatures for this sequence for Plug Serial Number entered by FIT signer, note that it can be No and blank
-        const fitSign = signatures.find((s) => s.signature.routingType === P2_FIT && s.signature.signType === "S" && s.signature.kicked === null)
+        const fitSign = signatures.find((s) => s.signature.routingType === P2_FIT && s.signature.signType === "S" && !s.signature.kicked)
 
         //There should only be one valid fit Sign signature
         const fitPlugSerialOQE = fitSign?.oqesCollection.find((o) => o.name === "PLUG_SERIAL_NUMBER")
@@ -63,22 +63,22 @@ const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWith
             if(oqe?.value === "NO"){  //User did not input a plug value but there was one found on FIT sign
                 if(isSuper){
                     errorsAndWarnings.warnings = true;
-                    setWarnings((prev) => ({ ...prev, ["PLUG_SERIAL_NUMBER"]: 'A Plug was used on FIT' }));
+                    setWarnings((prev) => ({ ...prev, ["PLUG_SERIAL_NUMBER"]: 'A Plug was used on Fit. Normally a Plug Serial Number would be required in this scenario.' }));
                 }
                 else{
                     errorsAndWarnings.errors = true;
-                    setErrors((prev) => ({ ...prev, ["PLUG_SERIAL_NUMBER"]: 'A Plug was used on FIT' }));
+                    setErrors((prev) => ({ ...prev, ["PLUG_SERIAL_NUMBER"]: 'A Plug was used on Fit' }));
                 }
 
             }
             else if ((oqe.oqe !== "PLUG_REMOVED") && fitPlugSerialValue.toUpperCase() !== oqe.value.toUpperCase()) { //Since this is conditional YES/NO on parent we only want to error on the child
                 if(isSuper){
                     errorsAndWarnings.warnings = true;
-                    setWarnings((prev) => ({ ...prev, [oqe.oqe]: `Entered value for ${oqe.oqeDisplayname} does not match FIT Plug Serial` }));
+                    setWarnings((prev) => ({ ...prev, [oqe.oqe]: `Entered value for ${oqe.oqeDisplayname} does not match Fit Plug Serial` }));
                 }
                 else{
                     errorsAndWarnings.errors = true;
-                    setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Entered value does not match FIT Plug Serial' }));
+                    setErrors((prev) => ({ ...prev, [oqe.oqe]: 'Entered value does not match Fit Plug Serial' }));
                 }
 
             }

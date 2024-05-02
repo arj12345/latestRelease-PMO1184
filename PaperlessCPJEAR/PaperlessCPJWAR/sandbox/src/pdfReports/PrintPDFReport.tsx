@@ -149,19 +149,19 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
         forceRefresh: true
       };
       if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
-        dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence));
+        dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence)).catch(Error);
       }
       if (allLEADTypes(processType)) {
-        dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence));
-        dispatch(loadLeadInstallRequirementsForAllSequences(options, xref, sequence));
+        dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence)).catch(Error);
+        dispatch(loadLeadInstallRequirementsForAllSequences(options, xref, sequence)).catch(Error);
       }
       if (processType === PROCESS_TYPES.POLY) {
-        dispatch(loadPolyInstallRequirementsForAllSequences(options, xref, sequence));
-        dispatch(getStopLightStatuses(options, xref));
-        dispatch(getThicknessSummarys(options, xref, sequence));
+        dispatch(loadPolyInstallRequirementsForAllSequences(options, xref, sequence)).catch(Error);
+        dispatch(getStopLightStatuses(options, xref)).catch(Error);
+        dispatch(getThicknessSummarys(options, xref, sequence)).catch(Error);
       }
-      dispatch(loadErsInfoForAllSequences(options, xref, sequence));
-      dispatch(getOqeForProcessType(options, processType));
+      dispatch(loadErsInfoForAllSequences(options, xref, sequence)).catch(Error);
+      dispatch(getOqeForProcessType(options, processType)).catch(Error);
       if (!pmiViewsRequest) {
         (async () => {
           try {

@@ -160,7 +160,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
     const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
     // const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
 
-    const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref || ""));
+    const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref || "", ersDetails.sequence));
     const ersInfo = ersInfoResponse?.data as ErsInfo;
 
     const overallData = useSelector((state: RootState) => selectProcessData(state, xref || "", ersDetails.sequence || "", processType || ""))?.data;
@@ -644,7 +644,7 @@ export function CutChitDrawer({ersDetails}: DrawerProps) {
         setCutChitSuccessMessage('');
 
         dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
-        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+        dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
         dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
         dispatch(getAllCPJSignatures({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
         dispatch(getAttachments({cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);

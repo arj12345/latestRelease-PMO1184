@@ -142,7 +142,7 @@ export interface ErsDetails {
   }
 
   export interface SequenceErsInfo {
-    xrefSequence: number,
+    xrefSequence: string,
     info?: ErsInfo | null
     isLoading: boolean
   }

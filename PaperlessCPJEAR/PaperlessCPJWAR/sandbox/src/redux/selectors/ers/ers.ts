@@ -176,7 +176,7 @@ export const selectAllSequencesErsInfo = (state: RootState, xref: string, curren
                                                         selectErsInfo(state, xref) :
                                                         selectErsInfo(state, xref, sequence);
         const sequenceErsInfo: SequenceErsInfo = {
-            xrefSequence: i,
+            xrefSequence: sequence,
             info: sequenceErsInfoRequest?.data,
             isLoading: sequenceErsInfoRequest?.isFetching
         };

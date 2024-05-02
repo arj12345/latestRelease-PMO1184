@@ -78,11 +78,14 @@ function GenerateLeadPDF(props: LeadPdfProps) {
 
     const allSequences = [];
 
-    function sortFunction(a: number, b: number) {
-        if (a === b) {
+    function sortFunction(a: string, b: string) {
+        const aInt = parseInt(a);
+        const bInt = parseInt(b);
+
+        if (aInt === bInt) {
             return 0
         } else {
-            return (a > b ? -1 : 1)
+            return (aInt > bInt ? -1 : 1)
         }
     }
 

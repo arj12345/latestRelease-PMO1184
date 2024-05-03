@@ -185,14 +185,14 @@ export function EditorialDrawer() {
     }, []);
 
     useEffect(() => {
-        if (open && xrefId && xrefSeq) {
+        if (open && xrefId && xrefSeq && processType !== PROCESS_TYPES.OTHER) {
             const options: Options = {
                 cancelTokenSource: cancelTokenSource,
                 forceRefresh: true
             };
             dispatch(getAllCPJSignatures(options, xrefId, xrefSeq));
         }
-    }, [open, xrefId, xrefSeq]);
+    }, [open, xrefId, xrefSeq, processType]);
 
     useEffect(() => {
         if (open && incomingDrawer !== Drawers.NONE) {

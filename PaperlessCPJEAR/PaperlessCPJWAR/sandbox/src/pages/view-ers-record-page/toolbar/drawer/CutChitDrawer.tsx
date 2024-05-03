@@ -650,11 +650,13 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
         dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
         dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
-        dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
-        dispatch(getAllCPJSignatures({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
-        dispatch(getAttachments({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
-        if (processType === PROCESS_TYPES.POLY) {
-            dispatch(getStopLightStatus({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
+        if (!isStructural) {
+            dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+            dispatch(getAllCPJSignatures({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+            dispatch(getAttachments({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
+            if (processType === PROCESS_TYPES.POLY) {
+                dispatch(getStopLightStatus({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
+            }
         }
     }
 

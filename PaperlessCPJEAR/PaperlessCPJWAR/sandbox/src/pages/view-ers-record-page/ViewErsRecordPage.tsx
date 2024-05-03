@@ -198,7 +198,7 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
 
-        if (xref && selectedSequence && processType) {
+        if (xref && selectedSequence && processType && processType !== PROCESS_TYPES.OTHER) {
             (async () => {
                 try {
                     setIsSequenceLoading(true)
@@ -259,7 +259,7 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
         (async () => {
-            if (processType && xref) {
+            if (processType && xref && processType !== PROCESS_TYPES.OTHER) {
                 try {
                     await dispatch(getAttachments({cancelTokenSource: null}, xref.toUpperCase(), processType));
                 } catch (error: any) {

@@ -110,12 +110,13 @@ export function InformationContent(props: ContentProps) {
                 }
             }
         })();
+        if (processType !== PROCESS_TYPES.OTHER) {
+            dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
+                .catch(error => {
+                    //TODO display Dialog
 
-        dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
-            .catch(error => {
-                //TODO display Dialog
-
-            });
+                });
+        }
         dispatch(getERSInfo(options, xref, selectedSequence)).catch(error => {
             //TODO handle error
 

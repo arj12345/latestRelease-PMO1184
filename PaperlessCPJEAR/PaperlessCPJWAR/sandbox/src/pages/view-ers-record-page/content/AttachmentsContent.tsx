@@ -62,7 +62,7 @@ import {
     DELETE_ATTACHMENT_MESSAGE,
     DELETE_ATTACHMENT_TITLE,
     KICK_ATTACHMENT_MESSAGE,
-    KICK_ATTACHMENT_TITLE
+    KICK_ATTACHMENT_TITLE, PROCESS_TYPES
 } from "../../../constants/Strings";
 import {D604DateFormat} from "../../../utils/DateFormatter";
 import {
@@ -167,7 +167,9 @@ export function AttachmentsContent({ersDetails, processType = "", selectedSequen
     }, [xref, processType]);
 
     useEffect(() => {
-        fetchAttachments()
+        if (processType !== PROCESS_TYPES.OTHER) {
+            fetchAttachments()
+        }
     }, [fetchAttachments]);
 
     function handleCloseDialog() {

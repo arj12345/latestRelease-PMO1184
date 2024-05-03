@@ -70,6 +70,7 @@ import {
 } from "../../selectors";
 import {DispatchType, RootState} from "../../store";
 import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
+import {PROCESS_TYPES} from "../../../constants/Strings";
 
 export const GET_ATTACHMENTS_ACTION_TYPES = createActionTypes('GET_ATTACHMENT_ACTION_TYPES');
 export const getAttachments = (userOptions: Options, xref: string, processType:string) => {

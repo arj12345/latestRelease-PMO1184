@@ -196,14 +196,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
         (async () => {
-            if (xref) {
+            if (xref && processType !== PROCESS_TYPES.OTHER) {
                 try {
                     await dispatch(getERSOverallData({cancelTokenSource: null}, xref.toUpperCase()));
                 } catch (error) {
                 }
             }
         })();
-    }, [xref, dispatch]);
+    }, [xref, dispatch, processType]);
 
     useEffect(() => {
         (async () => {

@@ -72,7 +72,7 @@ import getProcessType, {
     getRelatedXREFsUNSAT
 } from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
-import {paperlessProcessType} from "../../../utils/processTypeChecks";
+import {allCPJ, paperlessProcessType, polyOrLead} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
@@ -207,7 +207,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
         (async () => {
-            if (processType && currentRouting) {
+            if (processType && currentRouting && (allCPJ(processType) || polyOrLead(processType))) {
                 try {
                     await dispatch(getRequiredValidations({ cancelTokenSource: null }, processType, currentRouting));
                 } catch (error) {

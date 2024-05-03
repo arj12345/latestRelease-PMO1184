@@ -9,7 +9,7 @@ import {
   SignatureWithOQESAndFiller
 } from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
-import { SpecialConditionsP1Type } from './utils';
+import {isToHideForNQCEorNQCI, SpecialConditionsP1Type} from './utils';
 import {CollectionType, MapCollection, P1FillerType} from "../../../model/ers/Ers";
 import {DEFAULT_FILLERS_COLLECTION_STATE} from "../../../constants/Defaults";
 
@@ -542,7 +542,7 @@ export function verifyValidOQE(
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !isToHideForNQCEorNQCI(cpjSignatures, currentRouting, oqe);
   }
 
   return false;

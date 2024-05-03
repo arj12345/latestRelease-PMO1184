@@ -64,6 +64,7 @@ export default function BooleanOQE({
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const oqeDefaultValue =  defaultValues.get(id);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
+  const optionsList = fieldObj?.dropdownList?.split(',').map((item) => item.trim())
 
   const getChildOQE = () => {
     // console.log("RUnning Use EFFECT " + id );
@@ -160,7 +161,13 @@ export default function BooleanOQE({
   React.useEffect(() => {
 
     if (fieldObj?.value === undefined && !oqeDefaultValue && !previousOQEValue) {
-      onChange(fieldObj.oqe, 'NO');
+      // if we have an optionslist and no values are "NO" default to first value
+      if(optionsList && !optionsList.find((item) => item === "NO")){
+        onChange(fieldObj.oqe, optionsList[0])
+      }
+      else{
+        onChange(fieldObj.oqe, 'NO');
+      }
       setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
     }
   }, [fieldObj, oqeDefaultValue]);
@@ -173,8 +180,18 @@ export default function BooleanOQE({
       </FormLabel>
       {(error  || isOQEConditional)? <FormHelperText error ={!!error}  sx={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}</FormHelperText> : null}
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={previousOQEValue || defaultValues.get(fieldObj.oqe) || 'NO'} onChange={(e)=>handleChange(e.target.value)}>
-        <FormControlLabel value='NO' control={<Radio />} label='NO' />
-        <FormControlLabel value='YES' control={<Radio />} label='YES' />
+        {optionsList ?
+            optionsList.map((option) => {
+              return <FormControlLabel value={option} control={<Radio />} label={option} />
+
+            })
+        :
+            <>
+            <FormControlLabel value='NO' control={<Radio />} label='NO' />
+            <FormControlLabel value='YES' control={<Radio />} label='YES' />
+            </>
+        }
+
       </RadioGroup>
     </FormControl>
         <Collapse in={!!longError}>

@@ -176,3 +176,15 @@ export function isOQERequiredBasedOnParent(oqe: RoutingTypeOqe, oqes: RoutingTyp
     }
     return true;
 }
+
+export function checkForSuperUserOverride (oqe: RoutingTypeOqe){
+  const additionalReqsObj = JSON.parse(oqe.additionalRequirements)
+
+  return additionalReqsObj?.superUserOverride
+}
+
+export function checkForErrorAllowNo(oqe: RoutingTypeOqe) {
+  const additionalReqsObj = JSON.parse(oqe.additionalRequirements)
+
+  return additionalReqsObj?.allowNo === false && oqe.value === "NO"
+}

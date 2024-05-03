@@ -132,7 +132,12 @@ import DisplayOQE from './oqes/DisplayOQE';
 import AttachmentOQE from './oqes/AttachmentOQE';
 import DropDownStructuralOQE from './oqes/structural/DropDownStructuralOQE';
 import RadioButtonOQE from './oqes/structural/RadioButtonOQE';
-import {checkForDefault, getOQEsWithAdditionalReqs, isOQERequiredBasedOnParent} from './oqes/additionalRequirements';
+import {
+  checkForDefault,
+  checkForErrorAllowNo, checkForSuperUserOverride,
+  getOQEsWithAdditionalReqs,
+  isOQERequiredBasedOnParent
+} from './oqes/additionalRequirements';
 import {
   checkForCorrectiveSignAdditionalReqs,
   checkIfTempOqeRequired,
@@ -1253,6 +1258,18 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
       if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
 
+      if(signatureType === 'Sign' && checkForErrorAllowNo(oqe)){
+        if(checkForSuperUserOverride(oqe) && isSuper){
+          errorsAndWarnings.warnings = true;
+          setWarnings((prev) => ({ ...prev, [oqe.oqe]: `The answer to "${oqe.oqeDisplayname}" has to be "Yes" in order to submit this signature.` }));
+        }
+        else{
+          errorsAndWarnings.errors = true;
+          errorsAndWarnings.superUserStop = true;
+          setErrors((prev) => ({ ...prev, [oqe.oqe]: 'The answer to this question has to be "Yes" in order to submit this signature.' }));
+        }
+      }
+
       if(oqe.oqe === "FILLERS_COLLECTION"){
         if(checkForMissingFillers(oqe)){
           errorsAndWarnings.errors = true;
@@ -1271,7 +1288,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       } else if (cpjP1NN(processType)) {
         validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings)
       } else if (poly(processType)) {
-        validatePOLY(ersDetails, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings)
+        validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings)
       } else if (allLEADTypes(processType)) {
         validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings)
       }

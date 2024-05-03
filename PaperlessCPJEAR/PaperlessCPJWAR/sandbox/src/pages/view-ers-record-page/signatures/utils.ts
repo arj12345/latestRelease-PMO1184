@@ -1,5 +1,18 @@
 import { getChildsParent, getCollectionType, getFinalDispKickedRtViewer, getRTType, gtaUsedOnAllLayers, validKickOQE } from './helpers';
-import { ErsInfo, RoutingSignature, RoutingTypeOqe, SignatureWithOQESAndFiller, User, UserState, Permissions, ErsDetails, SignWithOQESRequestParams, SignaturesOQES, Attachment } from '../../../model';
+import {
+  ErsInfo,
+  RoutingSignature,
+  RoutingTypeOqe,
+  SignatureWithOQESAndFiller,
+  User,
+  UserState,
+  Permissions,
+  ErsDetails,
+  SignWithOQESRequestParams,
+  SignaturesOQES,
+  Attachment,
+  Routing
+} from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import {
   BURN_JS_RTI_B4,
@@ -1836,3 +1849,39 @@ export const getOQEPendingPreviousValues = (find_OQE_ID: string, pendingSign:Sig
 
   return matchingOQEValue;
 };
+
+export const isToHideForNQCEorNQCI = (signatures: SignatureWithOQESAndFiller[], routingType: string, oqe: RoutingTypeOqe) => {
+
+        const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && (sig.signature.signType === "S" || sig.signature.signType === "P")  && !sig.signature.kicked && sig.signature.subRoute === 1)
+
+        const typeOqeValue = firstPlyLayerSign?.oqesCollection?.find((oqe) => oqe.name === "POLY_TYPE")?.value
+
+        if (routingType === "NQCI") {
+          if (typeOqeValue === "HDPE" || typeOqeValue === "V") {
+            if(oqe.oqe === "RIGID_BOARD_INSTALLED" || oqe.oqe === "PANEL_SURVEILLANCE_PERFORMED"){
+              return true
+            }
+          }
+          else if (typeOqeValue === "BEAD") {
+            if(oqe.oqe === "BACKING_BAR_INSTALLED" || oqe.oqe === "LAST_LAYER_CHAMFERED"){
+              return true
+            }
+          }
+        }
+        else if (routingType === "NQCE") {
+          if (typeOqeValue === "HDPE" || typeOqeValue === "V") {
+            if(oqe.oqe === "VERIFIED_BEAD_TOTAL_THK"){
+              return true
+            }
+          }
+          else if (typeOqeValue === "BEAD") {
+            if(oqe.oqe === "VERIFIED_HDPE_TOTAL_THK" || oqe.oqe === "VERIFIED_PPC_TOTAL_THK"){
+              return true
+            }
+          }
+        }
+
+        return false
+}
+
+

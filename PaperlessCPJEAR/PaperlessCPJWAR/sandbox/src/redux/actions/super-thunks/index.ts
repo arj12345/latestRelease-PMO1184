@@ -129,11 +129,6 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
             await dispatch(getCurrentLayer(userOptions, xref, ersDetails.sequence, processType, currentRouting));
           }
 
-          if(currentRouting ==="NQCI" || currentRouting === "NQCE"){
-            await dispatch(getPolyFirstLayerType(userOptions, xref, ersDetails.sequence))
-          }
-
-
         }
       }
 

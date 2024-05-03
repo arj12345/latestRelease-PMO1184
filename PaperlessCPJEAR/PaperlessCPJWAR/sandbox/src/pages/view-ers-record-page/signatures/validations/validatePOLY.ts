@@ -1,5 +1,5 @@
-import {P2_FIT, POLY_PRE} from "../../../../constants/Strings";
-import {ErsDetails, PolyInstallRequirements, RoutingTypeOqe} from "../../../../model";
+import {NQCI, P2_FIT, POLY_PRE} from "../../../../constants/Strings";
+import {ErsDetails, PolyInstallRequirements, RoutingTypeOqe, SignatureWithOQESAndFiller} from "../../../../model";
 import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 
@@ -12,13 +12,71 @@ export const validatePolyServices = async (signValidationProps: SignDrawerValida
 
 }
 
-export const validatePOLY = (ersDetails: ErsDetails, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, bayDesignReqs: PolyInstallRequirements | null, errorsAndWarnings: ErrorsAndWarnings) => {
+export const validatePOLY = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, bayDesignReqs: PolyInstallRequirements | null, errorsAndWarnings: ErrorsAndWarnings) => {
 
     if(currentRouting === POLY_PRE && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")){
         const number = oqe.oqe.slice(-1)
         validatePolyDepth(oqe.oqe , oqe.value, number, bayDesignReqs, setErrors, setWarnings, isSuper, errorsAndWarnings)
     }
+    if(currentRouting === NQCI){
+        validateNQCI(signatures, oqe, setErrors, setWarnings, errorsAndWarnings, isSuper)
+    }
 
+
+}
+
+function validateNQCI(signatures: SignatureWithOQESAndFiller[], oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean) {
+
+    const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && (sig.signature.signType === "S" || sig.signature.signType === "P")  && !sig.signature.kicked && sig.signature.subRoute === 1)
+
+    const typeOqeValue = firstPlyLayerSign?.oqesCollection?.find((oqe) => oqe.name === "POLY_TYPE")?.value
+
+    let checkLastLayer = false
+
+    if (oqe.oqe === "BACKING_BAR_INSTALLED" && (typeOqeValue === "HDPE" || typeOqeValue === "V") && oqe.value !== "YES") {
+        if(isSuper){
+            setWarnings((prev) => ({ ...prev, [oqe.oqe]: "Backing Bar Installed required when Layer Type is HDPE or V" }));
+            errorsAndWarnings.warnings = true
+        }
+        else{
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: "Backing Bar Installed required when Layer Type is HDPE or V" }));
+            errorsAndWarnings.errors = true
+        }
+    }
+    else if (oqe.oqe === "BACKING_BAR_INSTALLED" && typeOqeValue === "BEAD" && oqe.value !== "YES") {
+        checkLastLayer = true
+    }
+    if (oqe.oqe === "RIGID_BOARD_INSTALLED" && typeOqeValue === "BEAD" && oqe.value !== "YES") {
+        if(isSuper){
+            setWarnings((prev) => ({ ...prev, [oqe.oqe]: "Rigid Board Installed required when Layer Type is Bead" }));
+            errorsAndWarnings.warnings = true
+        }
+        else{
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: "Rigid Board Installed required when Layer Type is Bead" }));
+            errorsAndWarnings.errors = true
+        }
+    }
+    if (oqe.oqe === "PANEL_SURVEILLANCE_PERFORMED" && typeOqeValue === "BEAD" && oqe.value !== "YES") {
+        if(isSuper){
+            setWarnings((prev) => ({ ...prev, [oqe.oqe]: "Panel Surveillance Performed required when Layer Type is Bead" }));
+            errorsAndWarnings.warnings = true
+        }
+        else{
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: "Panel Surveillance Performed required when Layer Type is Bead" }));
+            errorsAndWarnings.errors = true
+        }
+    }
+
+    if (oqe.oqe === "LAST_LAYER_CHAMFERED" && checkLastLayer && oqe.value === "NO") {
+        if(isSuper){
+            setWarnings((prev) => ({ ...prev, [oqe.oqe]: "Verify Last Layer Chamfered" }));
+            errorsAndWarnings.warnings = true
+        }
+        else{
+            setErrors((prev) => ({ ...prev, [oqe.oqe]: "Verify Last Layer Chamfered" }));
+            errorsAndWarnings.errors = true
+        }
+    }
 
 }
 

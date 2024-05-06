@@ -108,13 +108,14 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       const processType = getProcessType(ersDetails);
 
       await dispatch(getERSInfo(userOptions, xref, sequence))
+      await dispatch(getPermissions(userOptions, processType));
 
       if (processType !== PROCESS_TYPES.OTHER) {
         await dispatch(getAllCPJSignatures(userOptions, xref))
         await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
 
         //Getting permissions based on process type
-        await dispatch(getPermissions(userOptions, processType));
+
         await dispatch(getCPJRoutings(userOptions, xref));
         await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
         //Getting all related process data for xref

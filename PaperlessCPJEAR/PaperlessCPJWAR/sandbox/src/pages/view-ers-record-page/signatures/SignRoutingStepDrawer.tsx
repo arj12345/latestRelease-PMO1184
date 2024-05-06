@@ -1342,6 +1342,21 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         const json = JSON.parse(oqe.additionalRequirements);
         const {allowZero} = json;
         const numericValue = parseInt(oqe.value);
+        if (typeof oqe.value === "string" && oqe.value.indexOf(" ") > 0) {
+          if (oqe.value.includes("/")) {
+            const fraction = oqe.value.split(" ")[1];
+            const [numerator, denominator] = fraction.split("/");
+            if (numerator.length < 1 || denominator.length < 1) {
+              errorsAndWarnings.errors = true;
+              errorsAndWarnings.superUserStop = true;
+              setErrors((prev) => ({...prev, [oqe.oqe]: `${oqe.oqeDisplayname} invalid fraction`}));
+            }
+          } else {
+            errorsAndWarnings.errors = true;
+            errorsAndWarnings.superUserStop = true;
+            setErrors((prev) => ({...prev, [oqe.oqe]: `${oqe.oqeDisplayname} invalid fraction`}));
+          }
+        }
         if (!isNaN(numericValue)) {
           if (!allowZero && numericValue === 0) {
             if(isSuper){

@@ -1884,4 +1884,23 @@ export const isToHideForNQCEorNQCI = (signatures: SignatureWithOQESAndFiller[], 
         return false
 }
 
+// function createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex) {
 
+//   const oqeRecord = {
+//       id: {
+//         signatureId: 0,
+//         counter1: hiddenOQEIndex.current,
+//         xrefSeq: xrefSequence,
+//         xrefId: xref,
+//       },
+//       collectionName: currentRouting,
+//       displayName: HIDDEN_OQE,
+//       name: name + "_H",
+//       value: convertStringToNumber(value),
+//       oqeType: HIDDEN_OQE
+//     };
+
+//   oqeCollections.push(oqeRecord);
+
+//   hiddenOQEIndex.current = hiddenOQEIndex.current + 1
+// }

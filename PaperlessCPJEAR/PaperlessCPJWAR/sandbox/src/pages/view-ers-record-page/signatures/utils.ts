@@ -83,6 +83,7 @@ import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous'
 import { AttachmentOQEType } from './oqes/AttachmentOQE';
 import { Condition } from './SignRoutingStepDrawer';
 import {isLayeredRouting} from "../../../utils/ers";
+import convertStringToNumber from "./validations/validatePOLY";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -635,10 +636,22 @@ function generateOqesCollectionsForPayload(
   let index = 0;
   let collectionIndex = 0;
   let nonCollelectionIndex = 0;
+  let hiddenOqeIndex = 100;
 
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
 
   signatureNonStructuralForm.forEach((oqe) => {
+    if (oqe.displayType === "NUMBER") {
+      const {value, oqe: name} = oqe;
+      if (typeof value === "string" && value.includes("/")) {
+        const fraction = value.split(" ")[1];
+        const [numerator, denominator] = fraction.split("/");
+        if (numerator.length > 0 && denominator.length > 0) {
+          createHiddenOQE(ersDetails.xref, ersDetails.sequence, currentRouting, name, value, payloadObj, hiddenOqeIndex);
+          ++hiddenOqeIndex;
+        }
+       }
+    }
     if (oqe.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION && signatureType !== 'Kick') {
       console.log(oqe, 'oqeFILLERS');
       const value = oqe.value;
@@ -1884,23 +1897,22 @@ export const isToHideForNQCEorNQCI = (signatures: SignatureWithOQESAndFiller[], 
         return false
 }
 
-// function createHiddenOQE(xref, xrefSequence, currentRouting, name, value, oqeCollections, hiddenOQEIndex) {
+function createHiddenOQE(xref: string, xrefSequence: string, currentRouting: string, name: string,
+                         value: string, oqeCollections: { [key: string]: SignaturesOQES }, hiddenOQEIndex: number) {
 
-//   const oqeRecord = {
-//       id: {
-//         signatureId: 0,
-//         counter1: hiddenOQEIndex.current,
-//         xrefSeq: xrefSequence,
-//         xrefId: xref,
-//       },
-//       collectionName: currentRouting,
-//       displayName: HIDDEN_OQE,
-//       name: name + "_H",
-//       value: convertStringToNumber(value),
-//       oqeType: HIDDEN_OQE
-//     };
+   const oqeRecord = {
+       id: {
+         signatureId: 0,
+         counter1: hiddenOQEIndex,
+         xrefSeq: xrefSequence,
+         xrefId: xref,
+       },
+       collectionName: currentRouting,
+       displayName: "HIDDEN",
+       name: name + "_H",
+       value: convertStringToNumber(value)?.toString() ?? "",
+       oqeType: "HIDDEN"
+     };
 
-//   oqeCollections.push(oqeRecord);
-
-//   hiddenOQEIndex.current = hiddenOQEIndex.current + 1
-// }
+   oqeCollections[hiddenOQEIndex] = oqeRecord;
+}

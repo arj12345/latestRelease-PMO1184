@@ -68,13 +68,54 @@ export default function NumberOQE({
   },[isDisabled, isOQEConditional])
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    if (isNumber(e.target.value)) {
-      let isValid = true;
-      if (additionalRequirementsObject) {
-        const {allowNegative, maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
-        if (!allowNegative && e.target.value.includes("-")) {
-          isValid = false;
+    let isValid = true;
+    if (e.target.value === "/") {
+      isValid = false;
+    }
+    if (e.target.value.indexOf(" ") >= 0 && e.target.value.includes(".")) {
+      isValid = false;
+    }
+    if (additionalRequirementsObject) {
+      const {allowNegative} = additionalRequirementsObject;
+      if (!allowNegative && e.target.value.includes("-")) {
+        isValid = false;
+      }
+    }
+    if (e.target.value.indexOf(" ") >= 0 && !e.target.value.includes(".")) {
+      const fractionParts = e.target.value.split(" ");
+      const [number, fraction] = fractionParts;
+      const numberOfSpaces = e.target.value.length - number.length - fraction.length;
+      if (fractionParts.length > 2 || numberOfSpaces !== 1 || !isNumber(number)) {
+        isValid = false;
+      }
+      if (fraction?.length > 0 && fractionParts.length < 3) {
+        if (fraction.includes("/")) {
+          const fractionParts = fraction.split("/");
+          const [numerator, denominator] = fractionParts;
+          if (fractionParts.length > 2) {
+            isValid = false;
+          }
+          if (fraction === "/") {
+            isValid = false;
+          }
+          if (numerator.includes(".") || !isNumber(numerator)) {
+            isValid = false;
+          }
+          if (denominator.length > 0) {
+            if (denominator.includes(".") || !isNumber(denominator)) {
+              isValid = false;
+            }
+          }
+        } else {
+          if (fraction.includes(".") || !isNumber(fraction)) {
+            isValid = false;
+          }
         }
+      }
+    }
+    else if (isNumber(e.target.value)) {
+      if (additionalRequirementsObject) {
+        const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
         if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
           const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
           const afterDecimalString = e.target.value.split(".")[1];
@@ -91,11 +132,12 @@ export default function NumberOQE({
           }
         }
       }
-      isValid && onChange(fieldObj.oqe, e.target.value);
     }
 
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);
+    } else {
+      isValid && onChange(fieldObj.oqe, e.target.value);
     }
 
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));

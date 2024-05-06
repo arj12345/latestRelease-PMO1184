@@ -76,13 +76,14 @@ import {
   CONDITION_TYPE_APPEND,
   LIST_ITEM_DELIMITER,
   CONDITION_TYPE_FILTER,
-  P1_RT_VIEWER, P1_FIT, P1_TACK, P1_REFIT, P2_REFIT, POLY_PRE, P2_FIT,
+  P1_RT_VIEWER, P1_FIT, P1_TACK, P1_REFIT, P2_REFIT, POLY_PRE, P2_FIT, NQCI, NQCE, POLY_FINAL_ERS_ROUTING,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
-import { ERSOverallData, Override } from '../../../model/internal/Miscellaneous';
+import {ERSOverallData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
 import { AttachmentOQEType } from './oqes/AttachmentOQE';
 import { Condition } from './SignRoutingStepDrawer';
 import {isLayeredRouting} from "../../../utils/ers";
+import {poly} from "../../../utils/processTypeChecks";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -629,12 +630,13 @@ function generateOqesCollectionsForPayload(
   ersDetails: ErsDetails,
   numberOfLayers: number,
   signatureType: string,
-  currentLayer: string
+  currentLayer: string,
+  thicknessSummary?: PolySummaryThicknessData | null
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
   let index = 0;
   let collectionIndex = 0;
-  let nonCollelectionIndex = 0;
+  let nonCollectionIndex = 0;
 
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
 
@@ -691,7 +693,7 @@ function generateOqesCollectionsForPayload(
       payloadObj[index] = {
         id: {
           signatureId: 0,
-          counter1: nonCollelectionIndex + 1,
+          counter1: nonCollectionIndex + 1,
           xrefSeq: ersDetails.sequence,
           xrefId: ersDetails.xref,
         },
@@ -702,7 +704,7 @@ function generateOqesCollectionsForPayload(
         oqeType: 'NORMAL',
       };
       index++;
-      nonCollelectionIndex++;
+      nonCollectionIndex++;
     }
   });
 
@@ -764,7 +766,7 @@ function generateOqesCollectionsForPayload(
     payloadObj[index] = {
       id: {
         signatureId: 0,
-        counter1: nonCollelectionIndex + 1,
+        counter1: nonCollectionIndex + 1,
         xrefSeq: ersDetails.sequence,
         xrefId: ersDetails.xref,
       },
@@ -774,6 +776,27 @@ function generateOqesCollectionsForPayload(
       value: currentLayer ? currentLayer : '1',
       oqeType: NORMAL_OQE,
     };
+    index++;
+    nonCollectionIndex++;
+  }
+
+  // if nqci or nqce we need to write thickness summary data as oqe
+  if((currentRouting === NQCI ||  currentRouting === NQCE) && thicknessSummary){
+    payloadObj[index] = generateThicknessSummaryOQE("OverallTotalT1", "Overall Total T1", thicknessSummary.overallTotal.T1Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("OverallTotalT2", "Overall Total T2", thicknessSummary.overallTotal.T2Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("OverallTotalT3", "Overall Total T3", thicknessSummary.overallTotal.T3Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+
+    payloadObj[index] = generateThicknessSummaryOQE("HDPETotalT1", "HDPE Total T1", thicknessSummary.HDPETotal.T1Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("HDPETotalT2", "HDPE Total T2", thicknessSummary.HDPETotal.T2Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("HDPETotalT3", "HDPE Total T3", thicknessSummary.HDPETotal.T3Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+
+    payloadObj[index] = generateThicknessSummaryOQE("PPCTotalT1", "PPC Total T1", thicknessSummary.PPCTotal.T1Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("PPCTotalT2", "PPC Total T2", thicknessSummary.PPCTotal.T2Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("PPCTotalT3", "PPC Total T3", thicknessSummary.PPCTotal.T3Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+
+    payloadObj[index] = generateThicknessSummaryOQE("BeadTotalT1", "Bead Total T1", thicknessSummary.beadsTotal.T1Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("BeadTotalT2", "Bead Total T2", thicknessSummary.beadsTotal.T2Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
+    payloadObj[index] = generateThicknessSummaryOQE("BeadTotalT3", "Bead Total T3", thicknessSummary.beadsTotal.T3Display, ersDetails, currentRouting, nonCollectionIndex); index++; nonCollectionIndex++;
   }
 
   return Object.values(payloadObj) as SignaturesOQES[];
@@ -787,6 +810,23 @@ function getSignType(sign: string) {
 
   console.log(sign, 'sss');
   return '';
+}
+
+const generateThicknessSummaryOQE = (name: string, label: string, value: string, ersDetails: ErsDetails, currentRouting: string, nonCollectionIndex: number) => {
+
+  return {
+    id: {
+      signatureId: 0,
+      counter1: nonCollectionIndex + 1,
+      xrefSeq: ersDetails.sequence,
+      xrefId: ersDetails.xref,
+    },
+    collectionName: currentRouting,
+    displayName: label,
+    name: name,
+    value: value,
+    oqeType: NORMAL_OQE,
+  };
 }
 
 export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], currentLayer: string, welderCount: string) => {
@@ -866,7 +906,8 @@ export function generateNonStructuralOQEsPayload(
   currentLayer?: string | null,
   exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
-  allSignatures?: SignatureWithOQESAndFiller[] | null
+  allSignatures?: SignatureWithOQESAndFiller[] | null,
+  thicknessSummaryData?: PolySummaryThicknessData | null
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
@@ -1035,7 +1076,7 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || ''), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', thicknessSummaryData), //TODO
     attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,
@@ -1142,6 +1183,16 @@ const gtaUsedOnAllSteps = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
 
   //console.log("GTA used on all steps " + gtaUsedOnAll)
   return gtaUsedOnAll;
+};
+
+export const checkForFinalSignoffError = (processType: string, routingType: string, signType: string, ersRoutings: Routing[]) => {
+
+  if (signType === "Sign" && poly(processType) && routingType === NQCE //Only check on NQCE for POLY
+      && (ersRoutings.length === 1 && ersRoutings[0].operation !== POLY_FINAL_ERS_ROUTING || ersRoutings.length > 1)) {  //Either one routing and not NON WELD or more than one ERS routing found
+    return true;
+  }
+
+  return false;
 };
 
 // check for heat treated off of final layer vt oqe = N

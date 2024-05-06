@@ -1,9 +1,15 @@
 import { AlertDialog } from "@d604/origin-ui";
-import { CircularProgress, Dialog, DialogContent, Typography } from "@mui/material";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
+import {
+  INITIAL_CPJ_ROUTING,
+  JFP1,
+  JFP2,
+  P2_FIT,
+  PROCESS_TYPES
+} from "../../../../constants/Strings";
 import { ConvertShieldingParameters, ErsDetails } from "../../../../model";
 import { PostCpjRoutingParameters, PrintCpjCardParameters } from "../../../../model/ers/Ers";
 import { ERSOverallData, InitializeJointRequestParams } from "../../../../model/internal/Miscellaneous";
@@ -21,25 +27,15 @@ import { Options } from "../../../../redux/common";
 import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
-import getProcessType from "../../../../utils/ers";
-import {
-  INITIAL_CPJ_ROUTING,
-  JFP1,
-  JFP2,
-  P1_FIT,
-  P1_REFIT,
-  P2_FIT,
-  P2_REFIT, POLY_PRE,
-  PROCESS_TYPES
-} from "../../../../constants/Strings";
+import getProcessType, { allLEADTypes } from "../../../../utils/ers";
 import { allCPJ, poly } from "../../../../utils/processTypeChecks";
-import {getProcessTypeNextJob} from "../../signatures/utils";
+import { convertRoutingNameToDesktop } from "../../signatures/utils";
 
 
 interface InitializeProps {
-  ersDetails : ErsDetails
-  initializeXREF : boolean
-  setInitializeXREF : React.Dispatch<React.SetStateAction<boolean>>
+  ersDetails: ErsDetails
+  initializeXREF: boolean
+  setInitializeXREF: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }: InitializeProps) {
@@ -54,20 +50,12 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
   const [issueJointErrorMessage, setIssueJointErrorMessage] = useState<string>('');
   const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
   const overallData = useSelector((state: RootState) => selectProcessData(state, xref || "", ersDetails.sequence || "", processType || ""))?.data
-  const processTypeNextJob = getProcessTypeNextJob(processType, ersDetails.sequence) || "";
 
   const FORCE_TO_FIT: PostCpjRoutingParameters = {
     xref: ersDetails.xref,
     seq: ersDetails.sequence,
     cpj_status: INITIAL_CPJ_ROUTING,
     next_job: P2_FIT
-  }
-
-  const SET_INITIALIZE_NEXTJOB: PostCpjRoutingParameters = {
-    xref: ersDetails.xref,
-    seq: ersDetails.sequence,
-    cpj_status: processTypeNextJob,
-    next_job: processTypeNextJob
   }
 
   const PRINT_CPJ_CARD: PrintCpjCardParameters = {
@@ -127,14 +115,14 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
             }
           }
 
-          await dispatch(initiateCPJJoint(options, DEFAULT_CPJ_INITIALIZE))
+          const initResponse = await dispatch(initiateCPJJoint(options, DEFAULT_CPJ_INITIALIZE))
 
           CONVERT_POLY_OR_LEAD.revert = false
 
           if (poly(processType) && ersDetails.sequence === '01') {
             await dispatch(convertShieldingPoly(options, CONVERT_POLY_OR_LEAD))
           }
-          else if (poly(processType) && ersDetails.sequence === '01') {
+          else if (allLEADTypes(processType) && ersDetails.sequence === '01') {
             await dispatch(convertShieldingLead(options, CONVERT_POLY_OR_LEAD))
           }
           else if (allCPJ(processType)) {
@@ -149,7 +137,11 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
             }
           }
 
-          await dispatch(postCpjRouting(options, SET_INITIALIZE_NEXTJOB, processType))
+          const nextJobConverted = convertRoutingNameToDesktop(initResponse.currentRouting, processType)
+
+          //Last step for initialize is to set proper nextJob and also cpjStatus only if this is CPJ P1 or P2 xref
+          await dispatch(postCpjRouting(options, getNextJob(nextJobConverted), processType))
+
           setIssueJointSuccessMessage(successMessage)
         }
       } catch (error) {
@@ -180,6 +172,18 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
     if (processType !== PROCESS_TYPES.OTHER) {
       dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", ersDetails.sequence || "", processType || ""));
     }
+  }
+
+  const getNextJob = (nextJobConverted: string) => {
+
+    const NEXTJOB: PostCpjRoutingParameters = {
+      xref: ersDetails.xref,
+      seq: ersDetails.sequence,
+      cpj_status: nextJobConverted,
+      next_job: nextJobConverted
+    }
+
+    return NEXTJOB;
   }
 
   return (

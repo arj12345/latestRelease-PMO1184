@@ -5,11 +5,11 @@ import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { ConvertShieldingParameters, ErsDetails } from "../../../../model";
 import { PostCpjRoutingParameters } from "../../../../model/ers/Ers";
-import { convertShieldingPoly, deletePPLSRecords, gatherAllProcessData, getERSDetails, getERSInfo, postCpjRouting } from "../../../../redux/actions";
+import { convertShieldingLead, convertShieldingPoly, deletePPLSRecords, gatherAllProcessData, getERSDetails, getERSInfo, postCpjRouting } from "../../../../redux/actions";
 import { Options } from "../../../../redux/common";
 import { DispatchType } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
-import getProcessType from "../../../../utils/ers";
+import getProcessType, { allLEADTypes } from "../../../../utils/ers";
 import { INITIAL_CPJ_ROUTING, JFP1, JFP2, PROCESS_TYPES } from "../../../../constants/Strings";
 import { poly } from "../../../../utils/processTypeChecks";
 
@@ -29,7 +29,7 @@ const getProcessTypeNextJob = (processType: string) => {
     case PROCESS_TYPES.POLY:
       return "NONWELD"
     default:
-      return "Unknown"
+      return ""
   }
 }
 
@@ -54,13 +54,14 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: Conv
     next_job: processTypeNextJob
   }
 
-  const CONVERT_POLY: ConvertShieldingParameters = {
+  const CONVERT_POLY_OR_LEAD: ConvertShieldingParameters = {
     xref: ersDetails.xref,
     revert: true
   }
 
   const [nextJob] = useState<PostCpjRoutingParameters>(SET_INITIALIZE_NEXTJOB);
-  const [convertPoly] = useState<ConvertShieldingParameters>(CONVERT_POLY);
+  const [convertPoly] = useState<ConvertShieldingParameters>(CONVERT_POLY_OR_LEAD);
+  const [convertLead] = useState<ConvertShieldingParameters>(CONVERT_POLY_OR_LEAD);
 
   useEffect(() => {
     return () => {
@@ -79,6 +80,9 @@ export function ConvertToDesktop({ ersDetails, open, setConvertToDesktop }: Conv
     try {
       if (poly(processType)) {
         await dispatch(convertShieldingPoly(options, convertPoly))
+      }
+      else if (allLEADTypes(processType)) {
+        await dispatch(convertShieldingLead(options, convertLead))
       }
 
       await dispatch(postCpjRouting(options, nextJob, processType))

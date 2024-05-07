@@ -955,7 +955,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         return (
           <div key={field.oqe}>
             {displayCollectionLayer}
-            <DisplayOQE fieldObj={field} />
+            <DisplayOQE fieldObj={field} id={uniqueOQEName} previousOQEValue={previousOQEValue} defaultValues={defaultValues}
+                        lastOQETriggered={lastOQETriggered} onChange={handleNonStructuralSignatureFieldChange} setDefaultValues={setDefaultValues}/>
           </div>
         );
       }

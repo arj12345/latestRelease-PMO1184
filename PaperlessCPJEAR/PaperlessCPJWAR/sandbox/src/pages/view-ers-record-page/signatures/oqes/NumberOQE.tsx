@@ -1,7 +1,7 @@
 import React, {ChangeEvent} from 'react';
 import {RoutingTypeOqe} from '../../../../model';
 import {TextField, Typography} from '@mui/material';
-import {isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
+import {isOqeDisabledBasedOnOtherOqes, isOqeRequired, validateNumericEntry} from '../utils';
 import {isNumber} from '../../../../utils/Strings';
 import {ErrorType, LastOQETriggeredType} from '../SignRoutingStepDrawer';
 import {getParentOQE} from './additionalRequirements';
@@ -68,75 +68,10 @@ export default function NumberOQE({
   },[isDisabled, isOQEConditional])
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    let isValid = true;
-    if (e.target.value === "/") {
-      isValid = false;
-    }
-    if (e.target.value.indexOf(" ") >= 0 && e.target.value.includes(".")) {
-      isValid = false;
-    }
-    if (additionalRequirementsObject) {
-      const {allowNegative} = additionalRequirementsObject;
-      if (!allowNegative && e.target.value.includes("-")) {
-        isValid = false;
-      }
-    }
-    if (e.target.value.indexOf(" ") >= 0 && !e.target.value.includes(".")) {
-      const fractionParts = e.target.value.split(" ");
-      const [number, fraction] = fractionParts;
-      const numberOfSpaces = e.target.value.length - number.length - fraction.length;
-      if (fractionParts.length > 2 || numberOfSpaces !== 1 || !isNumber(number)) {
-        isValid = false;
-      }
-      if (fraction?.length > 0 && fractionParts.length < 3) {
-        if (fraction.includes("/")) {
-          const fractionParts = fraction.split("/");
-          const [numerator, denominator] = fractionParts;
-          if (fractionParts.length > 2) {
-            isValid = false;
-          }
-          if (fraction === "/") {
-            isValid = false;
-          }
-          if (numerator.includes(".") || !isNumber(numerator)) {
-            isValid = false;
-          }
-          if (denominator.length > 0) {
-            if (denominator.includes(".") || !isNumber(denominator)) {
-              isValid = false;
-            }
-          }
-        } else {
-          if (fraction.includes(".") || !isNumber(fraction)) {
-            isValid = false;
-          }
-        }
-      }
-    }
-    else if (isNumber(e.target.value)) {
-      if (additionalRequirementsObject) {
-        const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
-        if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
-          const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
-          const afterDecimalString = e.target.value.split(".")[1];
-          if (e.target.value.length > maxCharsBeforeDecimal) {
-            if (!e.target.value.includes(".")) {
-              isValid = false;
-            }
-          }
-          if (e.target.value.length > maximumNumberOfDigits) {
-            isValid = false;
-          }
-          if (e.target.value.includes(".") && afterDecimalString.length > maxCharsAfterDecimal) {
-            isValid = false;
-          }
-        }
-      }
-    }
-
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);
     } else {
+      const isValid = validateNumericEntry(e.target.value, additionalRequirementsObject);
       isValid && onChange(fieldObj.oqe, e.target.value);
     }
 

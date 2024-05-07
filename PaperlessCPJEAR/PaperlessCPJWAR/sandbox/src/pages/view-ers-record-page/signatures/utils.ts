@@ -92,6 +92,7 @@ import { Condition } from './SignRoutingStepDrawer';
 import {isLayeredRouting} from "../../../utils/ers";
 import {poly} from "../../../utils/processTypeChecks";
 import convertStringToNumber from "./validations/validatePOLY";
+import {isNumber} from "../../../utils/Strings";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -414,6 +415,93 @@ export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFil
   return false;
 }
 
+export function validateNumericEntry(value: string, additionalRequirementsObject: any) {
+  let isValid = true;
+  if (value === "/") {
+    isValid = false;
+  }
+  if (value.indexOf(" ") >= 0 && value.includes(".")) {
+    isValid = false;
+  }
+  if (value.indexOf("/") !== -1 && value.indexOf("/") < value.indexOf(" ")) {
+    isValid = false;
+  }
+  if (additionalRequirementsObject) {
+    const {allowNegative} = additionalRequirementsObject;
+    if (!allowNegative && value.includes("-")) {
+      isValid = false;
+    }
+  }
+  if (value.includes("/") && value.indexOf(" ") === -1) {
+    const fractionParts = value.split("/");
+    const [numerator, denominator] = fractionParts;
+    if (fractionParts.length > 2) {
+      isValid = false;
+    }
+    if (numerator.includes(".") || !isNumber(numerator)) {
+      isValid = false;
+    }
+    if (denominator.length > 0) {
+      if (denominator.includes(".") || !isNumber(denominator)) {
+        isValid = false;
+      }
+    }
+  }
+  else if (value.indexOf(" ") >= 0 && !value.includes(".")) {
+    const fractionParts = value.split(" ");
+    const [number, fraction] = fractionParts;
+    const numberOfSpaces = value.length - number.length - fraction.length;
+    if (fractionParts.length > 2 || numberOfSpaces !== 1 || !isNumber(number)) {
+      isValid = false;
+    }
+    if (fraction?.length > 0 && fractionParts.length < 3) {
+      if (fraction.includes("/")) {
+        const fractionParts = fraction.split("/");
+        const [numerator, denominator] = fractionParts;
+        if (fractionParts.length > 2) {
+          isValid = false;
+        }
+        if (fraction === "/") {
+          isValid = false;
+        }
+        if (numerator.includes(".") || !isNumber(numerator)) {
+          isValid = false;
+        }
+        if (denominator.length > 0) {
+          if (denominator.includes(".") || !isNumber(denominator)) {
+            isValid = false;
+          }
+        }
+      } else {
+        if (fraction.includes(".") || !isNumber(fraction)) {
+          isValid = false;
+        }
+      }
+    }
+  }
+  else if (isNumber(value)) {
+    if (additionalRequirementsObject) {
+      const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+      if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+        const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
+        const afterDecimalString = value.split(".")[1];
+        if (value.length > maxCharsBeforeDecimal) {
+          if (!value.includes(".")) {
+            isValid = false;
+          }
+        }
+        if (value.length > maximumNumberOfDigits) {
+          isValid = false;
+        }
+        if (value.includes(".") && afterDecimalString.length > maxCharsAfterDecimal) {
+          isValid = false;
+        }
+      }
+    }
+  }
+  return isValid;
+}
+
 export function checkForEditorialOverride(badge: string, routingType: string, overrides: Override[]) {
   let i;
   for (i of overrides) {
@@ -660,7 +748,7 @@ function generateOqesCollectionsForPayload(
     if (oqe.displayType === "NUMBER") {
       const {value, oqe: name} = oqe;
       if (typeof value === "string" && value.includes("/")) {
-        const fraction = value.split(" ")[1];
+        const fraction = value.split(" ")[1] ?? value;
         const [numerator, denominator] = fraction.split("/");
         if (numerator.length > 0 && denominator.length > 0) {
           createHiddenOQE(ersDetails.xref, ersDetails.sequence, currentRouting, name, value, payloadObj, hiddenOqeIndex);

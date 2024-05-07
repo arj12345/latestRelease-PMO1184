@@ -496,7 +496,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     const isSignButtonDisabled = () => {
-        return false;
         if(!isCurrentSequence || !canUserSignRecord){
             return true
         }

@@ -289,11 +289,12 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         </b>
         </>;
 
-        if (routing.currentRouting === "Y") {
+        if(signature.adminSignType === "Editorial"){
+            return <>Kick for Editorial {subheader}</>;
+        }
 
+        if (routing.currentRouting === "Y") {
             switch (signature.adminSignType) {
-                case "Editorial":
-                    return <>Kick for Editorial {subheader}</>;
                 case "CutChit":
                     return <>Kicked for Cut Chit {subheader}</>;
                 case "Rework":
@@ -302,6 +303,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     return routing.status === "K" ? <>Kicked {subheader}</> : <i>In Progress</i>
             }
         }
+
 
         switch (routing.status) {
             case ("S"):
@@ -321,6 +323,10 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             return false;
         }
         // console.log(`${routing.routingType} : ${routing.status}`);
+
+        if(routing.signatures?.length>0){
+            return false
+        }
 
         switch (routing.status) {
             case ("S"):

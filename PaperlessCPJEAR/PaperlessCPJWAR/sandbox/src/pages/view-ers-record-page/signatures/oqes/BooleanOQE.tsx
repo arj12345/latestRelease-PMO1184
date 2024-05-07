@@ -148,7 +148,13 @@ export default function BooleanOQE({
   },[previousOQEValue, fieldObj])
 
   React.useEffect(() => {
+
     if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
+      //TODO oqe default was overwriting corrective sign previous value, was also causing child oqe to not be disabled. This change fixes that but may need to looked at again in future
+      if(previousOQEValue && (previousOQEValue !== oqeDefaultValue)){
+        handleChange(previousOQEValue)
+        return
+      }
       onChange(fieldObj.oqe, oqeDefaultValue);
       setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
 

@@ -430,25 +430,20 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
   return hideMe;
 };
 
-export function determineOqesToHideFromType(polyFirstLayer: string, currentRouting: string) {
+function determineOqesToHideFromType(polyFirstLayer: string, currentRouting: string) {
   if (currentRouting === NQCI) {
     if (polyFirstLayer === 'HDPE' || polyFirstLayer === 'V') {
       return ['RIGID_BOARD_INSTALLED', 'PANEL_SURVEILLANCE_PERFORMED'];
     } else if (polyFirstLayer === 'BEAD') {
       return ['BACKING_BAR_INSTALLED', 'LAST_LAYER_CHAMFERED'];
-    } else {
-      return [];
     }
   } else if (currentRouting === NQCE) {
     if (polyFirstLayer === 'HDPE' || polyFirstLayer === 'V') {
       return ['VERIFIED_BEAD_TOTAL_THK'];
     } else if (polyFirstLayer === 'BEAD') {
       return ['VERIFIED_HDPE_TOTAL_THK', 'VERIFIED_PPC_TOTAL_THK'];
-    } else {
-      return [];
     }
   }
-  return [];
 }
 
 export function determineOqesToHideFromDesignData(leadInstallReqObj: LeadInstallRequirements) {

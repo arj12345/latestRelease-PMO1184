@@ -1,8 +1,7 @@
 import {
-  determineOqesToHideFromType,
   getChildsParent,
   getCollectionType,
-  getFinalDispKickedRtViewer,
+  getFinalDispKickedRtViewer, getHideOqeList,
   getRTType,
   gtaUsedOnAllLayers,
   validKickOQE
@@ -19,7 +18,7 @@ import {
   SignWithOQESRequestParams,
   SignaturesOQES,
   Attachment,
-  Routing
+  Routing, LeadInstallRequirements
 } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import {
@@ -641,6 +640,9 @@ function generateOqesCollectionsForPayload(
   signatureType: string,
   currentLayer: string,
   polyFirstLayer: string,
+  processType: string,
+  isJointButtWeld: boolean,
+  leadInstallReqObj?: LeadInstallRequirements,
   thicknessSummary?: PolySummaryThicknessData | null
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
@@ -648,7 +650,7 @@ function generateOqesCollectionsForPayload(
   let collectionIndex = 0;
   let nonCollectionIndex = 0;
   let hiddenOqeIndex = 100;
-  const hiddenFields = determineOqesToHideFromType(polyFirstLayer, currentRouting);
+  const hiddenFields = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
   const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((oqe) => {
     const hiddenFieldIndex = hiddenFields.findIndex((hiddenField) => hiddenField === oqe.oqe);
@@ -933,7 +935,8 @@ export function generateNonStructuralOQEsPayload(
   exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
   allSignatures?: SignatureWithOQESAndFiller[] | null,
-  thicknessSummaryData?: PolySummaryThicknessData | null
+  thicknessSummaryData?: PolySummaryThicknessData | null,
+  leadInstallReqObj?: LeadInstallRequirements
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
@@ -963,6 +966,7 @@ export function generateNonStructuralOQEsPayload(
     }
   }
 
+  const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const currentRouting = overallData?.[0]?.currentRouting || '';
 
   let subRoute = getSubRoute(currentRouting, currentLayer || '');
@@ -1102,7 +1106,7 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer, thicknessSummaryData), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer, processType, isJointButtWeld, leadInstallReqObj, thicknessSummaryData), //TODO
     attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

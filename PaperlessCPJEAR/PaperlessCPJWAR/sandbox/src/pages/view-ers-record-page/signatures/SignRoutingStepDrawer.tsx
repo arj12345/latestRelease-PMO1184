@@ -1615,7 +1615,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         false,
         pendingSignatures,
         allSignatures,
-        thicknessSummaryData
+        thicknessSummaryData,
+        leadInstallRequirements
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;

@@ -181,7 +181,6 @@ export default function ViewErsRecordPage() {
             }
         }
         if(processType === PROCESS_TYPES.POLY){
-            debugger
             if((!stopLightResponse || stopLightResponse.isFetching) || (!polyBayReqsResponse || polyBayReqsResponse.isFetching) || (!thicknessSummaryResponse || thicknessSummaryResponse.isFetching) ||  (isCurrentSequence && (!relatedXrefResponse || relatedXrefResponse.isFetching))){
                 return true
             }

@@ -1,4 +1,12 @@
-import { getChildsParent, getCollectionType, getFinalDispKickedRtViewer, getRTType, gtaUsedOnAllLayers, validKickOQE } from './helpers';
+import {
+  determineOqesToHideFromType,
+  getChildsParent,
+  getCollectionType,
+  getFinalDispKickedRtViewer,
+  getRTType,
+  gtaUsedOnAllLayers,
+  validKickOQE
+} from './helpers';
 import {
   ErsInfo,
   RoutingSignature,
@@ -630,17 +638,21 @@ function generateOqesCollectionsForPayload(
   ersDetails: ErsDetails,
   numberOfLayers: number,
   signatureType: string,
-  currentLayer: string
+  currentLayer: string,
+  polyFirstLayer: string
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
   let index = 0;
   let collectionIndex = 0;
   let nonCollelectionIndex = 0;
   let hiddenOqeIndex = 100;
-
+  const hiddenFields = determineOqesToHideFromType(polyFirstLayer, currentRouting);
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
-
-  signatureNonStructuralForm.forEach((oqe) => {
+  const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((oqe) => {
+    const hiddenFieldIndex = hiddenFields.findIndex((hiddenField) => hiddenField === oqe.oqe);
+    return hiddenFieldIndex === -1;
+  });
+  visibleSignatureNonStructuralForm.forEach((oqe) => {
     if (oqe.displayType === "NUMBER") {
       const {value, oqe: name} = oqe;
       if (typeof value === "string" && value.includes("/")) {
@@ -875,11 +887,12 @@ export function generateNonStructuralOQEsPayload(
   numberOfLayers: number,
   processType: string,
   routingType: string,
+  polyFirstLayer: string,
   stopLightStatus?: string | null,
   currentLayer?: string | null,
   exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
-  allSignatures?: SignatureWithOQESAndFiller[] | null
+  allSignatures?: SignatureWithOQESAndFiller[] | null,
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
@@ -1048,7 +1061,7 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || ''), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer), //TODO
     attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

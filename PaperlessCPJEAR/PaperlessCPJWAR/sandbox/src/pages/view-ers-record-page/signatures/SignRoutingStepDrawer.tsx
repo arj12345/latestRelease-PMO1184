@@ -1575,6 +1575,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         numberOfLayers,
         processType,
         currentRouting,
+        polyFirstLayer,
         stopLightStatus,
         currentLayerData,
         false,

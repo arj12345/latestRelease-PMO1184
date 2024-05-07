@@ -1343,9 +1343,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         const json = JSON.parse(oqe.additionalRequirements);
         const {allowZero} = json;
         const numericValue = parseInt(oqe.value);
-        if (typeof oqe.value === "string" && oqe.value.indexOf(" ") > 0) {
+        if (typeof oqe.value === "string" && oqe.displayType === "NUMBER" && (oqe.value.indexOf(" ") > 0 || (oqe.value.indexOf(" ") === -1 && oqe.value.includes("/")))) {
           if (oqe.value.includes("/")) {
-            const fraction = oqe.value.split(" ")[1];
+            const fraction = oqe.value.split(" ")[1] ?? oqe.value;
             const [numerator, denominator] = fraction.split("/");
             if (numerator.length < 1 || denominator.length < 1) {
               errorsAndWarnings.errors = true;
@@ -1610,12 +1610,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         numberOfLayers,
         processType,
         currentRouting,
+        polyFirstLayer,
         stopLightStatus,
         currentLayerData,
         false,
         pendingSignatures,
         allSignatures,
-        thicknessSummaryData
+        thicknessSummaryData,
+        leadInstallRequirements
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;

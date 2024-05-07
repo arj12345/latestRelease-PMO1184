@@ -1,4 +1,11 @@
-import { getChildsParent, getCollectionType, getFinalDispKickedRtViewer, getRTType, gtaUsedOnAllLayers, validKickOQE } from './helpers';
+import {
+  getChildsParent,
+  getCollectionType,
+  getFinalDispKickedRtViewer, getHideOqeList,
+  getRTType,
+  gtaUsedOnAllLayers,
+  validKickOQE
+} from './helpers';
 import {
   ErsInfo,
   RoutingSignature,
@@ -11,7 +18,7 @@ import {
   SignWithOQESRequestParams,
   SignaturesOQES,
   Attachment,
-  Routing
+  Routing, LeadInstallRequirements
 } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import {
@@ -85,6 +92,7 @@ import { Condition } from './SignRoutingStepDrawer';
 import {isLayeredRouting} from "../../../utils/ers";
 import {poly} from "../../../utils/processTypeChecks";
 import convertStringToNumber from "./validations/validatePOLY";
+import {isNumber} from "../../../utils/Strings";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -407,6 +415,93 @@ export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFil
   return false;
 }
 
+export function validateNumericEntry(value: string, additionalRequirementsObject: any) {
+  let isValid = true;
+  if (value === "/") {
+    isValid = false;
+  }
+  if (value.indexOf(" ") >= 0 && value.includes(".")) {
+    isValid = false;
+  }
+  if (value.indexOf("/") !== -1 && value.indexOf("/") < value.indexOf(" ")) {
+    isValid = false;
+  }
+  if (additionalRequirementsObject) {
+    const {allowNegative} = additionalRequirementsObject;
+    if (!allowNegative && value.includes("-")) {
+      isValid = false;
+    }
+  }
+  if (value.includes("/") && value.indexOf(" ") === -1) {
+    const fractionParts = value.split("/");
+    const [numerator, denominator] = fractionParts;
+    if (fractionParts.length > 2) {
+      isValid = false;
+    }
+    if (numerator.includes(".") || !isNumber(numerator)) {
+      isValid = false;
+    }
+    if (denominator.length > 0) {
+      if (denominator.includes(".") || !isNumber(denominator)) {
+        isValid = false;
+      }
+    }
+  }
+  else if (value.indexOf(" ") >= 0 && !value.includes(".")) {
+    const fractionParts = value.split(" ");
+    const [number, fraction] = fractionParts;
+    const numberOfSpaces = value.length - number.length - fraction.length;
+    if (fractionParts.length > 2 || numberOfSpaces !== 1 || !isNumber(number)) {
+      isValid = false;
+    }
+    if (fraction?.length > 0 && fractionParts.length < 3) {
+      if (fraction.includes("/")) {
+        const fractionParts = fraction.split("/");
+        const [numerator, denominator] = fractionParts;
+        if (fractionParts.length > 2) {
+          isValid = false;
+        }
+        if (fraction === "/") {
+          isValid = false;
+        }
+        if (numerator.includes(".") || !isNumber(numerator)) {
+          isValid = false;
+        }
+        if (denominator.length > 0) {
+          if (denominator.includes(".") || !isNumber(denominator)) {
+            isValid = false;
+          }
+        }
+      } else {
+        if (fraction.includes(".") || !isNumber(fraction)) {
+          isValid = false;
+        }
+      }
+    }
+  }
+  else if (isNumber(value)) {
+    if (additionalRequirementsObject) {
+      const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+      if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+        const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
+        const afterDecimalString = value.split(".")[1];
+        if (value.length > maxCharsBeforeDecimal) {
+          if (!value.includes(".")) {
+            isValid = false;
+          }
+        }
+        if (value.length > maximumNumberOfDigits) {
+          isValid = false;
+        }
+        if (value.includes(".") && afterDecimalString.length > maxCharsAfterDecimal) {
+          isValid = false;
+        }
+      }
+    }
+  }
+  return isValid;
+}
+
 export function checkForEditorialOverride(badge: string, routingType: string, overrides: Override[]) {
   let i;
   for (i of overrides) {
@@ -632,6 +727,10 @@ function generateOqesCollectionsForPayload(
   numberOfLayers: number,
   signatureType: string,
   currentLayer: string,
+  polyFirstLayer: string,
+  processType: string,
+  isJointButtWeld: boolean,
+  leadInstallReqObj?: LeadInstallRequirements,
   thicknessSummary?: PolySummaryThicknessData | null
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
@@ -639,14 +738,17 @@ function generateOqesCollectionsForPayload(
   let collectionIndex = 0;
   let nonCollectionIndex = 0;
   let hiddenOqeIndex = 100;
-
+  const hiddenFields = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
-
-  signatureNonStructuralForm.forEach((oqe) => {
+  const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((oqe) => {
+    const hiddenFieldIndex = hiddenFields.findIndex((hiddenField) => hiddenField === oqe.oqe);
+    return hiddenFieldIndex === -1;
+  });
+  visibleSignatureNonStructuralForm.forEach((oqe) => {
     if (oqe.displayType === "NUMBER") {
       const {value, oqe: name} = oqe;
       if (typeof value === "string" && value.includes("/")) {
-        const fraction = value.split(" ")[1];
+        const fraction = value.split(" ")[1] ?? value;
         const [numerator, denominator] = fraction.split("/");
         if (numerator.length > 0 && denominator.length > 0) {
           createHiddenOQE(ersDetails.xref, ersDetails.sequence, currentRouting, name, value, payloadObj, hiddenOqeIndex);
@@ -915,12 +1017,14 @@ export function generateNonStructuralOQEsPayload(
   numberOfLayers: number,
   processType: string,
   routingType: string,
+  polyFirstLayer: string,
   stopLightStatus?: string | null,
   currentLayer?: string | null,
   exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
   allSignatures?: SignatureWithOQESAndFiller[] | null,
-  thicknessSummaryData?: PolySummaryThicknessData | null
+  thicknessSummaryData?: PolySummaryThicknessData | null,
+  leadInstallReqObj?: LeadInstallRequirements
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
@@ -950,6 +1054,7 @@ export function generateNonStructuralOQEsPayload(
     }
   }
 
+  const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const currentRouting = overallData?.[0]?.currentRouting || '';
 
   let subRoute = getSubRoute(currentRouting, currentLayer || '');
@@ -1089,7 +1194,7 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', thicknessSummaryData), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer, processType, isJointButtWeld, leadInstallReqObj, thicknessSummaryData), //TODO
     attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

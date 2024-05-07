@@ -1,7 +1,8 @@
-import {NQCI, P2_FIT, POLY_PRE} from "../../../../constants/Strings";
+import {NQCE, NQCI, P2_FIT, POLY_LAYER, POLY_PRE} from "../../../../constants/Strings";
 import {ErsDetails, PolyInstallRequirements, RoutingTypeOqe, SignatureWithOQESAndFiller} from "../../../../model";
 import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
+import {PolySummaryThicknessData, Totals} from "../../../../model/internal/Miscellaneous";
 
 
 export const validatePolyServices = async (signValidationProps: SignDrawerValidationProps) => {
@@ -12,20 +13,172 @@ export const validatePolyServices = async (signValidationProps: SignDrawerValida
 
 }
 
-export const validatePOLY = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, bayDesignReqs: PolyInstallRequirements | null, errorsAndWarnings: ErrorsAndWarnings) => {
+export const validatePOLY = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, bayDesignReqs: PolyInstallRequirements | null, errorsAndWarnings: ErrorsAndWarnings, thicknessSummaryData: PolySummaryThicknessData | null, signatureNonStructuralForm: RoutingTypeOqe[]) => {
 
     if(currentRouting === POLY_PRE && (oqe.oqe === "AVAILABLE_POLY_DEPTH1" || oqe.oqe === "AVAILABLE_POLY_DEPTH2" || oqe.oqe === "AVAILABLE_POLY_DEPTH3")){
         const number = oqe.oqe.slice(-1)
         validatePolyDepth(oqe.oqe , oqe.value, number, bayDesignReqs, setErrors, setWarnings, isSuper, errorsAndWarnings)
     }
-    if(currentRouting === NQCI){
-        validateNQCI(signatures, oqe, setErrors, setWarnings, errorsAndWarnings, isSuper)
-    }
+    if(currentRouting === POLY_LAYER){
+        if((oqe.oqe === "LAYER_THICKNESS1" || oqe.oqe === "LAYER_THICKNESS2" || oqe.oqe === "LAYER_THICKNESS3")){
+           // debugger
+            const number = oqe.oqe.slice(-1)
+            const overallTotalFloat = (number === "1" ? thicknessSummaryData?.overallTotal?.T1Float : number === "2" ? thicknessSummaryData?.overallTotal.T2Float : thicknessSummaryData?.overallTotal.T3Float) || 0
+            const designSpace = (number === "1" ? bayDesignReqs?.polyInstallReq?.designSpace1 : number === "2" ? bayDesignReqs?.polyInstallReq?.designSpace2 : bayDesignReqs?.polyInstallReq?.designSpace3) || "0"
+            validateLayerMaxThickness(overallTotalFloat, oqe.oqe, oqe.value, number, designSpace, setErrors, setWarnings, isSuper, errorsAndWarnings, bayDesignReqs?.polyInstallReq?.designSpace1)
+        }
+        if(oqe.oqe === "LAST_LAYER" && oqe.value === "YES"){
+            const washerLayerOqeValue = signatureNonStructuralForm.find((oqe) => oqe.oqe === "WASHER_LAYER")?.value
+            validateNumberOfWasherLayers(washerLayerOqeValue, bayDesignReqs, thicknessSummaryData, setErrors, setWarnings, isSuper, errorsAndWarnings)
+        }
 
+    }
+    if(currentRouting === NQCI){
+        validateNQCIYesNo(signatures, oqe, setErrors, setWarnings, errorsAndWarnings, isSuper)
+    }
 
 }
 
-function validateNQCI(signatures: SignatureWithOQESAndFiller[], oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean) {
+export function validateNumberOfWasherLayers(washerLayerOqeValue: string, bayDesignReqs: PolyInstallRequirements | null, thicknessSummaryData: PolySummaryThicknessData | null, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings) {
+    if (bayDesignReqs?.polyInstallReq?.washerLayers1) {
+        const layers = thicknessSummaryData?.layers || []
+
+        let numberOfWasherLayers = 0
+        for (let i = 0; i < layers.length; i++) {
+            if (layers[i].washer === "YES") {
+                numberOfWasherLayers++
+            }
+        }
+        if (washerLayerOqeValue === "YES") {
+            numberOfWasherLayers++
+        }
+
+        const washerLayers1 = convertStringToNumber(bayDesignReqs?.polyInstallReq?.washerLayers1) === undefined ? 0 : convertStringToNumber(bayDesignReqs?.polyInstallReq?.washerLayers1)
+        const washerLayers2 = convertStringToNumber(bayDesignReqs?.polyInstallReq?.washerLayers2) === undefined ? 0 : convertStringToNumber(bayDesignReqs?.polyInstallReq?.washerLayers2)
+        const washerLayers3 = convertStringToNumber(bayDesignReqs?.polyInstallReq?.washerLayers3) === undefined ? 0 : convertStringToNumber(bayDesignReqs?.polyInstallReq?.washerLayers3)
+
+        const maxWasherLayers = Math.max(washerLayers1, washerLayers2, washerLayers3)
+
+        if (numberOfWasherLayers > maxWasherLayers) {
+            if(isSuper){
+                setWarnings((prev) => ({ ...prev, ["LAST_LAYER"]: `Too many washer layers have been added. The maximum number of washer layers is ${maxWasherLayers}.` }));
+                errorsAndWarnings.warnings = true
+            }
+            else{
+                setErrors((prev) => ({ ...prev, ["LAST_LAYER"]: `Too many washer layers have been added. The maximum number of washer layers is ${maxWasherLayers}.` }));
+                errorsAndWarnings.errors = true
+            }
+        }
+        else if (numberOfWasherLayers < maxWasherLayers) {
+            if(isSuper){
+                setWarnings((prev) => ({ ...prev, ["LAST_LAYER"]: `Not enough washer layers have been added. The minimum number of washer layers is ${maxWasherLayers}.` }));
+                errorsAndWarnings.warnings = true
+            }
+            else{
+                setErrors((prev) => ({ ...prev, ["LAST_LAYER"]: `Not enough washer layers have been added. The minimum number of washer layers is ${maxWasherLayers}.` }));
+                errorsAndWarnings.errors = true
+            }
+        }
+
+    }
+    else {
+        if(isSuper){
+            setWarnings((prev) => ({ ...prev, ["BAY DESIGN NOT LOADED"]: "The Bay Design Data has not loaded properly. Sign unavailable at this time." }));
+            errorsAndWarnings.warnings = true
+        }
+        else{
+            setErrors((prev) => ({ ...prev, ["LAST_LAYER"]: "The Bay Design Data has not loaded properly. Sign unavailable at this time." }));
+            errorsAndWarnings.errors = true
+        }
+    }
+}
+
+export function validateLayerMaxThickness(overallTotalFloat: number, oqeName: string, value: string, layerNumber: string, designSpace: string,  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings, designSpace1: string | undefined) {
+    if (designSpace1) { //old code was checking only on bayDesignReqs?.polyInstallReq?.designSpace1, replicated it that way in new code
+        const oqeValueAsNumber = convertStringToNumber(value)
+        const maxThickness = convertStringToNumber(designSpace)
+        const overallThickness = overallTotalFloat + oqeValueAsNumber
+
+        if (overallThickness > maxThickness) {
+            if(isSuper){
+                setWarnings((prev) => ({ ...prev, [oqeName]: `The maximum thickness for T${layerNumber} has been exceeded. The maximum design space is ${maxThickness}` }));
+                errorsAndWarnings.warnings = true
+            }
+            else{
+                setErrors((prev) => ({ ...prev, [oqeName]: `The maximum thickness for T${layerNumber} has been exceeded. The maximum design space is ${maxThickness}` }));
+                errorsAndWarnings.errors = true
+            }
+
+        }
+    }
+    else {
+        if(isSuper){
+            setWarnings((prev) => ({ ...prev, ["BAY DESIGN NOT LOADED"]: "The Bay Design Data has not loaded properly. Sign unavailable at this time." }));
+            errorsAndWarnings.warnings = true
+        }
+        else{
+            setErrors((prev) => ({ ...prev, [oqeName]: "The Bay Design Data has not loaded properly. Sign unavailable at this time." }));
+            errorsAndWarnings.errors = true
+        }
+
+    }
+}
+
+export function validateTotalThickness (thicknessSummary: PolySummaryThicknessData | null, polyBayReqData: PolyInstallRequirements | null, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean ){
+    let errorMessages: string[] = []
+
+    if (thicknessSummary?.overallTotal && polyBayReqData?.polyInstallReq?.minNeutronShieldThickness1) {
+            const minThicknessT1 = convertStringToNumber(convertStringToNumber(polyBayReqData.polyInstallReq.minNeutronShieldThickness1).toFixed(4))
+            const minThicknessT2 = convertStringToNumber(convertStringToNumber(polyBayReqData.polyInstallReq.minNeutronShieldThickness2).toFixed(4))
+            const minThicknessT3 = convertStringToNumber(convertStringToNumber(polyBayReqData.polyInstallReq.minNeutronShieldThickness3).toFixed(4))
+
+            const overallThicknessT1 = convertStringToNumber((thicknessSummary.overallTotal.T1Float).toFixed(4))
+            const overallThicknessT2 = convertStringToNumber((thicknessSummary.overallTotal.T2Float).toFixed(4))
+            const overallThicknessT3 = convertStringToNumber((thicknessSummary.overallTotal.T3Float).toFixed(4))
+
+            if (overallThicknessT1 < minThicknessT1) {
+                if(isSuper){
+                    setWarnings((prev) => ({ ...prev, ["THICKNESS 1 WARNING"]: "The Minimum Neutron Shield Thickness has not been met for T1" }));
+                    errorsAndWarnings.warnings = true
+                }
+                else{
+                    errorMessages.push("The Minimum Neutron Shield Thickness has not been met for T1")
+                }
+            }
+            if (overallThicknessT2 < minThicknessT2) {
+                if(isSuper){
+                    setWarnings((prev) => ({ ...prev, ["THICKNESS 2 WARNING"]: "The Minimum Neutron Shield Thickness has not been met for T2" }));
+                    errorsAndWarnings.warnings = true
+                }
+                else{
+                    errorMessages.push("The Minimum Neutron Shield Thickness has not been met for T2")
+                }
+            }
+            if (overallThicknessT3 < minThicknessT3) {
+                if(isSuper){
+                    setWarnings((prev) => ({ ...prev, ["THICKNESS 3 WARNING"]: "The Minimum Neutron Shield Thickness has not been met for T3" }));
+                    errorsAndWarnings.warnings = true
+                }
+                else{
+                    errorMessages.push("The Minimum Neutron Shield Thickness has not been met for T3")
+                }
+            }
+        }
+        else {
+            if(isSuper){
+                setWarnings((prev) => ({ ...prev, ["BAY DESIGN NOT LOADED"]: "The Bay Design Data has not loaded properly. Sign unavailable at this time." }));
+                errorsAndWarnings.warnings = true
+            }
+            else{
+                errorMessages.push("The Bay Design Data has not loaded properly. Sign unavailable at this time.")
+            }
+
+        }
+
+    return errorMessages
+}
+
+function validateNQCIYesNo(signatures: SignatureWithOQESAndFiller[], oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean) {
 
     const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && (sig.signature.signType === "S" || sig.signature.signType === "P")  && !sig.signature.kicked && sig.signature.subRoute === 1)
 
@@ -140,7 +293,7 @@ export default function convertStringToNumber(input: string) {
     }
     if (regExp.test(inputString)) {
         console.log("Number can not contain letters.")
-        return undefined
+        return 0
     }
 
     if (inputString) {
@@ -149,7 +302,7 @@ export default function convertStringToNumber(input: string) {
             if (trimedString.includes(".")) {
                 //create an error
                 console.log("Fraction number input can not include decimal.")
-                return undefined
+                return 0
             }
             let number = 0
             let fraction
@@ -174,7 +327,7 @@ export default function convertStringToNumber(input: string) {
             }
             else {
                 console.log("Invalid number input.")
-                return undefined
+                return 0
             }
 
         }
@@ -187,12 +340,12 @@ export default function convertStringToNumber(input: string) {
             }
             else {
                 console.log("Invalid number input.")
-                return undefined
+                return 0
             }
         }
     }
     else {
-        return undefined
+        return 0
     }
 
 }

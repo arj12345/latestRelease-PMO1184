@@ -59,7 +59,7 @@ import {
   selectProcessData,
   selectRequiredValidations,
   selectRoutingOqe,
-  selectSignDrawerState, selectStopLightStatus,
+  selectSignDrawerState, selectStopLightStatus, selectSummaryThicknessData,
 } from '../../../redux/selectors';
 import {DispatchType, RootState} from '../../../redux/store';
 import {useParams} from 'react-router-dom';
@@ -70,10 +70,10 @@ import {
   DEFAULT_ERROR_ALERT_TITLE,
   DISCARD_CHANGES_MESSAGE,
   DISCARD_CHANGES_TITLE,
-  Drawers,
+  Drawers, ERROR_MESSAGE,
   ERROR_TITLE, FINAL_CPJ_ROUTING,
   KICK_IDENTIFIER,
-  NON_STRUCTURAL_OQE_TYPES, NQCE,
+  NON_STRUCTURAL_OQE_TYPES, NQCE, NQCI,
   OQE_COLLECTIONS,
   P1_FILE_RT_FILM_PACKS,
   P1_FINAL_LAYER_VT,
@@ -84,7 +84,7 @@ import {
   P1_RT_VIEWER,
   P1_TACK,
   P1_WELDROOT,
-  POLY_CHECK,
+  POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES,
   WARNINGS_MESSAGE,
@@ -139,7 +139,7 @@ import {
   isOQERequiredBasedOnParent
 } from './oqes/additionalRequirements';
 import {
-  checkForCorrectiveSignAdditionalReqs,
+  checkForCorrectiveSignAdditionalReqs, checkForFinalSignoffError,
   checkIfTempOqeRequired,
   checkOnLengthAndRounding,
   convertRoutingNameToDesktop,
@@ -169,14 +169,19 @@ import {
   verifyValidOQE
 } from './helpers';
 import {AlertDialog, AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
-import {GatherAllData, Override, StopLightStatus} from '../../../model/internal/Miscellaneous';
+import {
+  GatherAllData,
+  GetSummaryThicknessDataState,
+  Override,
+  StopLightStatus
+} from '../../../model/internal/Miscellaneous';
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
 import {validateP2, validateP2Services} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
 import {validateLEAD, validateLeadServices} from './validations/validateLEAD';
-import {validatePOLY, validatePolyServices} from './validations/validatePOLY';
+import {validatePOLY, validatePolyServices, validateTotalThickness} from './validations/validatePOLY';
 import {MapCollection} from "../../../model/ers/Ers";
 import {SignDrawerValidationProps} from './validations/SignDrawerValidationProps';
 import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
@@ -200,7 +205,8 @@ export interface Conditions {
 export interface ErrorsAndWarnings {
   errors: boolean,
   warnings: boolean,
-  superUserStop: boolean
+  superUserStop: boolean,
+  skipSnackBar?: boolean
 }
 
 const ToggleButtonGroupWrapped = styled(ToggleButtonGroup)(({ theme }) => ({
@@ -372,8 +378,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref, ersDetails.sequence));
   const stopLightStatus = stopLightResponse?.data;
 
-  const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || ""));
+  const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || "", ersDetails.sequence));
   const polyBayReqData = polyBayReqsResponse?.data
+
+  const thicknessSummaryRequest = useSelector<RootState, GetSummaryThicknessDataState>(
+      (state: RootState) => selectSummaryThicknessData(state, xref, ersDetails.sequence)
+  );
+  const thicknessSummaryData = thicknessSummaryRequest?.data;
 
   //Filter out based on the current routing and if it is a Pending.
 
@@ -1226,7 +1237,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   function validateErrorsForNonStructural() {
     // TODO make sure to handle permissions on signature drawer (user should not be able to open the drawer if he does not have permissions to do so)
 
-    const errorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
+    const errorsAndWarnings: ErrorsAndWarnings = {errors: false, warnings: false, superUserStop: false};
 
     setIsValidating(true);
     signatureNonStructuralForm.forEach((oqe) => {
@@ -1288,7 +1299,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       } else if (cpjP1NN(processType)) {
         validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings)
       } else if (poly(processType)) {
-        validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings)
+        validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings, thicknessSummaryData, signatureNonStructuralForm)
       } else if (allLEADTypes(processType)) {
         validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings)
       }
@@ -1414,6 +1425,33 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       dispatch(setAlertDialogProps(alertDialogProps));
     }
 
+    // Poly check for total thickness
+    if(currentRouting === NQCI || currentRouting === NQCE){
+      const errorMessages = validateTotalThickness(thicknessSummaryData, polyBayReqData, setWarnings, errorsAndWarnings, isSuper)
+
+      if(currentRouting === NQCE){
+        if(checkForFinalSignoffError(processType, currentRouting, signatureType, ersDetails?.routings || [])){
+          errorMessages.push(`To complete POLY signoff on ${currentRouting} exactly one ERS routing (${POLY_FINAL_ERS_ROUTING}) must exist in Desktop.`)
+          errorsAndWarnings.skipSnackBar = true // special case where we have a error popup that is also super user stop. Skip the snackbar notification
+          errorsAndWarnings.superUserStop = true
+        }
+      }
+      // if not a super user and there is an error, the above function will return true
+      if(errorMessages.length>0){
+        errorsAndWarnings.errors = true
+        alertDialogProps.title = WARNINGS_TITLE;
+        alertDialogProps.message = <div>
+              <div>{ERROR_MESSAGE}</div>
+              <ul style={{marginTop: '1rem', gap:'.5rem'}}>
+                {Object.values(errorMessages).map((error) => <li key={error}>{error}</li>)}
+              </ul>
+            </div>
+        alertDialogProps.action = 'Close';
+        alertDialogProps.variant = 'error';
+        dispatch(setAlertDialogProps(alertDialogProps));
+      }
+    }
+
     //if (isSuper && !superUserStop) return true;
     setIsValidating(false);
     return errorsAndWarnings;
@@ -1504,20 +1542,16 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       severity: "error"
     };
 
-    const {warnings: warningsBoolean, errors, superUserStop} = validateErrorsForNonStructural()
-
-    // if (!validateErrorsForNonStructural()){
-    //   dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
-    //
-    //   return
-    // }
+    const {warnings: warningsBoolean, errors, superUserStop, skipSnackBar} = validateErrorsForNonStructural()
 
     const {warnings: warningsServices, errors: errorsServices, superUserStop: superUserStopServices} = await validateServiceErrorsForNonStructural()
 
     // if you are a super user but there are super user stop errors, you cannot sign
     // OR if you are NOT a super user and there are any errors, you cannot sign
     if ((isSuper && (superUserStopServices || superUserStop)) || (!isSuper && (errorsServices || errors))) {
-      dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
+      if(!skipSnackBar){
+        dispatch(openAlertSnackbar("Not submitted! Please check for errors.", alertProps));
+      }
 
       return
     }
@@ -1580,7 +1614,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         currentLayerData,
         false,
         pendingSignatures,
-        allSignatures
+        allSignatures,
+        thicknessSummaryData
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;

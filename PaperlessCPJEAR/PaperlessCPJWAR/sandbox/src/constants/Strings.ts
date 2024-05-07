@@ -126,6 +126,7 @@ export const WARNINGS_MESSAGE = "Some of the OQE you entered doesn't match our r
                                 "like to continue or cancel your submittal in order to correct them.";
 
 export const ERROR_TITLE = "Error!";
+export const ERROR_MESSAGE = "The following error(s) occurred while processing your request:"
                                       
 
 

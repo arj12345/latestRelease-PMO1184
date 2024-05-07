@@ -209,7 +209,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
-    const isMenuItemsDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign
+    const isMenuItemsDisabled = routings?.some((x) => x.nextJob === 'COMPLM')
 
     return <>
         <Menu
@@ -225,7 +225,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 horizontal: 'right',
             }}
         >
-            <MenuItem disabled={isMenuItemsDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
+            <MenuItem disabled={isMenuItemsDisabled || correctiveSign} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
             <MenuItem disabled={isMenuItemsDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
         </Menu>

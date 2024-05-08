@@ -288,9 +288,13 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
             <UserFullNameAndBadge badge={signature.badge}/>
         </b>
         </>;
-
-        if(signature.adminSignType === "Editorial"){
+        
+        if(signature.adminSignType === "Editorial" || signature.adminSignType.startsWith("AERK:")){
             return <>Kick for Editorial {subheader}</>;
+        }
+
+        if(signature.adminSignType.startsWith("ARRK:")){
+            return <>Kick for Rework {subheader}</>;
         }
 
         if (routing.currentRouting === "Y") {

@@ -390,7 +390,7 @@ export function EditorialDrawer() {
         const routing: CpjRouting = {
             operation: selectedRouting.routingType,
             status: "KICK",
-           reason_for_kick: "AERK: " + editorialReason
+            reason_for_kick: "AERK: " + editorialReason
         };
         const postBody: DeprogressParameters = {
             xref: xrefId,

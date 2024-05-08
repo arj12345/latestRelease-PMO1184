@@ -170,6 +170,7 @@ export interface ErsDetails {
     name: string
     badge: string
     additionalInfo: string
+    reasonForKick: string
     oqeFieldData: DesktopOqe[]
   }
   

@@ -568,7 +568,8 @@ export function ReworkDrawer() {
             }).map((routing: AccordionRouting) => {
                 return {
                     operation: routing.routingType,
-                    status: "KICK"
+                    status: "KICK",
+                    reason_for_kick: "ARRK: " + reworkReason
                 }
             });
             const postBody: DeprogressParameters = {

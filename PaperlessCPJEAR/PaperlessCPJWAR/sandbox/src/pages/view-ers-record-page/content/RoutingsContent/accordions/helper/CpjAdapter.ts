@@ -32,7 +32,7 @@ export function CpjAdapter(ersDetails: ErsDetails, desktopRoutings: Routing[]): 
                     xrefId: xref,
                     changeNumber: 0,
                     modifiedTime: "",
-                    adminSignType: "",
+                    adminSignType: signature.reasonForKick,
                     pending: "",
                     correctiveSignerId: "",
                     correctiveSignerBadge: "",

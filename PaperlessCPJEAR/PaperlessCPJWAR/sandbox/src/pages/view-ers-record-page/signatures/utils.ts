@@ -83,7 +83,7 @@ import {
   CONDITION_TYPE_APPEND,
   LIST_ITEM_DELIMITER,
   CONDITION_TYPE_FILTER,
-  P1_RT_VIEWER, P1_FIT, P1_TACK, P1_REFIT, P2_REFIT, POLY_PRE, P2_FIT, NQCI, NQCE, POLY_FINAL_ERS_ROUTING,
+  P1_RT_VIEWER, P1_FIT, P1_TACK, P1_REFIT, P2_REFIT, POLY_PRE, P2_FIT, NQCI, NQCE, POLY_FINAL_ERS_ROUTING, HIDDEN_OQE,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -2064,10 +2064,10 @@ function createHiddenOQE(xref: string, xrefSequence: string, currentRouting: str
          xrefId: xref,
        },
        collectionName: currentRouting,
-       displayName: "HIDDEN",
+       displayName: HIDDEN_OQE,
        name: name + "_H",
        value: convertStringToNumber(value)?.toString() ?? "",
-       oqeType: "HIDDEN"
+       oqeType: HIDDEN_OQE
      };
 
    oqeCollections[hiddenOQEIndex] = oqeRecord;

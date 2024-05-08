@@ -27,7 +27,11 @@ import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {AttachmentMetaData} from "../../../../../../../model/internal/Miscellaneous";
 import {GET_ATTACHMENT_BLOB} from "../../../../../../../constants/Urls";
 import axios from "axios";
-import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE} from "../../../../../../../constants/Strings";
+import {
+    DEFAULT_ERROR_ALERT_MESSAGE,
+    DEFAULT_ERROR_ALERT_TITLE,
+    HIDDEN_OQE
+} from "../../../../../../../constants/Strings";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {setAlertDialogProps} from "../../../../../../../redux/actions";
 import {useDispatch, useSelector} from "react-redux";
@@ -84,7 +88,7 @@ export function SignatureCard(props: SignatureCardProps) {
                                     .filter(oqe=> oqe.collectionName?.includes("_COLLECTION"))
                                     .filter(oqe=> (oqe.collectionName !== "RT_STATIONS_COLLECTION" && oqe.collectionName !== "SHEET_FAB_VT_INSP_COLLECTION"))
                                 
-    const normalOqes = oqesCollection.filter(oqe=> !oqe.collectionName?.includes("_COLLECTION"));
+    const normalOqes = oqesCollection.filter(oqe=> !oqe.collectionName?.includes("_COLLECTION") && oqe.displayName !== HIDDEN_OQE);
 
     const dispatch = useDispatch();
     const {isMobile} = useContext(ThemeProviderContext)

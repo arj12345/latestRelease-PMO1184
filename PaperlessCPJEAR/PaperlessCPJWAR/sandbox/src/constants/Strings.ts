@@ -351,3 +351,5 @@ export enum Drawers {
 }
 
 export const ERS_FINAL_SOLD_DATE = 'ERS_FINAL_SOLD_DATE';
+
+export const HIDDEN_OQE = "HIDDEN";

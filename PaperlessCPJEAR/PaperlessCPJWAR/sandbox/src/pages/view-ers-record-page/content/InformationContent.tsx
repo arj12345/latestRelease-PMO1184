@@ -11,7 +11,7 @@ import {
     selectErsLeadInstallRequirements,
     selectErsPolyInstallRequirements,
     selectPmiViews,
-    selectPmiViewsRequest
+    selectPmiViewsRequest, selectSummaryThicknessData, selectThicknessSummarysData
 } from "../../../redux/selectors";
 import {
     Alert,
@@ -42,6 +42,7 @@ import {getERSInfo, getThicknessSummary} from "../../../redux/actions";
 import {AlertProps} from "@d604/origin-ui/";
 import useStorage from "../../../custom-hooks/useStorage";
 import {AppContext} from "../../../utils/LayoutWrapper";
+import { poly } from "../../../utils/processTypeChecks";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -90,6 +91,8 @@ export function InformationContent(props: ContentProps) {
     const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref));
     const leadBayReqData = leadBayReqsResponse?.data
 
+    const thicknessSummaryResponse = useSelector((state: RootState) => selectSummaryThicknessData(state, xref, selectedSequence ?? sequence));
+
     useEffect(() => {
         const options: Options = {
             cancelTokenSource: cancelToken
@@ -110,7 +113,8 @@ export function InformationContent(props: ContentProps) {
                 }
             }
         })();
-        if (processType !== PROCESS_TYPES.OTHER) {
+        if ((poly(processType) || allLEADTypes(processType)) && !thicknessSummaryResponse) {
+            debugger
             dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
                 .catch(error => {
                     //TODO display Dialog

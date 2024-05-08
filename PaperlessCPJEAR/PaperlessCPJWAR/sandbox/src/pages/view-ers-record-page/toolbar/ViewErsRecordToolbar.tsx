@@ -114,7 +114,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const {isMobile} = useContext(ThemeProviderContext)
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
+    const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || "", selectedSequence))?.data;
     const preferencesData = useSelector((state: RootState) => selectPreferences(state)).data;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
 

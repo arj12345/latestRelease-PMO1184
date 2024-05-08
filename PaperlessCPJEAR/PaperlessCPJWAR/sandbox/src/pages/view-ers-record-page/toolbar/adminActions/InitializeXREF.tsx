@@ -154,7 +154,7 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
         if (poly(processType) && ersDetails.sequence === '01') {
           await dispatch(convertShieldingPoly(options, CONVERT_POLY_OR_LEAD))
         }
-        else if (poly(processType) && ersDetails.sequence === '01') {
+        else if (allLEADTypes(processType) && ersDetails.sequence === '01') {
           await dispatch(convertShieldingLead(options, CONVERT_POLY_OR_LEAD))
         }
       }

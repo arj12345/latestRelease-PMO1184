@@ -54,7 +54,7 @@ import {
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
     selectErsDetails,
-    selectErsInfo, selectErsPolyInstallRequirements, selectErsRelatedShielding,
+    selectErsInfo, selectERSOverallSeqData, selectErsPolyInstallRequirements, selectErsRelatedShielding,
     selectMyInfo,
     selectOverrides,
     selectPermissions,
@@ -67,12 +67,12 @@ import {
 import {DispatchType, RootState} from '../../../redux/store';
 import getProcessType, {
     allLEADTypes,
-    checkForBadgeMismatchCorrective,
+    checkForBadgeMismatchCorrective, filterComments,
     getCurrentRouting,
     getRelatedXREFsUNSAT
 } from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
-import {allCPJ, paperlessProcessType, polyOrLead} from "../../../utils/processTypeChecks";
+import {allCPJ, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
@@ -170,6 +170,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
 
     const relatedXrefData = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''))?.data;
+
+    const overallSeqData = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''))?.data;
 
     // const [requiredValidations, setRequiredValidations] = useState()
 
@@ -478,21 +480,35 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const checkDisableConvertToDesktopStates = () => {
 
-        const existingCPJSiganturesSize = cpjSignaturesState?.data?.length 
+        let disableOption = false
+
+        const existingCPJSiganturesSize = cpjSignaturesState?.data?.length
 
         //Disable if Structural or if we have any cpj signatures already.
         if (!paperlessProcessType(processType)) {
-            return true;
+            disableOption = true;
         }
-        else if(existingCPJSiganturesSize){
-            if(existingCPJSiganturesSize > 0){
-                return true
+        else{
+            const filteredComments = filterComments(ersDetails, overallSeqData || [])
+            if(existingCPJSiganturesSize && filteredComments){
+                if(existingCPJSiganturesSize > 0 || filteredComments.length > 0){
+                    disableOption = true
+                }
             }
         }
 
+
         const nextJobT = ersDetails?.nextJob?.trim();
 
-        return nextJobT === 'JFP1' || nextJobT === 'JFP2' || nextJobT === 'NONWELD' || !isCurrentSequence;
+        disableOption =  (!isSuperUser || nextJobT === 'JFP1' || nextJobT === 'JFP2' || nextJobT === 'NONWELD' || nextJobT === '' || !isCurrentSequence) || disableOption;
+
+        if(!disableOption){
+            if((poly(processType)|| allLEADTypes(processType)) && ersDetails.sequence !== "01"){
+                disableOption = true
+            }
+        }
+
+        return disableOption
     };
 
     const isSignButtonDisabled = () => {

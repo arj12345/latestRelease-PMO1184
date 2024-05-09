@@ -21,7 +21,7 @@ import {
   getCurrentRouting,
   getERSDetails,
   getERSDetailsBulk,
-  getERSInfo,
+  getERSInfo, getERSOverallSeqData,
   getERSRelatedShielding,
   getERSShieldingLeadReq,
   getERSShieldingPolyReq,
@@ -114,6 +114,8 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         await dispatch(getAllCPJSignatures(userOptions, xref))
         await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
 
+        await dispatch(getERSOverallSeqData(userOptions, xref))
+
         //Getting permissions based on process type
 
         await dispatch(getCPJRoutings(userOptions, xref));
@@ -148,7 +150,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       }
 
       if (allLEADTypes(processType)) {
-        await dispatch(getERSShieldingLeadReq(userOptions, xref));
+        await dispatch(getERSShieldingLeadReq(userOptions, xref, ersDetails.sequence));
         await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
       }
 

@@ -3,11 +3,11 @@ import {useSelector} from "react-redux";
 import {RootState} from "../../../../redux/store";
 import {
     selectAttachments,
-    selectCPJSignatures,
+    selectCPJSignatures, selectERSOverallSeqData,
     selectProcessData,
     selectStopLightStatus
 } from "../../../../redux/selectors";
-import getProcessType from "../../../../utils/ers";
+import getProcessType, {filterComments} from "../../../../utils/ers";
 import {PROCESS_TYPES} from "../../../../constants/Strings";
 import React, {useContext, useMemo} from "react";
 import {Grid} from "@mui/material";
@@ -36,6 +36,7 @@ export function RoutingsContent(props: ContentProps) {
     const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
     const attachments: AttachmentMetaData[] = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data || []
     const selectedSequenceSignatures = cpjSignatures.filter((sig) => sig?.signature?.xrefSeq === selectedSequence)
+    const overallSeqData = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''))?.data;
     const cpjRoutings: AccordionRouting[] = AccordionAdapter({
         routingsSummary: gatherAllData.routingsSummary,
         cpjSignatures: selectedSequenceSignatures,
@@ -50,13 +51,15 @@ export function RoutingsContent(props: ContentProps) {
 
     const comments = useMemo(() => {
 
+        const filteredComments = filterComments(ersDetails, overallSeqData || [])
+
         return [
-            ...CardCommentAdapter(ersDetails.comments),
+            ...CardCommentAdapter(filteredComments),
             ...CardCommentAdapter(gatherAllData.comments),
             ...AccordionRoutingToCardCommentAdapter(cpjRoutings),
             ...AccordionRoutingToCardCommentAdapter(desktopRoutings),
         ]
-    }, [ersDetails.comments, gatherAllData.comments, routings, cpjSignatures])
+    }, [ersDetails.comments, gatherAllData.comments, routings, cpjSignatures, overallSeqData])
 
     return <Grid container spacing={3}>
         <Grid xs={12} lg={8} item>

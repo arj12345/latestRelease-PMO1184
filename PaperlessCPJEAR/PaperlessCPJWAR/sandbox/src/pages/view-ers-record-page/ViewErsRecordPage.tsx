@@ -36,9 +36,15 @@ import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/su
 import {
     selectCPJSignatures,
     selectErsDetails,
-    selectErsInfo, selectErsLeadInstallRequirements, selectErsPolyInstallRequirements, selectErsRelatedShielding,
+    selectErsInfo,
+    selectErsLeadInstallRequirements,
+    selectERSOverallSeqData,
+    selectErsPolyInstallRequirements,
+    selectErsRelatedShielding,
     selectProcessData,
-    selectStopLightStatus, selectSummaryThicknessData, selectThicknessSummarysData
+    selectStopLightStatus,
+    selectSummaryThicknessData,
+    selectThicknessSummarysData
 } from "../../redux/selectors";
 import {
     gatherAllProcessData,
@@ -136,12 +142,14 @@ export default function ViewErsRecordPage() {
     const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref || '', selectedSequence));
     const polyBayReqData = polyBayReqsResponse?.data
 
-    const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref || ''));
+    const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref || '', selectedSequence));
 
     const thicknessSummaryResponse = useSelector((state: RootState) => selectSummaryThicknessData(state, xref || '', selectedSequence || ''));
 
     const relatedXrefResponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
     const relatedXrefData = relatedXrefResponse?.data
+
+    const overallDataBySeqResponse = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''));
 
     const currentRouting = ersDetails ? getCurrentRouting(processType, overallData, ersDetails) : '';
 
@@ -177,6 +185,9 @@ export default function ViewErsRecordPage() {
                 return true
             }
             if(!cpjSignaturesState || cpjSignaturesState.isFetching){
+                return true
+            }
+            if(!overallDataBySeqResponse || overallDataBySeqResponse.isFetching){
                 return true
             }
         }
@@ -312,7 +323,7 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then add to alert stack. Notify user of error with a list of Unsat XREFs
 
-        if((processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) && relatedXrefData){
+        if((processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) && relatedXrefData && currentRouting !== INITIAL_CPJ_ROUTING){
 
 
             const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData.relatedXref || [], ersDetails)

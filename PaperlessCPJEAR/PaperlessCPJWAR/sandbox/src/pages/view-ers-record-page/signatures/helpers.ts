@@ -450,9 +450,7 @@ export function determineOqesToHideFromDesignData(leadInstallReqObj: LeadInstall
   const exclusionValue = leadInstallReqObj?.leadInstallReq?.exclusionInspPanelSide;
 
   if (!exclusionValue) {
-    return ['IPV_INSP_SAT', 'NDT_USED_EX_INSP'];
-  } else if (exclusionValue) {
-    return ['NDT_USED'];
+    return ['IPV_INSP_SAT'];
   }
 }
 
@@ -465,12 +463,14 @@ export function getHideOqeList(processType: string, isJointButtWeld: boolean, cu
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-    if (currentRouting === NQCI || currentRouting === NQCE) {
-      if (polyFirstLayer) determineOqesToHideFromType(polyFirstLayer, currentRouting);
-    }
+    // this logic has been moved to isToHideForNQCEorNQCI function
+    // if (currentRouting === NQCI || currentRouting === NQCE) {
+    //   if (polyFirstLayer) determineOqesToHideFromType(polyFirstLayer, currentRouting);
+    // }
     if (processType === PROCESS_TYPES.LEADF4 && currentRouting === CAULK_JS_VT_INSP_F4) {
+
       if (leadInstallReqObj) {
-        determineOqesToHideFromDesignData(leadInstallReqObj);
+        return determineOqesToHideFromDesignData(leadInstallReqObj) || [];
       }
     }
   }
@@ -545,7 +545,22 @@ export function verifyValidOQE(
     return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !isToHideForNQCEorNQCI(cpjSignatures, currentRouting, oqe);
   }
 
+  if(allLEADTypes(processType)){
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
+  }
+
   return false;
+}
+
+const hideBasedOnDesignData = (oqe: RoutingTypeOqe, leadBayDesignReqs: LeadInstallRequirements) => {
+  if(oqe.oqe === "IPV_INSP_SAT"){
+    const exclusionValue = leadBayDesignReqs.leadInstallReq.exclusionInspPanelSide
+
+    if (!exclusionValue) {
+      return true
+    }
+  }
+  return false
 }
 
 export function getCollectionMembers(additionalRequirements: string | null) {

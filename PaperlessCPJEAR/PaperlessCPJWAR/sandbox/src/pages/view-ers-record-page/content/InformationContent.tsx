@@ -88,7 +88,7 @@ export function InformationContent(props: ContentProps) {
     const polyBayReqsResponse = useSelector((state: RootState) => selectErsPolyInstallRequirements(state, xref, selectedSequence));
     const polyBayReqData = polyBayReqsResponse?.data
 
-    const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref));
+    const leadBayReqsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref, selectedSequence));
     const leadBayReqData = leadBayReqsResponse?.data
 
     const thicknessSummaryResponse = useSelector((state: RootState) => selectSummaryThicknessData(state, xref, selectedSequence ?? sequence));
@@ -114,7 +114,6 @@ export function InformationContent(props: ContentProps) {
             }
         })();
         if ((poly(processType) || allLEADTypes(processType)) && !thicknessSummaryResponse) {
-            debugger
             dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
                 .catch(error => {
                     //TODO display Dialog

@@ -172,9 +172,7 @@ export const selectAllSequencesErsInfo = (state: RootState, xref: string, curren
 
     for (let i = 1; i <= currentSequenceInt; ++i) {
         const sequence = i < 10? `0${i}` : i.toString();
-        const sequenceErsInfoRequest = i === currentSequenceInt?
-                                                        selectErsInfo(state, xref) :
-                                                        selectErsInfo(state, xref, sequence);
+        const sequenceErsInfoRequest = selectErsInfo(state, xref, sequence);
         const sequenceErsInfo: SequenceErsInfo = {
             xrefSequence: sequence,
             info: sequenceErsInfoRequest?.data,
@@ -192,9 +190,7 @@ export const selectAllSequencesPolyInstallRequirements = (state: RootState, xref
 
     for (let i = 1; i <= currentSequenceInt; ++i) {
         const sequence = i < 10? `0${i}` : i.toString();
-        const sequencePolyInstallRequirementsRequest = i === currentSequenceInt?
-                                                                selectErsPolyInstallRequirements(state, xref) :
-                                                                selectErsPolyInstallRequirements(state, xref, sequence);
+        const sequencePolyInstallRequirementsRequest = selectErsPolyInstallRequirements(state, xref, sequence);
         const sequencePolyInstallRequirements: SequencePolyInstallRequirementsData = {
             xrefSequence: sequence,
             bayData: sequencePolyInstallRequirementsRequest?.data,
@@ -212,9 +208,8 @@ export const selectAllSequencesLeadInstallRequirements = (state: RootState, xref
 
     for (let i = 1; i <= currentSequenceInt; ++i) {
         const sequence = i < 10? `0${i}` : i.toString();
-        const sequenceLeadInstallRequirementsRequest = i === currentSequenceInt?
-                                                                selectErsLeadInstallRequirements(state, xref) :
-                                                                selectErsLeadInstallRequirements(state, xref, sequence);
+        const sequenceLeadInstallRequirementsRequest = selectErsLeadInstallRequirements(state, xref, sequence);
+
         const sequencePolyInstallRequirements: SequenceLeadInstallRequirementsData = {
             xrefSequence: sequence,
             bayData: sequenceLeadInstallRequirementsRequest?.data,

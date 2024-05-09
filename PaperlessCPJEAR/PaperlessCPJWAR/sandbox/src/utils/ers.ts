@@ -1,4 +1,4 @@
-import {ErsDetails, Info, RelatedXref, SignatureWithOQESAndFiller, User} from '../model';
+import {DesktopComment, ErsDetails, Info, RelatedXref, SignatureWithOQESAndFiller, User} from '../model';
 import {
   COMPLM,
   FINAL_CPJ_ROUTING,
@@ -7,7 +7,7 @@ import {
   PROCESS_TYPES,
   RTFILE, WELDINT_OR_FINAL
 } from '../constants/Strings';
-import {GatherAllData, Override} from '../model/internal/Miscellaneous';
+import {ERSOverallSeqData, GatherAllData, Override} from '../model/internal/Miscellaneous';
 import {checkForEditorialOverride} from "./overrides";
 
 export const isNewportNews = (leadTrade: string) => {
@@ -273,6 +273,21 @@ export function getRelatedXREFsUNSAT(relatedXref: RelatedXref[], ersDetails: Ers
   })
 
   return unsatXREFs;
+}
+
+export function filterComments (ersDetails: ErsDetails, overallSeqData: ERSOverallSeqData[]) {
+  const filteredComments: DesktopComment[] = [];
+  const desktopComments = ersDetails?.comments || []
+  const overallSeqDataSeqs = overallSeqData.map((seqData) => seqData.xrefSeq)
+
+  for (let i = 0; i < desktopComments.length; i++) {
+    const commentSequence = desktopComments[i].sequence
+    if (!overallSeqDataSeqs.includes(commentSequence)) {
+      filteredComments.push(desktopComments[i])
+    }
+  }
+
+  return filteredComments
 }
 
 export function getCurrentRouting(processType: string, overallData: GatherAllData, ersDetails: ErsDetails) {

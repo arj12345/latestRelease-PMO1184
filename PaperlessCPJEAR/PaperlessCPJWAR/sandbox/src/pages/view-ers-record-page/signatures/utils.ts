@@ -415,90 +415,97 @@ export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFil
   return false;
 }
 
-export function validateNumericEntry(value: string, additionalRequirementsObject: any) {
+export function validateNumericEntry(value: string, additionalRequirementsObject: any, displayType2: string) {
   let isValid = true;
-  if (value === "/") {
-    isValid = false;
-  }
-  if (value.indexOf(" ") >= 0 && value.includes(".")) {
-    isValid = false;
-  }
-  if (value.indexOf("/") !== -1 && value.indexOf("/") < value.indexOf(" ")) {
-    isValid = false;
-  }
-  if (additionalRequirementsObject) {
-    const {allowNegative} = additionalRequirementsObject;
-    if (!allowNegative && value.includes("-")) {
+  if (displayType2 === "INTEGER") {
+    if (!isNumber(value) || value.includes("/") || value.includes(".") || value.includes(" ")) {
       isValid = false;
     }
-  }
-  if (value.includes("/") && value.indexOf(" ") === -1) {
-    const fractionParts = value.split("/");
-    const [numerator, denominator] = fractionParts;
-    if (fractionParts.length > 2) {
+  } else {
+    if (value === "/") {
       isValid = false;
     }
-    if (numerator.includes(".") || !isNumber(numerator)) {
+    if (value.indexOf(" ") >= 0 && value.includes(".")) {
       isValid = false;
     }
-    if (denominator.length > 0) {
-      if (denominator.includes(".") || !isNumber(denominator)) {
+    if (value.indexOf("/") !== -1 && value.indexOf("/") < value.indexOf(" ")) {
+      isValid = false;
+    }
+    if (additionalRequirementsObject) {
+      const {allowNegative} = additionalRequirementsObject;
+      if (!allowNegative && value.includes("-")) {
         isValid = false;
       }
     }
-  }
-  else if (value.indexOf(" ") >= 0 && !value.includes(".")) {
-    const fractionParts = value.split(" ");
-    const [number, fraction] = fractionParts;
-    const numberOfSpaces = value.length - number.length - fraction.length;
-    if (fractionParts.length > 2 || numberOfSpaces !== 1 || !isNumber(number)) {
-      isValid = false;
-    }
-    if (fraction?.length > 0 && fractionParts.length < 3) {
-      if (fraction.includes("/")) {
-        const fractionParts = fraction.split("/");
-        const [numerator, denominator] = fractionParts;
-        if (fractionParts.length > 2) {
-          isValid = false;
-        }
-        if (fraction === "/") {
-          isValid = false;
-        }
-        if (numerator.includes(".") || !isNumber(numerator)) {
-          isValid = false;
-        }
-        if (denominator.length > 0) {
-          if (denominator.includes(".") || !isNumber(denominator)) {
-            isValid = false;
-          }
-        }
-      } else {
-        if (fraction.includes(".") || !isNumber(fraction)) {
+    if (value.includes("/") && value.indexOf(" ") === -1) {
+      const fractionParts = value.split("/");
+      const [numerator, denominator] = fractionParts;
+      if (fractionParts.length > 2) {
+        isValid = false;
+      }
+      if (numerator.includes(".") || !isNumber(numerator)) {
+        isValid = false;
+      }
+      if (denominator.length > 0) {
+        if (denominator.includes(".") || !isNumber(denominator)) {
           isValid = false;
         }
       }
     }
-  }
-  else if (isNumber(value)) {
-    if (additionalRequirementsObject) {
-      const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
-      if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
-        const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
-        const afterDecimalString = value.split(".")[1];
-        if (value.length > maxCharsBeforeDecimal) {
-          if (!value.includes(".")) {
+    else if (value.indexOf(" ") >= 0 && !value.includes(".")) {
+      const fractionParts = value.split(" ");
+      const [number, fraction] = fractionParts;
+      const numberOfSpaces = value.length - number.length - fraction.length;
+      if (fractionParts.length > 2 || numberOfSpaces !== 1 || !isNumber(number)) {
+        isValid = false;
+      }
+      if (fraction?.length > 0 && fractionParts.length < 3) {
+        if (fraction.includes("/")) {
+          const fractionParts = fraction.split("/");
+          const [numerator, denominator] = fractionParts;
+          if (fractionParts.length > 2) {
+            isValid = false;
+          }
+          if (fraction === "/") {
+            isValid = false;
+          }
+          if (numerator.includes(".") || !isNumber(numerator)) {
+            isValid = false;
+          }
+          if (denominator.length > 0) {
+            if (denominator.includes(".") || !isNumber(denominator)) {
+              isValid = false;
+            }
+          }
+        } else {
+          if (fraction.includes(".") || !isNumber(fraction)) {
             isValid = false;
           }
         }
-        if (value.length > maximumNumberOfDigits) {
-          isValid = false;
-        }
-        if (value.includes(".") && afterDecimalString.length > maxCharsAfterDecimal) {
-          isValid = false;
+      }
+    }
+    else if (isNumber(value)) {
+      if (additionalRequirementsObject) {
+        const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+        if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+          const maximumNumberOfDigits = maxCharsBeforeDecimal + 1 + maxCharsAfterDecimal;
+          const afterDecimalString = value.split(".")[1];
+          if (value.length > maxCharsBeforeDecimal) {
+            if (!value.includes(".")) {
+              isValid = false;
+            }
+          }
+          if (value.length > maximumNumberOfDigits) {
+            isValid = false;
+          }
+          if (value.includes(".") && afterDecimalString.length > maxCharsAfterDecimal) {
+            isValid = false;
+          }
         }
       }
     }
   }
+
   return isValid;
 }
 

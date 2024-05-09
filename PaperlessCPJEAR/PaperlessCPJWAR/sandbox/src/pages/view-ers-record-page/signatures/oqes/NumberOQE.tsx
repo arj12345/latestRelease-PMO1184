@@ -68,13 +68,15 @@ export default function NumberOQE({
   },[isDisabled, isOQEConditional])
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    
+    const isValid = validateNumericEntry(e.target.value, additionalRequirementsObject);
+
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);
-    } else {
-      const isValid = validateNumericEntry(e.target.value, additionalRequirementsObject);
-      isValid && onChange(fieldObj.oqe, e.target.value);
     }
 
+    isValid && onChange(fieldObj.oqe, e.target.value);
+    
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
   }
 

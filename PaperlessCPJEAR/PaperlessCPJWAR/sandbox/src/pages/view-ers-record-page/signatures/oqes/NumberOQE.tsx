@@ -69,7 +69,7 @@ export default function NumberOQE({
 
   function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     
-    const isValid = validateNumericEntry(e.target.value, additionalRequirementsObject);
+    const isValid = validateNumericEntry(e.target.value, additionalRequirementsObject, fieldObj.displayType2 || "");
 
     if (id === 'WELDER_COUNT') {
       setCurrentWeldCountValue(e.target.value);

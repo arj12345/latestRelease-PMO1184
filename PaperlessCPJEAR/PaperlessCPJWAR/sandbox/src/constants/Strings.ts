@@ -256,7 +256,7 @@ export const QA_NQC_REVIEW_L3 = "QA NQC REVIEW"
 export const CAULK_JS_NQI_FA_C4 = "CAULK JS NQI FA"
 export const ROASSIGN_C4 = "ROASSIGN"
 export const CAULK_JS_RTI_C4 = "CAULK JS RTI"
-export const CAULK_JS_VT_INSP_C4 = "CAULK JS VT INSP"
+export const CAULK_JS_VT_INSP_C4_F4 = "CAULK JS VT INSP"
 export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
 
 export const CAULK_JS_VT_INSP_F4 = "CAULK JS VT INSP"
@@ -266,6 +266,7 @@ export const ROASSIGN_B4 = 'ROASSIGN'
 export const BURN_JS_TFA_B4 = 'BURN JS TFA'
 export const BURN_JS_RTI_B4 = 'BURN JS RTI'
 export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'
+export const BURN_JS_VT_INSP = "BURN JS VT INSP"
 export const QA_NQC_REVIEW_B4 = 'QA NQC REVIEW'
 
 export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"

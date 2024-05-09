@@ -28,7 +28,7 @@ import {
   BUTT_WELD,
   CAULK_JS_NQI_FA_C4,
   CAULK_JS_RTI_C4,
-  CAULK_JS_VT_INSP_C4,
+  CAULK_JS_VT_INSP_C4_F4,
   CAULK_JS_VT_INSP_F4,
   FINAL_DMG_RTI_L6,
   FINAL_DMG_VT_INSP_L6,
@@ -1690,7 +1690,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case CAULK_JS_RTI_C4:
           nineCharacterRoutingName = `CAULKRDY`;
           break;
-        case CAULK_JS_VT_INSP_C4:
+        case CAULK_JS_VT_INSP_C4_F4:
           nineCharacterRoutingName = `CAULKINSP`;
           break;
         case QA_NQC_REVIEW_C4:

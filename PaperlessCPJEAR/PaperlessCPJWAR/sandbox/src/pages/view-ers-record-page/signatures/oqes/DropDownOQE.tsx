@@ -1,5 +1,5 @@
 import React from 'react';
-import { RoutingTypeOqe } from '../../../../model';
+import {LeadInstallRequirements, RoutingTypeOqe} from '../../../../model';
 import { Autocomplete, TextField, Typography } from '@mui/material';
 import { SpecialConditionsP1Type, isCommentRequiredBasedOnOtherKick, isCommentRequiredBasedOnOtherKickOqe, isOqeDisabledBasedOnOtherOqes, isOqeRequired, updateDropdownOptionsBasedOnConditions } from '../utils';
 import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
@@ -37,6 +37,7 @@ interface DropDownOQEProps {
   setOqesRequiringComment: React.Dispatch<React.SetStateAction<string[]>>;
   oqesRequiringComment: string[];
   previousOQEValue:string|undefined;
+  leadInstallReqObj?: LeadInstallRequirements
 }
 
 export default function DropDownOQE({
@@ -66,6 +67,7 @@ export default function DropDownOQE({
   setOqesRequiringComment,
   oqesRequiringComment,
   previousOQEValue,
+  leadInstallReqObj
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
@@ -75,8 +77,7 @@ export default function DropDownOQE({
 
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   //TODO make sure to move fit location logic into conditions additional requironments;
-  let optionsList =
-     (id === 'LOCATION' && (checkForFitLocation(leadTrade)) ? fieldObj.dropdownList.replace(',NNS', '').split(',').map((item) => item.trim()) || [] : fieldObj.dropdownList.split(',').map((item) => item.trim()));
+  let optionsList = getOptionsList()
 
   if(additionalReqsObj){
     const noShouldBeFiltered = !isPartialSignature &&
@@ -225,6 +226,29 @@ export default function DropDownOQE({
     }
 
     handleCommentRequired(value);
+  }
+
+  function getOptionsList () {
+    let optionsList = fieldObj.dropdownList
+
+    if(id === 'LOCATION' && checkForFitLocation(leadTrade)){
+
+      optionsList = fieldObj.dropdownList.replace(',NNS', '')
+
+    }
+
+    if(id === 'NDT_USED'){
+
+      if(leadInstallReqObj?.leadInstallReq?.exclusionInspPanelSide){
+        optionsList = fieldObj.dropdownList.replace('VT', '')
+      }
+      else{
+        optionsList = fieldObj.dropdownList.replace(',IV', '')
+      }
+
+    }
+
+    return optionsList.split(',').map((item) => item.trim()) || []
   }
 
   const getChildOQE = () => {

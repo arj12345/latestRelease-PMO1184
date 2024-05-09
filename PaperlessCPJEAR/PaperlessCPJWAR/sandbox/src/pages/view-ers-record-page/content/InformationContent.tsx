@@ -252,7 +252,7 @@ export function InformationContent(props: ContentProps) {
                                         {generateInformationCardRow("Secondary ID", ersInfo?.secondaryId)}
                                         {generateInformationCardRow("Sec ID Ext", ersInfo?.secondaryIdExt)}
                                         {generateInformationCardRow("SWSS Status", ersInfo?.swssStatus)}
-                                        {generateInformationCardRow("ERS Status", ersInfo?.soStatus)}
+                                        {generateInformationCardRow("ERS Status", ersInfo?.openStatus)}
                                         {generateInformationCardRow("CPJ Status", ersInfo?.cpjStatus)}
                                         {generateInformationCardRow("Next Job", ersInfo?.nextJob)}
                                         {generateInformationCardRow("SAT Date", ersInfo?.satDate)}

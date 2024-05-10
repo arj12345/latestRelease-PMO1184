@@ -30,6 +30,7 @@ import axios from "axios";
 import {ErsDetails, ErsPreference} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import {containSameElements} from "../utils/lists";
+import getProcessType from "../utils/ers";
 
 
 export default function HomePage() {
@@ -205,7 +206,7 @@ export default function HomePage() {
                             return {
                                 key: xref || '',
                                 primaryText: `${ersData?.xref} / Seq ${ersData?.sequence}`,
-                                secondaryText: `Hull: ${ersData?.hull} • Joint: ${ersData?.jointNum} • Drawing: ${ersData?.drawing} • Rev: ${ersData?.rev} `,
+                                secondaryText: `Hull: ${ersData?.hull} • Joint: ${ersData?.jointNum} • Drawing: ${ersData?.drawing} • Rev: ${ersData?.rev} • IC1: ${ersData?.Info.ic1} `,
                                 dateCreated: new Date(ers.dateCreated),
                                 onFavoriteClick: onFavoriteClick,
                                 onClick: handleErsItemClick,

@@ -329,7 +329,7 @@ export function EditorialDrawer() {
             }).sort((a, b) =>
                 (a.routingSignatureRecord.subRoute ?? 0) < (b.routingSignatureRecord.subRoute ?? 0)? -1 : 1
             );
-            debugger
+
             const nextRouting = doesRoutingHaveLayers ? layeredSignaturesToKick?.[0].routingSignatureRecord?.routingType : signaturesToKickDefault?.[0].routingSignatureRecord?.routingType
 
             const postBody: UpdateAdminAuditorialParams = {

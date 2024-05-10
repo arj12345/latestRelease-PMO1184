@@ -145,7 +145,9 @@ function GenerateLeadPDF(props: LeadPdfProps) {
     //     }
     // );
 
-    doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
+    //doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
+    const blob = doc.output("blob");
+    window.open(URL.createObjectURL(blob));
 }
 
 export default GenerateLeadPDF

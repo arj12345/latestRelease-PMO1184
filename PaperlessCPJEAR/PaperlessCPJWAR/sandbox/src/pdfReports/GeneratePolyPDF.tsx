@@ -164,7 +164,9 @@ function GeneratePolyPDF(props: PolyPdfProps) {
     //     }
     // );
 
-    doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
+    //doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
+    const blob = doc.output("blob");
+    window.open(URL.createObjectURL(blob));
 }
 
 export default GeneratePolyPDF

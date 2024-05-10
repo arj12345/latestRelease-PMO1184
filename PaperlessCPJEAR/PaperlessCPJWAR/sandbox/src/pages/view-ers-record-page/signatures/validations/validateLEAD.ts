@@ -120,50 +120,6 @@ export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe
 
 function thicknessValidation (oqe: RoutingTypeOqe, processType: string, relatedXrefs: RelatedXref[], bayDesignReqs: LeadInstallRequirements,  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) {
 
-        //TODO some of this needs to be moved to payload generation area and collections check needs to be handled elsewhere
-        // let totalFound = false
-        //
-        // if(oqe.oqe === "THICKNESS"){
-        //     totalThickness = convertStringToNumber(oqe.value)
-        //     totalFound = true
-        // }
-        //
-        // let collectionIndex = 1
-        // let collectionComparitor = "THICKNESS_" + collectionIndex
-        //
-        // if (!totalFound) {
-        //     for (let j = 0; j < oqeCollections.length; j++) {
-        //         if (oqeCollections[j].name === "THICKNESS" || oqeCollections[j].name === collectionComparitor) {
-        //             totalThickness += convertStringToNumber(oqeCollections[j].value)
-        //             collectionIndex++
-        //             collectionComparitor = "THICKNESS_" + collectionIndex
-        //         }
-        //     }
-        //
-        //     const oqeRecord = {
-        //         id: {
-        //             signatureId: 0,
-        //             counter1: thicknessIndex,
-        //             xrefSeq: xrefSequence,
-        //             xrefId: xref,
-        //         },
-        //         collectionName: currentRouting,
-        //         displayName: "Total Thickness",
-        //         name: "TOTAL_THICKNESS",
-        //         value: totalThickness,
-        //         oqeType: NORMAL_OQE
-        //     };
-        //
-        //     oqeCollections.push(oqeRecord);
-        //     thicknessIndex++
-        // }
-
-        // let tolerance = 0.0625
-        // if (numberOfLayers && numberOfLayers > 1) {
-        //     tolerance = 0.125
-        // }
-
-
     let totalThickness = 0
 
     if(oqe.oqe === "THICKNESS") {

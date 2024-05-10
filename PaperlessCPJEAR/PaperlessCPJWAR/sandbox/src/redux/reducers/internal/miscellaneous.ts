@@ -363,9 +363,9 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
 
         case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
-        case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
-            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case GET_NUMBER_OF_LEAD_LAYERS_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, numberOfLeadLayers: {...state.numberOfLeadLayers, [xrefSeqKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
 
         case GET_POLY_FIRST_LAYER_TYPE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:

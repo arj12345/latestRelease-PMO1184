@@ -55,7 +55,7 @@ import {
     selectEditorialDrawerOpenState,
     selectErsDetails,
     selectErsInfo, selectERSOverallSeqData, selectErsPolyInstallRequirements, selectErsRelatedShielding,
-    selectMyInfo,
+    selectMyInfo, selectNumberOfLayers,
     selectOverrides,
     selectPermissions,
     selectPreferences,
@@ -81,7 +81,7 @@ import {ViewErsRecordToolbarProps} from './ViewErsRecordToolbarProps';
 import ThemedLink from "../../../components/custom-components/ThemedLink";
 import {ExpiredCornerStone} from "../../../model/internal/Validations";
 import {Override} from "../../../model/internal/Miscellaneous";
-import {SignatureWithOQESAndFiller} from "../../../model";
+import {RelatedXref, SignatureWithOQESAndFiller} from "../../../model";
 import {findPendingSigns} from "../signatures/utils";
 import {getPQSErrors, pqsRoutingValidationRequired} from "../signatures/validations/PQSChecks";
 import {cornerStoneValidationRequired} from "../signatures/validations/CornerstoneChecks";
@@ -89,6 +89,7 @@ import {
     getRequiredValidationForWeldProcedures,
     getWeldProceduresQualificationErrors
 } from "../signatures/validations/WeldProcedureChecks";
+import {getRelatedXREFAndSeqAtStatusLevel} from "../signatures/helpers";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -153,6 +154,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [expiredTraining, setExpiredTraining] = useState(false);
     const [pqsTraining, setPqsTraining] = useState(false);
     const [weldProceduresTraining, setWeldProceduresTraining] = useState(false);
+    const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
+    const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
+    const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
+    const relatedF1 = getRelatedXREFAndSeqAtStatusLevel('F1', relatedXrefs);
 
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
     const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
@@ -534,6 +539,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             if(unsatXrefs.length > 0){
                 return true
             }
+        }
+
+        if(processType === PROCESS_TYPES.LEADL3 && (numberOfLayers === 0 || relatedF1.length > 1) && currentRouting !== INITIAL_CPJ_ROUTING){
+            return true
         }
 
         return false

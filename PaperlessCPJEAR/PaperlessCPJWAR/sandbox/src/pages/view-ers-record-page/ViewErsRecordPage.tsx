@@ -28,7 +28,7 @@ import {AttachmentsContent} from "./content/AttachmentsContent";
 import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined} from "@mui/icons-material";
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails} from "../../model";
+import {ErsDetails, RelatedXref, SignatureWithOQESAndFiller} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
@@ -40,8 +40,8 @@ import {
     selectErsLeadInstallRequirements,
     selectERSOverallSeqData,
     selectErsPolyInstallRequirements,
-    selectErsRelatedShielding,
-    selectProcessData,
+    selectErsRelatedShielding, selectNumberOfLayers, selectNumberOfLeadLayers,
+    selectProcessData, selectRequiredValidations,
     selectStopLightStatus,
     selectSummaryThicknessData,
     selectThicknessSummarysData
@@ -49,9 +49,10 @@ import {
 import {
     gatherAllProcessData,
     getAllCPJSignatures,
-    getAttachments, getERSShieldingPolyReq,
+    getAttachments, getERSShieldingPolyReq, getNumberOfLeadLayers, getPendingSignatures,
     getStopLightStatus, getThicknessSummary,
-    setAlertDialogProps
+    setAlertDialogProps,
+    setNumberOfLayers
 } from "../../redux/actions";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
@@ -60,6 +61,8 @@ import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawe
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 import {AppContext} from "../../utils/LayoutWrapper";
 import { poly } from "../../utils/processTypeChecks";
+import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers";
+import {getNumberOfStations} from "./signatures/utils";
 
 
 interface TabPanelProps {
@@ -129,6 +132,10 @@ export default function ViewErsRecordPage() {
     const [selectedSequence, setSelectedSequence] = useState(ersDetails?.sequence || '');
     const [isCurrentSequence, setIsCurrentSequence] = useState(true);
     const cpjSignaturesState = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""));
+
+    const allSignatures = (cpjSignaturesState?.data as SignatureWithOQESAndFiller[]) || [];
+    const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails?.sequence);
+
     const ersDetailsBySeqState = useSelector((state: RootState) => selectErsDetails(state, xref || "", selectedSequence));
     const ersDetailsBySeq: ErsDetails | null = ersDetailsBySeqState?.data;
     const ersInfoState = useSelector((state: RootState) => selectErsInfo(state, xref || "", selectedSequence));
@@ -136,6 +143,15 @@ export default function ViewErsRecordPage() {
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', selectedSequence || '', processType));
     const overallData = overallDataResponse?.data
     const ersDetailsSelected = !isCurrentSequence ? ersDetailsBySeq : ersDetails
+
+    const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
+    const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
+    const relatedP1 = getRelatedXREFAndSeqAtStatusLevel('P1', relatedXrefs);
+    const relatedF1 = getRelatedXREFAndSeqAtStatusLevel('F1', relatedXrefs);
+    const numberOfF1LeadLayersResponse = useSelector((state: RootState) => selectNumberOfLeadLayers(state, relatedF1?.[0]?.xref || '', relatedF1?.[0]?.seq || ''))
+
+    const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
+
 
     const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', selectedSequence || ''));
 
@@ -204,6 +220,71 @@ export default function ViewErsRecordPage() {
 
         return false
     }
+
+    //Handling number of layers
+    React.useEffect(() => {
+        if (ersDetails && processType) {
+            if (processType === PROCESS_TYPES.LEADP1) {
+                dispatch(setNumberOfLayers(1));
+            }
+            if (PROCESS_TYPES.LEADF1 === processType) {
+                signatures  && dispatch(setNumberOfLayers(handleF1(signatures)));
+            }
+            if (PROCESS_TYPES.P1 === processType) {
+                signatures  && dispatch(setNumberOfLayers(getNumberOfStations(signatures)));
+            }
+            if (processType === PROCESS_TYPES.LEADL3) {
+                //debugger
+                if (relatedXrefs && relatedXrefs.length > 0) {
+
+                    if (relatedP1.length > 0) {
+                        dispatch(setNumberOfLayers(1));
+                    } else {
+
+                        if (relatedF1.length === 1) {
+                            const xref = relatedF1[0].xref;
+                            const sequence = relatedF1[0].seq;
+
+                            dispatch(getNumberOfLeadLayers({cancelTokenSource: null }, xref, sequence)).then((data) => {
+                                dispatch(setNumberOfLayers(data.data || 0));
+                            });
+
+                        }
+                    }
+                }
+            }
+        }
+    }, [ersDetails, relatedXrefs, signatures, currentRouting]);
+
+    useEffect(() => {
+
+        if (numberOfF1LeadLayersResponse && !numberOfF1LeadLayersResponse.isFetching && numberOfLayers === 0 && currentRouting !== INITIAL_CPJ_ROUTING) {
+            handleAddAlert({
+                severity: 'error',
+                key: "Layer Retrieval Error",
+                title: "This record can't be worked!",
+                message: `Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.`
+            })
+
+        }
+
+
+    }, [numberOfLayers, numberOfF1LeadLayersResponse, currentRouting])
+
+    useEffect(() => {
+
+        if (relatedP1.length === 0 && relatedF1.length > 1 && currentRouting !== INITIAL_CPJ_ROUTING) {
+
+            handleAddAlert({
+                severity: 'error',
+                key: "Related F1 Retrieval Error",
+                title: "This record can't be worked!",
+                message: `There are multiple related F1 status level XREFs. Can not determine which to use.`
+            })
+        }
+
+
+    }, [relatedXrefs, currentRouting])
 
     useEffect(() => {
         if (selectedSequence) setIsCurrentSequence(ersDetails?.sequence === selectedSequence)
@@ -340,7 +421,7 @@ export default function ViewErsRecordPage() {
             }
         }
 
-    }, [relatedXrefData, ersDetails]);
+    }, [relatedXrefData, ersDetails, currentRouting]);
 
     useEffect(() => {
         if (ersDetails) {

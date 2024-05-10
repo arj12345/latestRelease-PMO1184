@@ -1412,7 +1412,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
     });
 
-    if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(allSignatures, currentLayerData, currentWeldCountValue)) {
+    if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
       errorsAndWarnings.errors = true
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }

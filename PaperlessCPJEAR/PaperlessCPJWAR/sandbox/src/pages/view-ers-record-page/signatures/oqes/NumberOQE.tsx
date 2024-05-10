@@ -57,6 +57,9 @@ export default function NumberOQE({
 
     if(fieldObj?.value === undefined){
       onChange(fieldObj.oqe, previousOQEValue);
+      if (id === "WELDER_COUNT") {
+        setCurrentWeldCountValue(previousOQEValue);
+      }
     }
 
   },[previousOQEValue, fieldObj])

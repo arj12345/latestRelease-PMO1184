@@ -41,6 +41,7 @@ import {
     getCurrentLayer,
     getERSDetails,
     getERSInfo,
+    getPendingSignatures,
     openAlertSnackbar,
     openReworkDrawer,
     postCpjRouting,
@@ -358,6 +359,7 @@ export function EditorialDrawer() {
                 dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
                 dispatch(getAllCPJSignatures(optionsB, xrefId));
                 dispatch(getCurrentLayer(optionsB, xrefId, xrefSeq, processType, routing));
+                dispatch(getPendingSignatures(optionsB, xrefId, xrefSeq)).catch(Error);
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");

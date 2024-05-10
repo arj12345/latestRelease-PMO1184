@@ -552,16 +552,6 @@ export function verifyValidOQE(
   return false;
 }
 
-const hideBasedOnDesignData = (oqe: RoutingTypeOqe, leadBayDesignReqs: LeadInstallRequirements) => {
-  if(oqe.oqe === "IPV_INSP_SAT"){
-    const exclusionValue = leadBayDesignReqs.leadInstallReq.exclusionInspPanelSide
-
-    if (!exclusionValue) {
-      return true
-    }
-  }
-  return false
-}
 
 export function getCollectionMembers(additionalRequirements: string | null) {
   let collectionMembers: string[] = [];

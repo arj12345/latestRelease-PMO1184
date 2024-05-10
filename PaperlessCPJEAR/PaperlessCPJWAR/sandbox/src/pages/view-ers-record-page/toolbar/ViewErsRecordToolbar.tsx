@@ -41,7 +41,7 @@ import {
     getCornerStoneExpired,
     getERSDetails,
     getERSInfo,
-    getERSOverallData,
+    getERSOverallData, getERSShieldingLeadReq, getERSShieldingPolyReq,
     getRequiredValidations,
     setCutChitDrawerOpen,
     setIncomingDrawer,
@@ -370,6 +370,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             try {
                 await dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
                 await dispatch(getERSDetails({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+
+                if(poly(processType)){
+                    await dispatch(getERSShieldingPolyReq({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+                }
+
+                if(allLEADTypes(processType)){
+                    await dispatch(getERSShieldingLeadReq({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
+                }
                 setSelectedSequence(sequence);
             } catch (error) {
                 const title = 'Sequence failed to load!';

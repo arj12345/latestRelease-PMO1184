@@ -86,7 +86,7 @@ import {
   P1_WELDROOT,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
-  PROCESS_TYPES,
+  PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
   WARNINGS_MESSAGE,
   WARNINGS_TITLE,
   WELDINT_OR_FINAL,
@@ -180,7 +180,7 @@ import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
 import {validateP2, validateP2Services} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
-import {validateLEAD, validateLeadServices} from './validations/validateLEAD';
+import {validateLEAD, validateLeadServices, validateTotalThicknessLeadLayers} from './validations/validateLEAD';
 import {validatePOLY, validatePolyServices, validateTotalThickness} from './validations/validatePOLY';
 import {MapCollection} from "../../../model/ers/Ers";
 import {SignDrawerValidationProps} from './validations/SignDrawerValidationProps';
@@ -878,6 +878,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               oqeRequiredString={oqeRequiredString}
               setOqesRequiringComment={setOqesRequiringComment}
               oqesRequiringComment={oqesRequiringComment}
+              leadInstallReqObj={leadInstallRequirements}
             />
           </div>
         );
@@ -1302,7 +1303,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       } else if (poly(processType)) {
         validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings, thicknessSummaryData, signatureNonStructuralForm)
       } else if (allLEADTypes(processType)) {
-        validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings)
+        validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings, processType, relatedXrefs, leadInstallRequirements, setWarnings, isSuper)
       }
 
       if (currentRouting === 'RT VIEWER') {
@@ -1433,13 +1434,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       if(currentRouting === NQCE){
         if(checkForFinalSignoffError(processType, currentRouting, signatureType, ersDetails?.routings || [])){
           errorMessages.push(`To complete POLY signoff on ${currentRouting} exactly one ERS routing (${POLY_FINAL_ERS_ROUTING}) must exist in Desktop.`)
-          errorsAndWarnings.skipSnackBar = true // special case where we have a error popup that is also super user stop. Skip the snackbar notification
           errorsAndWarnings.superUserStop = true
         }
       }
       // if not a super user and there is an error, the above function will return true
       if(errorMessages.length>0){
         errorsAndWarnings.errors = true
+        errorsAndWarnings.skipSnackBar = true
         alertDialogProps.title = WARNINGS_TITLE;
         alertDialogProps.message = <div>
               <div>{ERROR_MESSAGE}</div>
@@ -1447,6 +1448,26 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                 {Object.values(errorMessages).map((error) => <li key={error}>{error}</li>)}
               </ul>
             </div>
+        alertDialogProps.action = 'Close';
+        alertDialogProps.variant = 'error';
+        dispatch(setAlertDialogProps(alertDialogProps));
+      }
+    }
+
+    //Lead check for total thickness
+    if(currentRouting === SHEET_FAB_VT_INSP_F1 || currentRouting === SHT_LAND_VT_INSP_L3){
+      const errorMessages = validateTotalThicknessLeadLayers(signatureNonStructuralFormCollections, signatureNonStructuralForm, processType, relatedXrefs, leadInstallRequirements, setWarnings, isSuper, errorsAndWarnings)
+      // if not a super user and there is an error, the above function will return true
+      if(errorMessages.length>0){
+        errorsAndWarnings.errors = true
+        errorsAndWarnings.skipSnackBar = true
+        alertDialogProps.title = WARNINGS_TITLE;
+        alertDialogProps.message = <div>
+          <div>{ERROR_MESSAGE}</div>
+          <ul style={{marginTop: '1rem', gap:'.5rem'}}>
+            {Object.values(errorMessages).map((error) => <li key={error}>{error}</li>)}
+          </ul>
+        </div>
         alertDialogProps.action = 'Close';
         alertDialogProps.variant = 'error';
         dispatch(setAlertDialogProps(alertDialogProps));
@@ -1654,6 +1675,12 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                 isPostCpjRoutingExecuted = true;
               }
             }
+            if(allLEADTypes(processType)){
+              if (newRouting === FINAL_CPJ_ROUTING) {
+                await executePolyLeadFinalSignOff();
+                isPostCpjRoutingExecuted = true;
+              }
+            }
 
           }
 
@@ -1679,6 +1706,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
 
           // if we have added an attachment oqe, dispatch attachment service
           if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){

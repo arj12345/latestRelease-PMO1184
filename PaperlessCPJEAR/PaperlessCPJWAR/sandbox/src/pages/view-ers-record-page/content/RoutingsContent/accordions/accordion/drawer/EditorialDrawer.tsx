@@ -41,6 +41,7 @@ import {
     getCurrentLayer,
     getERSDetails,
     getERSInfo,
+    getPendingSignatures,
     openAlertSnackbar,
     openReworkDrawer,
     postCpjRouting,
@@ -53,7 +54,7 @@ import {
 import axios from "axios";
 import {Options} from "../../../../../../../redux/common";
 import {DispatchType, RootState} from "../../../../../../../redux/store";
-import {ErsInfoState, UserState} from "../../../../../../../model";
+import {ErsInfoState, SignWithOQESRequestParams, UserState} from "../../../../../../../model";
 import {
     selectEditorialDrawerOpenState,
     selectErsDetails,
@@ -172,7 +173,12 @@ export function EditorialDrawer() {
                                 || routingType === POLY_CHECK); 
     
 
-    const layeredSignatures = signatures.filter((sig)=>(sig.signType === 'S' || sig.signType === 'P') && sig.kicked === '').sort((a,b)=> new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
+    const layeredSignatures = signatures.filter((sig) =>
+                                            (sig.signType === 'S' || sig.signType === 'P') && sig.kicked === ''
+                                        )
+                                        .sort((a,b) =>
+                                                            (a.subRoute ?? 0) < (b.subRoute ?? 0)? -1 : 1
+                                        );
     const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
     const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0);
           
@@ -320,7 +326,9 @@ export function EditorialDrawer() {
 
             const layeredSignaturesToKick = signaturesToKick.map(sig=>{
                 return oneAURecord(sig, userInfo, "K", ersInfo, processType, stopLightStatus);
-            })
+            }).sort((a, b) =>
+                (a.routingSignatureRecord.subRoute ?? 0) < (b.routingSignatureRecord.subRoute ?? 0)? -1 : 1
+            );
 
             const nextRouting = doesRoutingHaveLayers ? layeredSignaturesToKick?.[0].routingSignatureRecord?.routingType : signaturesToKickDefault?.[0].routingSignatureRecord?.routingType
 
@@ -358,6 +366,7 @@ export function EditorialDrawer() {
                 dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
                 dispatch(getAllCPJSignatures(optionsB, xrefId));
                 dispatch(getCurrentLayer(optionsB, xrefId, xrefSeq, processType, routing));
+                dispatch(getPendingSignatures(optionsB, xrefId, xrefSeq)).catch(Error);
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");

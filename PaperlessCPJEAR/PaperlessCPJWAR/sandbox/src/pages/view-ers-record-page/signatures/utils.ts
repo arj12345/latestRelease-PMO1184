@@ -1037,29 +1037,35 @@ export function generateNonStructuralOQEsPayload(
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
 
   let adminUpdatePrevsList: any = [];
+
   if (pendingSignatures && pendingSignatures.length > 0) {
-    const pendingSignChangeNumber =  pendingSignatures?.[0]?.changeNumber || 0;
+    const pendingSignChangeNumber = pendingSignatures?.[0]?.changeNumber || 0;
+    // const subRoute = pendingSignatures?.[0]?.subRoute || 0;
 
     console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
 
-    const allPendingPrevs = allSeqSignatures?.filter(
-      (signature) =>
-        (((signature.signature.signType === 'P' || signature.signature.signType === 'K') && signature.signature.pending === 'P') ||
-          ((signature.signature.signType === 'S' || signature.signature.signType === 'P') && signature.signature.kicked !== 'K')) &&
-        (signature?.signature?.changeNumber || 0) > pendingSignChangeNumber
-    );
+    // const allPendingPrevs = allSeqSignatures?.filter(
+    //   (signature) =>
+    //     (((signature.signature.signType === 'P' || signature.signature.signType === 'K') && signature.signature.pending === 'P') ||
+    //       ((signature.signature.signType === 'S' || signature.signature.signType === 'P') && signature.signature.kicked !== 'K')) &&
+    //     (signature?.signature?.changeNumber || 0) > pendingSignChangeNumber
+    // );
 
-    if (allPendingPrevs) {
-      allPendingPrevs.forEach((auRecord) => {
+    pendingSignatures.forEach((pendingSig) => {
+
+      console.log(`Routing: ${pendingSig?.routingType} SubRoute: ${pendingSig?.subRoute}`);
+
+      if ((pendingSig?.changeNumber || 0) > pendingSignChangeNumber  || (pendingSig.routingType === "WELD INT OR FINAL" && (pendingSig?.changeNumber || 0) < pendingSignChangeNumber)) {
         adminUpdatePrevsList.push({
-          id: auRecord.signature.id,
-          signType: auRecord.signature.signType,
-          routingType: auRecord.signature.routingType,
+          id: pendingSig.id,
+          signType: pendingSig.signType,
+          routingType: pendingSig.routingType,
           condition: 'NONE',
         });
-      });
-    }
+      }
+    });
   }
+
 
   const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const currentRouting = overallData?.[0]?.currentRouting || '';

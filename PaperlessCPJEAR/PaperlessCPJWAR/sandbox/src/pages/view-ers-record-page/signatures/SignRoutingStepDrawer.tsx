@@ -1390,7 +1390,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
     });
 
-    if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(allSignatures, currentLayerData, currentWeldCountValue)) {
+    if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
       errorsAndWarnings.errors = true
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
@@ -1684,6 +1684,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
 
           // if we have added an attachment oqe, dispatch attachment service
           if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){

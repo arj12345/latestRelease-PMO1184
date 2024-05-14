@@ -503,6 +503,10 @@ export function validateNumericEntry(value: string, additionalRequirementsObject
           }
         }
       }
+    } else {
+      if (!isNumber(value)) {
+        isValid = false;
+      }
     }
   }
 

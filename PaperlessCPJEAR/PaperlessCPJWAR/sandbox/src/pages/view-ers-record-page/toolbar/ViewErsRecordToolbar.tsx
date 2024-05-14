@@ -62,7 +62,7 @@ import {
     selectProcessData,
     selectRequiredValidations,
     selectReworkDrawerOpenState,
-    selectSignDrawerState
+    selectSignDrawerState, selectUpdateWelderQualRequest, selectValidateCpjPqsRequest
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
 import getProcessType, {
@@ -169,9 +169,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
 
-    const relatedXrefData = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''))?.data;
+    const relatedXrefRequest = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
+    const relatedXrefData = relatedXrefRequest?.data;
 
     const overallSeqData = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''))?.data;
+    const pqsErrorsRequest = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000"));
+    const welderQualErrorsRequest = useSelector((state: RootState) => selectUpdateWelderQualRequest(state));
 
     // const [requiredValidations, setRequiredValidations] = useState()
 
@@ -439,6 +442,9 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             if (
                 isBadgeMismatchCorrective ||
                 expiredTraining || pqsTraining || weldProceduresTraining ||
+                (pqsErrorsRequest && pqsErrorsRequest.isFetching) ||
+                (cornerStoneExpired && cornerStoneExpired.isFetching) ||
+                (welderQualErrorsRequest && welderQualErrorsRequest.isFetching) ||
                 currentRouting === INITIAL_CPJ_ROUTING ||
                 currentRouting === FINAL_CPJ_ROUTING ||
                 (cpjStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
@@ -452,7 +458,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }
             return true;
         }
-    }, [loc, ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresTraining, isBadgeMismatchCorrective])
+    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresTraining, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (
@@ -524,14 +530,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             return true
         }
 
-        if(processType === PROCESS_TYPES.POLY && polyBayReqData?.polyInstallReq?.bayStatus !== "AP"){
+        if(processType === PROCESS_TYPES.POLY && (polyBayReqData?.polyInstallReq?.bayStatus !== "AP" || polyBayReqsResponse.isFetching)){
             return true
         }
 
         if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
             const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData?.relatedXref || [], ersDetails)
 
-            if(unsatXrefs.length > 0){
+            if(unsatXrefs.length > 0 || relatedXrefRequest.isFetching){
                 return true
             }
         }

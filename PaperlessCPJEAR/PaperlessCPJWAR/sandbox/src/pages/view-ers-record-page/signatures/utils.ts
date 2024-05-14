@@ -1059,7 +1059,7 @@ export function generateNonStructuralOQEsPayload(
 
       console.log(`Routing: ${pendingSig?.routingType} SubRoute: ${pendingSig?.subRoute}`);
 
-      if ((pendingSig?.changeNumber || 0) > pendingSignChangeNumber  || (pendingSig.routingType === "WELD INT OR FINAL" && (pendingSig?.changeNumber || 0) < pendingSignChangeNumber)) {
+      if ((pendingSig?.changeNumber || 0) > pendingSignChangeNumber ) {
         adminUpdatePrevsList.push({
           id: pendingSig.id,
           signType: pendingSig.signType,

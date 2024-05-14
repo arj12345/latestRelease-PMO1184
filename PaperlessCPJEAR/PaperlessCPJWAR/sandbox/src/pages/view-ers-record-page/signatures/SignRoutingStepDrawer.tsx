@@ -49,7 +49,7 @@ import {
   selectIncomingDrawer,
   selectIncomingReworkRoutings,
   selectIncomingSelectedRouting,
-  selectMyInfo,
+  selectMyInfo, selectNumberOfLayers,
   selectNumberOfLeadLayers,
   selectOverrides,
   selectPendingSignatures,
@@ -367,7 +367,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const numberOfLayersResponse = useSelector((state: RootState) => selectNumberOfLeadLayers(state, xref, ersDetails.sequence));
   const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref));
   const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
-  const [numberOfLayers, setNumberOfLayers] = React.useState(0);
+  const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
+
   const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
   const pendingSignatures = pendingSignaturesResponse?.data;
@@ -435,46 +436,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     warningsRef.current = warnings;
   }, [warnings]);
 
-  //Handling number of layers
   React.useEffect(() => {
     if (ersDetails && processType) {
-      dispatch(getPendingSignatures({ cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-      if (processType === PROCESS_TYPES.LEADP1) {
-        setNumberOfLayers(1);
-      }
-      if (PROCESS_TYPES.LEADF1 === processType) {
-        signatures && setNumberOfLayers(handleF1(signatures));
-      }
-      if (PROCESS_TYPES.P1 === processType) {
-        signatures && setNumberOfLayers(getNumberOfStations(signatures));
-      }
-      if (processType === PROCESS_TYPES.LEADL3) {
-        if (relatedXrefs && relatedXrefs.length > 0) {
-          const relatedP1 = getRelatedXREFAndSeqAtStatusLevel('P1', relatedXrefs);
-          if (relatedP1.length > 0) {
-            setNumberOfLayers(1);
-          } else {
-            const relatedF1 = getRelatedXREFAndSeqAtStatusLevel('F1', relatedXrefs);
-            if (relatedF1.length > 1) {
-              //cant determine which related level 1 layer to use. produce an error
-              // if (errorMessages) {
-              //     errorMessages.current.push("There are multiple related F1 status level XREFs. Can not determine which to use.")
-              // }
-              //TODO handle errors for related XREFS
-              // notify("There are multiple related F1 status level XREFs. Can not determine which to use.", ERROR)
-            } else {
-              const xref = relatedF1[0].xref;
-              const sequence = relatedF1[0].seq;
-
-              dispatch(getNumberOfLeadLayers({ cancelTokenSource: cancelTokenSource }, xref, sequence)).then((data) => {
-                setNumberOfLayers(data || 0);
-              });
-            }
-          }
-        }
-      }
+      dispatch(getPendingSignatures({cancelTokenSource: null}, xref || '', ersDetails.sequence)).catch(Error);
     }
-  }, [ersDetails, relatedXrefs, signatures, open]);
+  }, [ersDetails,processType, open])
 
   React.useEffect(() => {
     if (numberOfLayers !== 0) {
@@ -1395,6 +1361,18 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         )
       )
         return;
+
+      if(signatureType === 'Sign' && checkForErrorAllowNo(oqe)){
+        if(checkForSuperUserOverride(oqe) && isSuper){
+          errorsAndWarnings.warnings = true;
+          setWarnings((prev) => ({ ...prev, [oqe.oqe]: `The answer to "${oqe.oqeDisplayname} ${oqe?.oqe?.at(-1)}" has to be "Yes" in order to submit this signature.` }));
+        }
+        else{
+          errorsAndWarnings.errors = true;
+          errorsAndWarnings.superUserStop = true;
+          setErrors((prev) => ({ ...prev, [oqe.oqe]: 'The answer to this question has to be "Yes" in order to submit this signature.' }));
+        }
+      }
 
       if (currentRouting === P1_RT_VIEWER) {
         if (signatureType === 'Kick') {

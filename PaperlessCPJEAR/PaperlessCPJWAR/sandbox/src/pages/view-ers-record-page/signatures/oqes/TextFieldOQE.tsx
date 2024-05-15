@@ -60,6 +60,7 @@ export default function TextFieldOQE({
   const oqeDefaultValue =  defaultValues.get(id);
 
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+  const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
 
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
@@ -72,10 +73,21 @@ export default function TextFieldOQE({
         const keys = parentOQEsWithJSON.current.keys();
         let i;
         for (i of keys) {
-          if (i === id) {
-            //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
-            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
+          // if it is part of a collection we need to strip off the counter before comparing, and use i to set the value instead of id
+          if(additionalReqsObj?.collectionParent){
+            const idWithoutCounter = id.substring(0, id.lastIndexOf("_"));
+            if (i === idWithoutCounter) {
+              //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
+              setParentOQEsValues(new Map(parentOQEsValues.set(i, value)));
+              setParentOQEsDefaults(new Map(parentOQEsDefaults.set(i, value)));
+            }
+          }
+          else{
+            if (i === id) {
+              //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
+              setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
+              setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
+            }
           }
         }
       }

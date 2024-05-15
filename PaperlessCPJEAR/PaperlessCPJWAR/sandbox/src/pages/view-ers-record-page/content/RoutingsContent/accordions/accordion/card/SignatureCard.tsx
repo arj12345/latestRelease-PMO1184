@@ -39,6 +39,7 @@ import {RootState} from "../../../../../../../redux/store";
 import {selectUserProfileRequest} from "../../../../../../../redux/selectors";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 import AdjustIcon from '@mui/icons-material/Adjust';
+import {getCollectionTitle} from "../../../../../signatures/helpers";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -84,14 +85,17 @@ export function SignatureCard(props: SignatureCardProps) {
     } = props.signature;
 
     // TODO filtering out collection titles that come from the backend (they can be removed now since we display oqes a bit differently )
+    // TODO make sure to do all collection types here
     const actualOqeCollections = oqesCollection
                                     .filter(oqe=> oqe.collectionName?.includes("_COLLECTION"))
-                                    .filter(oqe=> (oqe.collectionName !== "RT_STATIONS_COLLECTION" && oqe.collectionName !== "SHEET_FAB_VT_INSP_COLLECTION"))
-                                
+                                    .filter(oqe=> (oqe.collectionName !== "RT_STATIONS_COLLECTION" && oqe.collectionName !== "SHEET_FAB_VT_INSP_COLLECTION" &&  oqe.collectionName !== "FINAL_DMG_VT_COLLECTION" && oqe.collectionName !== "SHT_LAND_VT_COLLECTION"))
+
+    console.log("ACTUAL OQE", actualOqeCollections)
     const normalOqes = oqesCollection.filter(oqe=> !oqe.collectionName?.includes("_COLLECTION") && oqe.displayName !== HIDDEN_OQE);
 
     const dispatch = useDispatch();
     const {isMobile} = useContext(ThemeProviderContext)
+    const collectionTitleTracker: {[key: string]: string} = {}
 
     const attachments = props.signature.attachments?.filter((attachment) => attachment.status !== "DELETED");
 
@@ -352,29 +356,30 @@ export function SignatureCard(props: SignatureCardProps) {
                                     )) 
                                 }
                                 {/* TODO Make sure to handle new title if ever new collection is added to the database, also to handle LEAD and POLY collections  */}
-                                {actualOqeCollections.map((oqe, index: number) => (
-                                    oqe.name ? <div key={`${index}-${id}-${oqe.name}-`}>
-                                          {/* Handling the tile for Layers collection  */}
-                                        {oqe.displayName === 'ID Stamp Is Correct'?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
-                                            Layer {oqe.name.slice(-1)}
-                                        </Typography>:null}
-                                         {/* Handling the tile for Stations collection  */}
-                                        {oqe.displayName === 'Station Name'?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
-                                            Station {oqe.name.slice(-1)}
-                                        </Typography>:null}
-                                         {/* Handling the tile for Fillers collection  */}
-                                        {oqe.name === "FILLER_MIC"?<Typography color={'textSecondary'} sx ={{margin:'1rem 0rem .5rem'}} variant="subtitle2">
-                                            Filler {oqe.displayName.slice(-1)}
-                                        </Typography>:null}
-                                    <KeyValueContainer >
-                                        <BodyKeyText>
-                                            {oqe.displayName}
-                                        </BodyKeyText>
-                                        <BodyValueText>
-                                            {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
-                                        </BodyValueText>
-                                    </KeyValueContainer> </div> : <></>
-                                )) 
+                                {actualOqeCollections.map((oqe, index: number) => {
+
+                                    const collectionName = oqe?.collectionName === "FILLERS_COLLECTION" ? "FILLERS_COLLECTION" : oqe?.collectionName?.substring(0, oqe?.collectionName?.lastIndexOf("=)"));
+                                    const collectionCount = (oqe?.collectionName === "FILLERS_COLLECTION" ? oqe?.displayName?.at(-1) : oqe?.name?.substring(oqe?.name?.lastIndexOf("_") + 1, oqe?.name?.length)) || "";
+                                    const jointName = oqe?.collectionName?.substring(oqe?.collectionName?.lastIndexOf("=)") + 2, oqe?.collectionName?.length);
+
+                                    const title = getCollectionTitle(collectionName, collectionCount, jointName)
+
+                                    return oqe.name ? <div key={`${index}-${id}-${oqe.name}-`}>
+                                        {/* Handling the tile for Layers collection  */}
+                                        {!collectionTitleTracker[collectionCount] && (collectionTitleTracker[collectionCount] = title) ?
+                                            <Typography color={'textSecondary'} sx={{margin: '1rem 0rem .5rem'}}
+                                                        variant="subtitle2">
+                                                {title}
+                                            </Typography> : null}
+                                        <KeyValueContainer>
+                                            <BodyKeyText>
+                                                {oqe.displayName}
+                                            </BodyKeyText>
+                                            <BodyValueText>
+                                                {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
+                                            </BodyValueText>
+                                        </KeyValueContainer></div> : <></>
+                                })
                             }
                             </>
                                :

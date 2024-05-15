@@ -18,7 +18,7 @@ import {
   SignWithOQESRequestParams,
   SignaturesOQES,
   Attachment,
-  Routing, LeadInstallRequirements
+  Routing, LeadInstallRequirements, RelatedXref
 } from '../../../model';
 import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
 import {
@@ -313,9 +313,19 @@ export const disableBasedOnAdditionalReqs = (
             //console.log(childOQEs)
             let j;
             for (j of childOQEs) {
-              if (j === oqe) {
-                validValues = i.values as string[];
+              // if it is part of a collection we need to strip off the counter before comparing
+              if(json.collectionParent) {
+                const idWithoutCounter = oqe.substring(0, oqe.lastIndexOf("_"));
+                if (j === idWithoutCounter) {
+                  validValues = i.values as string[];
+                }
               }
+              else{
+                if (j === oqe) {
+                  validValues = i.values as string[];
+                }
+              }
+
             }
           }
         }
@@ -372,6 +382,34 @@ export const checkForCorrectiveSignAdditionalReqs = ({ additionalRequirements }:
 
   return disableOQE;
 };
+
+//CGOLDM-1969.  Special Scenario for F4 Joint hide/show enable/disabling features
+// 2. For Final Damage VT Inspection step of an L6 process:
+// When Calk Joints on Three Sides (C4 on 3 joints) and then the Fourth joint is an F4:
+// For the fourth joint, should show Less than 0.03 gap OQE to the F4 signoff (yes or no).
+// If the answer to the 0.03 gap yes or no is No then the next question should be "Fit Gap Per Drawing?" (yes or no). If the answer to that question is Yes, then it is ok. (Need validation that the answer must be Yes for the per drawing question.)
+export const determineSpecialLeadL6Scenario = (relatedXREFS: RelatedXref[]) => {
+
+      let specialScenario = false;
+      let jointC4Count = 0;
+      let joinF4Count = 0;
+
+      if (relatedXREFS) {
+        relatedXREFS.forEach(xref => {
+          const secondaryID = xref.secId;
+          secondaryID.includes("C4") && jointC4Count++
+          secondaryID.includes("F4") && joinF4Count++
+        })
+      }
+
+      console.log(`C4 Count: ${jointC4Count} F4 Count: ${joinF4Count}`)
+
+      if (joinF4Count === 1 && jointC4Count === 3) {
+        specialScenario = true;
+      }
+
+      return specialScenario;
+    }
 
 export const findPendingSigns = (cpjSignatures: SignatureWithOQESAndFiller[], currentRouting: string) => {
   // console.log("Current Routing: " + currentRouting)
@@ -738,7 +776,8 @@ function generateOqesCollectionsForPayload(
   processType: string,
   isJointButtWeld: boolean,
   leadInstallReqObj?: LeadInstallRequirements,
-  thicknessSummary?: PolySummaryThicknessData | null
+  thicknessSummary?: PolySummaryThicknessData | null,
+  level4Related?: RelatedXref[]
 ) {
   const payloadObj: { [key: string]: SignaturesOQES } = {};
   let index = 0;
@@ -833,9 +872,17 @@ function generateOqesCollectionsForPayload(
   signatureNonStructuralFormCollections.forEach((oqe) => {
     if (oqe.displayType === 'COLLECTION' && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION) {
       const collectionType = getCollectionType(oqe?.additionalRequirements || '');
+      let numberOfParents = 0
+      const level4RelatedNumber = (level4Related?.length || 0)
 
-      for (let nonFilersCollectionCounter = 1; nonFilersCollectionCounter <= numberOfLayers; nonFilersCollectionCounter++) {
-        const displayName: string = collectionType.length === 0 ? `Layer ${nonFilersCollectionCounter}` : `STATION ${nonFilersCollectionCounter}`; //TODO determine LEAD joint collections
+      if(numberOfLayers>0){
+        numberOfParents = numberOfLayers
+      }
+      else if(level4RelatedNumber > 0){
+        numberOfParents = level4RelatedNumber
+      }
+      for (let nonFilersCollectionCounter = 1; nonFilersCollectionCounter <= numberOfParents; nonFilersCollectionCounter++) { //TODO joints payload
+        const displayName: string = collectionType.length === 0 ? `Layer ${nonFilersCollectionCounter}` : collectionType === "JOINTS" ? oqe.relatedJointTitle || "" : `${collectionType} ${nonFilersCollectionCounter}`; //TODO determine LEAD joint collections
         payloadObj[index] = {
           id: {
             signatureId: 0,
@@ -862,7 +909,7 @@ function generateOqesCollectionsForPayload(
       const parentOQEObj = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === parentOqeName);
       console.log(parentOQEObj, 'parentOQEObj');
       const collectionType = getCollectionType(parentOQEObj?.additionalRequirements || '');
-      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : parentOqeName + '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
+      const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : collectionType === "JOINTS" ? parentOqeName + '=)' + oqe.relatedJointTitle || "" : parentOqeName + '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
 
       payloadObj[index] = {
         id: {
@@ -1031,7 +1078,8 @@ export function generateNonStructuralOQEsPayload(
   pendingSignatures?: RoutingSignature[] | null,
   allSignatures?: SignatureWithOQESAndFiller[] | null,
   thicknessSummaryData?: PolySummaryThicknessData | null,
-  leadInstallReqObj?: LeadInstallRequirements
+  leadInstallReqObj?: LeadInstallRequirements,
+  level4Related?: RelatedXref[]
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
@@ -1207,7 +1255,7 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer, processType, isJointButtWeld, leadInstallReqObj, thicknessSummaryData), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer, processType, isJointButtWeld, leadInstallReqObj, thicknessSummaryData, level4Related), //TODO
     attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

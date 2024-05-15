@@ -158,6 +158,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
     const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
     const relatedF1 = getRelatedXREFAndSeqAtStatusLevel('F1', relatedXrefs);
+    const relatedP1 = getRelatedXREFAndSeqAtStatusLevel('P1', relatedXrefs);
 
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
     const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
@@ -173,8 +174,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const polyBayReqData = polyBayReqsResponse?.data
 
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
-
-    const relatedXrefData = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''))?.data;
 
     const overallSeqData = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''))?.data;
 
@@ -534,14 +533,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
 
         if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
-            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData?.relatedXref || [], ersDetails)
+            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefs, ersDetails)
 
             if(unsatXrefs.length > 0){
                 return true
             }
         }
 
-        if(processType === PROCESS_TYPES.LEADL3 && (numberOfLayers === 0 || relatedF1.length > 1) && currentRouting !== INITIAL_CPJ_ROUTING){
+        if(processType === PROCESS_TYPES.LEADL3 && (numberOfLayers === 0 || (relatedP1.length === 0 && relatedF1.length > 1)) && currentRouting !== INITIAL_CPJ_ROUTING){
             return true
         }
 

@@ -31,12 +31,11 @@ export const validateLEAD = (ersDetails: ErsDetails, currentRouting: string, sig
 }
 
 
-export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe[], oqes: RoutingTypeOqe[], processType: string, relatedXrefs: RelatedXref[],  bayDesignReqs: LeadInstallRequirements, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings){
+export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe[], oqes: RoutingTypeOqe[], processType: string, relatedXrefs: RelatedXref[],  bayDesignReqs: LeadInstallRequirements, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings, numberOfLayers: number){
     let totalThickness = 0
     let errorMessages = []
     let collectionIndex = 1
     let collectionComparitor = "THICKNESS_" + collectionIndex
-    let numberOfLayers = oqes.find((oqe)=>(oqe.oqe === "NUMBER_OF_LAYERS"))?.value || "0"
 
 
     for (let j = 0; j < oqeCollections.length; j++) {
@@ -49,7 +48,7 @@ export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe
 
 
     let tolerance = 0.0625
-    if (parseInt(numberOfLayers) > 1) {
+    if (numberOfLayers > 1) {
         tolerance = 0.125
     }
 

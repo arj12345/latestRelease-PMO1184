@@ -366,7 +366,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const leadInstallRequirements = leadInstallRequirementsResponse?.data as LeadInstallRequirements;
   const numberOfLayersResponse = useSelector((state: RootState) => selectNumberOfLeadLayers(state, xref, ersDetails.sequence));
   const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref));
-  const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
+  const relatedXrefs: RelatedXref[] | undefined = relatedXrefsReponse?.data?.relatedXref
+  const level4Related = relatedXrefs?.filter((related) => related.level === "4") || []
   const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
 
   const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
@@ -429,7 +430,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         isCommentRequired,
         polyFirstLayer,
         leadInstallRequirements,
-        disableCollections
+        disableCollections,
+        relatedXrefs
       );
 
   React.useEffect(() => {
@@ -443,7 +445,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }, [ersDetails,processType, open])
 
   React.useEffect(() => {
-    if (numberOfLayers !== 0) {
+
+    if (numberOfLayers !== 0 || level4Related?.length > 0) {
       if (oqeNonStructuralData) {
         const collectionParents = oqeNonStructuralData.filter((oqe) => oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
 
@@ -454,24 +457,44 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           const oqeCollectionType = getCollectionType(parentOqe.additionalRequirements);
           const childrenOqes = oqeCollectionMembers.map((oqeName) => oqeNonStructuralData.find((oqeObj) => oqeObj.oqe === oqeName)).filter(Boolean) as RoutingTypeOqe[];
 
-          for (let i = 0; i < numberOfLayers; i++) {
-            const mappedOqes = childrenOqes.map((oqeObj) => {
-              return {
-                ...oqeObj,
-                oqe: oqeObj.oqe + `_${i + 1}`,
-                value: oqeObj.oqe.includes('STATION_NAME') ? routingPendingSign?.length > 0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : `STATION ${i + 1}` : undefined,
-              };
-            });
+          if(numberOfLayers > 0) {
+            for (let i = 0; i < numberOfLayers; i++) {
+              const mappedOqes = childrenOqes.map((oqeObj) => {
+                return {
+                  ...oqeObj,
+                  oqe: oqeObj.oqe + `_${i + 1}`,
+                  value: oqeObj.oqe.includes('STATION_NAME') ? routingPendingSign?.length > 0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : `STATION ${i + 1}` : undefined,
+                };
+              });
 
-            allChildrenLayers = [...allChildrenLayers, ...mappedOqes];
+              allChildrenLayers = [...allChildrenLayers, ...mappedOqes];
+            }
+          }
+          else if(level4Related?.length > 0){
+
+            for (let i = 0; i < level4Related?.length; i++) {
+              !parentOqe.relatedJointTitle && (parentOqe.relatedJointTitle = level4Related[i]?.joint)
+              const mappedOqes = childrenOqes.map((oqeObj) => {
+                return {
+                  ...oqeObj,
+                  oqe: oqeObj.oqe + `_${i + 1}`,
+                  value: routingPendingSign?.length > 0 ? getOQEPendingPreviousValues(oqeObj.oqe, routingPendingSign) : undefined,
+                  relatedJointTitle: level4Related[i]?.joint
+                };
+              });
+
+              allChildrenLayers = [...allChildrenLayers, ...mappedOqes];
+            }
           }
           collectionChildren = childrenOqes;
         });
 
+
+
         setSignatureNonStructuralFormCollections([...allChildrenLayers, ...collectionParents]);
       }
     }
-  }, [numberOfLayers, oqeNonStructuralData, open]);
+  }, [numberOfLayers, oqeNonStructuralData, open, relatedXrefs]);
 
   React.useEffect(() => {
     let i;
@@ -648,6 +671,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
   console.log("ROUTING PENDING SIGN: ", routingPendingSign)
   function generateNonStructuralTypeSatFields(list: RoutingTypeOqe[], handleNonStructuralSignatureFieldChangeCollections?: (oqe: string, value: any) => void) {
+
+    const collectionTitleTracker = {}
+
     return list.map((field) => {
       // const uniqueOQEName = childMember ? (oqeRecord.oqe + "_" + collectionCount) : oqeRecord.oqe; //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique.
       if (
@@ -664,7 +690,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           processType,
           polyFirstLayer,
           leadInstallRequirements,
-          disableCollections
+          disableCollections,
+            relatedXrefs
         )
       ) {
         return;
@@ -731,7 +758,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       const oqeRequiredString: string = disableComponent ? 'N' : isTempOqeRequired ? 'Y' : field.oqeRequired;
       const oqeRequiredBool: boolean = oqeRequiredString === 'Y';
 
-      const displayCollectionLayer = getCollectionLayer(field, list);
+      const displayCollectionLayer = getCollectionLayer(field, list, collectionTitleTracker);
 
       //If this is a childMember OQE then the UI component needs to be tagged with count/layer to make it unique
       if (field.displayType === NON_STRUCTURAL_OQE_TYPES.TEXTFIELD) {
@@ -923,7 +950,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           <div key={field.oqe}>
             {displayCollectionLayer}
             <DisplayOQE fieldObj={field} id={uniqueOQEName} previousOQEValue={previousOQEValue} defaultValues={defaultValues}
-                        lastOQETriggered={lastOQETriggered} onChange={handleNonStructuralSignatureFieldChange} setDefaultValues={setDefaultValues}/>
+                        lastOQETriggered={lastOQETriggered} onChange={handleNonStructuralSignatureFieldChange} setDefaultValues={setDefaultValues} numberOfLayers={numberOfLayers} processType={processType}/>
           </div>
         );
       }
@@ -1087,23 +1114,30 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
   }
 
-  function getCollectionLayer(oqe: RoutingTypeOqe, oqes: RoutingTypeOqe[]) {
+  function getCollectionLayer(oqe: RoutingTypeOqe, oqes: RoutingTypeOqe[], collectionTitleTracker: {[key: string]: string}) {
     const childsHasParent = getChildsParent(oqe.additionalRequirements);
     if (childsHasParent.length === 0) return null;
     const parentOqe = oqes.find((item) => item.oqe === childsHasParent);
     if (parentOqe) {
       const members = getCollectionMembers(parentOqe.additionalRequirements);
       const collectionType = getCollectionType(parentOqe.additionalRequirements);
+      const collectionCount = oqe?.oqe?.substring(oqe?.oqe?.lastIndexOf("_") + 1, oqe?.oqe?.length);
 
-      if (oqe.oqe.includes(members?.[0])) {
+      // if we have not yet set a title for this collection, then return one
+      if (!collectionTitleTracker[collectionCount]) {
         let title = '';
         let isLayer = collectionType.length === 0;
 
         if (isLayer) {
           title = 'Layer ' + oqe.oqe.slice(-1);
-        } else {
-          title = 'Station ' + oqe.oqe.slice(-1);
         }
+        else if(collectionType === "JOINTS"){
+          title = oqe.relatedJointTitle || ""
+        }
+        else {
+          title = `${collectionType} ` + oqe.oqe.slice(-1);
+        }
+        collectionTitleTracker[collectionCount] = oqe.oqe
         return (
           <Divider sx={!isLayer ? { marginBottom: '1rem' } : undefined}>
             <Chip label={title} size='small' />
@@ -1223,7 +1257,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           processType,
           polyFirstLayer,
           leadInstallRequirements,
-          disableCollections
+          disableCollections,
+            relatedXrefs
         )
       )
         return;
@@ -1269,7 +1304,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       } else if (poly(processType)) {
         validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings, thicknessSummaryData, signatureNonStructuralForm)
       } else if (allLEADTypes(processType)) {
-        validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings, processType, relatedXrefs, leadInstallRequirements, setWarnings, isSuper)
+        validateLEAD(ersDetails, currentRouting, signatureType, oqe, setErrors, errorsAndWarnings, processType, relatedXrefs || [], leadInstallRequirements, setWarnings, isSuper)
       }
 
       if (currentRouting === 'RT VIEWER') {
@@ -1357,7 +1392,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           processType,
           polyFirstLayer,
           leadInstallRequirements,
-          disableCollections
+          disableCollections,
+            relatedXrefs
         )
       )
         return;
@@ -1434,7 +1470,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     //Lead check for total thickness
     if(currentRouting === SHEET_FAB_VT_INSP_F1 || currentRouting === SHT_LAND_VT_INSP_L3){
-      const errorMessages = validateTotalThicknessLeadLayers(signatureNonStructuralFormCollections, signatureNonStructuralForm, processType, relatedXrefs, leadInstallRequirements, setWarnings, isSuper, errorsAndWarnings)
+      const errorMessages = validateTotalThicknessLeadLayers(signatureNonStructuralFormCollections, signatureNonStructuralForm, processType, relatedXrefs || [], leadInstallRequirements, setWarnings, isSuper, errorsAndWarnings, numberOfLayers)
       // if not a super user and there is an error, the above function will return true
       if(errorMessages.length>0){
         errorsAndWarnings.errors = true
@@ -1616,7 +1652,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         pendingSignatures,
         allSignatures,
         thicknessSummaryData,
-        leadInstallRequirements
+        leadInstallRequirements,
+        level4Related
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;
@@ -2065,7 +2102,8 @@ function isNonStructuralSubmitDisabled(
   isCommentRequired: boolean,
   polyFirstLayer?: string,
   leadInstallReqObj?: LeadInstallRequirements,
-  disableCollections?: boolean
+  disableCollections?: boolean,
+  relatedXrefs?: RelatedXref[]
 ) {
   if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired) && !nonStructuralComment) return true;
 
@@ -2106,7 +2144,8 @@ function isNonStructuralSubmitDisabled(
             processType,
             polyFirstLayer,
             leadInstallReqObj,
-            disableCollections
+            disableCollections,
+              relatedXrefs
           )
       )
   )
@@ -2130,7 +2169,8 @@ function isNonStructuralSubmitDisabled(
           processType,
           polyFirstLayer,
           leadInstallReqObj,
-          disableCollections
+          disableCollections,
+            relatedXrefs
         )
     )
   )

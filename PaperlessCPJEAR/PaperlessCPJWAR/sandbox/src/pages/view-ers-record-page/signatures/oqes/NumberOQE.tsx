@@ -44,7 +44,7 @@ export default function NumberOQE({
   previousOQEValue
 }: NumberOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe]?.length <= 24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length > 24 ? errors[fieldObj.oqe] : null;
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);

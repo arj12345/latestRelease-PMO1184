@@ -254,7 +254,7 @@ export default function ViewErsRecordPage() {
                 }
             }
         }
-    }, [ersDetails, relatedXrefs, signatures, currentRouting]);
+    }, [ersDetails, relatedXrefs, allSignatures, currentRouting]);
 
     useEffect(() => {
 
@@ -274,7 +274,6 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
 
         if (relatedP1.length === 0 && relatedF1.length > 1 && currentRouting !== INITIAL_CPJ_ROUTING) {
-
             handleAddAlert({
                 severity: 'error',
                 key: "Related F1 Retrieval Error",

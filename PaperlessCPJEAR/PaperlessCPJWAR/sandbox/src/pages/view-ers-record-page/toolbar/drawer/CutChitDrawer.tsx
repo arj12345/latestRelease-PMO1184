@@ -56,7 +56,7 @@ import {
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
-    getERSOverallData,
+    getERSOverallData, getERSShieldingLeadReq, getERSShieldingPolyReq,
     getNextStateWithConditionCheck, getStopLightStatus,
     openEditorialDrawer,
     openReworkDrawer,
@@ -85,7 +85,7 @@ import {
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import { oneAURecord } from "../../../../utils/adminCERUtils";
-import getProcessType, { getCurrentRouting } from "../../../../utils/ers";
+import getProcessType, {allLEADTypes, getCurrentRouting} from "../../../../utils/ers";
 import { DrawerProps } from "./DrawerProps";
 import { RoutingsLabel } from "./Label/RoutingsLabel";
 import { getDrawerVariant } from "../../../../utils/drawers";
@@ -656,6 +656,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             dispatch(getAttachments({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
             if (processType === PROCESS_TYPES.POLY) {
                 dispatch(getStopLightStatus({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
+                dispatch(getERSShieldingPolyReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
+            }
+            if(allLEADTypes(processType)){
+                dispatch(getERSShieldingLeadReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
             }
         }
     }

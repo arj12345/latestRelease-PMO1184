@@ -489,8 +489,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           collectionChildren = childrenOqes;
         });
 
-
-
         setSignatureNonStructuralFormCollections([...allChildrenLayers, ...collectionParents]);
       }
     }
@@ -1630,10 +1628,43 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function executeCPJSignService(){
     const correctiveSign = routingPendingSign?.length > 0 ? true : false;
-
+    const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((sig) => {
+      return verifyValidOQE(
+          signatureType,
+          sig,
+          currentRouting,
+          allSignatures,
+          rtKickCorrectedOqeValues,
+          ersInfo,
+          currentLayerData,
+          currentWeldCountValue,
+          isJointButtWeld,
+          processType,
+          polyFirstLayer,
+          leadInstallRequirements,
+          disableCollections
+      );
+    });
+    const visibleSignatureNonStructuralFormCollections = signatureNonStructuralFormCollections.filter((sig) => {
+      return verifyValidOQE(
+          signatureType,
+          sig,
+          currentRouting,
+          allSignatures,
+          rtKickCorrectedOqeValues,
+          ersInfo,
+          currentLayerData,
+          currentWeldCountValue,
+          isJointButtWeld,
+          processType,
+          polyFirstLayer,
+          leadInstallRequirements,
+          disableCollections
+      );
+    });
     const payload = generateNonStructuralOQEsPayload(
-        signatureNonStructuralForm,
-        signatureNonStructuralFormCollections,
+        visibleSignatureNonStructuralForm,
+        visibleSignatureNonStructuralFormCollections,
         nonStructuralComment,
         ersDetails,
         ersInfo,

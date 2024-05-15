@@ -1,7 +1,7 @@
 import {
   getChildsParent,
   getCollectionType,
-  getFinalDispKickedRtViewer, getHideOqeList,
+  getFinalDispKickedRtViewer,
   getRTType,
   gtaUsedOnAllLayers,
   validKickOQE
@@ -12,7 +12,6 @@ import {
   RoutingTypeOqe,
   SignatureWithOQESAndFiller,
   User,
-  UserState,
   Permissions,
   ErsDetails,
   SignWithOQESRequestParams,
@@ -20,7 +19,7 @@ import {
   Attachment,
   Routing, LeadInstallRequirements, RelatedXref
 } from '../../../model';
-import { OqeField, OqeFieldList } from '../../../model/ers/ErsSignoff';
+import { OqeField } from '../../../model/ers/ErsSignoff';
 import {
   BURN_JS_RTI_B4,
   BURN_JS_TFA_B4,
@@ -325,7 +324,6 @@ export const disableBasedOnAdditionalReqs = (
                   validValues = i.values as string[];
                 }
               }
-
             }
           }
         }
@@ -540,6 +538,10 @@ export function validateNumericEntry(value: string, additionalRequirementsObject
             isValid = false;
           }
         }
+      }
+    } else {
+      if (!isNumber(value)) {
+        isValid = false;
       }
     }
   }
@@ -772,10 +774,6 @@ function generateOqesCollectionsForPayload(
   numberOfLayers: number,
   signatureType: string,
   currentLayer: string,
-  polyFirstLayer: string,
-  processType: string,
-  isJointButtWeld: boolean,
-  leadInstallReqObj?: LeadInstallRequirements,
   thicknessSummary?: PolySummaryThicknessData | null,
   level4Related?: RelatedXref[]
 ) {
@@ -784,13 +782,8 @@ function generateOqesCollectionsForPayload(
   let collectionIndex = 0;
   let nonCollectionIndex = 0;
   let hiddenOqeIndex = 100;
-  const hiddenFields = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
   console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
-  const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((oqe) => {
-    const hiddenFieldIndex = hiddenFields.findIndex((hiddenField) => hiddenField === oqe.oqe);
-    return hiddenFieldIndex === -1;
-  });
-  visibleSignatureNonStructuralForm.forEach((oqe) => {
+  signatureNonStructuralForm.forEach((oqe) => {
     if (oqe.displayType === "NUMBER") {
       const {value, oqe: name} = oqe;
       if (typeof value === "string" && value.includes("/")) {
@@ -1103,7 +1096,7 @@ export function generateNonStructuralOQEsPayload(
 
       console.log(`Routing: ${pendingSig?.routingType} SubRoute: ${pendingSig?.subRoute}`);
 
-      if ((pendingSig?.changeNumber || 0) > pendingSignChangeNumber  || (pendingSig.routingType === "WELD INT OR FINAL" && (pendingSig?.changeNumber || 0) < pendingSignChangeNumber)) {
+      if ((pendingSig?.changeNumber || 0) > pendingSignChangeNumber ) {
         adminUpdatePrevsList.push({
           id: pendingSig.id,
           signType: pendingSig.signType,
@@ -1255,7 +1248,7 @@ export function generateNonStructuralOQEsPayload(
       dateTime: null,
       id: null,
     },
-    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', polyFirstLayer, processType, isJointButtWeld, leadInstallReqObj, thicknessSummaryData, level4Related), //TODO
+    oqeCollections: generateOqesCollectionsForPayload(signatureNonStructuralForm, signatureNonStructuralFormCollections, routingTypeT, ersDetails, numberOfLayers, signatureType, currentLayer || '', thicknessSummaryData, level4Related), //TODO
     attachmentOQEs: attachments,
     adminUpdatePrevsList: adminUpdatePrevsList,
     signDetails: signDetails,

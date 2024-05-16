@@ -1,14 +1,15 @@
-import {Button, Card, CardContent, CardHeader, CircularProgress, styled, TextField, Typography} from "@mui/material";
-import {CommentsCardProps} from "./CommentsCardProps";
-import {CommentsBlankCanvasIcon} from "../../../../../svg/CommentsBlankCanvasIcon";
-import React, {useContext, useState} from "react";
-import {useDispatch, useSelector} from "react-redux";
-import {DispatchType, RootState} from "../../../../../redux/store";
-import {selectMyInfo} from "../../../../../redux/selectors";
-import {addCommentToErs, addCommentToErsCpj, gatherAllProcessData, getERSDetails} from "../../../../../redux/actions";
-import {DEFAULT_ERROR_ALERT_MESSAGE} from "../../../../../constants/Strings";
-import {CommentsList} from "./list/CommentsList";
-import {AppContext} from "../../../../../utils/LayoutWrapper";
+import { AlertDialog } from "@d604/origin-ui";
+import { Button, Card, CardContent, CardHeader, CircularProgress, styled, TextField, Typography } from "@mui/material";
+import { useContext, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { DEFAULT_ERROR_ALERT_MESSAGE } from "../../../../../constants/Strings";
+import { addCommentToErs, addCommentToErsCpj, gatherAllProcessData, getERSDetails } from "../../../../../redux/actions";
+import { selectMyInfo } from "../../../../../redux/selectors";
+import { DispatchType, RootState } from "../../../../../redux/store";
+import { CommentsBlankCanvasIcon } from "../../../../../svg/CommentsBlankCanvasIcon";
+import { AppContext } from "../../../../../utils/LayoutWrapper";
+import { CommentsCardProps } from "./CommentsCardProps";
+import { CommentsList } from "./list/CommentsList";
 
 
 const BlankCanvasContainer = styled('div')({
@@ -22,15 +23,16 @@ const BlankCanvasContainer = styled('div')({
 const MAX_LENGTH = 44
 
 export function CommentsCard(props: CommentsCardProps) {
-    const {handleAddAlert} = useContext(AppContext)
+    const { handleAddAlert } = useContext(AppContext)
     const dispatch: DispatchType = useDispatch()
 
-    const {isStructural, comments = [], ersDetails, isCurrentSequence, processType} = props
-
-    const {xref, sequence} = ersDetails
+    const { isStructural, comments = [], ersDetails, isCurrentSequence, processType } = props
+    const { xref, sequence } = ersDetails
 
     const [inputValue, setInputValue] = useState('')
     const [isCommentUploading, setIsCommentUploading] = useState(false)
+    const [openBackGougeDialog, setOpenBackGougeDialog] = useState<boolean>(false);
+
     const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data;
 
     function handleButtonClick() {
@@ -38,7 +40,7 @@ export function CommentsCard(props: CommentsCardProps) {
         (async () => {
             try {
                 if (isStructural) {
-                    await dispatch(addCommentToErs({cancelTokenSource: null, forceRefresh: true}, xref,
+                    await dispatch(addCommentToErs({ cancelTokenSource: null, forceRefresh: true }, xref,
                         {
                             sequence: sequence,
                             comment: inputValue,
@@ -47,11 +49,11 @@ export function CommentsCard(props: CommentsCardProps) {
                             badge: userInfo?.badge || "",
                             dept: userInfo?.departmentnumber || "",
                         })).then(await dispatch(getERSDetails({
-                        cancelTokenSource: null,
-                        forceRefresh: true
-                    }, xref)));
+                            cancelTokenSource: null,
+                            forceRefresh: true
+                        }, xref)));
                 } else {
-                    await dispatch(addCommentToErsCpj({cancelTokenSource: null, forceRefresh: true},
+                    await dispatch(addCommentToErsCpj({ cancelTokenSource: null, forceRefresh: true },
                         {
                             id: {
                                 xrefId: xref,
@@ -61,15 +63,62 @@ export function CommentsCard(props: CommentsCardProps) {
                             comments: inputValue,
                             department: userInfo?.departmentnumber || "",
                             username: userInfo?.surname || "",
-                        })).then(await dispatch(gatherAllProcessData({cancelTokenSource: null, forceRefresh: true},
-                        xref,
-                        sequence,
-                        processType)));
+                        })).then(await dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true },
+                            xref,
+                            sequence,
+                            processType)));
                 }
 
             } catch (err) {
                 const title = "Comment failed to post!"
-                handleAddAlert({key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE})
+                handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
+            } finally {
+                setIsCommentUploading(false)
+                setInputValue("")
+            }
+        })()
+    }
+
+    function handleBackGougeOpenClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
+        if (reason !== 'backdropClick') {
+            setOpenBackGougeDialog(true)
+        }
+    }
+
+    function handleBackGougeCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
+        if (reason !== 'backdropClick') {
+            setOpenBackGougeDialog(false)
+        }
+    }
+
+    function handleBackGougeClose(event?: {}) {
+
+    }
+
+    function handleBackGougeButtonClick() {
+        setIsCommentUploading(true);
+
+        const commentToWrite = "READY FOR BKGMT";
+
+        (async () => {
+            try {
+                if (isStructural) {
+                    await dispatch(addCommentToErs({ cancelTokenSource: null, forceRefresh: true }, xref,
+                        {
+                            sequence: sequence,
+                            comment: commentToWrite,
+                            date: "",
+                            name: "",
+                            badge: userInfo?.badge || "",
+                            dept: userInfo?.departmentnumber || "",
+                        })).then(await dispatch(getERSDetails({
+                            cancelTokenSource: null,
+                            forceRefresh: true
+                        }, xref)));
+                }
+            } catch (err) {
+                const title = "Comment failed to post!"
+                handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
             } finally {
                 setIsCommentUploading(false)
                 setInputValue("")
@@ -78,19 +127,32 @@ export function CommentsCard(props: CommentsCardProps) {
     }
 
     return <Card sx={{
-                "&.MuiCardContent-root": {
-                    overflow: "auto",
-                }
-            }}>
-        <CardHeader title={`Comments (${comments.length})`}/>
+        "&.MuiCardContent-root": {
+            overflow: "auto",
+        }
+    }}>
+        <CardHeader title={`Comments (${comments.length})`} />
         <CardContent>
+
+            {/* <ThisMayTakeFewMinutes open={isConverting} message={"Converting record..."} /> */}
+            <AlertDialog
+                variant="warning"
+                title={`Post "READY FOR BKGMT"?`}
+                message={`This will post a Comment in your name stating that the record is "READY FOR BKGMT".  This action can't be undone.`}
+                open={openBackGougeDialog}
+                onClose={handleBackGougeClose}
+                action="CANCEL"
+                secondaryAction="POST"
+                onAction={handleBackGougeCancelClick}
+                onSecondaryAction={handleBackGougeButtonClick}
+            />
             {comments.length ?
                 <CommentsList
                     comments={comments.sort((a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime())}
                 />
                 :
                 <BlankCanvasContainer>
-                    <CommentsBlankCanvasIcon/>
+                    <CommentsBlankCanvasIcon />
                     <Typography variant={'h6'}>
                         No Comments!
                     </Typography>
@@ -100,19 +162,24 @@ export function CommentsCard(props: CommentsCardProps) {
                 </BlankCanvasContainer>
             }
             <TextField
-                style={{width: '100%', marginTop: '1.5rem'}}
+                style={{ width: '100%', marginTop: '1.5rem' }}
                 variant={"filled"}
                 value={inputValue}
                 onChange={(s) => setInputValue(s.target.value)}
                 label="Write a comment..."
-                inputProps={{maxLength: MAX_LENGTH,}}
+                inputProps={{ maxLength: MAX_LENGTH, }}
                 helperText={`${inputValue.length}/${MAX_LENGTH}`}
                 multiline
             />
-            <div style={{display: 'flex', justifyContent: 'flex-end'}}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                {isStructural && <Button disabled={!isCurrentSequence} variant='outlined'
+                    onClick={handleBackGougeOpenClick}
+                    sx={{ marginRight: '.5rem' }}>
+                    READY FOR BKGMT{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
+                </Button>}
                 <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained'
-                        onClick={handleButtonClick}>
-                    Post Comment {isCommentUploading ? <CircularProgress sx={{marginLeft: '.25rem'}} size={25}/> : ""}
+                    onClick={handleButtonClick}>
+                    POST{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
                 </Button>
             </div>
         </CardContent>

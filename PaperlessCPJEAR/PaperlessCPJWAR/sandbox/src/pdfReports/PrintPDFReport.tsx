@@ -1,9 +1,9 @@
 import axios from "axios";
-import React, {useCallback, useContext, useEffect, useState} from "react";
-import {useDispatch, useSelector} from "react-redux";
-import getProcessType, {allLEADTypes} from "../utils/ers";
-import {Options} from "../redux/common";
-import {ThisMayTakeFewMinutes} from "../utils/ThisMayTakeFewMinutes";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import getProcessType, { allLEADTypes } from "../utils/ers";
+import { Options } from "../redux/common";
+import { ThisMayTakeFewMinutes } from "../utils/ThisMayTakeFewMinutes";
 import {
   ErsDetails,
   ModelView,
@@ -13,14 +13,14 @@ import {
   SequencePolyInstallRequirementsData,
   ViewKey
 } from "../model";
-import {DispatchType, RootState} from "../redux/store";
+import { DispatchType, RootState } from "../redux/store";
 import {
   loadErsInfoForAllSequences,
   loadLeadInstallRequirementsForAllSequences, loadPmiViews,
   loadPolyInstallRequirementsForAllSequences,
   loadWeldProcedureDataForAllSequences
 } from "../redux/actions/super-thunks";
-import {getOqeForProcessType, getStopLightStatuses, getThicknessSummarys, setAlertDialogProps} from "../redux/actions";
+import { getOqeForProcessType, getStopLightStatuses, getThicknessSummarys, setAlertDialogProps } from "../redux/actions";
 import {
   selectAllSequencesErsInfo,
   selectAllSequencesLeadInstallRequirements,
@@ -36,37 +36,39 @@ import {
   selectStopLightStatuses,
   selectThicknessSummarysData
 } from "../redux/selectors";
-import {SequenceWeldProcedure} from "../model/ers/Ers";
-import GenerateP2PDF, {P2PdfProps} from "./GenerateP2PDF";
-import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES} from "../constants/Strings";
-import GeneratePolyPDF, {PolyPdfProps} from "./GeneratePolyPDF";
-import GenerateLeadPDF, {LeadPdfProps} from "./GenerateLeadPDF";
-import {AlertDialogProps, AlertProps} from "@d604/origin-ui";
-import {AppContext} from "../utils/LayoutWrapper";
+import { SequenceWeldProcedure } from "../model/ers/Ers";
+import GenerateP2PDF, { P2PdfProps } from "./GenerateP2PDF";
+import { DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES } from "../constants/Strings";
+import GeneratePolyPDF, { PolyPdfProps } from "./GeneratePolyPDF";
+import GenerateLeadPDF, { LeadPdfProps } from "./GenerateLeadPDF";
+import { AlertDialogProps, AlertProps } from "@d604/origin-ui";
+import { AppContext } from "../utils/LayoutWrapper";
+import GenerateStructuralPDF, { StructuralPdfProps } from "./GenerateStructuralPDF";
 
 interface PrintPDFReportProps {
   ersDetails: ErsDetails
   printReport: boolean
+  isStructural: boolean
   setPrintReport: React.Dispatch<React.SetStateAction<boolean>>
 }
 
-export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintPDFReportProps) {
+export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrintReport }: PrintPDFReportProps) {
 
   const dispatch: DispatchType = useDispatch();
-  const {handleAddAlert} = useContext(AppContext);
-  const {xref, sequence} = ersDetails;
+  const { handleAddAlert } = useContext(AppContext);
+  const { xref, sequence } = ersDetails;
   const cancelTokenSource = axios.CancelToken.source();
   const processType = getProcessType(ersDetails);
   const [shouldPrint, setShouldPrint] = useState(false);
   const allSequencesWeldProcedures = useSelector(
-      (state: RootState) => selectAllSequencesWeldProcedures(state, xref, sequence)
+    (state: RootState) => selectAllSequencesWeldProcedures(state, xref, sequence)
   );
   const allSequencesErsInfo = useSelector(
-      (state: RootState) => selectAllSequencesErsInfo(state, xref, sequence)
+    (state: RootState) => selectAllSequencesErsInfo(state, xref, sequence)
   );
   const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
   const processDataRequest = useSelector((state: RootState) =>
-      selectProcessData(state, xref, sequence, processType)
+    selectProcessData(state, xref, sequence, processType)
   );
   const processData = processDataRequest?.data;
   const cpjSignaturesRequest = useSelector((state: RootState) => selectCPJSignatures(state, xref));
@@ -74,24 +76,24 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
   const routingSummariesRequest = useSelector((state: RootState) => selectCpjRoutings(state, xref));
   const routingSummaries = routingSummariesRequest?.data;
   const oqeProcessTypeRequest = useSelector((state: RootState) =>
-      selectGetOqeForProcessTypeRequest(state, processType)
+    selectGetOqeForProcessTypeRequest(state, processType)
   );
   const oqeProcessTypeData = oqeProcessTypeRequest?.data;
   const attachments = useSelector((state: RootState) => selectAttachments(state, xref, processType))?.data;
   const allSequencesPolyInstallRequirements = useSelector(
-      (state: RootState) => selectAllSequencesPolyInstallRequirements(state, xref, sequence)
+    (state: RootState) => selectAllSequencesPolyInstallRequirements(state, xref, sequence)
   );
   const allSequencesLeadInstallRequirements = useSelector(
-      (state: RootState) => selectAllSequencesLeadInstallRequirements(state, xref, sequence)
+    (state: RootState) => selectAllSequencesLeadInstallRequirements(state, xref, sequence)
   );
   const thicknessSummariesRequest = useSelector(
-      (state: RootState) => selectThicknessSummarysData(state, xref, sequence)
+    (state: RootState) => selectThicknessSummarysData(state, xref, sequence)
   );
   const thicknessSummaries = thicknessSummariesRequest?.data;
   const stopLightStatusesRequest = useSelector((state: RootState) => selectStopLightStatuses(state, xref));
   const stopLightStatuses = stopLightStatusesRequest?.data;
   const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
-      (state: RootState) => selectPmiViewsRequest(state, xref, false)
+    (state: RootState) => selectPmiViewsRequest(state, xref, false)
   );
   const viewKeys: ViewKey[] = pmiViewsRequest?.data?.map((modelView: ModelView) => {
     return {
@@ -101,12 +103,32 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
     };
   }) || [];
 
-  const hasAllDataLoaded = useCallback(() => {
+  const hasAllStructuralDataLoaded = useCallback(() => {
+
     let allDataLoaded = !(oqeProcessTypeRequest?.isFetching.valueOf() ?? true) &&
-                        !(routingSummariesRequest?.isFetching.valueOf() ?? true) &&
-                        !(cpjSignaturesRequest?.isFetching.valueOf() ?? true) &&
-                        !(processDataRequest?.isFetching.valueOf() ?? true) &&
-                        !(pmiViewsRequest?.isFetching.valueOf() ?? true);
+      !(pmiViewsRequest?.isFetching.valueOf() ?? true);
+
+    allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
+      allDataLoaded = allDataLoaded && !sequenceErsInfo.isLoading;
+    });
+    if (processType === PROCESS_TYPES.OTHER || processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+      allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
+        allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
+      });
+    }
+
+    return allDataLoaded;
+  }, [oqeProcessTypeRequest, pmiViewsRequest, processDataRequest,
+    allSequencesErsInfo, allSequencesWeldProcedures,
+    allSequencesLeadInstallRequirements]);
+
+  const hasAllCPJDataLoaded = useCallback(() => {
+
+    let allDataLoaded = !(oqeProcessTypeRequest?.isFetching.valueOf() ?? true) &&
+      !(routingSummariesRequest?.isFetching.valueOf() ?? true) &&
+      !(cpjSignaturesRequest?.isFetching.valueOf() ?? true) &&
+      !(processDataRequest?.isFetching.valueOf() ?? true) &&
+      !(pmiViewsRequest?.isFetching.valueOf() ?? true);
     allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
       allDataLoaded = allDataLoaded && !sequenceErsInfo.isLoading;
     });
@@ -132,9 +154,9 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
     }
     return allDataLoaded;
   }, [oqeProcessTypeRequest, cpjSignaturesRequest, pmiViewsRequest, processDataRequest,
-             routingSummariesRequest, allSequencesErsInfo, allSequencesWeldProcedures,
-             allSequencesLeadInstallRequirements, allSequencesPolyInstallRequirements, stopLightStatusesRequest,
-             thicknessSummariesRequest]);
+    routingSummariesRequest, allSequencesErsInfo, allSequencesWeldProcedures,
+    allSequencesLeadInstallRequirements, allSequencesPolyInstallRequirements, stopLightStatusesRequest,
+    thicknessSummariesRequest]);
 
   useEffect(() => {
     return () => {
@@ -148,7 +170,7 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
         cancelTokenSource: cancelTokenSource,
         forceRefresh: true
       };
-      if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+      if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2 || processType === PROCESS_TYPES.OTHER) {
         dispatch(loadWeldProcedureDataForAllSequences(options, xref, sequence)).catch(Error);
       }
       if (allLEADTypes(processType)) {
@@ -184,15 +206,18 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
   }, [dispatch, xref, sequence, printReport, processType]);
 
   useEffect(() => {
-    if (printReport && shouldPrint && hasAllDataLoaded()) {
+    if (printReport && shouldPrint && (!isStructural && hasAllCPJDataLoaded() || isStructural && hasAllStructuralDataLoaded())) {
       executePrintPDFReport();
     }
-  }, [printReport, shouldPrint, hasAllDataLoaded]);
+  }, [printReport, shouldPrint, hasAllCPJDataLoaded, hasAllStructuralDataLoaded]);
 
   const executePrintPDFReport = () => {
     setShouldPrint(false);
     try {
-      if (processType === PROCESS_TYPES.POLY) {
+      if (processType === PROCESS_TYPES.OTHER) {
+        printStructuralReport();
+      }
+      else if (processType === PROCESS_TYPES.POLY) {
         printPolyReport();
       }
       else if (allLEADTypes(processType)) {
@@ -219,14 +244,32 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
   function handleCloseDialog() {
     const alertDialogProps: AlertDialogProps = {
       open: false,
-      onClose: () => {}
+      onClose: () => { }
     };
     dispatch(setAlertDialogProps(alertDialogProps));
   }
 
+  function printStructuralReport() {
+    const noNullsOrUndefined = userInfo && viewKeys;
+    if (noNullsOrUndefined) {
+      // if (noNullsOrUndefined && hasSufficientDataForP2()) {
+      const props: StructuralPdfProps = {
+        userInfo: userInfo,
+        ersDetails: ersDetails,
+        allSeqERSInfo: allSequencesErsInfo,
+        allSeqWeldProcs: allSequencesWeldProcedures,
+        oqeProcessTypeData: oqeProcessTypeData,
+        pmiViews: viewKeys
+      };
+      GenerateStructuralPDF(props);
+    } else {
+      throw (Error("error"));
+    }
+  }
+
   function printP2Report() {
     const noNullsOrUndefined = userInfo && cpjSignatures && routingSummaries && oqeProcessTypeData && processData &&
-                               attachments && viewKeys;
+      attachments && viewKeys;
     if (noNullsOrUndefined && hasSufficientDataForP2()) {
       const props: P2PdfProps = {
         userInfo: userInfo,
@@ -242,13 +285,13 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
       };
       GenerateP2PDF(props);
     } else {
-      throw(Error("error"));
+      throw (Error("error"));
     }
   }
 
   function printPolyReport() {
     const noNullsOrUndefineds = userInfo && cpjSignatures && routingSummaries && oqeProcessTypeData &&
-                                processData && attachments;
+      processData && attachments;
     if (noNullsOrUndefineds && hasSufficientDataForPoly() && Array.isArray(stopLightStatuses)) {
       const props: PolyPdfProps = {
         userInfo: userInfo,
@@ -272,7 +315,7 @@ export function PrintPDFReport({printReport, ersDetails, setPrintReport}: PrintP
 
   function printLeadReport() {
     const noNullsOrUndefineds = userInfo && cpjSignatures && routingSummaries && oqeProcessTypeData &&
-                                processData && attachments;
+      processData && attachments;
     if (noNullsOrUndefineds && hasSufficientDataForLead()) {
       const props: LeadPdfProps = {
         userInfo: userInfo,

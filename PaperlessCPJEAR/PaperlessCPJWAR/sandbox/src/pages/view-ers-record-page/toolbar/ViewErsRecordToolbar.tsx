@@ -554,7 +554,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     return (
         <>
-            <PrintPDFReport printReport={printReport} ersDetails={ersDetails} setPrintReport={setPrintReport}/>
+            <PrintPDFReport printReport={printReport} ersDetails={ersDetails} isStructural={isStructural} setPrintReport={setPrintReport}/>
             <CutChitDrawer ersDetails={ersDetails}/>
             <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails}
                             setInitializeXREF={setInitializeXREF}/>
@@ -648,7 +648,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                             <Divider/>
                         </div>
                     )}
-                    <MenuItem disabled={isStructural} onClick={handlePrintReportClick}>Print Report</MenuItem>
+                    <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
                     <Divider/>
                     <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
                     <Divider/>

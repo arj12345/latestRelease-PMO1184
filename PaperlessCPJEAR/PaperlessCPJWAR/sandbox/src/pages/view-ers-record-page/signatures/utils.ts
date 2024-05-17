@@ -290,7 +290,15 @@ export const disableBasedOnAdditionalReqs = (
 ) => {
   if (additionalRequirements) {
     const json = JSON.parse(additionalRequirements);
-    const parentOQEName = json.parentOQE;
+    let parentOQEName = "";
+
+    if(json.collectionParent) {
+      const collectionCount = oqe.substring(oqe.lastIndexOf("_")+1, oqe.length);
+      parentOQEName = `${json.parentOQE}_${collectionCount}`;
+    }
+    else{
+      parentOQEName = json.parentOQE
+    }
 
     if (parentOQEName) {
       const parentJson = parentOQEsWithJSON?.current.get(parentOQEName);
@@ -329,10 +337,13 @@ export const disableBasedOnAdditionalReqs = (
         }
 
         if (enableFound === true) {
+
           let k;
           if (validValues) {
             for (k of validValues) {
-              const value = parentOQEsValues.get(parentOQEName);
+               const value = parentOQEsValues.get(parentOQEName);
+
+
               //console.log("valid value / value")
               //console.log(k + " / " + value)
 

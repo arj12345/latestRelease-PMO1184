@@ -170,25 +170,9 @@ export default function DropDownOQE({
   },[previousOQEValue, fieldObj])
 
   React.useEffect(() => {
-    const oqeDefaultValue =  defaultValues.get(id);
-    if (lastOQETriggered && lastOQETriggered.current && defaultValues.has(id)) {
-      lastOQETriggered.current.children.map((childOfLastOQEEvent: string) => {
-        if (childOfLastOQEEvent === id) {
-          // console.log(
-          //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
-          // );
-          onChange(fieldObj.oqe, oqeDefaultValue);
-          handleCommentRequired(oqeDefaultValue || '');
+       const oqeDefaultValue =  defaultValues.get(id);
 
-          const map = new Map(defaultValues);
-          map.delete(id);
-          setDefaultValues(new Map(map));
-        }
-      });
-    } else if (defaultValues.has(id) && prevPreviousOQEValue === previousOQEValue) {
-      // console.log(
-      //   `Setting default values on ${id} ` + JSON.stringify(defaultValues)
-      // );
+      if (defaultValues.has(id) && prevPreviousOQEValue === previousOQEValue) {
 
       onChange(fieldObj.oqe, oqeDefaultValue);
 
@@ -216,22 +200,11 @@ export default function DropDownOQE({
         const keys = parentOQEsWithJSON.current.keys();
         let i;
         for (i of keys) {
-          // if it is part of a collection we need to strip off the counter before comparing, and use i to set the value instead of id
-          if(additionalReqsObj?.collectionParent){
-            const idWithoutCounter = id.substring(0, id.lastIndexOf("_"));
-            if (i === idWithoutCounter) {
-              //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-              setParentOQEsValues(new Map(parentOQEsValues.set(i, value)));
-              setParentOQEsDefaults(new Map(parentOQEsDefaults.set(i, value)));
-            }
-          }
-          else{
             if (i === id) {
               //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
               setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
               setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
             }
-          }
         }
       }
     }

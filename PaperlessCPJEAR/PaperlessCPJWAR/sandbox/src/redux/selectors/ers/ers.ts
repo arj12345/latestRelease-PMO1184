@@ -2,7 +2,9 @@ import {
     ErsDetailsState,
     SequencePolyInstallRequirementsData,
     SequenceErsInfo,
-    SequenceLeadInstallRequirementsData
+    SequenceLeadInstallRequirementsData,
+    ErsDetails,
+    SequenceErsDetails
 } from "../../../model";
 import { RootState } from "../../store";
 import {SequenceWeldProcedure} from "../../../model/ers/Ers";
@@ -164,6 +166,24 @@ export const selectAllSequencesWeldProcedures = (state: RootState, xref: string,
   }
 
   return allSequencesWeldProcedures;
+};
+
+export const selectAllSequencesErsDetails = (state: RootState, xref: string, currentSequence: string) => {
+    const allSequencesErsDetails: SequenceErsDetails[] = [];
+    const currentSequenceInt = parseInt(currentSequence);
+
+    for (let i = 1; i <= currentSequenceInt; ++i) {
+        const sequence = i < 10? `0${i}` : i.toString();
+        const sequenceErsInfoRequest = selectErsDetails(state, xref, sequence);
+        const sequenceErsDetails: SequenceErsDetails = {
+            xrefSequence: sequence,
+            ersDetails: sequenceErsInfoRequest?.data,
+            isLoading: sequenceErsInfoRequest?.isFetching
+        };
+        allSequencesErsDetails.push(sequenceErsDetails);
+    }
+
+    return allSequencesErsDetails;
 };
 
 export const selectAllSequencesErsInfo = (state: RootState, xref: string, currentSequence: string) => {

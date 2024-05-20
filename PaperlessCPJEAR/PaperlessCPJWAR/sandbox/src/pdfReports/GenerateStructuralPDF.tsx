@@ -1,4 +1,4 @@
-import {jsPDF} from "jspdf";
+import { jsPDF } from "jspdf";
 import parseAllComments, { parseDesktopComments } from "./common/ParseData/ParseComments"
 import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
 import parseSignatures from "./common/ParseData/ParseSignatures"
@@ -17,6 +17,7 @@ import {
     ErsDetails, HeaderInfo,
     RoutingsSummary,
     RoutingTypeOqe,
+    SequenceErsDetails,
     SequenceErsInfo,
     SignatureWithOQESAndFiller,
     User,
@@ -24,10 +25,12 @@ import {
 } from "../model";
 import parseAttachments from "./common/ParseData/ParseAttachments";
 import appendAttachmentPDFS from "./common/AppendAttachmentPDFs";
-import {SequenceWeldProcedure} from "../model/ers/Ers";
-import {AttachmentMetaData, GatherAllData} from "../model/internal/Miscellaneous";
-import {DocumentProperties} from "../model";
-import {applyPlugin} from "jspdf-autotable";
+import { SequenceWeldProcedure } from "../model/ers/Ers";
+import { AttachmentMetaData, GatherAllData } from "../model/internal/Miscellaneous";
+import { DocumentProperties } from "../model";
+import { applyPlugin } from "jspdf-autotable";
+import createStructuralInfoPage from "./common/CreatePages/CreateStructuralInfoPage";
+import parseStructuralSignatures from "./common/ParseData/ParseStructuralSignatures";
 
 export interface StructuralPdfProps {
     userInfo: User,
@@ -36,16 +39,36 @@ export interface StructuralPdfProps {
     // allCPJSignatures: SignatureWithOQESAndFiller[],
     // allCPJRoutingsSummary: RoutingsSummary[],
     allSeqERSInfo: SequenceErsInfo[],
+    allSeqERSDetails: SequenceErsDetails[],
     allSeqWeldProcs: SequenceWeldProcedure[],
     oqeProcessTypeData: RoutingTypeOqe[],
     // allAttachments: AttachmentMetaData[],
     pmiViews: ViewKey[]
 }
 
+const getStructuralRoutingsSummary = (sequenceERSDetails: SequenceErsDetails, sequence: string) => {
+    // parse routings 
+    // debugger
+    const structuralRoutings = sequenceERSDetails.ersDetails?.routings;
+
+    const routings: string[][] = [];
+
+    structuralRoutings && structuralRoutings.forEach(rtg => {
+        const newLine = [
+            rtg.operation,
+            rtg.status,
+            "N"
+        ];
+        routings.push(newLine);
+    })
+
+    return routings
+}
+
 function GenerateStructuralPDF(props: StructuralPdfProps) {
-    const {userInfo, ersDetails, allSeqERSInfo,
-           allSeqWeldProcs, oqeProcessTypeData, pmiViews} = props;
-    const {xref, drawing, hull, jointNum, rev, comments: ersComments} = ersDetails;
+    const { userInfo, ersDetails, allSeqERSInfo, allSeqERSDetails,
+        allSeqWeldProcs, oqeProcessTypeData, pmiViews } = props;
+    const { xref, drawing, hull, jointNum, rev, comments: ersComments } = ersDetails;
     const today = new Date();
     applyPlugin(jsPDF);
     let doc = new jsPDF('portrait');
@@ -93,19 +116,22 @@ function GenerateStructuralPDF(props: StructuralPdfProps) {
 
     allSequences.sort(sortFunction);
 
+
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j].toString();
         const sequenceErsInfo = allSeqERSInfo[j].info;
+        const sequenceErsDetails = allSeqERSDetails[j]
         if (sequenceErsInfo) {
-            createP2InfoPage(documentProperties, headerInfo, sequenceErsInfo, currentSequence);
+            createStructuralInfoPage(documentProperties, headerInfo, sequenceErsInfo, currentSequence);
         }
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence);
         CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews);
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures);
-        // const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence);
-        // createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary);
-        // const signatures = parseSignatures(allCPJSignatures, currentSequence);
-        // createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures);
+        const routingSummary = getStructuralRoutingsSummary(sequenceErsDetails, currentSequence);
+        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary);
+        debugger
+        const signatures = parseStructuralSignatures(sequenceErsDetails, currentSequence);
+        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures);
     }
 
     const comments = parseDesktopComments(ersComments);

@@ -146,6 +146,12 @@ export interface ErsDetails {
     info?: ErsInfo | null
     isLoading: boolean
   }
+
+  export interface SequenceErsDetails {
+    xrefSequence: string,
+    ersDetails?: ErsDetails | null
+    isLoading: boolean
+  }
   
   export interface DesktopComment {
     sequence: string

@@ -18,6 +18,7 @@ export const Labels = {
     SEARCH_RESULTS_TITLE: "Search Results",
     VIEW_ERS_RECORD_TITLE: 'View ERS Record',
     VIEW_ERS_RECORD_ROUTINGS: 'Routings',
+    VIEW_ERS_RECORD_SIGNATURES: 'Signatures',
     VIEW_ERS_RECORD_INFORMATION: 'Information',
     VIEW_ERS_RECORD_PROCEDURES: 'Procedures',
     VIEW_ERS_RECORD_ATTACHMENTS: 'Attachments',

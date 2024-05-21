@@ -67,6 +67,7 @@ import { poly } from "../../utils/processTypeChecks";
 import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers";
 import {getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
+import { SignaturesContent } from "./content/SignaturesContent/SignatureContent";
 
 
 interface TabPanelProps {
@@ -113,6 +114,7 @@ function a11yProps(index: number) {
 
 enum Anchors {
     ROUTINGS = "#routings",
+    SIGNATURES = "#signatures",
     PROCEDURES = "#procedures",
     ATTACHMENTS = "#attachments"
 }
@@ -186,8 +188,9 @@ export default function ViewErsRecordPage() {
     const LIST_OF_TABS = {
         INFORMATION: 0,
         ROUTINGS: 1,
-        PROCEDURES: processType === PROCESS_TYPES.POLY ? 0 : 2,
-        ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 2 : 3
+        SIGNATURES: 2,
+        PROCEDURES: processType === PROCESS_TYPES.POLY ? 0 : 3,
+        ATTACHMENTS: processType === PROCESS_TYPES.POLY ? 3 : 4
     };
 
     useLayoutEffect(() => {
@@ -540,6 +543,9 @@ export default function ViewErsRecordPage() {
                 case Anchors.ROUTINGS:
                     setValue(LIST_OF_TABS.ROUTINGS);
                     break;
+                case Anchors.SIGNATURES:
+                    setValue(LIST_OF_TABS.SIGNATURES);
+                    break;
                 case Anchors.PROCEDURES:
                     setValue(LIST_OF_TABS.PROCEDURES);
                     break;
@@ -643,29 +649,36 @@ export default function ViewErsRecordPage() {
                                 icon={<ListAltOutlined/>}
                             />
                             <BottomNavigationAction
-                                label={Labels.VIEW_ERS_RECORD_PROCEDURES}
+                                label={Labels.VIEW_ERS_RECORD_SIGNATURES}
                                 value={2}
+                                icon={<ListAltOutlined/>}
+                            />
+                            <BottomNavigationAction
+                                label={Labels.VIEW_ERS_RECORD_PROCEDURES}
+                                value={3}
                                 icon={<ContentPasteOutlined/>}
                             />
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_ATTACHMENTS}
-                                value={3}
+                                value={4}
                                 icon={<AttachFileOutlined/>}
                             />
                         </BottomNavigation>
                     </BottomNavigationContainer>
                     :
                     <Box sx={{borderBottom: 1, borderColor: 'divider', mb: "1.5rem"}}>
-                        <Tabs value={value} onChange={handleChange}>
+                        <Tabs variant="scrollable" value={value} onChange={handleChange}>
                             <Tab icon={<InfoOutlined/>} iconPosition="start"
                                  label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(0)} />
                             <Tab icon={<ListAltOutlined/>} iconPosition="start"
                                  label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(1)} />
+                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                                 label={Labels.VIEW_ERS_RECORD_SIGNATURES} {...a11yProps(2)} />
                             {processType !== PROCESS_TYPES.POLY ?
                                 <Tab icon={<ContentPasteOutlined/>} iconPosition="start"
-                                     label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(2)} /> : undefined}
+                                     label={Labels.VIEW_ERS_RECORD_PROCEDURES} {...a11yProps(3)} /> : undefined}
                             <Tab icon={<AttachFileOutlined/>} iconPosition="start"
-                                 label={Labels.VIEW_ERS_RECORD_ATTACHMENTS} {...a11yProps(3)} />
+                                 label={Labels.VIEW_ERS_RECORD_ATTACHMENTS} {...a11yProps(4)} />
                         </Tabs>
                     </Box>
                 }
@@ -684,12 +697,15 @@ export default function ViewErsRecordPage() {
                     />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
+                    <SignaturesContent isResponsive={true}/>
+                </TabPanel>
+                <TabPanel value={value} index={3}>
                     {processType === PROCESS_TYPES.POLY ?
                         <AttachmentsContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence} processType={processType}/> :
                         <ProceduresContent ersDetails={ersDetailsSelected} selectedSequence={selectedSequence}
                                            isCurrentSequence={isCurrentSequence}/>}
                 </TabPanel>
-                <TabPanel value={value} index={3}>
+                <TabPanel value={value} index={4}>
                     <AttachmentsContent selectedSequence={selectedSequence} processType={processType}
                                         ersDetails={ersDetailsSelected}/>
                 </TabPanel>

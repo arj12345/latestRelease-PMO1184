@@ -246,6 +246,16 @@ export const loadErsInfoForAllSequences = (userOptions: Options, xref: string, c
   }
 };
 
+export const loadErsDetailsForAllSequences = (userOptions: Options, xref: string, currentSequence: string) => {
+  return async (dispatch: DispatchType) => {
+    const currentSequenceInt = parseInt(currentSequence);
+    for (let i = 1; i <= currentSequenceInt; ++i) {
+      const sequence = i < 10? `0${i}` : i.toString();
+      await dispatch(getERSDetails(userOptions, xref, sequence)).catch();
+    }
+  }
+};
+
 export const loadPolyInstallRequirementsForAllSequences = (userOptions: Options, xref: string, currentSequence: string) => {
   return async (dispatch: DispatchType) => {
     const currentSequenceInt = parseInt(currentSequence);

@@ -155,14 +155,6 @@ export default function ManageOverridesPage() {
       disabledBadge: userInfo?.badge || '',
     };
 
-    const alertDialogProps: AlertDialogProps = {
-      title: DEFAULT_ERROR_ALERT_TITLE,
-      message: DEFAULT_ERROR_ALERT_MESSAGE,
-      open: true,
-      onClose: handleCloseAlertDialog,
-      variant: 'error',
-    };
-
     const getOptions: Options = {
       cancelTokenSource,
       forceRefresh: true,
@@ -179,10 +171,27 @@ export default function ManageOverridesPage() {
               throw Error;
             });
         } else {
+          const alertDialogProps: AlertDialogProps = {
+            title: DEFAULT_ERROR_ALERT_TITLE,
+            message: DEFAULT_ERROR_ALERT_MESSAGE,
+            open: true,
+            onClose: handleCloseAlertDialog,
+            variant: 'error',
+          };
           dispatch(setAlertDialogProps(alertDialogProps));
         }
       })
-      .catch((_) => {
+      .catch((error: any) => {
+        const errorMessage = error?.response?.data?.message;
+        const is403or409 = error.response.status === 403 || error.response.status === 409;
+        const alertDialogProps: AlertDialogProps = {
+          open: true,
+          onClose: handleCloseAlertDialog,
+          variant: "error",
+          title: DEFAULT_ERROR_ALERT_TITLE,
+          message: is403or409? errorMessage : DEFAULT_ERROR_ALERT_MESSAGE,
+          action: 'Close'
+        };
         dispatch(setAlertDialogProps(alertDialogProps));
       });
   };

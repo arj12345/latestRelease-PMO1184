@@ -8,6 +8,7 @@ import {
   ErsDetails,
   ModelView,
   PmiViewsState,
+  SequenceErsDetails,
   SequenceErsInfo,
   SequenceLeadInstallRequirementsData,
   SequencePolyInstallRequirementsData,
@@ -15,6 +16,7 @@ import {
 } from "../model";
 import { DispatchType, RootState } from "../redux/store";
 import {
+  loadErsDetailsForAllSequences,
   loadErsInfoForAllSequences,
   loadLeadInstallRequirementsForAllSequences, loadPmiViews,
   loadPolyInstallRequirementsForAllSequences,
@@ -22,6 +24,7 @@ import {
 } from "../redux/actions/super-thunks";
 import { getOqeForProcessType, getStopLightStatuses, getThicknessSummarys, setAlertDialogProps } from "../redux/actions";
 import {
+  selectAllSequencesErsDetails,
   selectAllSequencesErsInfo,
   selectAllSequencesLeadInstallRequirements,
   selectAllSequencesPolyInstallRequirements,
@@ -65,6 +68,9 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
   );
   const allSequencesErsInfo = useSelector(
     (state: RootState) => selectAllSequencesErsInfo(state, xref, sequence)
+  );
+  const allSequencesErsDetails = useSelector(
+    (state: RootState) => selectAllSequencesErsDetails(state, xref, sequence)
   );
   const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
   const processDataRequest = useSelector((state: RootState) =>
@@ -111,16 +117,20 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
     allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
       allDataLoaded = allDataLoaded && !sequenceErsInfo.isLoading;
     });
+
+    allSequencesErsDetails.forEach((sequenceErsDetails: SequenceErsDetails) => {
+      allDataLoaded = allDataLoaded && !sequenceErsDetails.isLoading;
+    });
+
     if (processType === PROCESS_TYPES.OTHER || processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
       allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
         allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
       });
     }
-
     return allDataLoaded;
-  }, [oqeProcessTypeRequest, pmiViewsRequest, processDataRequest,
-    allSequencesErsInfo, allSequencesWeldProcedures,
-    allSequencesLeadInstallRequirements]);
+  }, [oqeProcessTypeRequest, pmiViewsRequest,
+    allSequencesErsInfo, allSequencesErsDetails, allSequencesWeldProcedures,
+  ]);
 
   const hasAllCPJDataLoaded = useCallback(() => {
 
@@ -182,6 +192,7 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
         dispatch(getStopLightStatuses(options, xref)).catch(Error);
         dispatch(getThicknessSummarys(options, xref, sequence)).catch(Error);
       }
+      dispatch(loadErsDetailsForAllSequences(options, xref, sequence)).catch(Error);
       dispatch(loadErsInfoForAllSequences(options, xref, sequence)).catch(Error);
       dispatch(getOqeForProcessType(options, processType)).catch(Error);
       if (!pmiViewsRequest) {
@@ -206,7 +217,7 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
   }, [dispatch, xref, sequence, printReport, processType]);
 
   useEffect(() => {
-    if (printReport && shouldPrint && (!isStructural && hasAllCPJDataLoaded() || isStructural && hasAllStructuralDataLoaded())) {
+    if (printReport && shouldPrint && ((!isStructural && hasAllCPJDataLoaded()) || (isStructural && hasAllStructuralDataLoaded()))) {
       executePrintPDFReport();
     }
   }, [printReport, shouldPrint, hasAllCPJDataLoaded, hasAllStructuralDataLoaded]);
@@ -257,10 +268,12 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
         userInfo: userInfo,
         ersDetails: ersDetails,
         allSeqERSInfo: allSequencesErsInfo,
+        allSeqERSDetails: allSequencesErsDetails,
         allSeqWeldProcs: allSequencesWeldProcedures,
         oqeProcessTypeData: oqeProcessTypeData,
         pmiViews: viewKeys
       };
+
       GenerateStructuralPDF(props);
     } else {
       throw (Error("error"));

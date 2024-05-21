@@ -1,51 +1,63 @@
-import {jsPDF} from "jspdf";
-import parseAllComments, { parseDesktopComments } from "./common/ParseData/ParseComments"
-import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
-import parseSignatures from "./common/ParseData/ParseSignatures"
-import parseWeldProcedures from "./common/ParseData/ParseWeldProcedures"
-import createCommentsPage from "./common/CreatePages/CreateCommentsPage"
-import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
-import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
-import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
-import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
-import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
-import addDateAndPageHeader from "./common/AddDateAndPageHeader"
-import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
-import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
-import createAttachmentsPage from './common/CreatePages/CreateAttachmentsPage'
+import { jsPDF } from "jspdf";
+import { applyPlugin } from "jspdf-autotable";
 import {
+    DocumentProperties,
     ErsDetails, HeaderInfo,
-    RoutingsSummary,
     RoutingTypeOqe,
+    SequenceErsDetails,
     SequenceErsInfo,
-    SignatureWithOQESAndFiller,
     User,
     ViewKey
 } from "../model";
-import parseAttachments from "./common/ParseData/ParseAttachments";
-import appendAttachmentPDFS from "./common/AppendAttachmentPDFs";
-import {SequenceWeldProcedure} from "../model/ers/Ers";
-import {AttachmentMetaData, GatherAllData} from "../model/internal/Miscellaneous";
-import {DocumentProperties} from "../model";
-import {applyPlugin} from "jspdf-autotable";
+import { SequenceWeldProcedure } from "../model/ers/Ers";
+import addDateAndPageHeader from "./common/AddDateAndPageHeader";
+import createCommentsPage from "./common/CreatePages/CreateCommentsPage";
+import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage';
+import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage";
+import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage";
+import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage";
+import createStructuralInfoPage from "./common/CreatePages/CreateStructuralInfoPage";
+import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage";
+import { parseDesktopComments } from "./common/ParseData/ParseComments";
+import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions";
+import parseStructuralSignatures from "./common/ParseData/ParseStructuralSignatures";
+import parseWeldProcedures from "./common/ParseData/ParseWeldProcedures";
+import createStructuralRoutingsPage from "./common/CreatePages/CreateStructuralRoutingsPage";
+import createStructuralRoutingsSignaturesPage from "./common/CreatePages/CreateStructuralRoutingsSignaturesPage";
 
 export interface StructuralPdfProps {
     userInfo: User,
     ersDetails: ErsDetails,
-    // cpjGatherAllData: GatherAllData,
-    // allCPJSignatures: SignatureWithOQESAndFiller[],
-    // allCPJRoutingsSummary: RoutingsSummary[],
     allSeqERSInfo: SequenceErsInfo[],
+    allSeqERSDetails: SequenceErsDetails[],
     allSeqWeldProcs: SequenceWeldProcedure[],
     oqeProcessTypeData: RoutingTypeOqe[],
-    // allAttachments: AttachmentMetaData[],
     pmiViews: ViewKey[]
 }
 
+const getStructuralRoutingsSummary = (allSeqERSDetails: SequenceErsDetails[], sequence: string) => {
+
+    const matchingERSDetailsSeq = allSeqERSDetails.filter(seqERSDetails => seqERSDetails.xrefSequence === sequence)
+    const structuralRoutings = matchingERSDetailsSeq[0].ersDetails?.routings
+
+    const routings: string[][] = [];
+
+    structuralRoutings && structuralRoutings.forEach(rtg => {
+        const newLine = [
+            rtg.operation,
+            rtg.status,
+            ""
+        ];
+        routings.push(newLine);
+    })
+
+    return routings
+}
+
 function GenerateStructuralPDF(props: StructuralPdfProps) {
-    const {userInfo, ersDetails, allSeqERSInfo,
-           allSeqWeldProcs, oqeProcessTypeData, pmiViews} = props;
-    const {xref, drawing, hull, jointNum, rev, comments: ersComments} = ersDetails;
+    const { userInfo, ersDetails, allSeqERSInfo, allSeqERSDetails,
+        allSeqWeldProcs, oqeProcessTypeData, pmiViews } = props;
+    const { xref, drawing, hull, jointNum, rev, comments: ersComments } = ersDetails;
     const today = new Date();
     applyPlugin(jsPDF);
     let doc = new jsPDF('portrait');
@@ -88,24 +100,22 @@ function GenerateStructuralPDF(props: StructuralPdfProps) {
 
     for (let i = 0; i < allSeqERSInfo.length; i++) {
         const currentSequence = allSeqERSInfo[i].xrefSequence;
-        allSequences.push(currentSequence/*parseInt(currentSequence, 10)*/);
+        allSequences.push(currentSequence);
     }
 
     allSequences.sort(sortFunction);
 
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j].toString();
-        const sequenceErsInfo = allSeqERSInfo[j].info;
-        if (sequenceErsInfo) {
-            createP2InfoPage(documentProperties, headerInfo, sequenceErsInfo, currentSequence);
-        }
+
+        createStructuralInfoPage(documentProperties, headerInfo, allSeqERSInfo, currentSequence);
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence);
         CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews);
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures);
-        // const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence);
-        // createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary);
-        // const signatures = parseSignatures(allCPJSignatures, currentSequence);
-        // createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures);
+        const routingSummary = getStructuralRoutingsSummary(allSeqERSDetails, currentSequence);
+        createStructuralRoutingsPage(documentProperties, headerInfo, currentSequence, routingSummary);
+        const signatures = parseStructuralSignatures(allSeqERSDetails, currentSequence);
+        createStructuralRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures);
     }
 
     const comments = parseDesktopComments(ersComments);
@@ -113,22 +123,6 @@ function GenerateStructuralPDF(props: StructuralPdfProps) {
     const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData);
     createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData);
     addDateAndPageHeader(documentProperties, today, userInfo);
-
-    //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
-    //This is because of heap overflow errors when retrieving attachments with web service. This
-    //appears to be related to trying to use JSON to pass large files by stringifying their contents.
-    //This can probably be fixed this by using a better transfer protocol for the attachment files,
-    //but for now we're going to disable the feature.
-
-    // appendAttachmentPDFS(doc, allAttachments, xref).then(
-    //     pdfBlob => {
-    //         console.log("PDF generated successfully")
-    //         window.open(URL.createObjectURL(pdfBlob));  // will open a new tab
-    //     },
-    //     reason => {
-    //         console.log("PDF generation failed")
-    //     }
-    // );
 
     //doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
     const blob = doc.output("blob");

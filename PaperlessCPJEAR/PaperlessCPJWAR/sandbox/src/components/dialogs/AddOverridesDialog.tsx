@@ -301,15 +301,17 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                     dispatch(setAlertDialogProps(alertDialogPropsOverrideDuplicate));
                 } else {
                     handleClose(true);
-                    const alertDialogPropsOverrideDuplicate: AlertDialogProps = {
-                        title: DEFAULT_ERROR_ALERT_TITLE,
-                        message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    const errorMessage = error?.response?.data?.message;
+                    const is403or409 = error.response.status === 403 || error.response.status === 409;
+                    const alertDialogProps: AlertDialogProps = {
                         open: true,
                         onClose: handleCloseAlertDialog,
                         variant: "error",
-                        action: "Close",
+                        title: DEFAULT_ERROR_ALERT_TITLE,
+                        message: is403or409? errorMessage : DEFAULT_ERROR_ALERT_MESSAGE,
+                        action: 'Close'
                     };
-                    dispatch(setAlertDialogProps(alertDialogPropsOverrideDuplicate));
+                    dispatch(setAlertDialogProps(alertDialogProps));
                 }
             });
         } else {

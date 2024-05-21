@@ -199,13 +199,16 @@ export function AttachmentsContent({ersDetails, processType = "", selectedSequen
                 };
                 dispatch(openAlertSnackbar("Attachment kicked!", alertProps));
                 fetchAttachments(true);
-            }).catch(() => {
+            }).catch((error: any) => {
+                const errorMessage = error?.response?.data?.message;
+                const is403or409 = error.response.status === 403 || error.response.status === 409;
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCloseDialog,
                     variant: "error",
-                    message: DEFAULT_ERROR_ALERT_MESSAGE,
-                    title: DEFAULT_ERROR_ALERT_TITLE
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: is403or409? errorMessage : DEFAULT_ERROR_ALERT_MESSAGE,
+                    action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             });
@@ -522,13 +525,16 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
                         setName("");
                         setDescription("");
                         setFile(null);
-                    }).catch(() => {
+                    }).catch((error: any) => {
+                        const errorMessage = error?.response?.data?.message;
+                        const is403or409 = error.response.status === 403 || error.response.status === 409;
                         const alertDialogProps: AlertDialogProps = {
                             open: true,
                             onClose: closeAlertDialog,
                             variant: "error",
-                            message: DEFAULT_ERROR_ALERT_MESSAGE,
-                            title: DEFAULT_ERROR_ALERT_TITLE
+                            title: DEFAULT_ERROR_ALERT_TITLE,
+                            message: is403or409? errorMessage : DEFAULT_ERROR_ALERT_MESSAGE,
+                            action: 'Close'
                         };
                         dispatch(setAlertDialogProps(alertDialogProps));
                     });

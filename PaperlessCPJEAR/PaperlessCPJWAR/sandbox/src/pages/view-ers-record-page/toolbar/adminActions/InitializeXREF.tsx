@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
+  DEFAULT_ERROR_ALERT_MESSAGE,
+  DEFAULT_ERROR_ALERT_TITLE,
   INITIAL_CPJ_ROUTING,
   JFP1,
   JFP2,
@@ -21,7 +23,7 @@ import {
   getERSInfo,
   initiateCPJJoint,
   postCpjRouting,
-  printCpjCard
+  printCpjCard, setAlertDialogProps
 } from "../../../../redux/actions";
 import { Options } from "../../../../redux/common";
 import { selectMyInfo, selectProcessData } from "../../../../redux/selectors";
@@ -30,6 +32,7 @@ import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import getProcessType, { allLEADTypes } from "../../../../utils/ers";
 import { allCPJ, poly } from "../../../../utils/processTypeChecks";
 import { convertRoutingNameToDesktop } from "../../signatures/utils";
+import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 
 
 interface InitializeProps {
@@ -144,8 +147,14 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
 
           setIssueJointSuccessMessage(successMessage)
         }
-      } catch (error) {
-        setIssueJointErrorMessage(`Initialized failed for ${xref} (${processType})`)
+      } catch (error: any) {
+        const errorMessage = error?.response?.data?.message;
+
+        if (error.response.status === 403 || error.response.status === 409) {
+          setIssueJointErrorMessage(errorMessage);
+        } else {
+          setIssueJointErrorMessage(`Initialized failed for ${xref} (${processType})`)
+        }
         setInitializeXREF(false)
 
         CONVERT_POLY_OR_LEAD.revert = true

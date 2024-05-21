@@ -64,7 +64,7 @@ import {
     postCpjRouting,
     postCpjSignOff,
     printCpjCard,
-    putCpjRouting,
+    putCpjRouting, setAlertDialogProps,
     setCutChitDrawerOpen,
     setIncomingDrawer,
     setSignDrawerOpen
@@ -99,6 +99,7 @@ import { DRAWER_WIDTH } from "@d604/origin-ui/dist/utils/constants";
 import { checkForSuperIntendentOverride } from "../../../../utils/overrides";
 import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 
 interface DrawerStyles {
     $width: string;
@@ -632,11 +633,15 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextState}.`);
                     handleCancelClick();
                 } catch (error: any) {
-
+                    const errorMessage = error?.response?.data?.message;
                     if (error.message.includes("ORDER NOT FOUND") || error.message.includes("INVALID ORDER TYPE")) {
                         setValidWorkOrderNeeded(true)
                     }
-                    setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
+                    if (error.response.status === 403 || error.response.status === 409) {
+                        setCutChitErrorMessage(errorMessage);
+                    } else {
+                        setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
+                    }
                 } finally {
                     setIsCutting(false);
                 }

@@ -530,13 +530,15 @@ export function ReworkDrawer() {
                 setReworkReason("");
                 setSignaturesToPrev([]);
                 dispatch(closeReworkDrawer());
-            }).catch((_: any) => {
+            }).catch((error: any) => {
+                const errorMessage = error?.response?.data?.message;
+                const is403or409 = error.response.status === 403 || error.response.status === 409;
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCancelClick,
                     variant: "error",
                     title: DEFAULT_ERROR_ALERT_TITLE,
-                    message: DEFAULT_ERROR_ALERT_MESSAGE,
+                    message: is403or409? errorMessage : DEFAULT_ERROR_ALERT_MESSAGE,
                     action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));

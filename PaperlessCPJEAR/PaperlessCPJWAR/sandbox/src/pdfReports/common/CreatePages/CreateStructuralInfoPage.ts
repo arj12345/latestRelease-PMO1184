@@ -1,8 +1,15 @@
-import {DocumentProperties, ErsInfo, HeaderInfo} from "../../../model";
+import { DocumentProperties, HeaderInfo, SequenceErsInfo } from "../../../model";
 
 
 export default function createStructuralInfoPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
-                                         sequenceInfo: ErsInfo, currentSequence: string) {
+    allSeqERSInfo: SequenceErsInfo[], currentSequence: string) {
+
+    const matchingERSInfoSeq = allSeqERSInfo.filter(seqERSInfo => seqERSInfo.xrefSequence === currentSequence)
+    const sequenceInfo = matchingERSInfoSeq[0].info
+
+    if (!sequenceInfo) {
+        return
+    }
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;

@@ -127,11 +127,10 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
         allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
       });
     }
-
     return allDataLoaded;
-  }, [oqeProcessTypeRequest, pmiViewsRequest, processDataRequest,
+  }, [oqeProcessTypeRequest, pmiViewsRequest,
     allSequencesErsInfo, allSequencesErsDetails, allSequencesWeldProcedures,
-    allSequencesLeadInstallRequirements]);
+  ]);
 
   const hasAllCPJDataLoaded = useCallback(() => {
 
@@ -218,7 +217,7 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
   }, [dispatch, xref, sequence, printReport, processType]);
 
   useEffect(() => {
-    if (printReport && shouldPrint && (!isStructural && hasAllCPJDataLoaded() || isStructural && hasAllStructuralDataLoaded())) {
+    if (printReport && shouldPrint && ((!isStructural && hasAllCPJDataLoaded()) || (isStructural && hasAllStructuralDataLoaded()))) {
       executePrintPDFReport();
     }
   }, [printReport, shouldPrint, hasAllCPJDataLoaded, hasAllStructuralDataLoaded]);
@@ -274,6 +273,7 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
         oqeProcessTypeData: oqeProcessTypeData,
         pmiViews: viewKeys
       };
+
       GenerateStructuralPDF(props);
     } else {
       throw (Error("error"));

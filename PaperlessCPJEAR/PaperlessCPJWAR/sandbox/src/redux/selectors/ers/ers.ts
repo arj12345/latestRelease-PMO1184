@@ -174,15 +174,14 @@ export const selectAllSequencesErsDetails = (state: RootState, xref: string, cur
 
     for (let i = 1; i <= currentSequenceInt; ++i) {
         const sequence = i < 10? `0${i}` : i.toString();
-        const sequenceErsInfoRequest = selectErsDetails(state, xref, sequence);
+        const sequenceErsDetailsRequest = selectErsDetails(state, xref, sequence);
         const sequenceErsDetails: SequenceErsDetails = {
             xrefSequence: sequence,
-            ersDetails: sequenceErsInfoRequest?.data,
-            isLoading: sequenceErsInfoRequest?.isFetching
+            ersDetails: sequenceErsDetailsRequest?.data,
+            isLoading: sequenceErsDetailsRequest?.isFetching
         };
         allSequencesErsDetails.push(sequenceErsDetails);
     }
-
     return allSequencesErsDetails;
 };
 

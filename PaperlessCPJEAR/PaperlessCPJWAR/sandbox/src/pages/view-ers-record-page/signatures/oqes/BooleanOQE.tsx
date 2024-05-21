@@ -1,5 +1,5 @@
 import React from 'react';
-import { RoutingTypeOqe } from '../../../../model';
+import {RoutingTypeOqe, ValidateMultipleSignersResponse} from '../../../../model';
 import { FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup, Typography } from '@mui/material';
 import { isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
 import { PROCESS_TYPES } from '../../../../constants/Strings';
@@ -8,6 +8,9 @@ import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
 import usePrevious from '../../../../custom-hooks/usePrevious';
 import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import {useSelector} from "react-redux";
+import {RootState} from "../../../../redux/store";
+import {selectValidateMultipleSignersRequest} from "../../../../redux/selectors";
 // import { JSONArray, JSONArray, JSONObject } from './additionalRequirements';
 
 interface BooleanOQEProps {
@@ -31,6 +34,7 @@ interface BooleanOQEProps {
   parentOQEsDefaults: Map<string, string>;
   setRtKickCorrectedOqeValues: (map: Map<string, string>) => void;
   previousOQEValue:string|undefined;
+  multipleSignersData: ValidateMultipleSignersResponse | null
 }
 
 export default function BooleanOQE({
@@ -53,7 +57,8 @@ export default function BooleanOQE({
   setParentOQEsDefaults,
   parentOQEsDefaults,
   setRtKickCorrectedOqeValues,
-  previousOQEValue
+  previousOQEValue,
+  multipleSignersData
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
@@ -64,7 +69,19 @@ export default function BooleanOQE({
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const oqeDefaultValue =  defaultValues.get(id);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
-  const optionsList = fieldObj?.dropdownList?.split(',').map((item) => item.trim())
+  const optionsList = getBooleanOptionsList()
+
+  function getBooleanOptionsList() {
+    if(fieldObj?.dropdownList){
+      return fieldObj?.dropdownList?.split(',').map((item) => item.trim()) || []
+    }
+    else if(fieldObj?.oqe === "BADGE_SIGNING_FOR"){ //if you are a super user get the list of possible badges to select on LEAD RTI routings (BURN JS RTI, CAULK JS RTI,PIP TRADE RTI)
+      return multipleSignersData?.badges || []
+    }
+    else{
+      return ['NO','YES']
+    }
+  }
 
   const getChildOQE = () => {
     // console.log("RUnning Use EFFECT " + id );
@@ -187,17 +204,10 @@ export default function BooleanOQE({
       </FormLabel>
       {(error  || isOQEConditional)? <FormHelperText error ={!!error}  sx={{ marginLeft: '0' }}>{error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}</FormHelperText> : null}
       <RadioGroup value={fieldObj.value || 'NO'} defaultValue={previousOQEValue || defaultValues.get(fieldObj.oqe) || 'NO'} onChange={(e)=>handleChange(e.target.value)}>
-        {optionsList ?
-            optionsList.map((option) => {
-              return <FormControlLabel value={option} control={<Radio />} label={option} />
+        {optionsList.map((option) => {
+          return <FormControlLabel value={option} control={<Radio />} label={option} />
 
-            })
-        :
-            <>
-            <FormControlLabel value='NO' control={<Radio />} label='NO' />
-            <FormControlLabel value='YES' control={<Radio />} label='YES' />
-            </>
-        }
+        })}
 
       </RadioGroup>
     </FormControl>

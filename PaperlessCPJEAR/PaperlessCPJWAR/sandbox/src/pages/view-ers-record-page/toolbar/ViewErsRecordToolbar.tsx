@@ -54,15 +54,22 @@ import {
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
     selectErsDetails,
-    selectErsInfo, selectERSOverallSeqData, selectErsPolyInstallRequirements, selectErsRelatedShielding,
-    selectMyInfo, selectNumberOfLayers,
+    selectErsInfo,
+    selectERSOverallSeqData,
+    selectErsPolyInstallRequirements,
+    selectErsRelatedShielding,
+    selectMyInfo,
+    selectNumberOfLayers,
     selectOverrides,
     selectPermissions,
     selectPreferences,
     selectProcessData,
     selectRequiredValidations,
     selectReworkDrawerOpenState,
-    selectSignDrawerState, selectUpdateWelderQualRequest, selectValidateCpjPqsRequest
+    selectSignDrawerState,
+    selectUpdateWelderQualRequest,
+    selectValidateCpjPqsRequest,
+    selectValidateMultipleSignersRequest
 } from "../../../redux/selectors";
 import {DispatchType, RootState} from '../../../redux/store';
 import getProcessType, {
@@ -179,6 +186,9 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const pqsErrorsRequest = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000"));
     const welderQualErrorsRequest = useSelector((state: RootState) => selectUpdateWelderQualRequest(state));
 
+    const multipleSignersResponse = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref || '', selectedSequence || '', processType, currentRouting || "", userBadge));
+    const validatePQSResponse = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000"))
+
     // const [requiredValidations, setRequiredValidations] = useState()
 
     useEffect(() => {
@@ -233,15 +243,22 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     let pqsError = false;
                     let warningMessage: string | JSX.Element = "There was an error validating against badge " + userBadge + " in PQS.  You won't be able to sign this record."
 
+                    let isServiceFailure = false
+
                     try {
                         const errorMessage = await getPQSErrors(userBadge, requiredValidations?.data,  dispatch);
 
                         if (errorMessage) { //Only show the PQS warning alert if errorMessages were returned.
                             pqsError = true;
                             if (errorMessage === "null: BADGE ID NOT ON DATABASE.") {
-                                warningMessage = <div style={{ display: 'flex' }}> It appears that &nbsp; <strong>Badge Number {userBadge} </strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div >
+                                warningMessage = <div style={{ display: 'flex' }}> It appears that&nbsp;<strong>Badge Number {userBadge} </strong>&nbsp;doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.</div >
                             }
-                            else {
+                            else if (errorMessage === "Service Failure"){
+                                isServiceFailure = true
+                                warningMessage = "There was a problem validating your credentials in the Personnel Qualification System (PQS). Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
+                            }
+                            else{
+
                                 warningMessage = <div style={{ display: 'flex' }}>{errorMessage}</div>
                             }
                         }
@@ -254,8 +271,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
                             handleAddAlert({
                                 key: "PQS",
-                                severity: "warning",
-                                title: "You're not authorized to sign!",
+                                severity: isServiceFailure ? "error" : "warning",
+                                title: isServiceFailure? "This record can't be worked!" : "You're not authorized to sign!",
                                 message: warningMessage
                             });
                         }
@@ -547,6 +564,23 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
         if(processType === PROCESS_TYPES.LEADL3 && (numberOfLayers === 0 || (relatedP1.length === 0 && relatedF1.length > 1)) && currentRouting !== INITIAL_CPJ_ROUTING){
             return true
+        }
+
+        if (multipleSignersResponse && !multipleSignersResponse.isFetching && multipleSignersResponse?.data) {
+            if(!multipleSignersResponse?.data?.badges.includes(userBadge || "") && !isSuperUser){
+                return true
+            }else if(multipleSignersResponse?.data?.badges.includes(userBadge || "") && !isSuperUser ){
+                if(validatePQSResponse && !validatePQSResponse.isFetching){
+                    const pqsData = validatePQSResponse?.data
+                    const error = validatePQSResponse?.error
+                    if(pqsData?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
+                        return true
+                    }
+                    else if(error){
+                        return true
+                    }
+                }
+            }
         }
 
         return false

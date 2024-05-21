@@ -20,12 +20,14 @@ import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import React, {useContext, useEffect, useState} from "react";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {
+    BURN_JS_RTI_B4,
+    CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers,
+    Drawers, PIP_TRADE_RTI_P1,
     POLY_CHECK,
     POLY_LAYER,
     PROCESS_DROP_DOWN_VALUES,
@@ -41,7 +43,7 @@ import {
     getCurrentLayer,
     getERSDetails,
     getERSInfo,
-    getPendingSignatures,
+    getPendingSignatures, getValidateMultipleSigns,
     openAlertSnackbar,
     openReworkDrawer,
     postCpjRouting,
@@ -367,6 +369,10 @@ export function EditorialDrawer() {
                 dispatch(getAllCPJSignatures(optionsB, xrefId));
                 dispatch(getCurrentLayer(optionsB, xrefId, xrefSeq, processType, routing));
                 dispatch(getPendingSignatures(optionsB, xrefId, xrefSeq)).catch(Error);
+
+                if(routing === PIP_TRADE_RTI_P1 || routing === CAULK_JS_RTI_C4 || routing === BURN_JS_RTI_B4){
+                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, routing, userInfo?.badge || ""))
+                }
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");

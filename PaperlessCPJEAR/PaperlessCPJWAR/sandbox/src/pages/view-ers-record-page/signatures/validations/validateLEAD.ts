@@ -1,8 +1,9 @@
 import {
-    BURN_JS_VT_INSP,
+    BURN_JS_RTI_B4,
+    BURN_JS_VT_INSP, CAULK_JS_RTI_C4,
     CAULK_JS_VT_INSP_C4_F4, FINAL_DMG_VT_INSP_L6,
-    P2_FIT,
-    PIP_VT_INSP_P1, PROCESS_TYPES,
+    P2_FIT, PIP_TRADE_RTI_P1,
+    PIP_VT_INSP_P1, PROCESS_TYPES, ROASSIGN,
     SHEET_FAB_VT_INSP_F1,
     SHT_LAND_VT_INSP_L3
 } from "../../../../constants/Strings";
@@ -11,12 +12,16 @@ import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawe
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import convertStringToNumber from "./validatePOLY";
 import {getRelatedXREFAndSeqAtStatusLevel} from "../helpers";
+import {validatePQSQualsByProcedureAndPositionLead} from "./PQSChecks";
+import {DispatchType} from "../../../../redux/store";
 
 export const validateLeadServices = async (signValidationProps: SignDrawerValidationProps) => {
 
-    const { userInfo, currentRouting, setErrors, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [], isSuper, errorsAndWarnings } = signValidationProps;
+    const { userInfo, currentRouting, setErrors, setWarnings, signatureNonStructuralForm, dispatch, ersDetails, ersInfo, requiredValidations, overrides = [], isSuper, errorsAndWarnings, signatures } = signValidationProps;
 
-    //TODO: Add all Lead Type Service related validations here
+    if(currentRouting === ROASSIGN || currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4){
+        await validatePQSQualsByProcedureAndPositionLead(dispatch, setErrors, setWarnings, signatureNonStructuralForm, errorsAndWarnings, isSuper, signatures, currentRouting, userInfo?.badge)
+    }
 
 }
 
@@ -27,6 +32,7 @@ export const validateLEAD = (ersDetails: ErsDetails, currentRouting: string, sig
     if(leadRoutingsWithThickness.includes(currentRouting)){
         thicknessValidation(oqe, processType, relatedXrefs, bayDesignReqs, setErrors, errorsAndWarnings, setWarnings, isSuper)
     }
+
 
 }
 

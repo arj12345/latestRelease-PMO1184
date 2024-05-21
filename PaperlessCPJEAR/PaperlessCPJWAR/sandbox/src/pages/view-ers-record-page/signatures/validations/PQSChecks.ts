@@ -10,11 +10,14 @@
 
 import axios from "axios";
 import { VALIDATE_CPJ_PQS } from "../../../../constants/Urls";
-import { RoutingTypeOqe, User } from "../../../../model";
+import {RoutingTypeOqe, SignatureWithOQESAndFiller, User} from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import {ErrorsAndWarnings, ErrorType} from "../SignRoutingStepDrawer";
+import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { validateCpjPqs } from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
+import {ValidateCpjPqsParameters} from "../../../../model/ers/Ers";
+import {BURN_JS_RTI_B4, CAULK_JS_RTI_C4, PIP_TRADE_RTI_P1, ROASSIGN} from "../../../../constants/Strings";
+import {isGoodSign} from "../utils";
 
 export const PQS_REQUIRED = 'PQS';
 
@@ -94,9 +97,8 @@ export const getPQSErrors = async (userBadge: string, requiredValidations: Requi
     qualidlist: getQualIDList(requiredValidations)
   };
 
-  const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS));
-  if (response?.status.status === "Success") {
-
+  try{
+    const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS));
     const notQualifiedList: any[] = []
     const qualificationsList = response.isqualifiedoutput.isqualifiedlist;
 
@@ -112,13 +114,16 @@ export const getPQSErrors = async (userBadge: string, requiredValidations: Requi
       // errorMessage = "You are not qualified for the following procedure(s):  " + notQualifiedList.join() + "   You won't be able to sign this record."
     }
   }
-
-
-  else if (response?.status.status === "Failed") {
-    if (response?.status.description === "null: BADGE ID NOT ON DATABASE.") {
+  catch(error: any){
+    const errorResponse = error?.response?.data?.responseMsg || error?.message
+    if (errorResponse === "null: BADGE ID NOT ON DATABASE.") {
       errorMessage = "null: BADGE ID NOT ON DATABASE."
     }
+    else{
+      errorMessage = "Service Failure"
+    }
   }
+
   return errorMessage
 }
 
@@ -224,8 +229,97 @@ export const validatePQSQualification = async (userInfo: User, signatureNonStruc
   return Promise.resolve(pqsError);
 }
 
+export async function validatePQSQualsByProcedureAndPositionLead (dispatch: DispatchType, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean, signatures: SignatureWithOQESAndFiller[], routingType: string, userBadge: string) {
 
+  let leadTechSheet = ""
+  let leadPosition = ""
 
+  if(routingType === ROASSIGN){
+    leadTechSheet = signatureNonStructuralForm.find(oqe => oqe.oqe === "PROCEDURE")?.value || ""
+    leadPosition = signatureNonStructuralForm.find(oqe => oqe.oqe === "POSITION")?.value || ""
+  }
+  else{
+    const roAssignSig = signatures.find((sig) => sig.signature.routingType === ROASSIGN && isGoodSign(sig.signature))
+    leadTechSheet = roAssignSig?.oqesCollection.find(oqe => oqe.name === "PROCEDURE")?.value || ""
+    leadPosition = roAssignSig?.oqesCollection.find(oqe => oqe.name === "POSITION")?.value || ""
+  }
+
+  //if(routingType === ROASSIGN || (routingType === PIP_TRADE_RTI_P1 || routingType === CAULK_JS_RTI_C4 || routingType === BURN_JS_RTI_B4 && isSuper))
+  let oqe: RoutingTypeOqe
+  for(oqe of signatureNonStructuralForm){
+    if(oqe.oqe.startsWith("BADGE_NUMBER") && oqe.value){
+      const badge = oqe.value
+
+      await pqsServiceCall(dispatch, leadTechSheet, leadPosition, badge, setErrors, setWarnings, errorsAndWarnings, oqe.oqe, isSuper)
+
+    }
+    // if super and the badge signing for oqe is shown, use that value, else it means your badge was in the list of badges and we need to check on it instaed
+    if(isSuper && oqe.oqe === "BADGE_SIGNING_FOR"){
+      let badge = oqe.value ? oqe.value : userBadge
+
+      await pqsServiceCall(dispatch, leadTechSheet, leadPosition, badge, setErrors, setWarnings, errorsAndWarnings, oqe.oqe, isSuper)
+    }
+
+  }
+}
+
+async function pqsServiceCall (dispatch: DispatchType, leadTechSheet: string, leadPosition: string, badge: string, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, errorsAndWarnings: ErrorsAndWarnings, key: string, isSuper: boolean) {
+
+  const techSheetArray = leadTechSheet.split(" ");
+
+  const formattedTechSheet = techSheetArray[0];
+  const formattedPosition = leadPosition.charAt(0);//formatPosition(leadPosition)
+
+  const payload: ValidateCpjPqsParameters = {
+    badge: badge,
+    leadtrade: "000",
+    qualidlist: [
+      {
+        qualid: formattedTechSheet,
+        attribute: "D", //P = Process and D = Procedure
+        position: formattedPosition
+      }
+    ]
+  }
+
+  try{
+    const response = await dispatch(validateCpjPqs({forceRefresh: true, cancelTokenSource: null}, payload))
+    if(response?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
+      if(isSuper){
+        errorsAndWarnings.warnings = true
+        setWarnings((prev) => ({...prev, [key]: "Badge " + badge + " is not qualified for procedure " + formattedTechSheet + " with position " + formattedPosition + " in PQS."}))
+      }
+      else{
+        errorsAndWarnings.errors = true
+        setErrors((prev) => ({...prev, [key]: "Not qualified for procedure " + formattedTechSheet + " with position " + formattedPosition + " in PQS."}))
+      }
+    }
+  }
+  catch (error: any){
+    const errorResponse = error?.response?.data?.responseMsg || error?.message
+    if(errorResponse === "null: BADGE ID NOT ON DATABASE."){
+      if(isSuper){
+        errorsAndWarnings.warnings = true
+        setWarnings((prev) => ({...prev, [key]: "Badge " + badge + " does not exist in PQS."}))
+      }
+      else{
+        errorsAndWarnings.errors = true
+        setErrors((prev) => ({...prev, [key]: "Does not exist in PQS."}))
+      }
+    }
+    else{
+      if(isSuper){
+        errorsAndWarnings.warnings = true
+        setWarnings((prev) => ({...prev, [key]: "There was an error validating against badge " + badge + " in PQS."}))
+      }
+      else{
+        errorsAndWarnings.errors = true
+        setErrors((prev) => ({...prev, [key]: "There was an error validating against this badge in PQS."}))
+      }
+
+    }
+  }
+}
 
 //If NDT Type matches value in sign form and pqsValidation is true then call validwa service using qualid
 // {

@@ -35,7 +35,7 @@ import {
   RelatedXref, Routing,
   RoutingTypeOqe,
   SignatureWithOQESAndFiller,
-  User
+  User, ValidateMultipleSignersResponse
 } from '../../../model';
 import {
   selectCpjAssignments,
@@ -59,12 +59,14 @@ import {
   selectProcessData,
   selectRequiredValidations,
   selectRoutingOqe,
-  selectSignDrawerState, selectStopLightStatus, selectSummaryThicknessData,
+  selectSignDrawerState, selectStopLightStatus, selectSummaryThicknessData, selectValidateMultipleSignersRequest,
 } from '../../../redux/selectors';
 import {DispatchType, RootState} from '../../../redux/store';
 import {useParams} from 'react-router-dom';
 import axios from 'axios';
 import {
+  BURN_JS_RTI_B4,
+  CAULK_JS_RTI_C4,
   CORRECTION_FACTOR_VALUES,
   DEFAULT_ERROR_ALERT_MESSAGE,
   DEFAULT_ERROR_ALERT_TITLE,
@@ -83,7 +85,7 @@ import {
   P1_RECORDS_REVIEW,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT,
+  P1_WELDROOT, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
@@ -113,7 +115,13 @@ import {
   setIncomingDrawer,
   setSignDrawerOpen,
   updatePreferences,
-  openAlertSnackbar, getAttachments, getStopLightStatus, postPolySignOff, postLeadSignOff, getThicknessSummary,
+  openAlertSnackbar,
+  getAttachments,
+  getStopLightStatus,
+  postPolySignOff,
+  postLeadSignOff,
+  getThicknessSummary,
+  getValidateMultipleSigns,
 } from '../../../redux/actions';
 import {
   OqeField,
@@ -394,6 +402,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   );
   const thicknessSummaryData = thicknessSummaryRequest?.data;
 
+  const multipleSignersData = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref, ersDetails.sequence, processType, currentRouting, userInfo?.badge))?.data
+
   //Filter out based on the current routing and if it is a Pending.
 
 
@@ -437,7 +447,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           polyFirstLayer,
           leadInstallRequirements,
           disableCollections,
-          relatedXrefs
+          relatedXrefs,
+          userInfo?.badge,
+          isSuper,
+          multipleSignersData
           );
 
   React.useEffect(() => {
@@ -657,7 +670,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               polyFirstLayer,
               leadInstallRequirements,
               disableCollections,
-              relatedXrefs
+              relatedXrefs,
+              userInfo?.badge,
+              isSuper,
+              multipleSignersData
           )
       ) {
         return;
@@ -804,6 +820,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   lastEventTriggered={lastEventTriggered}
                   parentOQEsDefaults={parentOQEsDefaults}
                   setRtKickCorrectedOqeValues={setRtKickCorrectedOqeValues}
+                  multipleSignersData={multipleSignersData}
               />
             </div>
         );
@@ -840,6 +857,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   setOqesRequiringComment={setOqesRequiringComment}
                   oqesRequiringComment={oqesRequiringComment}
                   leadInstallReqObj={leadInstallRequirements}
+                  processType={processType}
               />
             </div>
         );
@@ -874,6 +892,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqeRequiredString={oqeRequiredString}
                   setOqesRequiringComment={setOqesRequiringComment}
                   oqesRequiringComment={oqesRequiringComment}
+                  processType={processType}
               />
             </div>
         );
@@ -1136,7 +1155,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       dispatch,
       overrides,
       isSuper,
-      errorsAndWarnings
+      errorsAndWarnings,
+      signatures
     }
 
 
@@ -1226,7 +1246,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               polyFirstLayer,
               leadInstallRequirements,
               disableCollections,
-              relatedXrefs
+              relatedXrefs,
+              userInfo?.badge,
+              isSuper,
+              multipleSignersData
           )
       )
         return;
@@ -1617,10 +1640,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           polyFirstLayer,
           leadInstallRequirements,
           disableCollections,
-          relatedXrefs
+          relatedXrefs,
+          userInfo?.badge,
+          isSuper,
+          multipleSignersData
       );
     });
-    debugger
+
     const visibleSignatureNonStructuralFormCollections = signatureNonStructuralFormCollections.filter((sig) => {
       return verifyValidOQE(
           signatureType,
@@ -1656,12 +1682,12 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         polyFirstLayer,
         stopLightStatus,
         currentLayerData,
-        false,
         pendingSignatures,
         allSignatures,
         thicknessSummaryData,
         leadInstallRequirements,
-        level4Related
+        level4Related,
+        multipleSignersData
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;
@@ -1744,6 +1770,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             dispatch(getThicknessSummary({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
           }
 
+          if(newRouting === PIP_TRADE_RTI_P1 || newRouting === CAULK_JS_RTI_C4 || newRouting === BURN_JS_RTI_B4){
+            await dispatch(getValidateMultipleSigns({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting, userInfo?.badge || ""))
+          }
+
 
           if (isLayeredRouting(newRouting)) {
             dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
@@ -1758,8 +1788,16 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         })
         .catch((error) => {
           const errorMessage = error?.response?.data?.message;
-          alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-          alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+          // if 403 or 409 display message from server
+          if(error.response.status === 403 || error.response.status === 409){
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = errorMessage;
+          }
+          else{
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+          }
+
           dispatch(setAlertDialogProps(alertDialogProps));
           console.log(error, 'error');
         })
@@ -2164,7 +2202,10 @@ function isNonStructuralSubmitDisabled(
     polyFirstLayer?: string,
     leadInstallReqObj?: LeadInstallRequirements,
     disableCollections?: boolean,
-    relatedXrefs?: RelatedXref[]
+    relatedXrefs?: RelatedXref[],
+    userBadge?: string,
+    isSuper?: boolean,
+    multipleSignersData?: ValidateMultipleSignersResponse | null
 ) {
   if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired) && !nonStructuralComment) return true;
 
@@ -2206,7 +2247,10 @@ function isNonStructuralSubmitDisabled(
                       polyFirstLayer,
                       leadInstallReqObj,
                       disableCollections,
-                      relatedXrefs
+                      relatedXrefs,
+                      userBadge,
+                      isSuper,
+                      multipleSignersData
                   )
           )
   )

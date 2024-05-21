@@ -15,9 +15,10 @@ import {
 import { SignatureWithOQESAndFiller } from '../../../../../model';
 import { convertToERSMainFrameFormat } from '../../cpjUtils';
 import FinalERSPackage from '../FinalErsPackage';
+import {isGoodSign} from "../../utils";
 
 const getBadge = (routing: string, allCPJSignatures: SignatureWithOQESAndFiller[]) => {
-  const signature = allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === routing);
+  const signature = allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === routing);
 
   //If there are multiple valid signs or prev signatures criteria is to get badge value from last good sign
   const numberOfValidSigns = signature && signature.length;
@@ -33,7 +34,7 @@ const getBadge = (routing: string, allCPJSignatures: SignatureWithOQESAndFiller[
 //For Sign of Prev Signatures
 //One Routing and One OQE returns the value else returns empty string.
 const getOQEValue = (routing: string, oqeID: string, allCPJSignatures: SignatureWithOQESAndFiller[]) => {
-  const signature = allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === routing);
+  const signature = allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === routing);
 
   //If there are multiple valid signs or prev signatures criteria is to get OQE value from last good sign
   const numberOfValidSigns = signature?.length;
@@ -96,7 +97,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
     const signatureWeldIntOrFinal = this.allCPJSignatures.filter(
-      (signature) => (signature.signature.signType === 'P' || signature.signature.signType === 'S') && signature.signature.kicked !== 'K' && signature.signature.routingType === WELDINT_OR_FINAL
+      (signature) => isGoodSign(signature.signature) && signature.signature.routingType === WELDINT_OR_FINAL
     );
 
     const weldIntOrFinalSignCount = signatureWeldIntOrFinal && signatureWeldIntOrFinal.length;
@@ -108,7 +109,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
     } else {
       //No Weld Int or Final Records found so get Motherhood Rev from TACK routing if available
       const signatureTACK = this.allCPJSignatures.filter(
-        (signature) => (signature.signature.signType === 'P' || signature.signature.signType === 'S') && signature.signature.kicked !== 'K' && signature.signature.routingType === P1_TACK
+        (signature) => isGoodSign(signature.signature) && signature.signature.routingType === P1_TACK
       );
       motherHoodRev = signatureTACK[0] && signatureTACK[0].oqesCollection.find((oqe) => oqe.name.trim() === 'MOTHERHOOD_REV');
     }
@@ -184,7 +185,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
   getFinalIdOk() {
     const signature = this.allCPJSignatures.filter(
-      (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_FINAL_LAYER_VT
+      (s) => isGoodSign(s.signature) && s.signature.routingType === P1_FINAL_LAYER_VT
     );
 
     let finalIDOK = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'ID_OK');
@@ -205,7 +206,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
     let signature;
 
     const PTsignature = this.allCPJSignatures.filter(
-      (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_FINAL_PT_MT_INSP
+      (s) => isGoodSign(s.signature) && s.signature.routingType === P1_FINAL_PT_MT_INSP
     );
 
     // if we have a final PT MT insp sign, this date takes priority over the final layer vt
@@ -214,7 +215,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
     }
     // else grab the final layer VT sign and get the date from when that signature was performed
     else {
-      signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_FINAL_LAYER_VT);
+      signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_FINAL_LAYER_VT);
     }
 
     let finalDispositionDate = signature[0] ? signature[0].signature.dateTime : ''; //.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
@@ -226,7 +227,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
   getSoldDate() {
     const signature = this.allCPJSignatures.filter(
-      (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_RECORDS_REVIEW
+      (s) => isGoodSign(s.signature) && s.signature.routingType === P1_RECORDS_REVIEW
     );
 
     console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
@@ -240,13 +241,13 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     if (this.isJointButtWeld) {
       const fitSignatures = this.allCPJSignatures.filter(
-        (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_CONSUMABLE_INSERT
+        (s) => isGoodSign(s.signature) && s.signature.routingType === P1_CONSUMABLE_INSERT
       );
 
       const insertMIC = fitSignatures[0] && fitSignatures[0].oqesCollection.find((oqe) => oqe.name.trim() === 'INSERT_MIC');
       fillerMaterial1 = insertMIC ? insertMIC.value : '';
     } else {
-      const tackSignatures = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_TACK);
+      const tackSignatures = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_TACK);
       let fillerMICRecords = [];
 
       fillerMICRecords =
@@ -267,7 +268,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
   // 18. RT Deg Act = RT SHOOTER -> RT_DEGREE oqe -> Dropdown 60 or 360 allowed
   getRTDegrees() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_RT_SHOOTER);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_RT_SHOOTER);
 
     let rtDegrees = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'RT_DEGREE');
 
@@ -278,7 +279,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
   // 19. RT Disp = RT VIEWER ->  FINAL_DISPOSITION OQE -> Dropdown A, R, V, B allowed
   getRTDisposition() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_RT_VIEWER);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_RT_VIEWER);
 
     let rtFinalDisp = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'FINAL_DISPOSITION');
 

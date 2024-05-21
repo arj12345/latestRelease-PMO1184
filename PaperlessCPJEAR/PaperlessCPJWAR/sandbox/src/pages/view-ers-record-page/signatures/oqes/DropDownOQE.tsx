@@ -4,7 +4,15 @@ import { Autocomplete, TextField, Typography } from '@mui/material';
 import { SpecialConditionsP1Type, isCommentRequiredBasedOnOtherKick, isCommentRequiredBasedOnOtherKickOqe, isOqeDisabledBasedOnOtherOqes, isOqeRequired, updateDropdownOptionsBasedOnConditions } from '../utils';
 import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
 import { Condition, ErrorType, LastOQETriggeredType } from '../SignRoutingStepDrawer';
-import { COMMENT_REQ_TYPE_ENTRY, COMMENT_REQ_TYPE_SELECT, CONDITION_TYPE_APPEND, CONDITION_TYPE_FILTER, CONDITION_TYPE_REPLACE, LIST_ITEM_DELIMITER } from '../../../../constants/Strings';
+import {
+  COMMENT_REQ_TYPE_ENTRY,
+  COMMENT_REQ_TYPE_SELECT,
+  CONDITION_TYPE_APPEND,
+  CONDITION_TYPE_FILTER,
+  CONDITION_TYPE_REPLACE,
+  LIST_ITEM_DELIMITER,
+  PROCESS_TYPES
+} from '../../../../constants/Strings';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import Collapse from '@mui/material/Collapse';
 import usePrevious from '../../../../custom-hooks/usePrevious';
@@ -37,6 +45,7 @@ interface DropDownOQEProps {
   setOqesRequiringComment: React.Dispatch<React.SetStateAction<string[]>>;
   oqesRequiringComment: string[];
   previousOQEValue:string|undefined;
+  processType: string
   leadInstallReqObj?: LeadInstallRequirements
 }
 
@@ -67,6 +76,7 @@ export default function DropDownOQE({
   setOqesRequiringComment,
   oqesRequiringComment,
   previousOQEValue,
+  processType,
   leadInstallReqObj
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
@@ -221,7 +231,7 @@ export default function DropDownOQE({
 
     }
 
-    if(id === 'NDT_USED'){
+    if(id === 'NDT_USED' && processType === PROCESS_TYPES.LEADF4){
 
       if(leadInstallReqObj?.leadInstallReq?.exclusionInspPanelSide){
         optionsList = fieldObj.dropdownList.replace('VT', '')

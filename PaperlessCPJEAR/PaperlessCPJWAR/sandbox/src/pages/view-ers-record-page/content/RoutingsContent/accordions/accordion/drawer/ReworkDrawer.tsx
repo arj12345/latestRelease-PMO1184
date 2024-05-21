@@ -60,7 +60,7 @@ import {
     getERSDetails,
     getERSInfo,
     getNextStateWithConditionCheck,
-    getReworkSignatures, getStopLightStatus,
+    getReworkSignatures, getStopLightStatus, getValidateMultipleSigns,
     openAlertSnackbar,
     openEditorialDrawer,
     postAdminUpdateRework,
@@ -73,13 +73,13 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import {
-    AdminActions,
+    AdminActions, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers,
+    Drawers, PIP_TRADE_RTI_P1,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -524,6 +524,9 @@ export function ReworkDrawer() {
                 dispatch(getAttachments(options, xrefId, processType)).catch(Error);
                 if(processType === PROCESS_TYPES.POLY){
                     dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xrefId, xrefSeq)).catch(Error);
+                }
+                if(nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4){
+                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, nextState, userInfo?.badge || ""))
                 }
                 setProcess("");
                 setDeficiency("");

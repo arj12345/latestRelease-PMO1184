@@ -29,13 +29,13 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
-    AdminActions,
+    AdminActions, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
     Drawers,
-    INITIAL_CPJ_ROUTING,
+    INITIAL_CPJ_ROUTING, PIP_TRADE_RTI_P1,
     PROCESS_TYPES
 } from "../../../../constants/Strings";
 import {
@@ -57,7 +57,7 @@ import {
     getERSDetails,
     getERSInfo,
     getERSOverallData, getERSShieldingLeadReq, getERSShieldingPolyReq,
-    getNextStateWithConditionCheck, getStopLightStatus,
+    getNextStateWithConditionCheck, getStopLightStatus, getValidateMultipleSigns,
     openEditorialDrawer,
     openReworkDrawer,
     postCPJCutChit,
@@ -660,6 +660,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             }
             if(allLEADTypes(processType)){
                 dispatch(getERSShieldingLeadReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
+                if(nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4){
+                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextState, userInfo?.badge || ""))
+                }
             }
         }
     }

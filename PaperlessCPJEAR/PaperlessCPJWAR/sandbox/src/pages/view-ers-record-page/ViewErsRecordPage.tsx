@@ -1,11 +1,14 @@
 import React, {useContext, useEffect, useLayoutEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {
+    BURN_JS_RTI_B4,
+    BURN_JS_TFA_B4,
+    CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE, INITIAL_CPJ_ROUTING,
     Labels,
     NO_PROCEDURES_MESSAGE,
-    NO_PROCEDURES_TITLE,
-    PROCESS_TYPES,
+    NO_PROCEDURES_TITLE, PIP_TRADE_RTI_P1,
+    PROCESS_TYPES, ROASSIGN,
     SEARCH_ERROR_ALERT_MESSAGE,
     SEARCH_ERROR_ALERT_TITLE
 } from "../../constants/Strings";
@@ -40,11 +43,11 @@ import {
     selectErsLeadInstallRequirements,
     selectERSOverallSeqData,
     selectErsPolyInstallRequirements,
-    selectErsRelatedShielding, selectNumberOfLayers, selectNumberOfLeadLayers,
+    selectErsRelatedShielding, selectMyInfo, selectNumberOfLayers, selectNumberOfLeadLayers, selectPermissions,
     selectProcessData, selectRequiredValidations,
     selectStopLightStatus,
     selectSummaryThicknessData,
-    selectThicknessSummarysData
+    selectThicknessSummarysData, selectValidateMultipleSignersRequest
 } from "../../redux/selectors";
 import {
     gatherAllProcessData,
@@ -52,7 +55,7 @@ import {
     getAttachments, getERSShieldingPolyReq, getNumberOfLeadLayers, getPendingSignatures,
     getStopLightStatus, getThicknessSummary,
     setAlertDialogProps,
-    setNumberOfLayers
+    setNumberOfLayers, validateCpjPqs
 } from "../../redux/actions";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {ROUTES} from "../../constants/Urls";
@@ -62,7 +65,8 @@ import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/dr
 import {AppContext} from "../../utils/LayoutWrapper";
 import { poly } from "../../utils/processTypeChecks";
 import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers";
-import {getNumberOfStations} from "./signatures/utils";
+import {getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
+import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
 
 
 interface TabPanelProps {
@@ -152,6 +156,7 @@ export default function ViewErsRecordPage() {
 
     const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
 
+    const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data
 
     const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', selectedSequence || ''));
 
@@ -168,6 +173,12 @@ export default function ViewErsRecordPage() {
     const overallDataBySeqResponse = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''));
 
     const currentRouting = ersDetails ? getCurrentRouting(processType, overallData, ersDetails) : '';
+
+    const multipleSignersResponse = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref || '', selectedSequence || '', processType, currentRouting || "", userInfo?.badge || ""));
+
+    const permissionsData = useSelector((state: RootState) => selectPermissions(state, processType || ''))?.data;
+
+    const isSuper = (permissionsData && isSuperUser(permissionsData)) || false
 
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
     const isLoading = isLoadingChecks()
@@ -216,6 +227,9 @@ export default function ViewErsRecordPage() {
             if((!leadBayReqsResponse || leadBayReqsResponse.isFetching) || (!relatedXrefResponse || relatedXrefResponse.isFetching)){
                 return true
             }
+            if((currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4) && (!multipleSignersResponse || multipleSignersResponse.isFetching)){
+                return true
+            }
         }
         // if it is lead L3 and we have no P1 related but 1 F1 related, we need to wait for layers web service call
         if((processType === PROCESS_TYPES.LEADL3 && relatedP1.length === 0 && relatedF1.length === 1) && (!numberOfF1LeadLayersResponse || numberOfF1LeadLayersResponse.isFetching)){
@@ -262,9 +276,103 @@ export default function ViewErsRecordPage() {
 
     useEffect(() => {
 
+        if (multipleSignersResponse && !multipleSignersResponse.isFetching && multipleSignersResponse?.data) {
+
+
+            if(!multipleSignersResponse?.data?.badges.includes(userInfo?.badge || "") && !isSuper){
+                handleAddAlert({
+                    severity: 'warning',
+                    key: "Multiple Badge Validation Warning",
+                    title: "You're not authorized to sign!",
+                    message: `Your credentials don't match any of those entered in the ROASSIGN step.`
+                })
+            }
+            else if(multipleSignersResponse?.data?.badges.includes(userInfo?.badge || "") && !isSuper ){
+                const roAssignSig = signatures.find((sig) => sig.signature.routingType === ROASSIGN && isGoodSign(sig.signature))
+                const leadTechSheet = roAssignSig?.oqesCollection.find(oqe => oqe.name === "PROCEDURE")?.value || ""
+                const leadPosition = roAssignSig?.oqesCollection.find(oqe => oqe.name === "POSITION")?.value || ""
+
+                const techSheetArray = leadTechSheet.split(" ");
+
+                const formattedTechSheet = techSheetArray[0];
+                const formattedPosition = leadPosition.charAt(0);//formatPosition(leadPosition)
+
+                const payload: ValidateCpjPqsParameters = {
+                    badge: userInfo?.badge || "",
+                    leadtrade: "000",
+                    qualidlist: [
+                        {
+                            qualid: formattedTechSheet,
+                            attribute: "D", //P = Process and D = Procedure
+                            position: formattedPosition
+                        }
+                    ]
+                }
+
+                dispatch(validateCpjPqs({forceRefresh: true, cancelTokenSource: null}, payload))
+                    .then((response: any) => {
+                    if(response?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
+                        handleAddAlert({
+                            severity: 'warning',
+                            key: "PQS Not Found Qualified or Error",
+                            title: "You're not authorized to sign!",
+                            message: `It appears that you don't have the proper qualifications in the Personnel Qualification System (PQS) for Procedure ${formattedTechSheet} with Position ${formattedPosition}.`
+                        })
+                    }
+                    })
+                    .catch((e)=>{
+                        const errorResponse = e?.response?.data?.responseMsg || e?.message
+                        let title = ""
+                        let message = ""
+                        let error = false
+                        if(errorResponse === "null: BADGE ID NOT ON DATABASE."){
+                            title = "You're not authorized to sign!"
+                            message = `It appears that Badge Number ${userInfo?.badge} doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.`
+                        }
+                        else{
+                            title = "This record can't be worked!"
+                            message = "There was a problem validating your credentials in the Personnel Qualification System (PQS). Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
+                            error = true
+                        }
+
+                        handleAddAlert({
+                            severity: error ? "error" : "warning",
+                            key: "PQS Not Found Qualified or Error",
+                            title: title,
+                            message: message
+                        })
+
+                })
+
+
+            }
+        }
+
+    }, [multipleSignersResponse])
+
+
+
+
+    useEffect(() => {
+
+        if (multipleSignersResponse && !multipleSignersResponse.isFetching && multipleSignersResponse?.data) {
+            if(multipleSignersResponse?.data?.badges.includes(userInfo?.badge || "") && !isSuper){
+                handleAddAlert({
+                    severity: 'warning',
+                    key: "Multiple Badge Validation Warning",
+                    title: "You're not authorized to sign!",
+                    message: `Your credentials don't match any of those entered in the ROASSIGN step.`
+                })
+            }
+        }
+
+    }, [multipleSignersResponse])
+
+    useEffect(() => {
+
         if (numberOfF1LeadLayersResponse && !numberOfF1LeadLayersResponse.isFetching && numberOfLayers === 0 && currentRouting !== INITIAL_CPJ_ROUTING) {
             handleAddAlert({
-                severity: 'error',
+                severity: 'warning',
                 key: "Layer Retrieval Error",
                 title: "This record can't be worked!",
                 message: `Failed to get layers from level 1 xref. Please double check to make sure it has been signed through.`
@@ -279,7 +387,7 @@ export default function ViewErsRecordPage() {
 
         if (relatedP1.length === 0 && relatedF1.length > 1 && currentRouting !== INITIAL_CPJ_ROUTING) {
             handleAddAlert({
-                severity: 'error',
+                severity: 'warning',
                 key: "Related F1 Retrieval Error",
                 title: "This record can't be worked!",
                 message: `There are multiple related F1 status level XREFs. Can not determine which to use.`
@@ -395,7 +503,7 @@ export default function ViewErsRecordPage() {
 
 
             handleAddAlert({
-                severity: 'error',
+                severity: 'warning',
                 key: "Bay Status Error",
                 title: title,
                 message: `The Bay Status needs to be at AP in order to ${isInitialized ? 'continue working on' : 'initialize'} the record. Please contact NQCE for support.`
@@ -416,7 +524,7 @@ export default function ViewErsRecordPage() {
                 const unsatDisplay = unsatXrefs.join(', ')
 
                 handleAddAlert({
-                    severity: 'error',
+                    severity: 'warning',
                     key: "Related Xrefs Error",
                     title: "This record can't be worked!",
                     message: `Prior shielding lines are not complete for bay(s): ${unsatDisplay}`

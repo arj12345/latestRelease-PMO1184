@@ -1,5 +1,6 @@
 import { FIT_SHIP_SHOP, FIT_SHIP_WELD_OQE, FIT_SHOP_WELD_OQE, P1_FIT, P1_POSTTACK, P1_TACK, WELDINT_OR_FINAL, P1_WELDROOT } from '../../../../constants/Strings';
 import { RoutingTypeOqe, SignatureWithOQESAndFiller } from '../../../../model';
+import {isGoodSign} from "../utils";
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -23,7 +24,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures: SignatureWithOQESAndFiller[
   const allWelderBadges: string[] = [];
 
   //Filter out Tack signatures
-  const tackSignatures = allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_TACK);
+  const tackSignatures = allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_TACK);
 
   //Build the list of all welder signature badges
   if (tackSignatures) {
@@ -33,7 +34,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures: SignatureWithOQESAndFiller[
   }
 
   //Filter out Weld Root signatures
-  const weldRootSignatures = allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_WELDROOT);
+  const weldRootSignatures = allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_WELDROOT);
 
   //Build the list of all welder signature badges
   if (weldRootSignatures) {
@@ -44,7 +45,7 @@ const getAllWeldIntOrFinalSigns = (allCPJSignatures: SignatureWithOQESAndFiller[
 
   //Filter out WELD INT or FINAL signatures
   const weldIntOrFinalSignatures = allCPJSignatures.filter(
-    (s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === WELDINT_OR_FINAL
+    (s) => isGoodSign(s.signature) && s.signature.routingType === WELDINT_OR_FINAL
   );
 
   //Build the list of all welder signature badges
@@ -79,7 +80,7 @@ export default class FinalERSPackage {
   //For P2 this is defined as the signer of the POST TACK INSP Routing
   //Fitter Badge – find the last Post Tack get the last signer badge.
   getFitterBadge() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_POSTTACK);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_POSTTACK);
 
     console.log(signature[0] ? 'Fitter Badge: ' + signature[0].signature.badge : '');
 
@@ -93,7 +94,7 @@ export default class FinalERSPackage {
   getCompletionLocation() {
     let locationCode = '';
 
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P1_FIT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_FIT);
 
     const shipOrShop = signature[0] ? signature[0].oqesCollection.find((oqe) => oqe.name.trim() === FIT_SHIP_SHOP) : undefined;
     const location = signature[0] ? signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'LOCATION') : undefined;

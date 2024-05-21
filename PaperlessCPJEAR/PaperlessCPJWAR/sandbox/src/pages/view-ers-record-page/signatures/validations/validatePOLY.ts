@@ -3,6 +3,7 @@ import {ErsDetails, PolyInstallRequirements, RoutingTypeOqe, SignatureWithOQESAn
 import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import {PolySummaryThicknessData, Totals} from "../../../../model/internal/Miscellaneous";
+import {isGoodSign} from "../utils";
 
 
 export const validatePolyServices = async (signValidationProps: SignDrawerValidationProps) => {
@@ -180,7 +181,7 @@ export function validateTotalThickness (thicknessSummary: PolySummaryThicknessDa
 
 function validateNQCIYesNo(signatures: SignatureWithOQESAndFiller[], oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean) {
 
-    const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && (sig.signature.signType === "S" || sig.signature.signType === "P")  && !sig.signature.kicked && sig.signature.subRoute === 1)
+    const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && isGoodSign(sig.signature) && sig.signature.subRoute === 1)
 
     const typeOqeValue = firstPlyLayerSign?.oqesCollection?.find((oqe) => oqe.name === "POLY_TYPE")?.value
 

@@ -1,15 +1,38 @@
 import { truncate } from 'fs';
-import { ALL_SIGN_TYPES, CAULK_JS_VT_INSP_F4, KICK_IDENTIFIER, KICK_ONLY, NOT_RT, NQCE, NQCI, P1_FIT, P1_RT_KICK_CORRECTED, P1_RT_VIEWER, P2_FIT, PROCESS_TYPES, RT, RT4042, WELDINT_OR_FINAL } from '../../../constants/Strings';
+import {
+  ALL_SIGN_TYPES, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
+  CAULK_JS_VT_INSP_F4,
+  KICK_IDENTIFIER,
+  KICK_ONLY,
+  NOT_RT,
+  NQCE,
+  NQCI,
+  P1_FIT,
+  P1_RT_KICK_CORRECTED,
+  P1_RT_VIEWER,
+  P2_FIT,
+  PIP_TRADE_RTI_P1,
+  PROCESS_TYPES,
+  RT,
+  RT4042,
+  WELDINT_OR_FINAL
+} from '../../../constants/Strings';
 import {
   ErsInfo,
   LeadInstallRequirements,
   RelatedXref,
   RoutingTypeOqe,
   SignaturesOQES,
-  SignatureWithOQESAndFiller
+  SignatureWithOQESAndFiller, ValidateMultipleSignersResponse
 } from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
-import {determineSpecialLeadL6Scenario, isToHideForNQCEorNQCI, SpecialConditionsP1Type} from './utils';
+import {
+  determineSpecialLeadL6Scenario,
+  isGoodSign,
+  isSuperUser,
+  isToHideForNQCEorNQCI,
+  SpecialConditionsP1Type
+} from './utils';
 import {CollectionType, MapCollection, P1FillerType} from "../../../model/ers/Ers";
 import {DEFAULT_FILLERS_COLLECTION_STATE} from "../../../constants/Defaults";
 
@@ -55,7 +78,7 @@ export const gtaUsedOnAllLayers = (cpjSignatures: SignatureWithOQESAndFiller[]) 
   let gtaUsedOnAll = true;
 
   const goodWeldIFSignatures = cpjSignatures.filter(
-    (s) => s.signature.routingType === WELDINT_OR_FINAL && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K'
+    (s) => s.signature.routingType === WELDINT_OR_FINAL && isGoodSign(s.signature)
   );
 
   let sig;
@@ -278,8 +301,7 @@ export function checkForExistingSignsOnLayer(signatures: SignatureWithOQESAndFil
     (sig) =>
       sig.signature.routingType === WELDINT_OR_FINAL &&
       sig.signature.subRoute === parseInt(currentLayer) &&
-      (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
-      !sig.signature.kicked
+        isGoodSign(sig.signature)
   );
   console.log('WELD INT OR FINAL SIGNS LENGTH = ' + weldIntOrFinalLayerSignatures.length);
 
@@ -301,7 +323,7 @@ export const determineFinalSignForLayer = (signatures: SignatureWithOQESAndFille
 
   // need to filter down signatures to be just S, P and kicked = null
   const weldIntOrFinalLayerSignatures = signatures.filter(
-    (sig) => sig.signature.subRoute === parseInt(currentLayer) && (sig.signature.signType == 'P' || sig.signature.signType == 'S') && !sig.signature.kicked
+    (sig) => sig.signature.subRoute === parseInt(currentLayer) && isGoodSign(sig.signature)
   );
 
   for (sig of weldIntOrFinalLayerSignatures) {
@@ -385,7 +407,7 @@ export const hideBuddyCheckOQE = (oqe: RoutingTypeOqe, cpjSignatures: SignatureW
   let hide = false;
   if (oqe.oqe === 'BUDDY_CHECK_REQUIRED') {
     try {
-      const fitSignature = cpjSignatures.filter((s) => s.signature.routingType === P1_FIT && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K');
+      const fitSignature = cpjSignatures.filter((s) => s.signature.routingType === P1_FIT && isGoodSign(s.signature));
 
       const locationRecord = fitSignature[0] && fitSignature[0].oqesCollection.filter((f) => f.name === 'LOCATION');
       const locationValue = locationRecord && locationRecord[0].value;
@@ -501,8 +523,10 @@ export function verifyValidOQE(
   polyFirstLayer?: string,
   leadInstallReqObj?: LeadInstallRequirements,
   disableCollections?:boolean,
-  relatedXrefs?: RelatedXref[]
-  
+  relatedXrefs?: RelatedXref[],
+  userBadge?: string,
+  isSuper?: boolean,
+  multipleSignersData?: ValidateMultipleSignersResponse | null
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
 
@@ -547,10 +571,26 @@ export function verifyValidOQE(
   }
 
   if(allLEADTypes(processType)){
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !hideSpecialLeadCase(relatedXrefs || [], oqe);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !hideSpecialLeadCase(relatedXrefs || [], oqe) && !hideForRTISuper(oqe, currentRouting, userBadge || "", isSuper, multipleSignersData);
   }
 
   return false;
+}
+
+export function hideForRTISuper (oqe: RoutingTypeOqe, currentRouting: string, userBadge:string, isSuper?: boolean, multipleSignersData?: ValidateMultipleSignersResponse | null){
+
+  let hide = false;
+
+  if(currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4){
+
+    if(oqe.oqe === "BADGE_SIGNING_FOR"){
+      if((isSuper !== undefined && multipleSignersData !== undefined) && ((!isSuper) || (isSuper && multipleSignersData?.badges.includes(userBadge)))){
+        hide = true
+      }
+    }
+  }
+
+  return hide
 }
 
 
@@ -682,7 +722,7 @@ export function getRelatedXREFAndSeqAtStatusLevel(statusLevel: string, relatedXR
 export function handleF1(signatures: SignatureWithOQESAndFiller[]): number {
   for (let i = 0; i < signatures.length; i++) {
     //Need to account for P (Prevs) as well from CC.  Whether S or P there should always be at most one valid un kicked record else it is in a corrupted state.
-    if ((signatures[i].signature.signType === 'S' || signatures[i].signature.signType === 'P') && !signatures[i].signature.kicked && signatures[i].signature.routingType === 'SHEET FAB RTI') {
+    if (isGoodSign(signatures[i].signature) && signatures[i].signature.routingType === 'SHEET FAB RTI') {
       const oqes = signatures[i].oqesCollection;
       for (let j = 0; j < oqes.length; j++) {
         if (oqes[j].name.includes('NUMBER_OF_LAYERS')) {

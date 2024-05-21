@@ -17,7 +17,7 @@ import {
   SignWithOQESRequestParams,
   SignaturesOQES,
   Attachment,
-  Routing, LeadInstallRequirements, RelatedXref
+  Routing, LeadInstallRequirements, RelatedXref, ValidateMultipleSignersResponse
 } from '../../../model';
 import { OqeField } from '../../../model/ers/ErsSignoff';
 import {
@@ -70,9 +70,6 @@ import {
   QA_NQC_REVIEW_F4,
   QA_NQC_REVIEW_L3,
   QA_NQC_REVIEW_L6,
-  ROASSIGN_B4,
-  ROASSIGN_C4,
-  ROASSIGN_P1,
   SHEET_FAB_RTI_F1,
   SHEET_FAB_VT_INSP_F1,
   SHT_LAND_RTI_L3,
@@ -82,7 +79,18 @@ import {
   CONDITION_TYPE_APPEND,
   LIST_ITEM_DELIMITER,
   CONDITION_TYPE_FILTER,
-  P1_RT_VIEWER, P1_FIT, P1_TACK, P1_REFIT, P2_REFIT, POLY_PRE, P2_FIT, NQCI, NQCE, POLY_FINAL_ERS_ROUTING, HIDDEN_OQE,
+  P1_RT_VIEWER,
+  P1_FIT,
+  P1_TACK,
+  P1_REFIT,
+  P2_REFIT,
+  POLY_PRE,
+  P2_FIT,
+  NQCI,
+  NQCE,
+  POLY_FINAL_ERS_ROUTING,
+  HIDDEN_OQE,
+  ROASSIGN,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -1008,9 +1016,7 @@ export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], c
   const weldIntOrFinalLayerSignatures = signatures.filter(
     (sig) =>
       sig.signature.routingType === WELDINT_OR_FINAL &&
-      sig.signature.subRoute == parseInt(currentLayer) &&
-      (sig.signature.signType == 'P' || sig.signature.signType == 'S') &&
-      !sig.signature.kicked
+      sig.signature.subRoute == parseInt(currentLayer) && isGoodSign(sig.signature)
   );
 
   let sig;
@@ -1046,7 +1052,7 @@ export const checkForRTPerformed = (signatures: SignatureWithOQESAndFiller[]) =>
   let i;
   for (i of signatures) {
     // if there is a good (not kicked) Sign or Prev for RTVIEWER, then we know RT has been performed
-    if (i.signature.routingType === P1_RT_VIEWER && (i.signature.signType === 'S' || i.signature.signType === 'P') && !i.signature.kicked) {
+    if (i.signature.routingType === P1_RT_VIEWER && isGoodSign(i.signature)) {
       rtFound = true;
     }
   }
@@ -1078,17 +1084,19 @@ export function generateNonStructuralOQEsPayload(
   polyFirstLayer: string,
   stopLightStatus?: string | null,
   currentLayer?: string | null,
-  exclusionInspection?: boolean | null,
   pendingSignatures?: RoutingSignature[] | null,
   allSignatures?: SignatureWithOQESAndFiller[] | null,
   thicknessSummaryData?: PolySummaryThicknessData | null,
   leadInstallReqObj?: LeadInstallRequirements,
-  level4Related?: RelatedXref[]
+  level4Related?: RelatedXref[],
+  multipleSignersData?: ValidateMultipleSignersResponse | null
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
 
   let adminUpdatePrevsList: any = [];
+
+  const exclusionInspection = !!leadInstallReqObj?.leadInstallReq?.exclusionInspPanelSide // true or false
 
   if (pendingSignatures && pendingSignatures.length > 0) {
     const pendingSignChangeNumber = pendingSignatures?.[0]?.changeNumber || 0;
@@ -1191,6 +1199,21 @@ export function generateNonStructuralOQEsPayload(
         specialCondition = condition;
       }
     }
+    if(currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4){
+      const remainingSigns = multipleSignersData?.remainingSignCount
+
+      if (remainingSigns === "1") {
+        if(exclusionInspection && (currentRouting === PIP_TRADE_RTI_P1 || currentRouting === BURN_JS_RTI_B4)){
+          specialCondition = "FINAL_SIGN_PANEL"
+        }
+        else{
+          specialCondition = "FINAL_SIGN"
+        }
+      }
+      else if (remainingSigns !== "1") {
+        specialCondition = "INTERIM_SIGN"
+      }
+    }
   } else {
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons.
@@ -1201,6 +1224,18 @@ export function generateNonStructuralOQEsPayload(
     if(processType === PROCESS_TYPES.P1 && currentRouting === P1_TACK && ersInfo.jointType === "WB"){
       specialCondition = "WB";
     }
+    if(currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4){
+      const numberOfValidSigns = multipleSignersData?.currentValidSignCount
+      if(numberOfValidSigns === "0"){
+        if(processType === "LEADB4"){
+          specialCondition = "KICK_TO_TFA";
+        }
+        else{
+          specialCondition = "KICK_TO_ROASSIGN";
+        }
+      }
+    }
+
   }
 
   const processTypeT = signatureNonStructuralForm.concat(signatureNonStructuralFormCollections)?.[0]?.processType || processType;
@@ -1296,6 +1331,10 @@ const setTransitionBasedOnFinalDisp = (cpjSignatures: SignatureWithOQESAndFiller
   }
 };
 
+export function isGoodSign (signature: RoutingSignature){
+  return ((signature.signType === 'P' || signature.signType === 'S') && signature.kicked !== 'K')
+}
+
 export function getProcessTypeNextJob(processType: string, sequence: string, isCutChit?: boolean){
 
   if(isCutChit){
@@ -1337,9 +1376,7 @@ const gtaUsedOnAllSteps = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
 
   const goodWeldProcessSignatures = cpjSignatures.filter(
     (s) =>
-      (s.signature.routingType === WELDINT_OR_FINAL || s.signature.routingType === 'TACK' || s.signature.routingType === 'WELD ROOT') &&
-      (s.signature.signType === 'S' || s.signature.signType === 'P') &&
-      s.signature.kicked !== 'K'
+      (s.signature.routingType === WELDINT_OR_FINAL || s.signature.routingType === 'TACK' || s.signature.routingType === 'WELD ROOT') && isGoodSign(s.signature)
   );
 
   let sig;
@@ -1384,7 +1421,7 @@ const heatTreatedOrCryogenicMat = (cpjSignatures: SignatureWithOQESAndFiller[]) 
   let heatTreatedOrCryogenic = false;
 
   const goodFinalVTSignatures = cpjSignatures.filter(
-    (s) => s.signature.routingType === P1_FINAL_LAYER_VT && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K'
+    (s) => s.signature.routingType === P1_FINAL_LAYER_VT && isGoodSign(s.signature)
   );
 
   let sig;
@@ -1655,7 +1692,7 @@ function getSpecialConditionsForPoly (cpjSignatures: SignatureWithOQESAndFiller[
       //Given all the signatures filter out the Install Layer that matches this supervisor check layer.
 
       const matchingPolyLayerSignature = cpjSignatures.filter(
-          s => ((s.signature.signType === "P" || s.signature.signType === "S") && (s.signature.kicked !== "K") && s.signature.routingType === POLY_LAYER && s.signature.subRoute == subRoute)
+          s => (isGoodSign(s.signature) && s.signature.routingType === POLY_LAYER && s.signature.subRoute == subRoute)
       );
       let lastLayerOQE = matchingPolyLayerSignature[0] ? matchingPolyLayerSignature[0].oqesCollection.find(oqe => oqe.name.trim() === "LAST_LAYER") : null;
 
@@ -1717,7 +1754,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case PIP_SCRIBE_LINE_INSP_P1:
           nineCharacterRoutingName = `PIPINSPSL`;
           break;
-        case ROASSIGN_P1:
+        case ROASSIGN:
           nineCharacterRoutingName = `OPERASGN`;
           break;
         case PIP_TRADE_RTI_P1:
@@ -1749,7 +1786,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case CAULK_JS_NQI_FA_C4:
           nineCharacterRoutingName = `CAULKINSP`;
           break;
-        case ROASSIGN_C4:
+        case ROASSIGN:
           nineCharacterRoutingName = `OPERASGN`;
           break;
         case CAULK_JS_RTI_C4:
@@ -1775,7 +1812,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
       break;
     case PROCESS_TYPES.LEADB4:
       switch (routingName) {
-        case ROASSIGN_B4:
+        case ROASSIGN:
           nineCharacterRoutingName = `OPERASGN`;
           break;
         case BURN_JS_TFA_B4:
@@ -1951,7 +1988,7 @@ export function checkForUnderWeldedKickReasons(oqeCollections: RoutingTypeOqe[])
 
 // CGOLDM-2127 get number of Stations for P1 NN from RT SHOOTER routing.  Use for RT Viewer collections oqe processing.
 export const getNumberOfStations = (signatures: SignatureWithOQESAndFiller[]) => {
-  const validRTShooterSigns = signatures.filter((s) => s.signature.routingType === P1_RT_SHOOTER && (s.signature.signType === 'S' || s.signature.signType === 'P') && s.signature.kicked !== 'K');
+  const validRTShooterSigns = signatures.filter((s) => s.signature.routingType === P1_RT_SHOOTER && isGoodSign(s.signature));
 
   //If there are more than one valid RT Shooter routings we only want to get the value of the last good sign per criteria rules
   // const lastValidSignIndex = validRTShooterSigns && (validRTShooterSigns.length > 0) ? (validRTShooterSigns.length - 1) : 0;
@@ -2086,7 +2123,7 @@ export const getOQEPendingPreviousValues = (find_OQE_ID: string, pendingSign:Sig
 
 export const isToHideForNQCEorNQCI = (signatures: SignatureWithOQESAndFiller[], routingType: string, oqe: RoutingTypeOqe) => {
 
-        const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && (sig.signature.signType === "S" || sig.signature.signType === "P")  && !sig.signature.kicked && sig.signature.subRoute === 1)
+        const firstPlyLayerSign = signatures.find((sig) => sig.signature.routingType === "PLY LAYER" && isGoodSign(sig.signature) && sig.signature.subRoute === 1)
 
         const typeOqeValue = firstPlyLayerSign?.oqesCollection?.find((oqe) => oqe.name === "POLY_TYPE")?.value
 

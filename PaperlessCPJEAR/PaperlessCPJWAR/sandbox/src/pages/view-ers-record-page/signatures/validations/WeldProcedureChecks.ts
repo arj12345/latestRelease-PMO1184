@@ -15,11 +15,11 @@ import {
   PROCESS_TYPES
 } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
-import { WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers";
+import {ValidateCpjPqsParameters, WelderQualInput, WelderQualParameters} from "../../../../model/ers/Ers";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import {getCpjMic, updateCpjWeldQual} from "../../../../redux/actions";
+import {getCpjMic, updateCpjWeldQual, validateCpjPqs} from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
-import {ErrorsAndWarnings, ErrorType} from "../SignRoutingStepDrawer";
+import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 
 export const welderQualValidationRequired = (requiredValidations: RequiredValidations[]) => {
 

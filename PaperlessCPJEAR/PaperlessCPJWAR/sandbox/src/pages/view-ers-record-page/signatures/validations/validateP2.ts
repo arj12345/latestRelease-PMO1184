@@ -8,6 +8,7 @@ import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP2} from "./MicChecks";
 import {validatePreHeatInterpass} from "./TemperatureChecks";
+import {isGoodSign} from "../utils";
 
 export const validateP2Services = async (signValidationProps: SignDrawerValidationProps) => {
 
@@ -52,7 +53,7 @@ const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWith
     if (signatureType === 'Sign' && (oqe.oqe === "PLUG_REMOVED" || oqe.oqe === 'PLUG_SERIAL_NUMBER')) {
 
         //Check on FIT signatures for this sequence for Plug Serial Number entered by FIT signer, note that it can be No and blank
-        const fitSign = signatures.find((s) => s.signature.routingType === P2_FIT && s.signature.signType === "S" && !s.signature.kicked)
+        const fitSign = signatures.find((s) => s.signature.routingType === P2_FIT && isGoodSign(s.signature))
 
         //There should only be one valid fit Sign signature
         const fitPlugSerialOQE = fitSign?.oqesCollection.find((o) => o.name === "PLUG_SERIAL_NUMBER")

@@ -2,6 +2,7 @@ import { ERS_FINAL_SOLD_DATE, OQE_COLLECTIONS, P2_FINAL_NDT, P2_FIT, P2_ROOT_NDT
 import { SignatureWithOQESAndFiller } from '../../../../../model';
 import { convertToERSMainFrameFormat } from '../../cpjUtils';
 import FinalERSPackage from '../FinalErsPackage';
+import {isGoodSign} from "../../utils";
 
 // Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
 // Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
@@ -34,7 +35,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   //Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
   getRevUsed() {
     //Filter out FIT signature based on Sign or Prev and Not Kicked.
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_FIT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FIT);
     let drawingRev = signature?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'DRAWING_REV');
     console.log('Drawing Rev: ' + drawingRev ? drawingRev?.value : '');
 
@@ -45,7 +46,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   //Weld Proc Rev – Motherhood rev.  Go to last Tack signoff and get the motherhood rev.
   getMotherHoodRev() {
     const signatureTACK = this.allCPJSignatures.filter(
-      (signature) => (signature.signature.signType === 'P' || signature.signature.signType === 'S') && signature.signature.kicked !== 'K' && signature.signature.routingType === P2_TACK
+      (signature) => isGoodSign(signature.signature) && signature.signature.routingType === P2_TACK
     );
 
     let motherHoodRev = signatureTACK[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'MOTHERHOOD_REV');
@@ -57,7 +58,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
   //Root NDT – For P2, write back “5X”.
   getRootNDT() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_ROOT_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_ROOT_NDT);
 
     return signature[0] ? '5X' : '';
   }
@@ -89,7 +90,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   //For P2 this is defined as the signer of the FINAL NDT Routing
   //Final Inspection Badge – Find last routing signature badge for Final NDT.
   getFinalInspectionBadge() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
 
     console.log(signature[0] ? 'Final Inspector Badge: ' + signature[0].signature.badge : '');
 
@@ -97,7 +98,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   }
 
   getFinalIdOk() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
 
     let finalIDOK = signature?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'ID_OK');
 
@@ -110,7 +111,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
   //NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
   getFinalNDTDispositionDate() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
 
     let finalDispositionDate = signature?.[0]?.signature?.dateTime || '';
 
@@ -122,7 +123,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   }
 
   getSoldDate() {
-    const signature = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
 
     console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
 
@@ -134,12 +135,12 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
     let fillerMaterial1 = '';
 
     if (this.isJointButtWeld) {
-      const fitSignatures = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_FIT);
+      const fitSignatures = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FIT);
 
       const insertMIC = fitSignatures?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'INSERT_MIC');
       fillerMaterial1 = insertMIC ? insertMIC.value : '';
     } else {
-      const tackSignatures = this.allCPJSignatures.filter((s) => (s.signature.signType === 'P' || s.signature.signType === 'S') && s.signature.kicked !== 'K' && s.signature.routingType === P2_TACK);
+      const tackSignatures = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_TACK);
       let fillerMICRecords = [];
 
       fillerMICRecords = tackSignatures?.[0]?.oqesCollection?.filter((oqe) => oqe.collectionName === OQE_COLLECTIONS.FILLERS_COLLECTION && oqe.name === 'FILLER_MIC');

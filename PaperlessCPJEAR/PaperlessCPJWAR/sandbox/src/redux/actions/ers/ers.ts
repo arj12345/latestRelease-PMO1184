@@ -620,7 +620,13 @@ export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: V
     const cache = selectValidateCpjPqsRequest(getState(), badge, leadtrade);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(VALIDATE_CPJ_PQS_ACTION_TYPES, options, { method: 'post', url: VALIDATE_CPJ_PQS, data: validateCpjPqsParameters }, { badge, leadtrade }));
+      return dispatch(genericRequest(VALIDATE_CPJ_PQS_ACTION_TYPES, options, { method: 'post', url: VALIDATE_CPJ_PQS, adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+          },
+        }), data: validateCpjPqsParameters }, { badge, leadtrade }));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

@@ -137,7 +137,8 @@ export interface PostWeldProcedureParameters {
 
 export interface Qaulification {
   qualid: string,
-  attribute: string
+  attribute: string,
+  position?: string
 }
 
 export interface ValidateCpjPqsParameters {

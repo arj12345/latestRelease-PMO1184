@@ -244,7 +244,6 @@ export const SHEET_FAB_VT_INSP_F1 = "SHEET FAB VT INSP"
 export const QA_NQC_REVIEW_F1 = "QA NQC REVIEW"
 
 export const PIP_SCRIBE_LINE_INSP_P1 = "PIP SCRIBE LINE INSP"
-export const ROASSIGN_P1 = "ROASSIGN"
 export const PIP_TRADE_RTI_P1 = "PIP TRADE RTI"
 export const PIP_VT_INSP_P1 = "PIP VT INSP"
 export const PIP_UT_IV_INSP_P1 = "PIP UT IV INSP"
@@ -254,7 +253,7 @@ export const SHT_LAND_VT_INSP_L3 = "SHT LAND VT INSP"
 export const QA_NQC_REVIEW_L3 = "QA NQC REVIEW"
 
 export const CAULK_JS_NQI_FA_C4 = "CAULK JS NQI FA"
-export const ROASSIGN_C4 = "ROASSIGN"
+export const ROASSIGN = "ROASSIGN"
 export const CAULK_JS_RTI_C4 = "CAULK JS RTI"
 export const CAULK_JS_VT_INSP_C4_F4 = "CAULK JS VT INSP"
 export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
@@ -262,7 +261,6 @@ export const QA_NQC_REVIEW_C4 = "QA NQC REVIEW"
 export const CAULK_JS_VT_INSP_F4 = "CAULK JS VT INSP"
 export const QA_NQC_REVIEW_F4 = "QA NQC REVIEW"
 
-export const ROASSIGN_B4 = 'ROASSIGN'
 export const BURN_JS_TFA_B4 = 'BURN JS TFA'
 export const BURN_JS_RTI_B4 = 'BURN JS RTI'
 export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'

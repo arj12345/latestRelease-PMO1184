@@ -1,16 +1,19 @@
 import {
+  BURN_JS_RTI_B4,
+  BURN_JS_TFA_B4,
+  CAULK_JS_RTI_C4,
   P1_INT_KICK_CORRECTED,
-  P1_INT_LAYER_INSPECTION,
-  POLY_CHECK, 
+  P1_INT_LAYER_INSPECTION, PIP_TRADE_RTI_P1,
+  POLY_CHECK,
   POLY_LAYER,
-  PROCESS_TYPES,
+  PROCESS_TYPES, ROASSIGN,
   WELDINT_OR_FINAL
 } from '../../../constants/Strings';
 import {ErsDetails, ModelView, WeldProc} from '../../../model';
 import {GatherAllData} from '../../../model/internal/Miscellaneous';
 import getProcessType, {allLEADTypes, isLayeredRouting} from '../../../utils/ers';
 import {executeOption, Options, reportAndReject} from '../../common';
-import {selectPmiViewsRequest, selectPreferences} from '../../selectors';
+import {selectMyInfo, selectPmiViewsRequest, selectPreferences} from '../../selectors';
 import {DispatchType, RootState} from '../../store';
 import {
   gatherAllProcessData,
@@ -32,7 +35,7 @@ import {
   getPolyFirstLayerType,
   getRequiredValidations,
   getStopLightStatus,
-  getThicknessSummary,
+  getThicknessSummary, getValidateMultipleSigns,
   getWeldProcedureBySequence,
   searchErsByHullAndJoint
 } from '..';
@@ -40,6 +43,7 @@ import {getPermissions} from '../permissions';
 import {updatePreferences} from '../preferences';
 import {Result} from '../../../model/ers/ErsSearch';
 import preferences from '../../reducers/preferences';
+import {useSelector} from "react-redux";
 
 const MAX_LIST_SIZE = 25;
 export const updateFavoriteErslist = (userOptions: Options, xref: string) => {
@@ -95,10 +99,13 @@ export const updateRecentErslist = (userOptions: Options, xref: string) => {
 };
 
 export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
-  return async (dispatch: DispatchType) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
     if (!xref) return reportAndReject(dispatch, 'Cannot pull Ers Data for unknown xref');
     let ersDetails;
     let ersInfo;
+    let currentRouting
+
+    const userInfo = selectMyInfo(getState())
 
     try {
       ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref))]);
@@ -122,7 +129,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         await dispatch(getOverrides(userOptions, xref, ersDetails.sequence, processType));
         //Getting all related process data for xref
         const processData = (await dispatch(gatherAllProcessData(userOptions, xref, ersDetails.sequence, processType))) as GatherAllData;
-        const currentRouting = processData?.overallData?.[0]?.currentRouting;
+        currentRouting = processData?.overallData?.[0]?.currentRouting;
 
         //Getting required validations
         if (currentRouting) {
@@ -150,6 +157,10 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       }
 
       if (allLEADTypes(processType)) {
+        if(currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4){
+          await dispatch(getValidateMultipleSigns(userOptions, xref, ersDetails.sequence, processType, currentRouting, userInfo?.data?.badge || ""))
+        }
+
         await dispatch(getERSShieldingLeadReq(userOptions, xref, ersDetails.sequence));
         await dispatch(getLeadThickness(userOptions, xref, ersDetails.sequence, processType));
       }

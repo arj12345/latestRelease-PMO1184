@@ -43,6 +43,7 @@ import {AlertProps} from "@d604/origin-ui/";
 import useStorage from "../../../custom-hooks/useStorage";
 import {AppContext} from "../../../utils/LayoutWrapper";
 import { poly } from "../../../utils/processTypeChecks";
+import RelatedXrefsContent from "../card/list/RelatedXrefsContent";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -62,6 +63,7 @@ export function InformationContent(props: ContentProps) {
     const [showWorkOrderViews, setShowWorkOrderViews] = useState<boolean>(false);
     const [showGeneralInfo, setShowGeneralInfo] = useState<boolean>(true);
     const [showPmiViews, setShowPmiViews] = useState<boolean>(true);
+    const [showRelatedXrefs, setShowRelatedXrefs] = useState<boolean>(true);
     const [lightBoxImage, setLightBoxImage] = useState<string>("");
     const [isLightBoxOpen, setIsLightBoxOpen] = useState<boolean>(false);
     const [lightBoxTitle, setLightBoxTitle] = useState<string>("");
@@ -136,6 +138,10 @@ export function InformationContent(props: ContentProps) {
 
     function handleToggleShowPmiViews() {
         setShowPmiViews(!showPmiViews);
+    }
+
+    function handleToggleShowRelatedXREFs() {
+        setShowRelatedXrefs(!showRelatedXrefs);
     }
 
     function handleOpenLightBox(lightBoxImage: string, lightBoxTitle: string) {
@@ -516,6 +522,33 @@ export function InformationContent(props: ContentProps) {
                     </CardContent>
                 </Collapse>
             </Card>
+
+            {(allLEADTypes(processType) || poly(processType)) &&
+            <Card sx={{marginTop: "1.5rem"}}>
+                <CardHeader
+                    title={"Related XREFs"}
+                    action={
+                        <span>
+                            <IconButton
+                                onClick={handleToggleShowRelatedXREFs}
+                                sx={{
+                                    marginLeft: "2rem",
+                                    rotate: showPmiViews ? '180deg' : '0'
+                                }}
+                            >
+                                <ExpandMoreIcon/>
+                            </IconButton>
+                        </span>
+                    }
+                />
+                <Collapse in={showRelatedXrefs} timeout={"auto"}>
+                    <CardContent>
+                        <RelatedXrefsContent/>
+                    </CardContent>
+                </Collapse>
+            </Card>
+            }
+
 
             {processType === PROCESS_TYPES.POLY && <ThicknessSummaryTable ersDetails={ersDetails}/>}
         </>

@@ -217,6 +217,10 @@ export default function ViewErsRecordPage() {
                 return true
             }
         }
+        // if it is lead L3 and we have no P1 related but 1 F1 related, we need to wait for layers web service call
+        if((processType === PROCESS_TYPES.LEADL3 && relatedP1.length === 0 && relatedF1.length === 1) && (!numberOfF1LeadLayersResponse || numberOfF1LeadLayersResponse.isFetching)){
+            return true
+        }
 
         return false
     }
@@ -246,7 +250,7 @@ export default function ViewErsRecordPage() {
                             const sequence = relatedF1[0].seq;
 
                             dispatch(getNumberOfLeadLayers({cancelTokenSource: null }, xref, sequence)).then((data) => {
-                                dispatch(setNumberOfLayers(data.data || 0));
+                                dispatch(setNumberOfLayers(data || 0));
                             });
 
                         }
@@ -254,7 +258,7 @@ export default function ViewErsRecordPage() {
                 }
             }
         }
-    }, [ersDetails, relatedXrefs, signatures, currentRouting]);
+    }, [ersDetails, relatedXrefs, allSignatures, currentRouting]);
 
     useEffect(() => {
 
@@ -274,7 +278,6 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
 
         if (relatedP1.length === 0 && relatedF1.length > 1 && currentRouting !== INITIAL_CPJ_ROUTING) {
-
             handleAddAlert({
                 severity: 'error',
                 key: "Related F1 Retrieval Error",

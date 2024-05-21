@@ -33,6 +33,7 @@ export interface RoutingTypeOqe {
     maxLength: number,
     value?:any
     hidden?:boolean
+    relatedJointTitle?: string
 }
 
 export interface CurrentRoutingSummaryState extends Omit<ReduxCache, 'data'> {

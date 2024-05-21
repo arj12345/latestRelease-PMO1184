@@ -60,6 +60,7 @@ export default function TextFieldOQE({
   const oqeDefaultValue =  defaultValues.get(id);
 
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+  const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
 
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
@@ -72,11 +73,11 @@ export default function TextFieldOQE({
         const keys = parentOQEsWithJSON.current.keys();
         let i;
         for (i of keys) {
-          if (i === id) {
-            //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
-            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
-          }
+            if (i === id) {
+              //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
+              setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
+              setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
+            }
         }
       }
     }
@@ -88,19 +89,7 @@ export default function TextFieldOQE({
   }
 
   React.useEffect(() => {
-    if (lastOQETriggered && lastOQETriggered.current && lastOQETriggered.current.children && defaultValues.has(id)) {
-      lastOQETriggered.current.children.map((childOfLastOQEEvent, index) => {
-        // if(index === 1){console.log(`All Default Values` + JSON.stringify(defaultValues))}
-        if (childOfLastOQEEvent === id) {
-          // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
-          onChange(fieldObj.oqe, defaultValues.get(id));
-
-          const map = new Map(defaultValues);
-          map.delete(id);
-          setDefaultValues(new Map(map));
-        }
-      });
-    } else if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
+      if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
       // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
       onChange(fieldObj.oqe, defaultValues.get(id));
 

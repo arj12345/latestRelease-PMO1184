@@ -1,6 +1,6 @@
 import {
     BURN_JS_VT_INSP,
-    CAULK_JS_VT_INSP_C4_F4,
+    CAULK_JS_VT_INSP_C4_F4, FINAL_DMG_VT_INSP_L6,
     P2_FIT,
     PIP_VT_INSP_P1, PROCESS_TYPES,
     SHEET_FAB_VT_INSP_F1,
@@ -31,12 +31,76 @@ export const validateLEAD = (ersDetails: ErsDetails, currentRouting: string, sig
 }
 
 
-export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe[], oqes: RoutingTypeOqe[], processType: string, relatedXrefs: RelatedXref[],  bayDesignReqs: LeadInstallRequirements, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings){
+//Check percent value on this OQE to make sure it is <= 10%
+//CGOLDM-1872
+export const validatePercentUnbound = (oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+
+    const maxPercentAllowed = 10
+
+    if(oqe?.oqe?.startsWith("PERCENT_UNBD")){
+        if (parseInt(oqe?.value) > maxPercentAllowed) {
+            if(isSuper){
+                setWarnings((prev) => ({
+                    ...prev,
+                    [oqe.oqe]: `Percent Unbound for ${oqe.relatedJointTitle} cannot be greater than 10%`
+                }));
+                errorsAndWarnings.warnings = true
+            }else{
+                setErrors((prev) => ({
+                    ...prev,
+                    [oqe.oqe]: `Percent Unbound cannot be greater than 10%`
+                }));
+                errorsAndWarnings.errors = true
+            }
+        }
+    }
+}
+
+
+// R/B (Y/N) – (only applicable for C4 from secondary id) only for retainer bar  R/B
+// <.03 Gap (Y/N)  (only applicable for C4 from secondary id)  = GAP
+// Fit Gap (Y/N) (only applicable for F4 from secondary id) = FIT_GAP
+// Requirements updated 4/25/22 for special F4 scenario
+// CGOLDM-1969.  Special Scenario for F4 Joint hide/show enable/disabling features
+// 2. For Final Damage VT Inspection step of an L6 process:
+// When Calk Joints on Three Sides (C4 on 3 joints) and then the Fourth joint is an F4:
+// For the fourth joint, should show Less than 0.03 gap OQE to the F4 signoff (yes or no).
+// If the answer to the 0.03 gap yes or no is No then the next question should be "Fit Gap Per Drawing?" (yes or no). If the answer to that question is Yes, then it is ok. (Need validation that the answer must be Yes for the per drawing question.)
+export const validateGapOqes = (oqe: RoutingTypeOqe, signatureNonStructuralFormCollections: RoutingTypeOqe[],  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+
+    if(oqe.oqe.startsWith("GAP")){
+        if(oqe.value === "YES"){
+            // get the collection number off of the oqe
+            const collectionCount = oqe?.oqe?.substring(oqe?.oqe?.lastIndexOf("_") + 1, oqe?.oqe?.length);
+
+            const fitGapOQE = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === (`FIT_GAP_PER_DRAWING_${collectionCount}`)) || null
+
+            if (fitGapOQE && fitGapOQE.value === "NO") {
+
+                if(isSuper){
+                    setWarnings((prev) => ({
+                        ...prev,
+                        [fitGapOQE.oqe]: `For ${oqe.relatedJointTitle} if ${oqe.oqeDisplayname} is set to 'YES' ${fitGapOQE.oqeDisplayname} must be set to 'YES'`
+                    }));
+                    errorsAndWarnings.warnings = true
+                }else{
+                    setErrors((prev) => ({
+                        ...prev,
+                        [fitGapOQE.oqe]: `Must be set to 'YES' if ${oqe.oqeDisplayname} is 'YES'`
+                    }));
+                    errorsAndWarnings.errors = true
+                }
+            }
+        }
+    }
+
+};
+
+export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe[], oqes: RoutingTypeOqe[], processType: string, relatedXrefs: RelatedXref[],  bayDesignReqs: LeadInstallRequirements, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings, numberOfLayers: number){
     let totalThickness = 0
     let errorMessages = []
     let collectionIndex = 1
     let collectionComparitor = "THICKNESS_" + collectionIndex
-    let numberOfLayers = oqes.find((oqe)=>(oqe.oqe === "NUMBER_OF_LAYERS"))?.value || "0"
 
 
     for (let j = 0; j < oqeCollections.length; j++) {
@@ -49,7 +113,7 @@ export function validateTotalThicknessLeadLayers (oqeCollections: RoutingTypeOqe
 
 
     let tolerance = 0.0625
-    if (parseInt(numberOfLayers) > 1) {
+    if (numberOfLayers > 1) {
         tolerance = 0.125
     }
 

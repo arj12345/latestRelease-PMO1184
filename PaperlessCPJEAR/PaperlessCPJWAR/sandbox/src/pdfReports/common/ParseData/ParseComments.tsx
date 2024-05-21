@@ -20,6 +20,22 @@ export default function parseAllComments(ersComments: DesktopComment[] | null, c
     return comments
 }
 
+export function parseDesktopComments(ersComments: DesktopComment[] | null) {
+    const comments: any[] = [];
+    parseERSComments(comments, ersComments?? []);
+    function sortFunction(a: number[], b: number[]) {
+        if (a[1] === b[1]) {
+            return 0
+        }
+        else {
+            return (a[1] < b[1] ? -1 : 1)
+        }
+    }
+    comments.sort(sortFunction);
+    checkForProcessOrDeficiency(comments);
+    return comments
+}
+
 function parseERSComments(comments: any[], ersComments: DesktopComment[]) {
     //parse comments into table array
 

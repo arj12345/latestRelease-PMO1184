@@ -98,9 +98,12 @@ export const getOQEsWithAdditionalReqs = (
   defaultValues: Map<string, string>,
   setDefaultValues: (map: Map<string, string>) => void
 ) => {
-  {
+
+    let parentOQEsValuesMap = new Map()
+    let defaultValuesMap = new Map()
+
     oqes &&
-      oqes.map((oqe, index) => {
+      oqes.forEach((oqe, index) => {
         if (oqe.additionalRequirements) {
           let json = JSON.parse(oqe.additionalRequirements);
           const oqeName = oqe.oqe;
@@ -110,8 +113,8 @@ export const getOQEsWithAdditionalReqs = (
             // We need to capture this parent oqe value right from the start, since some components like radio buttons
             // are defaulted to "NO" we also need to see if any child oqe defaulting depends on that component
             if (json.defaultValue) {
-              setParentOQEsValues(new Map(parentOQEsValues.set(oqeName, json.defaultValue)));
-              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)));
+              parentOQEsValuesMap.set(oqeName, json.defaultValue);
+              defaultValuesMap.set(oqeName, json.defaultValue);
               let i;
               for (i of json.attributeGroups) {
                 if (i.action === 'DEFAULT') {
@@ -120,7 +123,7 @@ export const getOQEsWithAdditionalReqs = (
                     if (json.defaultValue === j) {
                       let k;
                       for (k of i.childOQES) {
-                        setDefaultValues(new Map(defaultValues.set(k, i.childDefault)));
+                        defaultValuesMap.set(k, i.childDefault);
                       }
                     }
                   }
@@ -131,12 +134,15 @@ export const getOQEsWithAdditionalReqs = (
           } else {
             if (json.defaultValue) {
               // if this is just a child default value, then set it
-              setDefaultValues(new Map(defaultValues.set(oqeName, json.defaultValue)));
+              defaultValuesMap.set(oqeName, json.defaultValue);
             }
           }
         }
       });
-  }
+
+    setParentOQEsValues(parentOQEsValuesMap)
+    setDefaultValues(defaultValuesMap)
+
   return Promise.resolve();
 };
 

@@ -9,7 +9,7 @@ import {
   SignatureWithOQESAndFiller
 } from '../../../model';
 import { allLEADTypes } from '../../../utils/ers';
-import {isToHideForNQCEorNQCI, SpecialConditionsP1Type} from './utils';
+import {determineSpecialLeadL6Scenario, isToHideForNQCEorNQCI, SpecialConditionsP1Type} from './utils';
 import {CollectionType, MapCollection, P1FillerType} from "../../../model/ers/Ers";
 import {DEFAULT_FILLERS_COLLECTION_STATE} from "../../../constants/Defaults";
 
@@ -500,7 +500,8 @@ export function verifyValidOQE(
   processType: string,
   polyFirstLayer?: string,
   leadInstallReqObj?: LeadInstallRequirements,
-  disableCollections?:boolean
+  disableCollections?:boolean,
+  relatedXrefs?: RelatedXref[]
   
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
@@ -541,12 +542,12 @@ export function verifyValidOQE(
     }
   }
 
-  if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
+  if (processType === PROCESS_TYPES.POLY) {
     return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !isToHideForNQCEorNQCI(cpjSignatures, currentRouting, oqe);
   }
 
   if(allLEADTypes(processType)){
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !hideSpecialLeadCase(relatedXrefs || [], oqe);
   }
 
   return false;
@@ -579,15 +580,86 @@ export function getCollectionType(additionalRequirements: string | null): string
   return collectionType;
 }
 
-// CGOLDM-2127 get collection type title
-export function getCollectionTitle(currentRouting: string) {
-  let collectionTitle = 'N/A';
+//get collection type title
+export function getCollectionTitle(collectionName: string, collectionCount: string, jointName: string) {
+  let collectionTitle = '';
 
-  if (currentRouting === P1_RT_VIEWER || currentRouting === P1_RT_KICK_CORRECTED) {
-    collectionTitle = 'STATION';
+  if (collectionName === "RT_STATIONS_COLLECTION") {
+    collectionTitle = 'Station ' + collectionCount;
+  }
+  else if(collectionName === "SHT_LAND_VT_COLLECTION" || collectionName === "SHEET_FAB_VT_INSP_COLLECTION"){
+    collectionTitle = 'Layer ' + collectionCount;
+  }
+  else if(collectionName === "FINAL_DMG_VT_COLLECTION"){
+    collectionTitle = jointName;
+  }
+  else if(collectionName === "FILLERS_COLLECTION"){
+    collectionTitle = 'Filler ' + collectionCount;
   }
 
   return collectionTitle;
+}
+
+// R/B (Y/N) – (only applicable for C4 from secondary id) only for retainer bar  R/B
+// <.03 Gap (Y/N)  (only applicable for C4 from secondary id)  = GAP
+// Fit Gap (Y/N) (only applicable for F4 from secondary id) = FIT_GAP
+// Requirements updated 4/25/22 for special F4 scenario
+// CGOLDM-1969.  Special Scenario for F4 Joint hide/show enable/disabling features
+// 2. For Final Damage VT Inspection step of an L6 process:
+// When Calk Joints on Three Sides (C4 on 3 joints) and then the Fourth joint is an F4:
+// For the fourth joint, should show Less than 0.03 gap OQE to the F4 signoff (yes or no).
+// If the answer to the 0.03 gap yes or no is No then the next question should be "Fit Gap Per Drawing?" (yes or no). If the answer to that question is Yes, then it is ok. (Need validation that the answer must be Yes for the per drawing question.)
+export const hideSpecialLeadCase = (relatedXrefs: RelatedXref[], oqe: RoutingTypeOqe) => {
+
+  const specialJointF4Scenario = determineSpecialLeadL6Scenario(relatedXrefs || [])
+
+  let hide = false;
+
+  const secondaryID = relatedXrefs.find((related) => related.joint === oqe.relatedJointTitle)?.secId;  //This is the actual sec ID of the current Joint
+
+  console.log(secondaryID)
+  // console.log(oqe.additionalRequirements)
+  console.log(oqe.oqe)
+  // if (specialJointF4Scenario && oqe.oqe === "GAP") {  //Don't hide the GAP <.03 oqe per additonalRequirements json structure if special scenario is in play.
+  //   // console.log(oqe.oqe)
+  // }
+  const oqeWithoutCounter = oqe?.oqe?.substring(0, oqe.oqe.lastIndexOf("_"));
+
+  if (specialJointF4Scenario && oqeWithoutCounter === "FIT_GAP") {
+    hide = true;
+  }
+  else if (!specialJointF4Scenario && oqeWithoutCounter === "FIT_GAP_PER_DRAWING") {
+    hide = true;
+  }
+  else{
+    const specialRules = getSpecialRules(oqe.additionalRequirements);
+
+    const action = specialRules.length > 0 && specialRules[0].action
+    const secondaryIDNot = specialRules.length > 0 && specialRules[0].secondaryIDNot
+
+    if (secondaryID && !secondaryID.includes(secondaryIDNot) && action === "DISABLE") {
+      // console.log(`Disable and Hide ${oqe.oqe}`)
+
+      hide = true;
+    }
+  }
+
+  return hide;
+}
+
+export const getSpecialRules = (additionalRequirements: string | null) => {
+
+  let specialRules = [];
+
+  if (additionalRequirements) {
+    let json = JSON.parse(additionalRequirements)
+    if (json.specialRules) {
+      specialRules = json.specialRules;
+    }
+
+  }
+
+  return specialRules;
 }
 
 export function getRelatedXREFAndSeqAtStatusLevel(statusLevel: string, relatedXREFS: RelatedXref[]) {

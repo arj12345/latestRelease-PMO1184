@@ -120,11 +120,12 @@ export default function BooleanOQE({
         const keys = parentOQEsWithJSON.current.keys();
         let i;
         for (i of keys) {
-          if (i === id) {
-            //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-            setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
-            setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
-          }
+          // if it is part of a collection we need to strip off the counter before comparing, and use i to set the value instead of id
+            if (i === id) {
+              //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
+              setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
+              setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
+            }
         }
       }
     }

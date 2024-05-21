@@ -7,6 +7,7 @@ import usePrevious from "../../../../custom-hooks/usePrevious";
 import {getParentOQE} from "./additionalRequirements";
 import dayjs from "dayjs";
 import {LastOQETriggeredType} from "../SignRoutingStepDrawer";
+import {PROCESS_TYPES} from "../../../../constants/Strings";
 
 interface DisplayOQEProps {
   fieldObj: RoutingTypeOqe;
@@ -16,9 +17,11 @@ interface DisplayOQEProps {
   lastOQETriggered: React.MutableRefObject<LastOQETriggeredType | undefined>;
   onChange: (key: string, value: any) => void;
   setDefaultValues: (map: Map<string, string>) => void;
+  numberOfLayers: number
+  processType: string
 }
 
-export default function DisplayOQE({ fieldObj, defaultValues, previousOQEValue, id, onChange, lastOQETriggered, setDefaultValues }: DisplayOQEProps) {
+export default function DisplayOQE({ fieldObj, defaultValues, previousOQEValue, id, onChange, lastOQETriggered, setDefaultValues, numberOfLayers, processType }: DisplayOQEProps) {
 
   const isRequired = isOqeRequired(fieldObj);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
@@ -52,7 +55,12 @@ export default function DisplayOQE({ fieldObj, defaultValues, previousOQEValue, 
   }, [oqeDefaultValue]);
 
   React.useEffect(()=>{
-    if(!previousOQEValue) return;
+    if(!previousOQEValue){
+      if(processType === PROCESS_TYPES.LEADL3 && fieldObj.oqe=== "NUMBER_OF_LAYERS" && fieldObj.value === undefined){
+        onChange(id, numberOfLayers)
+      }
+      return
+    }
 
     if(fieldObj?.value === undefined ){
       onChange(id, previousOQEValue);

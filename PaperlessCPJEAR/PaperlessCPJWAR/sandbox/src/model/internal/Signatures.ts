@@ -1,7 +1,7 @@
 import {ErsInfo, ReduxCache, SimpleResponse} from "..";
 
 export interface RoutingSignature {
-    id: number | null,
+    id: number,
     badge: string,
     comments: string | null,
     additionalInfo?: string

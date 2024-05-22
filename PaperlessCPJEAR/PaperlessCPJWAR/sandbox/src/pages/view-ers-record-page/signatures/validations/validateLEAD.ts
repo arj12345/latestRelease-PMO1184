@@ -195,17 +195,18 @@ function thicknessValidation (oqe: RoutingTypeOqe, processType: string, relatedX
     if(oqe.oqe === "THICKNESS") {
         totalThickness = convertStringToNumber(oqe.value)
 
-        let leadThickness = 0
+        let leadThickness: number | null = null
         const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
         const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
         if (relatedP1.length > 0 || processType === PROCESS_TYPES.LEADP1) {
+            debugger
             if (bayDesignReqs.leadInstallReq.castLeadThickness) {
                 leadThickness = convertStringToNumber(bayDesignReqs.leadInstallReq.castLeadThickness)
             } else {
                 if (isSuper) {
                     setWarnings((prev) => ({
                         ...prev,
-                        [oqe.oqe]: "Cast Lead Thickness not found in bay data for xref."
+                        [oqe.oqe+"_warning"]: "Cast Lead Thickness not found in bay data for xref."
                     }));
                     errorsAndWarnings.warnings = true
                 } else {
@@ -221,7 +222,7 @@ function thicknessValidation (oqe: RoutingTypeOqe, processType: string, relatedX
                 if (isSuper) {
                     setWarnings((prev) => ({
                         ...prev,
-                        [oqe.oqe]: "TE Alloy Lead Thickness not found in bay data for xref."
+                        [oqe.oqe+"_warning"]: "TE Alloy Lead Thickness not found in bay data for xref."
                     }));
                     errorsAndWarnings.warnings = true
                 } else {
@@ -237,35 +238,37 @@ function thicknessValidation (oqe: RoutingTypeOqe, processType: string, relatedX
 
         let tolerance = 0.0625
 
-        if (totalThickness < leadThickness) {
-            //error lead is less than the required thickness
-            if (isSuper) {
-                setWarnings((prev) => ({
-                    ...prev,
-                    [oqe.oqe]: `Total entered lead thickness is less than the required lead thickness for this bay. Total entered thickness is ${totalThickness} and the required thickness is ${leadThickness}`
-                }));
-                errorsAndWarnings.warnings = true
-            } else {
-                setErrors((prev) => ({
-                    ...prev,
-                    [oqe.oqe]: `Total entered lead thickness is less than the required lead thickness for this bay. Total entered thickness is ${totalThickness} and the required thickness is ${leadThickness}`
-                }));
-                errorsAndWarnings.errors = true
-            }
-        } else if (totalThickness > leadThickness + tolerance) {
+        if(leadThickness !== null) {
+            if (totalThickness < leadThickness) {
+                //error lead is less than the required thickness
+                if (isSuper) {
+                    setWarnings((prev) => ({
+                        ...prev,
+                        [oqe.oqe]: `Total entered lead thickness is less than the required lead thickness for this bay. Total entered thickness is ${totalThickness} and the required thickness is ${leadThickness}`
+                    }));
+                    errorsAndWarnings.warnings = true
+                } else {
+                    setErrors((prev) => ({
+                        ...prev,
+                        [oqe.oqe]: `Total entered lead thickness is less than the required lead thickness for this bay. Total entered thickness is ${totalThickness} and the required thickness is ${leadThickness}`
+                    }));
+                    errorsAndWarnings.errors = true
+                }
+            } else if (totalThickness > leadThickness + tolerance) {
 
-            if (isSuper) {
-                setWarnings((prev) => ({
-                    ...prev,
-                    [oqe.oqe]: `Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is ${totalThickness} and the max thickness is ${(leadThickness + tolerance)}`
-                }));
-                errorsAndWarnings.warnings = true
-            } else {
-                setErrors((prev) => ({
-                    ...prev,
-                    [oqe.oqe]: `Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is ${totalThickness} and the max thickness is ${(leadThickness + tolerance)}`
-                }));
-                errorsAndWarnings.errors = true
+                if (isSuper) {
+                    setWarnings((prev) => ({
+                        ...prev,
+                        [oqe.oqe]: `Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is ${totalThickness} and the max thickness is ${((leadThickness || 0) + tolerance)}`
+                    }));
+                    errorsAndWarnings.warnings = true
+                } else {
+                    setErrors((prev) => ({
+                        ...prev,
+                        [oqe.oqe]: `Total entered lead thickness is greater than the required lead thickness and tolerance for this bay. Total entered thickness is ${totalThickness} and the max thickness is ${((leadThickness || 0) + tolerance)}` // put or 0 here to avoid weird typescript bug
+                    }));
+                    errorsAndWarnings.errors = true
+                }
             }
         }
     }

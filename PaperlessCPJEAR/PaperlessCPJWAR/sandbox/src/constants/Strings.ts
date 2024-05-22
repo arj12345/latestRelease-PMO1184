@@ -247,7 +247,8 @@ export const QA_NQC_REVIEW_F1 = "QA NQC REVIEW"
 export const PIP_SCRIBE_LINE_INSP_P1 = "PIP SCRIBE LINE INSP"
 export const PIP_TRADE_RTI_P1 = "PIP TRADE RTI"
 export const PIP_VT_INSP_P1 = "PIP VT INSP"
-export const PIP_UT_IV_INSP_P1 = "PIP UT IV INSP"
+export const PIP_IV_INSP_P1 = "PIP IV INSP"
+export const PIP_UT_INSP_P1 = "PIP UT INSP"
 
 export const SHT_LAND_RTI_L3 = "SHT LAND RTI"
 export const SHT_LAND_VT_INSP_L3 = "SHT LAND VT INSP"
@@ -264,8 +265,9 @@ export const QA_NQC_REVIEW_F4 = "QA NQC REVIEW"
 
 export const BURN_JS_TFA_B4 = 'BURN JS TFA'
 export const BURN_JS_RTI_B4 = 'BURN JS RTI'
-export const BURN_JS_VT_UT_INSP_B4 = 'BURN JS VT UT INSP'
+export const BURN_JS_UT_INSP_B4 = 'BURN JS UT INSP'
 export const BURN_JS_VT_INSP = "BURN JS VT INSP"
+export const BURN_JS_IV_INSP = "BURN JS IV INSP"
 export const QA_NQC_REVIEW_B4 = 'QA NQC REVIEW'
 
 export const FINAL_DMG_RTI_L6 = "FINAL DMG RTI"

@@ -131,8 +131,8 @@ export const selectGetMakeFromNNRequest = (state: RootState, hull: string, dypn:
     return state.ers.getMakeFromNNRequests[key];
 };
 
-export const selectValidateCpjPqsRequest = (state: RootState, badge: string, leadTrade: string) => {
-    const key = `${badge}_${leadTrade}`;
+export const selectValidateCpjPqsRequest = (state: RootState, badge: string, leadTrade: string, position: boolean) => {
+    const key = `${badge}_${leadTrade}${position? "_position" : ""}`;
     return state.ers.validateCpjPqsRequests[key];
 };
 

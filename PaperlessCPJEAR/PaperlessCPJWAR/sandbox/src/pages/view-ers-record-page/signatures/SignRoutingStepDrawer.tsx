@@ -1789,7 +1789,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         .catch((error) => {
           const errorMessage = error?.response?.data?.message;
           // if 403 or 409 display message from server
-          if(error.response.status === 403 || error.response.status === 409){
+          if(error?.response?.status === 403 || error?.response?.status === 409){
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
             alertDialogProps.message = errorMessage;
           }

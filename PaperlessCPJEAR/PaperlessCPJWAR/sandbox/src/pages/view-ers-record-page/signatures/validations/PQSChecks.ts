@@ -98,7 +98,8 @@ export const getPQSErrors = async (userBadge: string, requiredValidations: Requi
   };
 
   try{
-    const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS));
+    // passing in false flag for position to dispatch so that we can differentiate in selector
+    const response = await dispatch(validateCpjPqs({ forceRefresh: true, cancelTokenSource: null }, payloadPQS, false));
     const notQualifiedList: any[] = []
     const qualificationsList = response.isqualifiedoutput.isqualifiedlist;
 
@@ -283,7 +284,7 @@ async function pqsServiceCall (dispatch: DispatchType, leadTechSheet: string, le
   }
 
   try{
-    const response = await dispatch(validateCpjPqs({forceRefresh: true, cancelTokenSource: null}, payload))
+    const response = await dispatch(validateCpjPqs({forceRefresh: true, cancelTokenSource: null}, payload, true))
     if(response?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
       if(isSuper){
         errorsAndWarnings.warnings = true

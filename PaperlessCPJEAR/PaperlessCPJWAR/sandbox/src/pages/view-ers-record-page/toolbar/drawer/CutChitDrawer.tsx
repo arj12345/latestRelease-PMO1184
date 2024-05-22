@@ -637,7 +637,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     if (error.message.includes("ORDER NOT FOUND") || error.message.includes("INVALID ORDER TYPE")) {
                         setValidWorkOrderNeeded(true)
                     }
-                    if (error.response.status === 403 || error.response.status === 409) {
+                    if (error?.response?.status === 403 || error?.response?.status === 409) {
                         setCutChitErrorMessage(errorMessage);
                     } else {
                         setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);

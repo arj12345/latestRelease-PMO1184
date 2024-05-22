@@ -535,7 +535,7 @@ export function ReworkDrawer() {
                 dispatch(closeReworkDrawer());
             }).catch((error: any) => {
                 const errorMessage = error?.response?.data?.message;
-                const is403or409 = error.response.status === 403 || error.response.status === 409;
+                const is403or409 = error?.response?.status === 403 || error?.response?.status === 409;
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCancelClick,

@@ -5,7 +5,14 @@ import {
     SignWithOQESRequestParams,
     SpecialConditions
 } from "../model";
-import {PROCESS_TYPES} from "../constants/Strings";
+import {
+    BURN_JS_IV_INSP, BURN_JS_UT_INSP_B4, BURN_JS_VT_INSP,
+    CAULK_JS_VT_INSP_C4_F4, FINAL_DMG_VT_INSP_L6,
+    PIP_IV_INSP_P1, PIP_UT_INSP_P1,
+    PIP_VT_INSP_P1,
+    PROCESS_TYPES,
+    SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3
+} from "../constants/Strings";
 
 
 
@@ -48,6 +55,62 @@ function getRTType(info: ErsInfo) {
     }
 
     return rtType;
+}
+
+export const isN834InspectionRouting = (routingType:string) =>{
+
+    let inspRouting = false;  //default unless one of below conditions is true
+
+    switch (routingType) {
+        case SHEET_FAB_VT_INSP_F1:
+            inspRouting = true;
+            break;
+        case PIP_IV_INSP_P1:
+            inspRouting = true;
+            break;
+        case PIP_VT_INSP_P1:
+            inspRouting = true;
+            break;
+        case SHT_LAND_VT_INSP_L3:
+            inspRouting = true;
+            break;
+        case CAULK_JS_VT_INSP_C4_F4:
+            inspRouting = true;
+            break;
+        case BURN_JS_IV_INSP:
+            inspRouting = true;
+            break;
+        case BURN_JS_VT_INSP:
+            inspRouting = true;
+            break;
+        case FINAL_DMG_VT_INSP_L6:
+            inspRouting = true
+            break;
+
+        default:
+            break;
+    }
+
+    return inspRouting;
+}
+
+export const isN811InspectionRouting = (routingType:string) =>{
+
+    let inspRouting = false;  //default unless one of below conditions is true
+
+    switch (routingType) {
+        case PIP_UT_INSP_P1:
+            inspRouting = true;
+            break;
+        case BURN_JS_UT_INSP_B4:
+            inspRouting = true;
+            break;
+
+        default:
+            break;
+    }
+
+    return inspRouting;
 }
 
 export function getFillersName (counter: string, label?: string) {

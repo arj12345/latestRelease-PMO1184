@@ -150,7 +150,7 @@ export function InitializeXREF({ ersDetails, initializeXREF, setInitializeXREF }
       } catch (error: any) {
         const errorMessage = error?.response?.data?.message;
 
-        if (error.response.status === 403 || error.response.status === 409) {
+        if (error?.response?.status === 403 || error?.response?.status === 409) {
           setIssueJointErrorMessage(errorMessage);
         } else {
           setIssueJointErrorMessage(`Initialized failed for ${xref} (${processType})`)

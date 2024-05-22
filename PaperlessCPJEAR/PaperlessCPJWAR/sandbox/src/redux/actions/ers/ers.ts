@@ -185,12 +185,20 @@ export const getERSRelatedShielding = (userOptions: Options, xref: string) => {
     const cache = selectErsRelatedShielding(getState(), xref);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(GET_ERS_RELATED_SHIELDING_TYPES, userOptions, { method: 'get', url: GET_ERS_SHIELDING_RELATED(xref) }, { xref }));
+      return dispatch(genericRequest(GET_ERS_RELATED_SHIELDING_TYPES, userOptions, { method: 'get', url: GET_ERS_SHIELDING_RELATED(xref), adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+          }
+        }) }, { xref }));
     } else {
       return await selectCachedDataOnceResolved(cache);
     }
   };
 };
+
+
 
 export const CONVERT_SHIELDING_LEAD_ACTION_TYPES = createActionTypes('CONVERT_SHIELDING_LEAD_ACTION_TYPES');
 export const convertShieldingLead = (userOptions: Options, convertShieldingParameters: ConvertShieldingParameters) => {
@@ -613,11 +621,11 @@ export const getMakeFromNN = (userOptions: Options, hull: string, dypn: string) 
 };
 
 export const VALIDATE_CPJ_PQS_ACTION_TYPES = createActionTypes('VALIDATE_CPJ_PQS_ACTION_TYPES');
-export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: ValidateCpjPqsParameters) => {
+export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: ValidateCpjPqsParameters, position: boolean) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
     const { badge, leadtrade } = validateCpjPqsParameters;
     const options = userOptions;
-    const cache = selectValidateCpjPqsRequest(getState(), badge, leadtrade);
+    const cache = selectValidateCpjPqsRequest(getState(), badge, leadtrade, position);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
       return dispatch(genericRequest(VALIDATE_CPJ_PQS_ACTION_TYPES, options, { method: 'post', url: VALIDATE_CPJ_PQS, adapter: jankServiceAdapter({
@@ -626,7 +634,7 @@ export const validateCpjPqs = (userOptions: Options, validateCpjPqsParameters: V
             actualCode: 400,
             extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
           },
-        }), data: validateCpjPqsParameters }, { badge, leadtrade }));
+        }), data: validateCpjPqsParameters }, { badge, leadtrade, position }));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

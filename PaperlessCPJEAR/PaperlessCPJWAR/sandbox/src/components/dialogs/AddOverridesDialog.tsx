@@ -302,7 +302,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                 } else {
                     handleClose(true);
                     const errorMessage = error?.response?.data?.message;
-                    const is403or409 = error.response.status === 403 || error.response.status === 409;
+                    const is403or409 = error?.response?.status === 403 || error?.response?.status === 409;
                     const alertDialogProps: AlertDialogProps = {
                         open: true,
                         onClose: handleCloseAlertDialog,

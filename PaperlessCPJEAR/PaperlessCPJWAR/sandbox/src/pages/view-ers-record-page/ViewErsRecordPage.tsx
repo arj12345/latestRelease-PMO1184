@@ -68,6 +68,7 @@ import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers"
 import {getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
 import { SignaturesContent } from "./content/SignaturesContent/SignatureContent";
+import {isN811InspectionRouting, isN834InspectionRouting} from "../../utils/signatures";
 
 
 interface TabPanelProps {
@@ -280,8 +281,6 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
 
         if (multipleSignersResponse && !multipleSignersResponse.isFetching && multipleSignersResponse?.data) {
-
-
             if(!multipleSignersResponse?.data?.badges.includes(userInfo?.badge || "") && !isSuper){
                 handleAddAlert({
                     severity: 'warning',
@@ -312,48 +311,42 @@ export default function ViewErsRecordPage() {
                     ]
                 }
 
-                dispatch(validateCpjPqs({forceRefresh: true, cancelTokenSource: null}, payload))
-                    .then((response: any) => {
-                    if(response?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
-                        handleAddAlert({
-                            severity: 'warning',
-                            key: "PQS Not Found Qualified or Error",
-                            title: "You're not authorized to sign!",
-                            message: `It appears that you don't have the proper qualifications in the Personnel Qualification System (PQS) for Procedure ${formattedTechSheet} with Position ${formattedPosition}.`
-                        })
-                    }
-                    })
-                    .catch((e)=>{
-                        const errorResponse = e?.response?.data?.responseMsg || e?.message
-                        let title = ""
-                        let message = ""
-                        let error = false
-                        if(errorResponse === "null: BADGE ID NOT ON DATABASE."){
-                            title = "You're not authorized to sign!"
-                            message = `It appears that Badge Number ${userInfo?.badge} doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.`
-                        }
-                        else{
-                            title = "This record can't be worked!"
-                            message = "There was a problem validating your credentials in the Personnel Qualification System (PQS). Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
-                            error = true
-                        }
-
-                        handleAddAlert({
-                            severity: error ? "error" : "warning",
-                            key: "PQS Not Found Qualified or Error",
-                            title: title,
-                            message: message
-                        })
-
-                })
-
-
+                dispatchPQSCheck(payload)
             }
         }
 
     }, [multipleSignersResponse])
 
+    useEffect(() => {
+        if(currentRouting){
+            let n834routing = isN834InspectionRouting(currentRouting)
+            let n811routing = isN811InspectionRouting(currentRouting)
+            if(n834routing || n811routing){
+                const procedure = n834routing ? "N834" : "N811"
 
+                const payload: ValidateCpjPqsParameters = {
+                    badge: userInfo?.badge || "",
+                    leadtrade: "000",
+                    qualidlist: [
+                        {
+                            qualid: procedure,
+                            attribute: "D", //P = Process and D = Procedure
+                        }
+                    ]
+                }
+
+                dispatchPQSCheck(payload)
+
+            }
+
+
+
+        }
+
+
+
+
+    }, [currentRouting])
 
 
     useEffect(() => {
@@ -518,21 +511,31 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         //Only on POLY and LEAD XREFS if there are related XREFS with lower status level that are still not SOLD then add to alert stack. Notify user of error with a list of Unsat XREFs
 
-        if((processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) && relatedXrefData && currentRouting !== INITIAL_CPJ_ROUTING){
+        if((processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) && currentRouting !== INITIAL_CPJ_ROUTING){
 
+            if(relatedXrefData){
+                const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData.relatedXref || [], ersDetails)
 
-            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData.relatedXref || [], ersDetails)
+                if(unsatXrefs.length > 0){
+                    const unsatDisplay = unsatXrefs.join(', ')
 
-            if(unsatXrefs.length > 0){
-                const unsatDisplay = unsatXrefs.join(', ')
-
+                    handleAddAlert({
+                        severity: 'warning',
+                        key: "Related Xrefs Error",
+                        title: "This record can't be worked!",
+                        message: `Prior shielding lines are not complete for bay(s): ${unsatDisplay}`
+                    })
+                }
+            }
+            else{
                 handleAddAlert({
-                    severity: 'warning',
-                    key: "Related Xrefs Error",
+                    severity: 'error',
+                    key: "Related Xrefs Retrieval Error",
                     title: "This record can't be worked!",
-                    message: `Prior shielding lines are not complete for bay(s): ${unsatDisplay}`
+                    message: "There was a problem retrieving related XREFs. Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
                 })
             }
+
         }
 
     }, [relatedXrefData, ersDetails, currentRouting]);
@@ -601,6 +604,48 @@ export default function ViewErsRecordPage() {
             window.scrollTo(0, 0);
         }
     }, [value, ersDetails]);
+
+
+    function dispatchPQSCheck(payload: ValidateCpjPqsParameters){
+
+        const procedure = payload?.qualidlist[0]?.qualid
+        const position = payload?.qualidlist[0]?.position
+
+        dispatch(validateCpjPqs({forceRefresh: true, cancelTokenSource: null}, payload, !!position))
+            .then((response: any) => {
+                if(response?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
+                    handleAddAlert({
+                        severity: 'warning',
+                        key: "PQS Not Found Qualified or Error",
+                        title: "You're not authorized to sign!",
+                        message: `It appears that you don't have the proper qualifications in the Personnel Qualification System (PQS) for Procedure ${procedure}${position ? ` with Position ${position}.` : '.'}`
+                    })
+                }
+            })
+            .catch((e)=>{
+                const errorResponse = e?.response?.data?.responseMsg || e?.message
+                let title = ""
+                let message = ""
+                let error = false
+                if(errorResponse === "null: BADGE ID NOT ON DATABASE."){
+                    title = "You're not authorized to sign!"
+                    message = `It appears that Badge Number ${userInfo?.badge} doesn't exist in the Personnel Qualification System (PQS). You won't be able to sign for this record until this issue is resolved.`
+                }
+                else{
+                    title = "This record can't be worked!"
+                    message = "There was a problem validating your credentials in the Personnel Qualification System (PQS). Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
+                    error = true
+                }
+
+                handleAddAlert({
+                    severity: error ? "error" : "warning",
+                    key: "PQS Not Found Qualified or Error",
+                    title: title,
+                    message: message
+                })
+
+            })
+    }
 
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {

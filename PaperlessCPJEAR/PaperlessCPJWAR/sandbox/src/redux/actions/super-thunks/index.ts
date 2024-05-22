@@ -153,7 +153,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         await dispatch(getPolyFirstLayerType(userOptions, xref, ersDetails.sequence));
       }
       if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {
-        await dispatch(getERSRelatedShielding(userOptions, xref));
+        await dispatch(getERSRelatedShielding(userOptions, xref)).catch(Error);
       }
 
       if (allLEADTypes(processType)) {

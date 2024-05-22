@@ -201,7 +201,7 @@ export function AttachmentsContent({ersDetails, processType = "", selectedSequen
                 fetchAttachments(true);
             }).catch((error: any) => {
                 const errorMessage = error?.response?.data?.message;
-                const is403or409 = error.response.status === 403 || error.response.status === 409;
+                const is403or409 = error?.response?.status === 403 || error?.response?.status === 409;
                 const alertDialogProps: AlertDialogProps = {
                     open: true,
                     onClose: handleCloseDialog,
@@ -527,7 +527,7 @@ function AddAttachmentCard(props: AddAttachmentCardProps) {
                         setFile(null);
                     }).catch((error: any) => {
                         const errorMessage = error?.response?.data?.message;
-                        const is403or409 = error.response.status === 403 || error.response.status === 409;
+                        const is403or409 = error?.response?.status === 403 || error?.response?.status === 409;
                         const alertDialogProps: AlertDialogProps = {
                             open: true,
                             onClose: closeAlertDialog,

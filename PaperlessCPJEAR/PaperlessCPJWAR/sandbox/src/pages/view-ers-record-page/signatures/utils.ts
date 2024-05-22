@@ -23,7 +23,6 @@ import { OqeField } from '../../../model/ers/ErsSignoff';
 import {
   BURN_JS_RTI_B4,
   BURN_JS_TFA_B4,
-  BURN_JS_VT_UT_INSP_B4,
   BUTT_WELD,
   CAULK_JS_NQI_FA_C4,
   CAULK_JS_RTI_C4,
@@ -59,7 +58,6 @@ import {
   WELDINT_OR_FINAL,
   PIP_SCRIBE_LINE_INSP_P1,
   PIP_TRADE_RTI_P1,
-  PIP_UT_IV_INSP_P1,
   PIP_VT_INSP_P1,
   POLY_CHECK,
   POLY_LAYER,
@@ -90,7 +88,7 @@ import {
   NQCE,
   POLY_FINAL_ERS_ROUTING,
   HIDDEN_OQE,
-  ROASSIGN,
+  ROASSIGN, BURN_JS_VT_INSP, PIP_UT_INSP_P1, BURN_JS_UT_INSP_B4,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -1235,6 +1233,13 @@ export function generateNonStructuralOQEsPayload(
         }
       }
     }
+    //If there is no exclusion value then we want to kick back to PIP TRADE RTI using this
+    //special condition, if there is an exclusion value then we kick back to PIP IV
+    if ((processType === PROCESS_TYPES.LEADP1 && currentRouting === PIP_VT_INSP_P1) || (processType === PROCESS_TYPES.LEADB4 && currentRouting === BURN_JS_VT_INSP)) {
+      if (exclusionInspection) {
+        specialCondition = "PANEL_EXCLUSION_YES"
+      }
+    }
 
   }
 
@@ -1763,7 +1768,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case PIP_VT_INSP_P1:
           nineCharacterRoutingName = `PIPINSP1`;
           break;
-        case PIP_UT_IV_INSP_P1:
+        case PIP_UT_INSP_P1:
           nineCharacterRoutingName = `PIPINSP2`;
           break;
       }
@@ -1821,7 +1826,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case BURN_JS_RTI_B4:
           nineCharacterRoutingName = `BURNRDY`;
           break;
-        case BURN_JS_VT_UT_INSP_B4:
+        case BURN_JS_UT_INSP_B4:
           nineCharacterRoutingName = `BURNINSP`;
           break;
         case QA_NQC_REVIEW_B4:

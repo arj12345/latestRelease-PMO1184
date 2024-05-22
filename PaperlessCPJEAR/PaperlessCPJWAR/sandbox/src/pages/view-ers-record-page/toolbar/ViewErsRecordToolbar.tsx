@@ -97,6 +97,7 @@ import {
     getWeldProceduresQualificationErrors
 } from "../signatures/validations/WeldProcedureChecks";
 import {getRelatedXREFAndSeqAtStatusLevel} from "../signatures/helpers";
+import {isN811InspectionRouting, isN834InspectionRouting} from "../../../utils/signatures";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -183,11 +184,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const isBadgeMismatchCorrective = correctiveSign && checkForBadgeMismatchCorrective(isSuperUser, routingPendingSign, userData, currentRouting, overrides || [])
 
     const overallSeqData = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''))?.data;
-    const pqsErrorsRequest = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000"));
+    const pqsErrorsRequest = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000", false));
+    const pqsErrorsRequestWithPosition = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000", true));
     const welderQualErrorsRequest = useSelector((state: RootState) => selectUpdateWelderQualRequest(state));
 
     const multipleSignersResponse = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref || '', selectedSequence || '', processType, currentRouting || "", userBadge));
-    const validatePQSResponse = useSelector((state: RootState) => selectValidateCpjPqsRequest(state, userBadge, "000"))
+
 
     // const [requiredValidations, setRequiredValidations] = useState()
 
@@ -463,6 +465,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 isBadgeMismatchCorrective ||
                 expiredTraining || pqsTraining || weldProceduresTraining ||
                 (pqsErrorsRequest && pqsErrorsRequest.isFetching) ||
+                (pqsErrorsRequestWithPosition && pqsErrorsRequestWithPosition.isFetching) ||
                 (cornerStoneExpired && cornerStoneExpired.isFetching) ||
                 (welderQualErrorsRequest && welderQualErrorsRequest.isFetching) ||
                 currentRouting === INITIAL_CPJ_ROUTING ||
@@ -555,9 +558,14 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
 
         if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
-            const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefs, ersDetails)
+            if(relatedXrefsReponse?.data){
+                const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefs, ersDetails)
 
-            if(unsatXrefs.length > 0 || relatedXrefsReponse.isFetching){
+                if(unsatXrefs.length > 0 || relatedXrefsReponse.isFetching){
+                    return true
+                }
+            }
+            else if(!isSuperUser){ // if we failed to retrieve the related xrefs, disable sign button for regular users
                 return true
             }
         }
@@ -570,15 +578,30 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             if(!multipleSignersResponse?.data?.badges.includes(userBadge || "") && !isSuperUser){
                 return true
             }else if(multipleSignersResponse?.data?.badges.includes(userBadge || "") && !isSuperUser ){
-                if(validatePQSResponse && !validatePQSResponse.isFetching){
-                    const pqsData = validatePQSResponse?.data
-                    const error = validatePQSResponse?.error
+                if(pqsErrorsRequestWithPosition && !pqsErrorsRequestWithPosition.isFetching){
+                    const pqsData = pqsErrorsRequestWithPosition?.data
+                    const error = pqsErrorsRequestWithPosition?.error
                     if(pqsData?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
                         return true
                     }
                     else if(error){
                         return true
                     }
+                }
+            }
+        }
+
+        let n834routing = isN834InspectionRouting(currentRouting)
+        let n811routing = isN811InspectionRouting(currentRouting)
+        if((n834routing || n811routing) && !isSuperUser){
+            if(pqsErrorsRequest && !pqsErrorsRequest.isFetching){
+                const pqsData = pqsErrorsRequest?.data
+                const error = pqsErrorsRequest?.error
+                if(pqsData?.isqualifiedoutput?.isqualifiedlist[0]?.isqualified == false){
+                    return true
+                }
+                else if(error){
+                    return true
                 }
             }
         }

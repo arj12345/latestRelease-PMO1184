@@ -697,7 +697,7 @@ export default function ViewErsRecordPage() {
                     />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    <SignaturesContent isResponsive={true}/>
+                    <SignaturesContent isResponsive={true} xref={xref || ""} xrefSequence={selectedSequence}/>
                 </TabPanel>
                 <TabPanel value={value} index={3}>
                     {processType === PROCESS_TYPES.POLY ?

@@ -1,10 +1,12 @@
-import {Row} from "@d604/origin-ui";
-import React, {CSSProperties} from "react";
-import {Edit, GppGood, Person} from "@mui/icons-material";
-import {Badge, Chip, Icon, IconButton, styled, Tooltip, Typography} from "@mui/material";
+import { D604DateFormat, Row } from "@d604/origin-ui";
+import { Edit, PersonOutlineOutlined } from "@mui/icons-material";
+import { Avatar, Badge, Chip, Grid, IconButton, Tooltip, Typography, styled } from "@mui/material";
+import { CSSProperties } from "react";
+import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
+import { SignatureWithOQESAndFiller } from "../../../../model";
 
 
-const StyledBadge = styled(Badge)(({theme}) => ({
+const StyledBadge = styled(Badge)(({ theme }) => ({
     '& .MuiBadge-badge': {
         backgroundColor: '#44b700',
         color: '#44b700',
@@ -51,119 +53,98 @@ function displayEditButton(isResponsive?: boolean, overriding?: boolean) {
                 // }}
                 disabled={overriding} onClick={() => console.log("Edit button clicked")}
             >
-                <Edit/>
+                <Edit />
             </IconButton>
         </span>
     </Tooltip>
 }
 
-function displayChip(datum: string, isDrawer: boolean) {
+const avatar = (badge: string) => {
+    if (badge) {
 
-    const color = datum === "Away" ? 'warning' : datum === 'Busy' ? 'error' : datum === "Online" ? 'success' : "default"
+        // const firstLetter = userData.firstName.charAt(0);
+        // const secondLetter = userData.lastName.charAt(0);
+
+        return badge
+
+    } else {
+        return <PersonOutlineOutlined />
+    }
+}
+
+function displayChip(signType: string, isDrawer: boolean) {
+
+
+    const label = signType === "Z" ? 'PARTIAL' : signType === 'K' ? 'KICK' : signType === "A" ? 'AUDIT' : signType === "P" ? "PREV" : "SAT"
+    const color = signType === "Z" ? 'warning' : signType === 'K' ? 'error' : signType === "A" ? 'secondary' : "success"
 
     return <Chip
         variant={"ghost"}
         color={color}
-        label={datum}
+        label={label}
         size={isDrawer ? 'small' : 'medium'}
     />
 }
 
 //Don't pay attention to the isResponsive and clickable props, it's only for the demo app to reuse this code
-export function TableDataAdapter(tableData: any, isResponsive?: boolean, clickable?: boolean): Row[] {
+export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller[], isResponsive?: boolean, clickable?: boolean): Row[] {
+
+    // debugger
     if (tableData) {
-        return tableData['employees'].map((datum: { [x: string]: string; }) => {
+        return tableData.map((signature: SignatureWithOQESAndFiller) => {
+
+            const sig = signature.signature;
+            const oqes = signature.oqesCollection;
+
+
             return {
                 actions: {
                     value: "Editing",
                     display: ((_r: Row, _s?: CSSProperties, _d?: boolean, overriding?: boolean) =>
                         displayEditButton(isResponsive, overriding))
                 },
-                status: {
-                    value: datum["status"],
-                    display: ((_: Row, style?: CSSProperties, drawer?: boolean) => displayChip(datum["status"], !!drawer))
-                },
-                name: {
-                    value: datum["name"],
+                signee: {
+                    value: sig.username,
+                    // value: <UserFullNameAndBadge badge={sig.badge}/>,
                     display: isResponsive ? ((_: Row, style?: CSSProperties, drawer?: boolean) =>
                         <>
-                            <Person sx={{fontSize: "1.75rem", color: 'info.light', marginRight: '1rem'}}/>
-                            <div style={{display: "flex", flexDirection: 'column'}}>
-                                <Typography
-                                    variant={drawer ? 'caption' : 'subtitle2'}
-                                    style={{
-                                        textOverflow: style?.textOverflow,
-                                        overflow: style?.overflow,
-                                        overflowWrap: style?.overflowWrap,
-                                        flexWrap: style?.flexWrap
-                                    }}
-                                >
-                                    {datum['name']}
-                                </Typography>
-                                {isResponsive && <Typography
-                                    variant={'caption'}
-                                    sx={(theme) => ({
-                                        color: theme.palette.text.secondary,
-                                        textOverflow: style?.textOverflow,
-                                        overflow: style?.overflow,
-                                        overflowWrap: style?.overflowWrap,
-                                        flexWrap: style?.flexWrap
-                                    })}
-                                >
-                                    {datum['badge'].toString()}
-                                </Typography>}
-                            </div>
+                            <Grid xs={12} md={6} item style={{ display: "flex", alignItems: 'center' }}>
+                                <Avatar sx={{ backgroundColor: 'grey.600' }}>
+                                    {avatar(sig.badge)}
+                                </Avatar>
+                                <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '1rem' }}>
+                                    <Typography variant={'subtitle1'}>
+                                        <UserFullNameAndBadge badge={sig.badge} />
+                                    </Typography>
+                                    <Typography variant={"caption"} color={'text.secondary'}>
+                                        {sig.adminSignType}
+                                    </Typography>
+                                </div>
+                            </Grid>
+
+                            {/* <OqesSignatureCard signature={sig} oqesCollection={oqes} onExpand={function (id: number, expanded: boolean): void {
+                                throw new Error("Function not implemented.");
+                            } } isExpanded={false}/> */}
+
                         </>) : undefined
                 },
-                badge: {value: datum['badge'].toString()},
-                lastLogin: {
-                    value: datum['lastLogin'], display: ((_: Row, style?: CSSProperties, drawer?: boolean) =>
-                        <>
-                            {
-                                <Typography
-                                    variant={drawer ? 'caption' : 'body2'}
-                                    style={{
-                                        textOverflow: style?.textOverflow,
-                                        overflow: style?.overflow,
-                                        overflowWrap: style?.overflowWrap,
-                                        flexWrap: style?.flexWrap
-                                    }}
-                                >
-                                    {datum['lastLogin']}
-                                </Typography>
-                            }
-                            <StyledBadge
-                                overlap="circular"
-                                anchorOrigin={{vertical: 'bottom', horizontal: 'right'}}
-                                variant="dot"
-                            >
-                            </StyledBadge>
-                        </>)
+                routing: { value: sig.routingType },
+                type: {
+                    value: sig.signType,
+                    display: ((_: Row, style?: CSSProperties, drawer?: boolean) => displayChip(sig.signType, !!drawer))
                 },
-                email: {value: datum['email']},
-                department: {value: datum['department'].toString()},
-                clearance: {
-                    value: datum['clearance'].toString(),
-                    display: datum['clearance'] ? (() =>
-                            <Icon
-                                color={'primary'}>
-                                <GppGood/>
-                            </Icon>
-                        ) : (() => <></>)
-                },
-                yearsEmployed: {value: datum['yearsEmployed'].toString()}
+                date: { value: D604DateFormat(sig.dateTime ?? "") },
+                comment: { value: sig.comments ?? "" },
             }
         })
     }
 
     return [{
-        name: {value: ""},
-        badge: {value: ""},
-        email: {value: ""},
-        department: {value: ""},
-        status: {value: ""},
-        lastLogin: {value: ""},
-        clearance: {value: ""},
-        yearsEmployed: {value: ""}
+        signee: { value: "" },
+        routing: { value: "" },
+        type: { value: "" },
+        date: { value: "" },
+        comment: { value: "" },
     }]
 }
+

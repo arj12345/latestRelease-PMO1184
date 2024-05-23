@@ -95,7 +95,13 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
         if(!isStructural(processType)) {
             const signatures = allSignatures.filter(s => s?.signature?.id === parseInt(row?.signatureId?.value))
-            return <><OqesSignatureCard signature={signatures[0].signature} oqesCollection={signatures[0].oqesCollection} /></>
+            return <>
+                    <OqesSignatureCard
+                        signature={signatures[0].signature}
+                        oqesCollection={signatures[0].oqesCollection}
+                        processType={processType}
+                    />
+                </>
         }
 
         return<></>

@@ -1846,9 +1846,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
                 const collectionOqes = createCollectionOqes(copy)
 
+                getOQEsWithAdditionalReqs([...collectionOqes, ...oqes], parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
+
                 setSignatureNonStructuralForm(oqes);
 
-                getOQEsWithAdditionalReqs([...collectionOqes, ...oqes], parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
               })
               .catch((error) => {
                 console.log(error);

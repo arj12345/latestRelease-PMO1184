@@ -8,6 +8,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 
 import com.gdeb.chason.Chason;
+import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
 import com.gdeb.pplscpj.backend.json.ValidateMultipleSignersResponse;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
@@ -122,7 +123,19 @@ public class ValidateMultipleSignersTransaction extends Transaction{
 		boolean foundMatch = false;
 		
 		for(RoutingSignature sig : resultList) {
-			String badge = sig.getBadge();
+			// If a super user signed for a badge, we want to grab that badge instead of theres to filter out of the badges already signed for
+			List<SignatureOQES> oqes = sig.getOQEs(em);
+			SignatureOQES badgeEnteredOqe = oqes.stream().filter(oqe -> oqe.getName() != null && oqe.getName().equals("BADGE_SIGNING_FOR")).findFirst().orElse(null);
+			
+			String badge = "";
+			
+			if(badgeEnteredOqe != null && badgeEnteredOqe.getValue() != null && !badgeEnteredOqe.getValue().isEmpty()) {
+				badge = badgeEnteredOqe.getValue();
+			}
+			else {
+				badge = sig.getBadge();
+			}
+
 			System.out.println("Removing badge from list " + badge);
 			badgesToRemove.add(badge);
 		}

@@ -64,7 +64,7 @@ import getProcessType, {allLEADTypes, getCurrentRouting, getRelatedXREFsUNSAT} f
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 import {AppContext} from "../../utils/LayoutWrapper";
-import { poly } from "../../utils/processTypeChecks";
+import { allCPJ, poly } from "../../utils/processTypeChecks";
 import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers";
 import {getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
@@ -83,7 +83,7 @@ const BottomNavigationContainer = styled(Paper)(({}) => ({
     bottom: 0,
     left: 0,
     right: 0,
-    zIndex: 1
+    zIndex: 999
 })) as typeof Paper;
 
 function TabPanel(props: TabPanelProps) {
@@ -588,6 +588,9 @@ export default function ViewErsRecordPage() {
                     window.history.replaceState("", "", loc.pathname + Anchors.ROUTINGS);
                     break;
                 case 2:
+                    window.history.replaceState("", "", loc.pathname + Anchors.SIGNATURES);
+                    break;
+                case 3:
                     if (processType === PROCESS_TYPES.POLY) {
 
                         window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS)
@@ -595,8 +598,8 @@ export default function ViewErsRecordPage() {
                         window.history.replaceState("", "", loc.pathname + Anchors.PROCEDURES)
                     }
                     break;
-                case 3:
-                    window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS);
+                case 4:
+                        window.history.replaceState("", "", loc.pathname + Anchors.ATTACHMENTS);
                     break;
                 default:
                     window.history.replaceState("", "", loc.pathname);
@@ -683,7 +686,14 @@ export default function ViewErsRecordPage() {
                                           isCurrentSequence={isCurrentSequence}
                                           ersDetails={ersDetailsSelected}/> : null}
                 {isMobile ? <BottomNavigationContainer elevation={3}>
-                        <BottomNavigation value={value} onChange={handleChange}>
+                        <BottomNavigation sx={{
+                            "& .MuiBottomNavigationAction-label" :{
+                                whiteSpace: "nowrap",
+                                width: "100%",
+                                textOverflow: "ellipsis",
+                                overflow: "hidden"
+                            }
+                        }}  value={value} onChange={handleChange}>
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_INFORMATION}
                                 value={0}
@@ -699,11 +709,12 @@ export default function ViewErsRecordPage() {
                                 value={2}
                                 icon={<BorderColorOutlinedIcon/>}
                             />
+                            {!poly(processType) ?
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_PROCEDURES}
                                 value={3}
                                 icon={<ContentPasteOutlined/>}
-                            />
+                            />: undefined}
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_ATTACHMENTS}
                                 value={4}

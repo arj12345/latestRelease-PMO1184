@@ -91,16 +91,18 @@ function displayChip(signType: string, isDrawer: boolean) {
 export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?: boolean, clickable?: boolean): Row[] {
     
     const signatureRows: Row[] = [];
-
     const routings = tableData.routings;
 
     if (routings) {
         routings.forEach((routing: Routing) => {
 
             const signatures = routing?.signatures;
-
+            
             if (signatures) {
+                
                 signatures.forEach((sig: DesktopSignature) => {
+
+                    const oqes = sig.oqeFieldData;
 
                     signatureRows.push({
                         actions: {
@@ -134,6 +136,7 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?:
                         },
                         date: { value: D604DateFormat(sig.date ?? "") },
                         comment: { value: sig.additionalInfo ?? "" },
+                        oqes: { value: JSON.stringify(oqes) },
                     })
                 })
             }

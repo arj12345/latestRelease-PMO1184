@@ -1,18 +1,19 @@
 import { BodyCell, Filter, HeadCell, Order, OriginTable, Row, TableResponsiveProps } from "@d604/origin-ui";
+import { Typography } from "@mui/material";
 import axios from "axios";
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ErsDetails, SignatureWithOQESAndFiller } from "../../../../model";
 import { getAllCPJSignatures } from "../../../../redux/actions";
-import { selectCPJSignatures, selectErsDetails, selectMyInfo } from "../../../../redux/selectors";
+import { selectCPJSignatures, selectErsDetails } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
-import { OqesSignatureCard } from "./OqesSignatureCard";
+import getProcessType from "../../../../utils/ers";
+import { isStructural } from "../../../../utils/processTypeChecks";
+import { OqesCPJCard } from "./OqesCPJCard";
+import { OqesStructuralCard } from "./OqesStructuralCard";
 import { SignatureContentProps } from "./SignatureContentProps";
 import { TableDataSignaturesAdapter } from "./TableDataAdapter";
-import { Typography } from "@mui/material";
-import getProcessType from "../../../../utils/ers";
 import { TableStructuralDataAdapter } from "./TableStructuralDataAdapter";
-import { isStructural } from "../../../../utils/processTypeChecks";
 
 
 const COLUMN_ITEMS: (x?: boolean) => HeadCell[] = ((isResponsive?: boolean) => [
@@ -38,7 +39,7 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
     const processType = getProcessType(ersDetails)
     const [rows, setRows] = useState<Row[]>(
-        isStructural(processType) ? SignaturesStructuralData(ersDetails, isResponsive): SignaturesData(allSignatures, isResponsive))
+        isStructural(processType) ? SignaturesStructuralData(ersDetails, isResponsive) : SignaturesData(allSignatures, isResponsive))
 
     const [columns, setColumns] = useState(COLUMN_ITEMS(isResponsive));
     const [sortedTableData, setSortedTableData] = useState(rows)
@@ -93,18 +94,17 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
     const getResponsiveExpandedContent: (row: Row) => JSX.Element = ((row: Row) => {
 
-        if(!isStructural(processType)) {
-            const signatures = allSignatures.filter(s => s?.signature?.id === parseInt(row?.signatureId?.value))
-            return <>
-                    <OqesSignatureCard
-                        signature={signatures[0].signature}
-                        oqesCollection={signatures[0].oqesCollection}
-                        processType={processType}
-                    />
-                </>
+        if (isStructural(processType)) {//Structural XREF OQEs display
+            return <OqesStructuralCard row={row} processType={processType} />
         }
-
-        return<></>
+        else {  //OQEs display card for all CPJ types
+            const signatures = allSignatures.filter(s => s?.signature?.id === parseInt(row?.signatureId?.value))
+            return <OqesCPJCard
+                signature={signatures[0].signature}
+                oqesCollection={signatures[0].oqesCollection}
+                processType={processType}
+            />
+        }
     })
 
     function handleOnSort(sortedTableData: Row[], setSortedTableData: Dispatch<SetStateAction<Row[]>>, order: Order, orderBy: string | number) {
@@ -148,8 +148,10 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
                     variant={"h6"}
                 // color={"secondary"}
                 >
-                    {processType} Signatures ({allSignatures?.length})
-                </Typography>                <OriginTable
+                    {/* {processType} Signatures ({isStructural(processType) ? rows.length : allSignatures?.length}) */}
+                    {processType} Signatures ({rows.length})
+                </Typography>
+                <OriginTable
                     id={"1"}
                     responsiveProps={{
                         ...getResponsiveProps(isResponsive),

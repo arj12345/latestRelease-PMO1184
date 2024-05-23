@@ -1,6 +1,6 @@
 import { RoutingSignature, SignaturesOQES } from "../../../../model"
 
-export interface OqesSignatureCardProps {
+export interface OqesCPJCardProps {
     signature: RoutingSignature
     oqesCollection: SignaturesOQES[]
     processType: string

@@ -3,10 +3,7 @@ import { PersonOutlineOutlined } from "@mui/icons-material";
 import { Avatar, Badge, Chip, Grid, IconButton, Tooltip, Typography, styled } from "@mui/material";
 import { CSSProperties } from "react";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
-import { SignatureWithOQESAndFiller, User } from "../../../../model";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
-import { selectMyInfo } from "../../../../redux/selectors";
+import { RoutingSignature, SignatureWithOQESAndFiller } from "../../../../model";
 
 
 const StyledBadge = styled(Badge)(({ theme }) => ({
@@ -68,7 +65,7 @@ const avatar = (userName: string) => {
         // const firstLetter = userName?.givenname.charAt(0);
         // const secondLetter = userName?.surname.charAt(0);
 
-        return userName.substring(0,2);
+        return userName.substring(0, 2);
 
     } else {
         return <PersonOutlineOutlined />
@@ -86,6 +83,23 @@ function displayChip(signType: string, isDrawer: boolean) {
         label={label}
         size={isDrawer ? 'small' : 'medium'}
     />
+}
+
+const signTypeLabel = (sig: RoutingSignature) => {
+
+    if (sig.kicked === "K" && sig.signType === "S") {
+        const adminSignType = sig.adminSignType === "Editorial" ? "AUE" : "AUR"
+        return <Typography variant={"caption"} color={'red'}>{`Kicked (${adminSignType}) on ${D604DateFormat(sig.dateTime ?? "")} by `}<UserFullNameAndBadge badge={sig.badge} /></Typography>
+    }
+
+    switch (sig.signType) {
+        case "S":
+            return "Signed"
+        case "Z":
+            return "Partially Signed"
+        case "P":
+            return "RREVed"
+    }
 }
 
 //Don't pay attention to the isResponsive and clickable props, it's only for the demo app to reuse this code
@@ -117,9 +131,7 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
                                     <Typography variant={'subtitle1'}>
                                         <UserFullNameAndBadge badge={sig.badge} />
                                     </Typography>
-                                    <Typography variant={"caption"} color={'text.secondary'}>
-                                        {sig.adminSignType}
-                                    </Typography>
+                                    {signTypeLabel(sig)}
                                 </div>
                             </Grid>
                         </>)

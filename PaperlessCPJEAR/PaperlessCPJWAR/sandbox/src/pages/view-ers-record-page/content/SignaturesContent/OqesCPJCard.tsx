@@ -1,25 +1,23 @@
+import { D604DateFormat } from "@d604/origin-ui";
+import { AlertDialogProps } from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
+import { AttachFileOutlined } from "@mui/icons-material";
 import {
     Card, Chip,
     Grid,
-    Paper,
     styled, Tooltip,
     Typography,
     TypographyProps
 } from "@mui/material";
-import React, {useContext} from "react";
-import {D604DateFormat, ThemeProviderContext} from "@d604/origin-ui";
-import {useDispatch, useSelector} from "react-redux";
-import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, HIDDEN_OQE} from "../../../../constants/Strings";
-import {getCollectionTitle} from "../../signatures/helpers";
-import {OqesSignatureCardProps} from "./OqesSignatureCardProps";
-import {RootState} from "../../../../redux/store";
-import {selectAttachments} from "../../../../redux/selectors";
-import {AttachmentMetaData} from "../../../../model/internal/Miscellaneous";
-import {AttachFileOutlined} from "@mui/icons-material";
 import axios from "axios";
-import {GET_ATTACHMENT_BLOB} from "../../../../constants/Urls";
-import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
-import {setAlertDialogProps} from "../../../../redux/actions";
+import { useDispatch, useSelector } from "react-redux";
+import { DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, HIDDEN_OQE } from "../../../../constants/Strings";
+import { GET_ATTACHMENT_BLOB } from "../../../../constants/Urls";
+import { AttachmentMetaData } from "../../../../model/internal/Miscellaneous";
+import { setAlertDialogProps } from "../../../../redux/actions";
+import { selectAttachments } from "../../../../redux/selectors";
+import { RootState } from "../../../../redux/store";
+import { getCollectionTitle } from "../../signatures/helpers";
+import { OqesCPJCardProps } from "./OqesCPJCardProps";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -59,9 +57,10 @@ const KeyValueContainer = styled("div")({
     gap: '1rem'
 });
 
-export function OqesSignatureCard(props: OqesSignatureCardProps) {
+export function OqesCPJCard(props: OqesCPJCardProps) {
 
     const {signature, oqesCollection, processType} = props;
+    
     const {comments, modifiedTime, adminSignType, kicked, signType, routingType, xrefId} = signature;
     const dispatch = useDispatch();
     const actualOqeCollections = oqesCollection

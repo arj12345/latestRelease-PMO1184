@@ -170,3 +170,18 @@ export const poly = (processType : string) => {
   return correctProcess;
 }
 
+export const isStructural = (processType : string) => {
+
+  let correctProcess = false;
+
+  switch (processType) {
+    case PROCESS_TYPES.OTHER:
+      correctProcess = true;
+      break;
+    default:
+      break;
+  }
+
+  return correctProcess;
+}
+

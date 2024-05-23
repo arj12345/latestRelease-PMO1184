@@ -67,13 +67,13 @@ export function OqesSignatureCard(props: OqesSignatureCardProps) {
 
     // const userData = useSelector((state: RootState) => selectUserProfileRequest(state, badge))?.data;
 
-    function handleExpand(_: any, expanded: boolean) {
-        props.onExpand?.(signature.id, expanded)
-    }
+    // function handleExpand(_: any, expanded: boolean) {
+    //     props.onExpand?.(signature.id, expanded)
+    // }
 
     return <Paper
         variant={'outlined'}
-        sx={({ palette }) => ({ backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none" })}>
+        sx={({ palette }) => ({ backgroundColor: palette.mode === 'dark' ? 'grey.900' : 'grey.100', boxShadow: "none", padding: "2rem"})}>
         <Grid container spacing={3}>
             <Grid item xs={12} md={8}>
                 <SectionContainer>
@@ -164,12 +164,12 @@ export function OqesSignatureCard(props: OqesSignatureCardProps) {
             </Grid>
             <Grid item xs={12} md={4}>
                 <SectionContainer>
-                    <HeaderText>
+                    {/* <HeaderText>
                         Additional Info
                     </HeaderText>
                     <BodyValueText style={{ width: '100%' }}>
-                        {/* {additionalInfo || "--"} */}
-                    </BodyValueText>
+                        {additionalInfo || "--"}
+                    </BodyValueText> */}
                     <div style={{ height: '1rem' }} />
                     <HeaderText>
                         Comments

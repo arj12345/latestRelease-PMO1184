@@ -29,6 +29,7 @@ import {InformationContent} from "./content/InformationContent";
 import {ProceduresContent} from "./content/ProceduresContent";
 import {AttachmentsContent} from "./content/AttachmentsContent";
 import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined} from "@mui/icons-material";
+import BorderColorOutlinedIcon from '@mui/icons-material/BorderColorOutlined';
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
 import {ErsDetails, RelatedXref, SignatureWithOQESAndFiller} from "../../model";
@@ -696,7 +697,7 @@ export default function ViewErsRecordPage() {
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_SIGNATURES}
                                 value={2}
-                                icon={<ListAltOutlined/>}
+                                icon={<BorderColorOutlinedIcon/>}
                             />
                             <BottomNavigationAction
                                 label={Labels.VIEW_ERS_RECORD_PROCEDURES}
@@ -717,7 +718,7 @@ export default function ViewErsRecordPage() {
                                  label={Labels.VIEW_ERS_RECORD_INFORMATION} {...a11yProps(0)} />
                             <Tab icon={<ListAltOutlined/>} iconPosition="start"
                                  label={Labels.VIEW_ERS_RECORD_ROUTINGS} {...a11yProps(1)} />
-                            <Tab icon={<ListAltOutlined/>} iconPosition="start"
+                            <Tab icon={<BorderColorOutlinedIcon/>} iconPosition="start"
                                  label={Labels.VIEW_ERS_RECORD_SIGNATURES} {...a11yProps(2)} />
                             {processType !== PROCESS_TYPES.POLY ?
                                 <Tab icon={<ContentPasteOutlined/>} iconPosition="start"

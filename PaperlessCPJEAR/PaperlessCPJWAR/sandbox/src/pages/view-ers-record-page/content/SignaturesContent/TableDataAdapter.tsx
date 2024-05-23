@@ -1,9 +1,12 @@
 import { D604DateFormat, Row } from "@d604/origin-ui";
-import { Edit, PersonOutlineOutlined } from "@mui/icons-material";
+import { PersonOutlineOutlined } from "@mui/icons-material";
 import { Avatar, Badge, Chip, Grid, IconButton, Tooltip, Typography, styled } from "@mui/material";
 import { CSSProperties } from "react";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
-import { SignatureWithOQESAndFiller } from "../../../../model";
+import { SignatureWithOQESAndFiller, User } from "../../../../model";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../redux/store";
+import { selectMyInfo } from "../../../../redux/selectors";
 
 
 const StyledBadge = styled(Badge)(({ theme }) => ({
@@ -53,19 +56,19 @@ function displayEditButton(isResponsive?: boolean, overriding?: boolean) {
                 // }}
                 disabled={overriding} onClick={() => console.log("Edit button clicked")}
             >
-                <Edit />
+                {/* <Edit /> */}
             </IconButton>
         </span>
     </Tooltip>
 }
 
-const avatar = (badge: string) => {
-    if (badge) {
+const avatar = (userName: string) => {
 
-        // const firstLetter = userData.firstName.charAt(0);
-        // const secondLetter = userData.lastName.charAt(0);
+    if (userName) {
+        // const firstLetter = userName?.givenname.charAt(0);
+        // const secondLetter = userName?.surname.charAt(0);
 
-        return badge
+        return userName.substring(0,2);
 
     } else {
         return <PersonOutlineOutlined />
@@ -73,7 +76,6 @@ const avatar = (badge: string) => {
 }
 
 function displayChip(signType: string, isDrawer: boolean) {
-
 
     const label = signType === "Z" ? 'PARTIAL' : signType === 'K' ? 'KICK' : signType === "A" ? 'AUDIT' : signType === "P" ? "PREV" : "SAT"
     const color = signType === "Z" ? 'warning' : signType === 'K' ? 'error' : signType === "A" ? 'secondary' : "success"
@@ -89,13 +91,13 @@ function displayChip(signType: string, isDrawer: boolean) {
 //Don't pay attention to the isResponsive and clickable props, it's only for the demo app to reuse this code
 export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller[], isResponsive?: boolean, clickable?: boolean): Row[] {
 
-    // debugger
+    // const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
+
     if (tableData) {
         return tableData.map((signature: SignatureWithOQESAndFiller) => {
 
             const sig = signature.signature;
-            const oqes = signature.oqesCollection;
-
+            // const oqes = signature.oqesCollection;
 
             return {
                 actions: {
@@ -105,12 +107,11 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
                 },
                 signee: {
                     value: sig.username,
-                    // value: <UserFullNameAndBadge badge={sig.badge}/>,
-                    display: isResponsive ? ((_: Row, style?: CSSProperties, drawer?: boolean) =>
+                    display: ((_: Row, style?: CSSProperties, drawer?: boolean) =>
                         <>
                             <Grid xs={12} md={6} item style={{ display: "flex", alignItems: 'center' }}>
                                 <Avatar sx={{ backgroundColor: 'grey.600' }}>
-                                    {avatar(sig.badge)}
+                                    {avatar(sig.username)}
                                 </Avatar>
                                 <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '1rem' }}>
                                     <Typography variant={'subtitle1'}>
@@ -121,12 +122,7 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
                                     </Typography>
                                 </div>
                             </Grid>
-
-                            {/* <OqesSignatureCard signature={sig} oqesCollection={oqes} onExpand={function (id: number, expanded: boolean): void {
-                                throw new Error("Function not implemented.");
-                            } } isExpanded={false}/> */}
-
-                        </>) : undefined
+                        </>)
                 },
                 routing: { value: sig.routingType },
                 type: {
@@ -135,6 +131,7 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
                 },
                 date: { value: D604DateFormat(sig.dateTime ?? "") },
                 comment: { value: sig.comments ?? "" },
+                signatureId: { value: sig.id.toString() }
             }
         })
     }
@@ -145,6 +142,7 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
         type: { value: "" },
         date: { value: "" },
         comment: { value: "" },
+        oqes: { value: "" },
     }]
 }
 

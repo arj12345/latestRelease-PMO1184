@@ -238,7 +238,7 @@ export function ReworkDrawer() {
 
     useEffect(() => {
         if (open && xrefId && xrefSeq && processType) {
-            dispatch(getReworkSignatures({cancelTokenSource: cancelTokenSource, forceRefresh: true}, xrefId, xrefSeq, processType));
+            dispatch(getReworkSignatures({cancelTokenSource: cancelTokenSource, forceRefresh: true}, xrefId, xrefSeq, processType)).catch(Error);
         }
     }, [open, xrefId, xrefSeq, processType]);
 
@@ -525,6 +525,7 @@ export function ReworkDrawer() {
                 if(processType === PROCESS_TYPES.POLY){
                     dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xrefId, xrefSeq)).catch(Error);
                 }
+                debugger
                 if(nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4){
                     dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, nextState, userInfo?.badge || ""))
                 }

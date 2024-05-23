@@ -294,6 +294,7 @@ export const disableBasedOnAdditionalReqs = (
   parentOQEsWithJSON: React.MutableRefObject<Map<string, JSONObject>>,
   parentOQEsValues: Map<string, string>
 ) => {
+
   if (additionalRequirements) {
     const json = JSON.parse(additionalRequirements);
     let parentOQEName = "";
@@ -1096,6 +1097,8 @@ export function generateNonStructuralOQEsPayload(
 
   const exclusionInspection = !!leadInstallReqObj?.leadInstallReq?.exclusionInspPanelSide // true or false
 
+
+
   if (pendingSignatures && pendingSignatures.length > 0) {
     const pendingSignChangeNumber = pendingSignatures?.[0]?.changeNumber || 0;
     // const subRoute = pendingSignatures?.[0]?.subRoute || 0;
@@ -1122,6 +1125,8 @@ export function generateNonStructuralOQEsPayload(
         });
       }
     });
+
+
   }
 
 

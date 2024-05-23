@@ -170,9 +170,14 @@ export function EditorialDrawer() {
     );
     const successDialogMessage = `Editorial submitted! ${routingName} is now the current routing.`;
 
+    const isMultipleBadgeRouting = (routingType === BURN_JS_RTI_B4 || routingType === PIP_TRADE_RTI_P1 || routingType === CAULK_JS_RTI_C4);
+
     const doesRoutingHaveLayers = (routingType === WELDINT_OR_FINAL 
                                 || routingType === POLY_LAYER
-                                || routingType === POLY_CHECK); 
+                                || routingType === POLY_CHECK
+                                || isMultipleBadgeRouting);
+
+
     
 
     const layeredSignatures = signatures.filter((sig) =>
@@ -646,7 +651,7 @@ export function EditorialDrawer() {
                                                 variant={"subtitle1"}
                                               
                                             >
-                                                Layer {subRoute}
+                                                {isMultipleBadgeRouting ? `${signature.routingType}` : `Layer ${subRoute}`}
                                             </Typography>
                                             <Typography
                                                 variant={"caption"}

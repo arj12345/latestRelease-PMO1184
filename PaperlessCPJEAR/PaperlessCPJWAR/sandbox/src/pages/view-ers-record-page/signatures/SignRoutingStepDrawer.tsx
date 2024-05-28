@@ -533,7 +533,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleClose() {
-    setOpen(false);
     setSignatureType('Sign');
     setSignatureStructuralForm({
       signoffOption: 'Sign',
@@ -552,6 +551,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     setCurrentWeldCountValue('');
     setDefaultValues(new Map())
     setRightDrawerPinned(undefined);
+    setOpen(false);
     if (incomingDrawer !== Drawers.NONE) {
       switch (incomingDrawer) {
         case Drawers.REWORK:
@@ -2107,7 +2107,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           )}
         </DrawerContainer>
         <div style={{ padding: '1rem 1.5rem' }}>
-          <Button disabled={isSubmitDisabled || isValidating} variant='contained' fullWidth onClick={handleExecuteSign}>
+          <Button disabled={isSubmitDisabled || isValidating || isSignOffLoading} variant='contained' fullWidth onClick={handleExecuteSign}>
             Submit {isSignOffLoading || isValidating ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
           </Button>
         </div>

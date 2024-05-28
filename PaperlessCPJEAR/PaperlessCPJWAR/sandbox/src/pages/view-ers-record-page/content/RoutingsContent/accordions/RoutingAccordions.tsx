@@ -28,19 +28,26 @@ import {RootState} from "../../../../../redux/store";
 import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
-    selectEditorialDrawerOpenState,
+    selectEditorialDrawerOpenState, selectErsDetails,
     selectProcessData,
-    selectReworkDrawerOpenState,
+    selectReworkDrawerOpenState, selectReworkSignatures,
     selectSignDrawerState, selectStopLightStatus
 } from "../../../../../redux/selectors";
 import {Drawers, PROCESS_TYPES} from "../../../../../constants/Strings";
 import {GatherAllData} from "../../../../../model/internal/Miscellaneous";
-import getProcessType, {getCurrentRouting} from "../../../../../utils/ers";
-import {SignatureWithOQESAndFiller} from "../../../../../model";
+import getProcessType, {anyValidSignsCurrentRouting, getCurrentRouting, getPreviousSeq} from "../../../../../utils/ers";
+import {
+    DesktopSignature,
+    ErsDetailsState,
+    ReworkSignaturesState,
+    Routing,
+    SignatureWithOQESAndFiller
+} from "../../../../../model";
 import {findPendingSigns} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import TrafficOutlinedIcon from '@mui/icons-material/TrafficOutlined';
+import {isStructural} from "../../../../../utils/processTypeChecks";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -94,6 +101,43 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
     const routingPendingSign = findPendingSigns(signatures, currentRouting)
     const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
+    const allRoutingSignatures = overallData?.signatures
+
+    anyValidSignsCurrentRouting(allRoutingSignatures || [], clickedRouting)
+    const previousSeq = getPreviousSeq(ersDetails?.sequence || "");
+    const previousSeqErsDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
+        (state: RootState) => selectErsDetails(state, xref || '', previousSeq)
+    );
+    const previousSeqErsDetails = previousSeqErsDetailsRequest?.data;
+    const reworkSignaturesRequest = useSelector<RootState, ReworkSignaturesState | undefined>(
+        (state: RootState) => selectReworkSignatures(state, xref || '', ersDetails?.sequence, processType)
+    );
+    const reworkSignatures = reworkSignaturesRequest?.data;
+    const signaturesThatCanBePreved = useMemo(() => {
+        if (!reworkSignatures) {
+            return [];
+        }
+        return reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
+            return (reworkSignature.signature.xrefSeq === previousSeq ||
+                (reworkSignature.signature.signType === "K" && reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === ersDetails?.sequence));
+        });
+    }, [reworkSignatures]);
+    const canPrevAtAllCPJ = useMemo(() => {
+        if ((clickedRouting.status === "S" || clickedRouting.status === "P") || anyValidSignsCurrentRouting(allRoutingSignatures, clickedRouting)) {
+            return false;
+        }
+        return true;
+    }, [clickedRouting, allRoutingSignatures]);
+
+    const desktopRoutings = previousSeqErsDetails?.routings || [];
+
+    const filteredDesktopRoutingsRework = desktopRoutings?.filter((r: Routing) => {
+        const currentSeqRouting = ersDetails?.routings?.find((r2) => r2.operation === r.operation);
+        return r.status === "S" &&
+            r.signatures?.length > 0 &&
+            currentSeqRouting?.status !== "S" &&
+            currentSeqRouting?.status !== "P";
+    }) ?? [];
 
     const stopLightResponse = useSelector((state: RootState) => selectStopLightStatus(state, xref || '', ersDetails.sequence));
     const stopLightStatus = stopLightResponse?.data;
@@ -209,7 +253,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
-    const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign
+    const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
     const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && sig.signature.pending === "P"))
 
     return <>

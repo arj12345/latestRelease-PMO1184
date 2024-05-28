@@ -3,7 +3,7 @@ import {
     alpha,
     AppBar,
     Button,
-    Checkbox,
+    Checkbox, CircularProgress,
     Divider,
     Drawer,
     FormControlLabel,
@@ -30,7 +30,7 @@ import {
     GetNextStateWithConditionCheckParams,
     GetNextStateWithConditionCheckState, LeadInstallRequirements,
     ReworkSignaturesState,
-    Routing,
+    Routing, RoutingSignature,
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType,
     SignWithOQESRequestParams,
@@ -95,7 +95,7 @@ import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { isGoodSign } from "../../../../../signatures/utils";
-import {getNextRoutingFromPrev} from "../../../../../../../utils/ers";
+import {anyValidSignsCurrentRouting, getNextRoutingFromPrev, getPreviousSeq} from "../../../../../../../utils/ers";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -183,7 +183,7 @@ export function ReworkDrawer() {
     const reworkSignatures = reworkSignaturesRequest?.data;
     const cancelTokenSource = axios.CancelToken.source();
     const isStructural = processType === PROCESS_TYPES.OTHER;
-    const previousSeq = getPreviousSeq();
+    const previousSeq = getPreviousSeq(ersDetails?.sequence || "");
     const previousSeqErsDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
         (state: RootState) => selectErsDetails(state, xrefId, previousSeq)
     );
@@ -198,7 +198,7 @@ export function ReworkDrawer() {
         });
     }, [reworkSignatures]);
     const canPrevAtAll = useMemo(() => {
-        if ((selectedRouting.status === "S" || selectedRouting.status === "P") || anyValidSignsCurrentRouting()) {
+        if ((selectedRouting.status === "S" || selectedRouting.status === "P") || anyValidSignsCurrentRouting(allRoutingSignatures || [], selectedRouting)) {
             return false;
         }
         if (isStructural) {
@@ -229,23 +229,13 @@ export function ReworkDrawer() {
 
     const desktopRoutings = previousSeqErsDetails?.routings || [];
     const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
+    const [isReworkLoading, setIsReworkLoading] = useState<boolean>(false)
 
 
   
     const options: Options = {
         cancelTokenSource: cancelTokenSource
     };
-
-    function anyValidSignsCurrentRouting() {
-
-        // this is for cases like WELD I/F or RTI routings where there are multiple signs on the same routing step.
-        if(allRoutingSignatures){
-            if(allRoutingSignatures.some((sig) => sig.routingType === selectedRouting.routingType && isGoodSign(sig))){
-                return true
-            }
-        }
-        return false
-    }
 
     useEffect(() => {
         return () => {
@@ -557,12 +547,14 @@ export function ReworkDrawer() {
                     console.log("STEPPED IN NO DEBUG")
                     dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, data, userInfo?.badge || ""))
                 }
+                setIsReworkLoading(false)
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");
                 setSignaturesToPrev([]);
                 dispatch(closeReworkDrawer());
             }).catch((error: any) => {
+                setIsReworkLoading(false)
                 const errorMessage = error?.response?.data?.message;
                 const is403or409 = error?.response?.status === 403 || error?.response?.status === 409;
                 const alertDialogProps: AlertDialogProps = {
@@ -574,7 +566,7 @@ export function ReworkDrawer() {
                     action: 'Close'
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
-            });
+            })
         }
     }
 
@@ -632,6 +624,7 @@ export function ReworkDrawer() {
                 dispatch(getERSDetails(optionsB, xrefId));
                 dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
 
+                setIsReworkLoading(false)
                 setProcess("");
                 setDeficiency("");
                 setReworkReason("");
@@ -640,6 +633,7 @@ export function ReworkDrawer() {
 
 
             }).catch((error: any) => {
+                setIsReworkLoading(false)
                 const message = error?.message;
 
                 const alertDialogProps: AlertDialogProps = {
@@ -656,6 +650,7 @@ export function ReworkDrawer() {
     }
 
     function handleAlertDialogSubmitClick() {
+        setIsReworkLoading(true)
         if (isStructural) {
             handleStructuralSubmit();
         } else {
@@ -708,15 +703,6 @@ export function ReworkDrawer() {
             return lastPrev;
         }
         return "";
-    }
-
-    function getPreviousSeq() {
-        const seqNumber = parseInt(xrefSeq);
-        const previousSeq = seqNumber - 1;
-        if (previousSeq < 10) {
-            return `0${previousSeq}`;
-        }
-        return `${previousSeq}`
     }
 
     return (
@@ -916,9 +902,9 @@ export function ReworkDrawer() {
                         process.length === 0 ||
                         deficiency.length === 0 ||
                         reworkReason.length === 0 ||
-                        !isStructural && signaturesToPrev.length === 0 && canPrevAtAll ||
-                        isStructural && selectedPrevRoutings.length === 0 && canPrevAtAll ||
-                        (!isStructural && reworkSignatures?.length === 0)
+                        (!isStructural && signaturesToPrev.length === 0 && canPrevAtAll) ||
+                        (isStructural && selectedPrevRoutings.length === 0 && canPrevAtAll) ||
+                        (!isStructural && reworkSignatures?.length === 0) || isReworkLoading
                     }
                     onClick={handleSubmitClick}
                     sx={{
@@ -927,7 +913,7 @@ export function ReworkDrawer() {
                     }}
                     variant={"contained"}
                 >
-                    Submit
+                    Submit {isReworkLoading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
                 </Button>
             </DrawerBody>
         </Drawer>

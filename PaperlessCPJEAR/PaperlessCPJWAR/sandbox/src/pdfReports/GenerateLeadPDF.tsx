@@ -110,8 +110,8 @@ function GenerateLeadPDF(props: LeadPdfProps) {
             }
         }
 
-        if (sequenceErsInfo && bayDesignReqs) {
-            createLeadInfoPage(documentProperties, headerInfo, sequenceErsInfo, bayDesignReqs, currentSequence);
+        if (sequenceErsInfo) {
+            createLeadInfoPage(documentProperties, headerInfo, sequenceErsInfo, currentSequence, bayDesignReqs);
         }
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence);
         createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures);

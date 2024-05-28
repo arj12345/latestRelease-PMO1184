@@ -1756,6 +1756,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
           dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence))
+
 
           // if we have added an attachment oqe, dispatch attachment service
           if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){

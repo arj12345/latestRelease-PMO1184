@@ -227,7 +227,7 @@ export interface GetNextStateWithConditionCheckParams {
     stopLightStatus: string,
     jointType: string,
     leadTrade: string,
-    specialCondition: string,
+    specialCondition?: string,
     exclusionInspection: boolean,
     action: string
 }

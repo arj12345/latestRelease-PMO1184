@@ -199,7 +199,7 @@ function thicknessValidation (oqe: RoutingTypeOqe, processType: string, relatedX
         const relatedP1 = getRelatedXREFAndSeqAtStatusLevel("P1", relatedXrefs)
         const relatedF1 = getRelatedXREFAndSeqAtStatusLevel("F1", relatedXrefs)
         if (relatedP1.length > 0 || processType === PROCESS_TYPES.LEADP1) {
-            debugger
+
             if (bayDesignReqs.leadInstallReq.castLeadThickness) {
                 leadThickness = convertStringToNumber(bayDesignReqs.leadInstallReq.castLeadThickness)
             } else {

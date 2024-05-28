@@ -1519,7 +1519,7 @@ export const determineRtViewerTransition = (cpjSignatures: SignatureWithOQESAndF
 };
 
 //CGOLDM-2204 - Function added for specific use in AUR and CC for P1 Final Layer VT transition logic.  This needs to always be in sync with standard sign transtion logic fucntion "determineFinalVTTransition"
-export const determineFinalVTTransition = (cpjSignatures: SignatureWithOQESAndFiller[], allSeqSignatures: SignatureWithOQESAndFiller[], ersInfo: ErsInfo, oqes: RoutingTypeOqe[]) => {
+export const determineFinalVTTransition = (cpjSignatures: SignatureWithOQESAndFiller[], allSeqSignatures: SignatureWithOQESAndFiller[], ersInfo: ErsInfo, oqes: RoutingTypeOqe[], oqeCollectionReworkOrCut?: SignaturesOQES[]) => {
   let determine60Degree = false;
   //let determineRepairWelding = false
   let determineGtaUsed = false;
@@ -1572,9 +1572,18 @@ export const determineFinalVTTransition = (cpjSignatures: SignatureWithOQESAndFi
       //if(specialConditions.note4042()){ changed 12/21/22 to check on RT Type to be more specific than just note 4042. This checks on Rt, Rt Deg, and Jsi remarks
       //console.log("60 DEGREE/NOTE 4042 YES")
 
-      if (oqes) {
+      if (oqes || oqeCollectionReworkOrCut) {
+
         // in the case of Cut Chit and AUR the oqes will be passed in
-        const ptOqe = oqes.find((oqe) => oqe.oqe === 'ACCESSIBLE_FOR_PT');
+        let ptOqe
+
+        if(oqeCollectionReworkOrCut){
+          ptOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'ACCESSIBLE_FOR_PT');
+        }
+        else{
+          ptOqe = oqes.find((oqe) => oqe.oqe === 'ACCESSIBLE_FOR_PT');
+        }
+
 
         if (ptOqe && ptOqe.value === 'YES') {
           specialCondition = 'FINAL_PT_MT';
@@ -1918,16 +1927,28 @@ interface KickCorrectedTransitionType {
   error: string | null;
 }
 
-export const determineRtKickCorrectedTransition = (cpjSignatures: SignatureWithOQESAndFiller[], oqeCollections: RoutingTypeOqe[]): KickCorrectedTransitionType => {
+export const determineRtKickCorrectedTransition = (cpjSignatures: SignatureWithOQESAndFiller[], oqeCollections: RoutingTypeOqe[], oqeCollectionReworkOrCut?: SignaturesOQES[]): KickCorrectedTransitionType => {
   const finalDispOqeValue = getFinalDispKickedRtViewer(cpjSignatures);
 
   let stateTransitionValue = '';
   let error = null;
 
   if (finalDispOqeValue === 'B') {
-    const baseMatIndicationNFOqe = oqeCollections.find((oqe) => oqe.oqe === 'BASE_MAT_INDICATION_NOT_FOUND');
-    const allowableIndicationSatOqe = oqeCollections.find((oqe) => oqe.oqe === 'ALLOWABLE_INDICATION_SAT');
-    const dispBRepairWeldingRequiredOqe = oqeCollections.find((oqe) => oqe.oqe === 'REPAIR_WELDING_REQ_DISP_B');
+    let baseMatIndicationNFOqe
+    let allowableIndicationSatOqe
+    let dispBRepairWeldingRequiredOqe
+
+    if(oqeCollectionReworkOrCut){
+      baseMatIndicationNFOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'BASE_MAT_INDICATION_NOT_FOUND');
+      allowableIndicationSatOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'ALLOWABLE_INDICATION_SAT');
+      dispBRepairWeldingRequiredOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'REPAIR_WELDING_REQ_DISP_B');
+    }
+    else{
+      baseMatIndicationNFOqe = oqeCollections.find((oqe) => oqe.oqe === 'BASE_MAT_INDICATION_NOT_FOUND');
+      allowableIndicationSatOqe = oqeCollections.find((oqe) => oqe.oqe === 'ALLOWABLE_INDICATION_SAT');
+      dispBRepairWeldingRequiredOqe = oqeCollections.find((oqe) => oqe.oqe === 'REPAIR_WELDING_REQ_DISP_B');
+    }
+
 
     if (baseMatIndicationNFOqe && baseMatIndicationNFOqe.value === 'NO') {
       stateTransitionValue = 'RT_SHOOTER';
@@ -1939,11 +1960,30 @@ export const determineRtKickCorrectedTransition = (cpjSignatures: SignatureWithO
       stateTransitionValue = 'FINAL_LAYER_VT';
     }
   } else if (finalDispOqeValue === 'R' || finalDispOqeValue === 'V') {
-    const blendRequiredOqe = oqeCollections.find((oqe) => oqe.oqe === 'BLEND_REQUIRED');
-    const blendCompleteOqe = oqeCollections.find((oqe) => oqe.oqe === 'BLEND_COMPLETE');
-    const removeIndicationsOqe = oqeCollections.find((oqe) => oqe.oqe === 'REMOVE_INDICATIONS');
-    const additionalWeldingOqe = oqeCollections.find((oqe) => oqe.oqe === 'ADDT_WELDING_REQ');
-    const repairWeldingRequiredOqe = oqeCollections.find((oqe) => oqe.oqe === 'REPAIR_WELDING_REQ');
+
+    let blendRequiredOqe
+    let blendCompleteOqe
+    let removeIndicationsOqe
+    let additionalWeldingOqe
+    let repairWeldingRequiredOqe
+
+    if(oqeCollectionReworkOrCut){
+      blendRequiredOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'BLEND_REQUIRED');
+      blendCompleteOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'BLEND_COMPLETE');
+      removeIndicationsOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'REMOVE_INDICATIONS');
+      additionalWeldingOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'ADDT_WELDING_REQ');
+      repairWeldingRequiredOqe = oqeCollectionReworkOrCut.find((oqe) => oqe.name === 'REPAIR_WELDING_REQ');
+    }
+    else{
+      blendRequiredOqe = oqeCollections.find((oqe) => oqe.oqe === 'BLEND_REQUIRED');
+      blendCompleteOqe = oqeCollections.find((oqe) => oqe.oqe === 'BLEND_COMPLETE');
+      removeIndicationsOqe = oqeCollections.find((oqe) => oqe.oqe === 'REMOVE_INDICATIONS');
+      additionalWeldingOqe = oqeCollections.find((oqe) => oqe.oqe === 'ADDT_WELDING_REQ');
+      repairWeldingRequiredOqe = oqeCollections.find((oqe) => oqe.oqe === 'REPAIR_WELDING_REQ');
+    }
+
+
+
 
     if (blendRequiredOqe && blendRequiredOqe.value === 'YES' && blendCompleteOqe && blendCompleteOqe.value === 'YES') {
       stateTransitionValue = 'FINAL_LAYER_VT';

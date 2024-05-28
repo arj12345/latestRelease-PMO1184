@@ -65,7 +65,7 @@ const avatar = (userName: string) => {
         // const firstLetter = userName?.givenname.charAt(0);
         // const secondLetter = userName?.surname.charAt(0);
 
-        return userName.substring(0, 2);
+        return userName.substring(0, 2).toUpperCase();
 
     } else {
         return <PersonOutlineOutlined />
@@ -94,11 +94,12 @@ const signTypeLabel = (sig: RoutingSignature) => {
 
     switch (sig.signType) {
         case "S":
+        case "K":
             return "Signed"
         case "Z":
             return "Partially Signed"
         case "P":
-            return "RREVed"
+            return "PREVed"
     }
 }
 

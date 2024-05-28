@@ -51,7 +51,7 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
 
     function uniqueRowKeyMapper(datum: Row): string {
-        return datum.signee.value;
+        return datum.signatureId.value
     }
 
     useEffect(() => {

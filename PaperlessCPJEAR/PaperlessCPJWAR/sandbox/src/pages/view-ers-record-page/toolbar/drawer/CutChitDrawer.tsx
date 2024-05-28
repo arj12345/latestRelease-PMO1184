@@ -42,13 +42,13 @@ import {
     CutChitSignaturesState,
     ErsInfo,
     GetNextStateWithConditionCheckParams,
-    GetNextStateWithConditionCheckState,
+    GetNextStateWithConditionCheckState, LeadInstallRequirements,
     Routing,
     SignatureWithOQESAndFiller,
     SignatureWithOQESFillersAndProcessType
 } from "../../../../model";
 import { PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters } from "../../../../model/ers/Ers";
-import { CutChitRequestParams, Override } from "../../../../model/internal/Miscellaneous";
+import {CutChitRequestParams, GetStopLightStatusState, Override} from "../../../../model/internal/Miscellaneous";
 import {
     deprogress,
     getAllCPJSignatures,
@@ -71,21 +71,22 @@ import {
 } from "../../../../redux/actions";
 import { Options } from "../../../../redux/common";
 import {
+    selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectCutChitSignatures,
-    selectErsInfo,
+    selectErsInfo, selectErsLeadInstallRequirements,
     selectGetNextStateWithConditionCheckRequest,
     selectIncomingDrawer,
     selectIncomingReworkRoutings,
     selectIncomingSelectedRouting,
     selectMyInfo,
     selectOverrides,
-    selectProcessData
+    selectProcessData, selectStopLightStatus
 } from "../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import { oneAURecord } from "../../../../utils/adminCERUtils";
-import getProcessType, {allLEADTypes, getCurrentRouting} from "../../../../utils/ers";
+import getProcessType, {allLEADTypes, getCurrentRouting, getNextRoutingFromPrev} from "../../../../utils/ers";
 import { DrawerProps } from "./DrawerProps";
 import { RoutingsLabel } from "./Label/RoutingsLabel";
 import { getDrawerVariant } from "../../../../utils/drawers";
@@ -174,6 +175,19 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const cutChitSignatures: CutChitSignaturesState = useSelector((state: RootState) => selectCutChitSignatures(state, xref || "", ersDetails.sequence || "", processType || ""));
     const currentRouting = getCurrentRouting(processType, overallData, ersDetails) || '';
     const isJointButtWeld = getIsJointButtWeld(ersInfo);
+
+    const stopLightStatusRequest = useSelector<RootState, GetStopLightStatusState | undefined>(
+        (state: RootState) => selectStopLightStatus(state, xref || "", ersDetails.sequence))
+
+    const stopLightStatus = stopLightStatusRequest?.data;
+
+    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ""));
+
+    const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+    const seqSignatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails?.sequence);
+
+    const leadInstallRequirementsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref || "", ersDetails?.sequence));
+    const leadInstallRequirements = leadInstallRequirementsResponse?.data as LeadInstallRequirements;
 
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] = overridesState?.data;
@@ -283,6 +297,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
         if (ersInfo && prevRoutingsCPJ.current.length > 0) {
             const { jointType, leadTrade } = ersInfo;
+            const isPolyXref = processType === PROCESS_TYPES.POLY;
+
             const options: Options = {
                 cancelTokenSource: cancelTokenSource,
                 forceRefresh: true
@@ -294,21 +310,28 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     processType: processType
                 }
             });
+
+            const exclusionInspection = !!leadInstallRequirements?.leadInstallReq?.exclusionInspPanelSide // true or false
+
+            const lastPrev = signatures[signatures.length - 1]
+
+            let specialCondition: undefined | string = getNextRoutingFromPrev(seqSignatures, allSignatures, lastPrev, ersInfo, userInfo, processType)
+
             const postBody: GetNextStateWithConditionCheckParams = {
                 listOfSignatures: signatures,
-                stopLightStatus: "",
+                stopLightStatus: isPolyXref ? stopLightStatus ?? "" : "",
                 jointType: jointType,
                 leadTrade: leadTrade,
-                specialCondition: "NONE",
-                exclusionInspection: false,
+                specialCondition: specialCondition,
+                exclusionInspection: exclusionInspection,
                 action: AdminActions.CUT_CHIT
             };
-            dispatch(getNextStateWithConditionCheck(options, postBody));
+            dispatch(getNextStateWithConditionCheck(options, postBody)).catch(Error);
         }
         else if (ersInfo && prevRoutingsCPJ.current.length === 0) {
             nextState = INITIAL_CPJ_ROUTING;
         }
-    }, [ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
+    }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
 
     useEffect(() => {
         if (open && incomingDrawer !== Drawers.NONE) {

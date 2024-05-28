@@ -1,12 +1,12 @@
 {
   "name": "Mobile ERS",
-  "version": "3.5.0",
-  "buildDate": "May 21, 2024 8:05",
+  "version": "3.6.0",
+  "buildDate": "May 28, 2024 9:05",
   "author": "nla",
   "private": true,
   "homepage": "/Mobile_ERS",
   "dependencies": {
-    "@d604/origin-ui": "^2.5.0-rc.5",
+    "@d604/origin-ui": "^2.5.1-rc.0",
     "@emotion/react": "^11.11.3",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.15.3",

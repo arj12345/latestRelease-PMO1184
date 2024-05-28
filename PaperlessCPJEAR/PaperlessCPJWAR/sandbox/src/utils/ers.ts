@@ -1,4 +1,12 @@
-import {DesktopComment, ErsDetails, Info, RelatedXref, SignatureWithOQESAndFiller, User} from '../model';
+import {
+  DesktopComment,
+  ErsDetails, ErsInfo,
+  Info,
+  RelatedXref,
+  RoutingSignature,
+  SignatureWithOQESAndFiller, SignatureWithOQESFillersAndProcessType,
+  User
+} from '../model';
 import {
   COMPLM,
   FINAL_CPJ_ROUTING,
@@ -9,6 +17,12 @@ import {
 } from '../constants/Strings';
 import {ERSOverallSeqData, GatherAllData, Override} from '../model/internal/Miscellaneous';
 import {checkForEditorialOverride} from "./overrides";
+import {
+  checkForRTPerformed,
+  determineFinalVTTransition,
+  determineRtKickCorrectedTransition,
+  determineRtViewerTransition
+} from "../pages/view-ers-record-page/signatures/utils";
 
 export const isNewportNews = (leadTrade: string) => {
   const firstLeadTradeNumber = leadTrade && parseInt(leadTrade.charAt(0));
@@ -302,6 +316,34 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
     return INITIAL_CPJ_ROUTING
   }
   return ersDetails?.nextJob;
+}
+
+export const getNextRoutingFromPrev = (currentSeqSigs: SignatureWithOQESAndFiller[], allSeqSigs: SignatureWithOQESAndFiller[], lastPrev: SignatureWithOQESFillersAndProcessType, info: ErsInfo, userInfo: User | null, processType: string) => {
+  let specialCondition
+
+  if (lastPrev?.signature?.routingType === "RECORDS REVIEW" && processType === "P1") {
+    if (checkForRTPerformed(currentSeqSigs)) {
+      specialCondition = "RT_YES"
+    } else {
+      specialCondition = "RT_NO"
+    }
+  } else if (lastPrev?.signature?.routingType === "RT VIEWER" && processType === "P1" && userInfo) {
+    specialCondition = determineRtViewerTransition(currentSeqSigs, userInfo, info)
+  } else if (lastPrev?.signature?.routingType === "RT KICK REWORK" && processType === "P1") {
+
+    const oqes = lastPrev.oqesCollection;
+    const kickCorrectedTransition = determineRtKickCorrectedTransition(allSeqSigs, [], oqes)
+    if(kickCorrectedTransition){
+      specialCondition = kickCorrectedTransition.stateTransitionValue
+    }
+  } else if (lastPrev?.signature?.routingType === "FINAL LAYER VT" && processType === "P1") {
+
+    const oqes = lastPrev.oqesCollection;
+
+    specialCondition = determineFinalVTTransition(currentSeqSigs, allSeqSigs, info, [], oqes)
+  }
+
+  return specialCondition
 }
 
 export function isLayeredRouting (currentRouting: string) {

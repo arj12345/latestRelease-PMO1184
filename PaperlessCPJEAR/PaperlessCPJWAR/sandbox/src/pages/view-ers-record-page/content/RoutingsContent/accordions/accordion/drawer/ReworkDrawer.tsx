@@ -28,7 +28,7 @@ import {
     ErsDetailsState,
     ErsInfoState,
     GetNextStateWithConditionCheckParams,
-    GetNextStateWithConditionCheckState,
+    GetNextStateWithConditionCheckState, LeadInstallRequirements,
     ReworkSignaturesState,
     Routing,
     SignatureWithOQESAndFiller,
@@ -37,13 +37,14 @@ import {
     UserState
 } from "../../../../../../../model";
 import {
+    selectCPJSignatures,
     selectErsDetails,
-    selectErsInfo,
+    selectErsInfo, selectErsLeadInstallRequirements,
     selectGetNextStateWithConditionCheckRequest,
     selectIncomingDrawer,
     selectIncomingSelectedRouting,
     selectMyInfo,
-    selectProcessData,
+    selectProcessData, selectRequiredValidations,
     selectReworkDrawerOpenState,
     selectReworkRoutings,
     selectReworkSignatures,
@@ -93,6 +94,8 @@ import {AccordionRouting} from "../../../../../../../model/general/AccordionRout
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
+import { isGoodSign } from "../../../../../signatures/utils";
+import {getNextRoutingFromPrev} from "../../../../../../../utils/ers";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -157,16 +160,24 @@ export function ReworkDrawer() {
         (state: RootState) => selectErsDetails(state, xrefId)
     );
     const ersDetails = ersDetailsRequest?.data;
-    const overallDataRequest = useSelector<RootState, GatherAllDataState | undefined>(
+    const gatherAllDataRequest = useSelector<RootState, GatherAllDataState | undefined>(
         (state: RootState) => selectProcessData(state, xrefId, xrefSeq, processType)
     );
     const getNexStateRequest = useSelector<RootState, GetNextStateWithConditionCheckState | undefined>(
         (state: RootState) => selectGetNextStateWithConditionCheckRequest(state, ersInfo?.jointType ?? "", ersInfo?.leadTrade ?? "")
     );
 
+    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xrefId));
+
+    const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+    const seqSignatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails?.sequence);
+
+    const leadInstallRequirementsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xrefId, ersDetails?.sequence));
+    const leadInstallRequirements = leadInstallRequirementsResponse?.data as LeadInstallRequirements;
 
     const nextState = getNexStateRequest?.data;
-    const overallData = overallDataRequest?.data?.overallData;
+    const overallData = gatherAllDataRequest?.data?.overallData;
+    const allRoutingSignatures = gatherAllDataRequest?.data?.signatures
     const stopLightStatus = stopLightStatusRequest?.data;
     const userInfo = userInfoRequest.data;
     const reworkSignatures = reworkSignaturesRequest?.data;
@@ -182,13 +193,12 @@ export function ReworkDrawer() {
             return [];
         }
         return reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
-            return reworkSignature.signature.signType !== "P" &&
-                    (reworkSignature.signature.xrefSeq === previousSeq ||
-                    (reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === xrefSeq));
+            return (reworkSignature.signature.xrefSeq === previousSeq ||
+                    (reworkSignature.signature.signType === "K" && reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === xrefSeq));
         });
     }, [reworkSignatures]);
     const canPrevAtAll = useMemo(() => {
-        if (selectedRouting.status === "S" || selectedRouting.status === "P") {
+        if ((selectedRouting.status === "S" || selectedRouting.status === "P") || anyValidSignsCurrentRouting()) {
             return false;
         }
         if (isStructural) {
@@ -207,7 +217,7 @@ export function ReworkDrawer() {
             return false;
         }
         return true;
-    }, [isStructural, previousSeqErsDetails, selectedRouting]);
+    }, [isStructural, previousSeqErsDetails, selectedRouting, allRoutingSignatures]);
     const routingName = formatRoutingName(routingType);
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
@@ -219,10 +229,23 @@ export function ReworkDrawer() {
 
     const desktopRoutings = previousSeqErsDetails?.routings || [];
     const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
+
+
   
     const options: Options = {
         cancelTokenSource: cancelTokenSource
     };
+
+    function anyValidSignsCurrentRouting() {
+
+        // this is for cases like WELD I/F or RTI routings where there are multiple signs on the same routing step.
+        if(allRoutingSignatures){
+            if(allRoutingSignatures.some((sig) => sig.routingType === selectedRouting.routingType && isGoodSign(sig))){
+                return true
+            }
+        }
+        return false
+    }
 
     useEffect(() => {
         return () => {
@@ -257,31 +280,35 @@ export function ReworkDrawer() {
         if (ersInfo && signaturesToPrev.length > 0) {
             const {jointType, leadTrade} = ersInfo;
             const isPolyXref = processType === PROCESS_TYPES.POLY;
+
             const options: Options = {
                 cancelTokenSource: cancelTokenSource,
                 forceRefresh: true
             };
             const signatures: SignatureWithOQESFillersAndProcessType[] = signaturesToPrev.map((signatureToPrev: SignatureWithOQESAndFiller) => {
-                const {signature} = signatureToPrev;
                 return {
-                    signature: {
-                        ...signature,
-                        signType: "S"
-                    },
+                    signature: signatureToPrev.signature,
                     oqesCollection: signatureToPrev.oqesCollection,
                     processType: processType
                 }
             });
+
+            const exclusionInspection = !!leadInstallRequirements?.leadInstallReq?.exclusionInspPanelSide // true or false
+
+            const lastPrev = signatures[signatures.length - 1]
+
+            let specialCondition: undefined | string = getNextRoutingFromPrev(seqSignatures, allSignatures, lastPrev, ersInfo, userInfo, processType)
+
             const postBody: GetNextStateWithConditionCheckParams = {
                 listOfSignatures: signatures,
                 stopLightStatus: isPolyXref ? stopLightStatus ?? "" : "",
                 jointType: jointType,
                 leadTrade: leadTrade,
-                specialCondition: "NONE",
-                exclusionInspection: false,
-                action: AdminActions.REWORK
+                exclusionInspection: exclusionInspection,
+                action: AdminActions.REWORK,
+                specialCondition: specialCondition
             };
-            dispatch(getNextStateWithConditionCheck(options, postBody));
+            dispatch(getNextStateWithConditionCheck(options, postBody)).catch(Error);
         }
     }, [stopLightStatus, ersInfo, reworkSignatures, processType, signaturesToPrev]);
 
@@ -309,6 +336,7 @@ export function ReworkDrawer() {
         setProcess("");
         setDeficiency("");
         setReworkReason("");
+        setSignaturesToPrev([]);
         if (rightDrawerPinned?.isPinned) {
             setRightDrawerPinned(undefined);
         }
@@ -329,11 +357,8 @@ export function ReworkDrawer() {
     }
 
     function handlePin() {
-        if(rightDrawerPinned?.isPinned) {
-            setRightDrawerPinned({isPinned: true});
-        }else {
-            setRightDrawerPinned(undefined);
-        }
+        const currentValue = rightDrawerPinned?.isPinned;
+        setRightDrawerPinned({ isPinned: !currentValue });
     }
 
     function handleProcessChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -458,6 +483,8 @@ export function ReworkDrawer() {
         );
     };
 
+    console.log("SELECTOR STATE", useSelector((state) => state))
+
     async function handleCpjSubmit() {
         if (reworkSignatures && userInfo && ersInfo && overallData && overallData.length > 0) {
             // const options: Options = {
@@ -500,7 +527,7 @@ export function ReworkDrawer() {
                 lastModified: overallData[0].lastModified ?? "",
                 lastPrev: getLastPrev(),
             };
-            dispatch(postAdminUpdateRework(options, postBody)).then(async(_: any) => {
+            dispatch(postAdminUpdateRework(options, postBody)).then(async(data: any) => {
                 const routing = signaturesToPrev.length > 0? nextState : routingType;
                 const alertProps: AlertProps = {
                     severity: "success"
@@ -525,9 +552,10 @@ export function ReworkDrawer() {
                 if(processType === PROCESS_TYPES.POLY){
                     dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xrefId, xrefSeq)).catch(Error);
                 }
-                debugger
-                if(nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4){
-                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, nextState, userInfo?.badge || ""))
+
+                if(data === PIP_TRADE_RTI_P1 || data === CAULK_JS_RTI_C4 || data === BURN_JS_RTI_B4){
+                    console.log("STEPPED IN NO DEBUG")
+                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, data, userInfo?.badge || ""))
                 }
                 setProcess("");
                 setDeficiency("");

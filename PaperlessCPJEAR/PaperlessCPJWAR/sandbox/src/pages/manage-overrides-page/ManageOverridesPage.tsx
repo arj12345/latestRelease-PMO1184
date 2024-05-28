@@ -99,7 +99,7 @@ export default function ManageOverridesPage() {
 
   useEffect(() => {
     (async () => {
-      if (!ersDetails && xref) {
+      if (!ersDetails && xref && userInfo) {
         try {
           await dispatch(loadAllErsRelatedData({ cancelTokenSource: null }, xref.toUpperCase()));
           await dispatch(updateRecentErslist({ cancelTokenSource: null }, xref.toUpperCase()));
@@ -117,7 +117,7 @@ export default function ManageOverridesPage() {
         }
       }
     })();
-  }, [dispatch, ersDetails, handleCloseAlertDialog, nav, xref]);
+  }, [dispatch, ersDetails, handleCloseAlertDialog, nav, xref, userInfo]);
 
   useEffect(() => {
     setDisplayOverrides(overrides);

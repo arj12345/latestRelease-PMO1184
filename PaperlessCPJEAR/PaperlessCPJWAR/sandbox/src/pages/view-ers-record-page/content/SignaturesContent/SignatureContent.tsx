@@ -17,7 +17,7 @@ import { TableStructuralDataAdapter } from "./TableStructuralDataAdapter";
 
 
 const COLUMN_ITEMS: (x?: boolean) => HeadCell[] = ((isResponsive?: boolean) => [
-    { id: 'actions', label: 'LOL', variant: "action", isHidable: false },
+    { id: 'actions', label: '', variant: "action", isHidable: false },
     { id: 'signee', label: 'Signee', variant: "data", width: "8rem" },
     { id: 'routing', label: 'Routing', variant: "data", width: "8rem" },
     { id: 'type', label: 'Type', variant: "data", width: "8rem" },

@@ -3,7 +3,7 @@ import {
     alpha,
     AppBar,
     Button,
-    Checkbox,
+    Checkbox, CircularProgress,
     Drawer,
     IconButton,
     MenuItem,
@@ -178,7 +178,7 @@ export function EditorialDrawer() {
                                 || isMultipleBadgeRouting);
 
 
-    
+    const [isEditorialLoading,setIsEditorialLoading] = useState<boolean>(false)
 
     const layeredSignatures = signatures.filter((sig) =>
                                             (sig.signType === 'S' || sig.signType === 'P') && sig.kicked === ''
@@ -187,7 +187,7 @@ export function EditorialDrawer() {
                                                             (a.subRoute ?? 0) < (b.subRoute ?? 0)? -1 : 1
                                         );
     const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
-    const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0);
+    const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0) || isEditorialLoading;
           
         console.log(layeredSignatures,'layeredSignatures')
 
@@ -241,11 +241,10 @@ export function EditorialDrawer() {
         setDeficiency("");
         setEditorialReason("");
         setSignaturesToKick([]);
-        dispatch(closeEditorialDrawer());
         if (rightDrawerPinned?.isPinned) {
             setRightDrawerPinned(undefined);
-
         }
+        dispatch(closeEditorialDrawer());
         if (incomingDrawer !== Drawers.NONE) {
             switch (incomingDrawer) {
                 case Drawers.REWORK:
@@ -334,7 +333,7 @@ export function EditorialDrawer() {
             const layeredSignaturesToKick = signaturesToKick.map(sig=>{
                 return oneAURecord(sig, userInfo, "K", ersInfo, processType, stopLightStatus);
             }).sort((a, b) =>
-                (a.routingSignatureRecord.subRoute ?? 0) < (b.routingSignatureRecord.subRoute ?? 0)? -1 : 1
+                (a?.routingSignatureRecord?.subRoute ?? 0) < (b?.routingSignatureRecord?.subRoute ?? 0)? -1 : 1
             );
 
             const nextRouting = doesRoutingHaveLayers ? layeredSignaturesToKick?.[0].routingSignatureRecord?.routingType : signaturesToKickDefault?.[0].routingSignatureRecord?.routingType
@@ -378,12 +377,15 @@ export function EditorialDrawer() {
                 if(routing === PIP_TRADE_RTI_P1 || routing === CAULK_JS_RTI_C4 || routing === BURN_JS_RTI_B4){
                     dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, routing, userInfo?.badge || ""))
                 }
+
+                setIsEditorialLoading(false)
                 setProcess("");
                 setDeficiency("");
                 setEditorialReason("");
                 setSignaturesToKick([]);
                 dispatch(closeEditorialDrawer());
             }).catch((error: any) => {
+                setIsEditorialLoading(false)
                 const errorMessage = error?.response?.data?.message;
                 const is403or409 = error?.response?.status === 403 || error?.response?.status === 409;
                 const alertDialogProps: AlertDialogProps = {
@@ -433,6 +435,7 @@ export function EditorialDrawer() {
             dispatch(getERSDetails(optionsB, xrefId));
             dispatch(getERSInfo(optionsB, xrefId, xrefSeq));
 
+            setIsEditorialLoading(false)
             setProcess("");
             setDeficiency("");
             setEditorialReason("");
@@ -440,6 +443,7 @@ export function EditorialDrawer() {
 
         }).catch((error: any) => {
 
+            setIsEditorialLoading(false)
             const message = error?.message;
             const alertDialogProps: AlertDialogProps = {
                 open: true,
@@ -451,11 +455,11 @@ export function EditorialDrawer() {
             };
 
             dispatch(setAlertDialogProps(alertDialogProps));
-            dispatch(setAlertDialogProps(alertDialogProps));
         });
     }
 
     function handleAlertDialogSubmitClick() {
+        setIsEditorialLoading(true)
         if (processType === PROCESS_TYPES.OTHER) {
             handleStructuralSubmit();
         } else {
@@ -680,7 +684,7 @@ export function EditorialDrawer() {
                     }}
                     variant={"contained"}
                 >
-                    Submit
+                    Submit {isEditorialLoading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
                 </Button>
             </DrawerBody>
         </Drawer>

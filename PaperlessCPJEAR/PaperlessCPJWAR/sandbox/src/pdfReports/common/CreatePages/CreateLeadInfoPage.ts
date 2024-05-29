@@ -2,8 +2,8 @@ import {DocumentProperties, ErsInfo, HeaderInfo, LeadRequirements} from "../../.
 
 
 export default function createLeadInfoPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
-                                           sequenceInfo: ErsInfo, leadInstallReq: LeadRequirements,
-                                           currentSequence: string) {
+                                           sequenceInfo: ErsInfo, currentSequence: string,
+                                           leadInstallReq?: LeadRequirements) {
 
     //const pageInfo = documentProperties.doc.internal.getCurrentPageInfo();
     //const pageNumber = pageInfo.pageNumber;

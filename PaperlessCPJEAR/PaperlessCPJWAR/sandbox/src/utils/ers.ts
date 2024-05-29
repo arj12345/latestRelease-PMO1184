@@ -21,7 +21,7 @@ import {
   checkForRTPerformed,
   determineFinalVTTransition,
   determineRtKickCorrectedTransition,
-  determineRtViewerTransition
+  determineRtViewerTransition, isGoodSign
 } from "../pages/view-ers-record-page/signatures/utils";
 
 export const isNewportNews = (leadTrade: string) => {
@@ -358,5 +358,25 @@ export function checkForBadgeMismatchCorrective(isSuperUser: boolean, pendingSig
     return true
   }
 
+  return false
+}
+
+export function getPreviousSeq(sequence: string) {
+  const seqNumber = parseInt(sequence);
+  const previousSeq = seqNumber - 1;
+  if (previousSeq < 10) {
+    return `0${previousSeq}`;
+  }
+  return `${previousSeq}`
+}
+
+export function anyValidSignsCurrentRouting(allRoutingSignatures: RoutingSignature[], selectedRouting: any) {
+
+  // this is for cases like WELD I/F or RTI routings where there are multiple signs on the same routing step.
+  if(allRoutingSignatures){
+    if(allRoutingSignatures.some((sig) => sig.routingType === selectedRouting.routingType && isGoodSign(sig))){
+      return true
+    }
+  }
   return false
 }

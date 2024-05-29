@@ -273,7 +273,7 @@ function AddProcedureDialog({open, onClose, xref, handleOnSuccessClose}: AddProc
 
 function ProcedureCard({weldProcedure, onClick, isCurrentSequence}: ProcedureCardProps){
     const selected = weldProcedure.wp_selected?.trim() === 'S' || weldProcedure.wp_selected?.trim() === 'M';
-    const isDisabled = weldProcedure.wp_tech_sht.trim() === "NO-PROC" || !isCurrentSequence
+    const isDisabled = weldProcedure.wp_tech_sht.trim().toUpperCase() === "NO-PROC" || weldProcedure.wp_tech_sht.trim().toUpperCase() === "NO PROC" || !isCurrentSequence
     const theme = useTheme();
 
     return <PaperWrapper sx ={selected?{border:'3px solid', borderColor:theme.palette.primary.main}:undefined} >

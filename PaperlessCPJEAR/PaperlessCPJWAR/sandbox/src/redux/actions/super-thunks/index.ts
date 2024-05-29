@@ -11,7 +11,7 @@ import {
 } from '../../../constants/Strings';
 import {ErsDetails, ModelView, WeldProc} from '../../../model';
 import {GatherAllData} from '../../../model/internal/Miscellaneous';
-import getProcessType, {allLEADTypes, isLayeredRouting} from '../../../utils/ers';
+import getProcessType, {allLEADTypes, getPreviousSeq, isLayeredRouting} from '../../../utils/ers';
 import {executeOption, Options, reportAndReject} from '../../common';
 import {selectMyInfo, selectPmiViewsRequest, selectPreferences} from '../../selectors';
 import {DispatchType, RootState} from '../../store';
@@ -33,7 +33,7 @@ import {
   getPmiViewImage,
   getPmiViews,
   getPolyFirstLayerType,
-  getRequiredValidations,
+  getRequiredValidations, getReworkSignatures,
   getStopLightStatus,
   getThicknessSummary, getValidateMultipleSigns,
   getWeldProcedureBySequence,
@@ -117,6 +117,13 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       await dispatch(getERSInfo(userOptions, xref, sequence))
       await dispatch(getPermissions(userOptions, processType));
 
+      if(processType === PROCESS_TYPES.OTHER){
+        if (sequence && sequence !== "01") {
+          const previousSeq = getPreviousSeq(sequence)
+          dispatch(getERSDetails(userOptions, xref, previousSeq)).catch(Error)
+        }
+      }
+
       if (processType !== PROCESS_TYPES.OTHER) {
         await dispatch(getAllCPJSignatures(userOptions, xref))
         await dispatch(getCurrentRouting(userOptions, xref, ersDetails.sequence));
@@ -130,6 +137,8 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
         //Getting all related process data for xref
         const processData = (await dispatch(gatherAllProcessData(userOptions, xref, ersDetails.sequence, processType))) as GatherAllData;
         currentRouting = processData?.overallData?.[0]?.currentRouting;
+
+        await dispatch(getReworkSignatures(userOptions, xref, ersDetails.sequence, processType)).catch(Error);
 
         //Getting required validations
         if (currentRouting) {

@@ -33,7 +33,6 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
     const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
     const ersDetails = ersDetailsResponse?.data as ErsDetails;
 
-    // const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref, xrefSequence));
     const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
 
@@ -43,15 +42,14 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
     const [columns, setColumns] = useState(COLUMN_ITEMS(isResponsive));
     const [sortedTableData, setSortedTableData] = useState(rows)
-    const [selectedRows, setSelectedRows] = useState({});
-    const [selectedRows3, setSelectedRowMap3] = useState({});
-    const [selectedRows2, setSelectedRowMap2] = useState({});
     const [overridingRowMap2, setOverridingRowMap2] = useState({});
     const [variant, setVariant] = React.useState('1');
 
 
     function uniqueRowKeyMapper(datum: Row): string {
+
         return datum.signatureId.value
+        // return isStructural(processType) ? datum.signee.value : datum.signatureId.value
     }
 
     useEffect(() => {
@@ -60,37 +58,25 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
     }, [xref, xrefSequence])
 
-    useEffect(() => {
-        console.log(sortedTableData, "Sorted table data")
-    }, [sortedTableData])
+    // useEffect(() => {
+    //     console.log(sortedTableData, "Sorted table data")
+    // }, [sortedTableData])
 
-    useEffect(() => {
+    // useEffect(() => {
 
-        const dataBeingOverridden = true
+    //     const dataBeingOverridden = true
 
-        if (dataBeingOverridden) {
+    //     if (dataBeingOverridden) {
 
-            const updatedOverrideMap2 = {};
-            // rows.forEach((row: Row) => updatedOverrideMap2[row.badge.value] = true);
+    //         const updatedOverrideMap2 = {};
+    //         // rows.forEach((row: Row) => updatedOverrideMap2[row.badge.value] = true);
 
-            setOverridingRowMap2(updatedOverrideMap2);
+    //         setOverridingRowMap2(updatedOverrideMap2);
 
-        } else {
-            setOverridingRowMap2({});
-        }
-    }, []);
-
-    useEffect(() => {
-        console.log(selectedRows2)
-    }, [selectedRows2])
-
-    useEffect(() => {
-        console.log(selectedRows3)
-    }, [selectedRows3])
-
-    useEffect(() => {
-        console.log(selectedRows)
-    }, [selectedRows])
+    //     } else {
+    //         setOverridingRowMap2({});
+    //     }
+    // }, []);
 
     const getResponsiveExpandedContent: (row: Row) => JSX.Element = ((row: Row) => {
 
@@ -107,48 +93,13 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
         }
     })
 
-    function handleOnSort(sortedTableData: Row[], setSortedTableData: Dispatch<SetStateAction<Row[]>>, order: Order, orderBy: string | number) {
-        console.log("handleOnSort")
-        setSortedTableData(sortedTableData.slice().sort(getComparator(order, orderBy)))
-    }
-
-    function handleOnFilter(setTableData: Dispatch<SetStateAction<Row[]>>, filters: Filter[], filterPreview?: Filter) {
-        console.log("handleOnFilter")
-        const allTableFilters = filterPreview ? [...filters, filterPreview] : [...filters];
-
-        if (allTableFilters.length === 0) {
-            setTableData(rows)
-            return
-        }
-
-        let data: Row[] = rows
-        let filteredData: Row[] = []
-        allTableFilters.map((filter: Filter) => {
-            filteredData = data.filter((datum: Row) => datum[filter.column.id]?.value.toLowerCase().includes(filter.value?.toLowerCase() as string))
-            data = filteredData
-        })
-        setTableData(filteredData)
-    }
-
-    function handleOnPagination(sortedTableData: Row[], setDataOnPage: Dispatch<SetStateAction<Row[]>>, page: number, rowsPerPage: number) {
-        console.log("handleOnPagination")
-        const dataStartIndex = page * rowsPerPage;
-        const dataEndIndex = (page + 1) * rowsPerPage;
-
-        const dataOnPage = sortedTableData.slice(dataStartIndex, dataEndIndex);
-
-        setDataOnPage(dataOnPage);
-    }
     return (
         <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ height: '1.5rem' }} />
             {variant === "1" && <>
                 <Typography
-                    // marginTop={".5rem"}
                     variant={"h6"}
-                // color={"secondary"}
                 >
-                    {/* {processType} Signatures ({isStructural(processType) ? rows.length : allSignatures?.length}) */}
                     {processType} Signatures ({rows.length})
                 </Typography>
                 <OriginTable
@@ -157,8 +108,13 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
                         ...getResponsiveProps(isResponsive),
                         tableRowExpandedContent: getResponsiveExpandedContent
                     }}
+                    paginationProps={{
+                        rowsPerPage: 15,
+                        rowsPerPageOptions: [5, 10, 15, 20, 30, 50],
+                    }}
                     dataTitle={"Signatures"}
                     columns={columns}
+                    searchFilters
                     setColumns={setColumns}
                     rows={rows}
                     setSortedTableData={setSortedTableData}

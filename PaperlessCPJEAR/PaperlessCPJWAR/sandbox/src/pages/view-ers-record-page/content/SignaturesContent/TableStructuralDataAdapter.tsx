@@ -100,7 +100,7 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?:
             
             if (signatures) {
                 
-                signatures.forEach((sig: DesktopSignature) => {
+                signatures.forEach((sig: DesktopSignature, index) => {
 
                     const oqes = sig.oqeFieldData;
 
@@ -131,12 +131,13 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?:
                         },
                         routing: { value: routing.operation },
                         type: {
-                            value: routing.status,
+                            value: sig.sigStatus,
                             display: ((_: Row, style?: CSSProperties, drawer?: boolean) => displayChip(sig.sigStatus, !!drawer))
                         },
                         date: { value: D604DateFormat(sig.date ?? "") },
                         comment: { value: sig.additionalInfo ?? "" },
                         oqes: { value: JSON.stringify(oqes) },
+                        signatureId: { value: index.toString() }
                     })
                 })
             }

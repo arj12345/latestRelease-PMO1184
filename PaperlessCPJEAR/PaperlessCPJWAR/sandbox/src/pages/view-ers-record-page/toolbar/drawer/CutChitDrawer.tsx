@@ -156,6 +156,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const [cutChitErrorMessage, setCutChitErrorMessage] = useState<string>('');
     const [isCutting, setIsCutting] = useState<boolean>(false);
     const [validWorkOrderNeeded, setValidWorkOrderNeeded] = useState<boolean>(false);
+    const [validWorkOrderError, setValidWorkOrderError] = useState<boolean>(false);
 
     const prevRoutingsDesktop = useRef<any>([]);
     const prevRoutingsCPJ = useRef<any>([]);
@@ -497,6 +498,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function handleDialogWorkOrder(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
+        if(validWorkOrderError){
+            setValidWorkOrderError(false)
+        }
         setCutChit({ ...cutChit, dialog_work_order: eValue })
     }
 
@@ -657,8 +661,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     handleCancelClick();
                 } catch (error: any) {
                     const errorMessage = error?.response?.data?.message;
-                    if (error.message.includes("ORDER NOT FOUND") || error.message.includes("INVALID ORDER TYPE")) {
+                    if (error.message.includes("ORDER NOT FOUND") || error.message.includes("INVALID ORDER TYPE") || error.message.includes("CONSUMING ORDER NOT FOR SAME SHIP")) {
                         setValidWorkOrderNeeded(true)
+                        setValidWorkOrderError(true)
                     }
                     if (error?.response?.status === 403 || error?.response?.status === 409) {
                         setCutChitErrorMessage(errorMessage);
@@ -807,7 +812,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     inputProps={{ maxLength: 10 }}
                     value={cutChit.dialog_work_order}
                     onChange={handleDialogWorkOrder}
-                    error={validWorkOrderNeeded}
+                    error={validWorkOrderError}
                     helperText={validWorkOrderNeeded ? `Enter a valid work order` : `${cutChit.dialog_work_order?.length}/10`}
                     style={{ marginTop: ".5rem" }}
                     // required={processType === PROCESS_TYPES.P1}

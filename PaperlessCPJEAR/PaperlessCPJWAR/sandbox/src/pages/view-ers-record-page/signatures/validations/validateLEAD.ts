@@ -235,6 +235,22 @@ function thicknessValidation (oqe: RoutingTypeOqe, processType: string, relatedX
 
             }
         }
+    else{
+        if (isSuper) {
+            setWarnings((prev) => ({
+                ...prev,
+                [oqe.oqe+"_warning"]: "Unable to retrieve thickness data for comparison."
+            }));
+            errorsAndWarnings.warnings = true
+        } else {
+            setErrors((prev) => ({
+                ...prev,
+                [oqe.oqe]: "Unable to retrieve thickness data for comparison."
+            }));
+            errorsAndWarnings.errors = true
+        }
+
+    }
 
         let tolerance = 0.0625
 

@@ -92,7 +92,7 @@ export default function ManageOverridesPage() {
   }, [dispatch]);
 
   useEffect(() => {
-    if (!permissions || permissions?.isSuperUser === 'N') {
+    if (permissions && permissions?.isSuperUser === 'N') {
       nav(ROUTES.HOME);
     }
   }, [nav, permissions]);

@@ -1,6 +1,6 @@
 import { D604DateFormat, Row } from "@d604/origin-ui";
 import { PersonOutlineOutlined } from "@mui/icons-material";
-import { Avatar, Badge, Chip, Grid, IconButton, Tooltip, Typography, styled } from "@mui/material";
+import {Avatar, Badge, Chip, Grid, IconButton, Tooltip, Typography, styled, useTheme, Theme} from "@mui/material";
 import { CSSProperties } from "react";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
 import { RoutingSignature, SignatureWithOQESAndFiller } from "../../../../model";
@@ -67,11 +67,11 @@ function displayChip(signType: string, isDrawer: boolean) {
     />
 }
 
-const signTypeLabel = (sig: RoutingSignature) => {
+const signTypeLabel = (sig: RoutingSignature, isDark: boolean) => {
 
     if (sig.kicked === "K" && sig.signType === "S") {
         const adminSignType = sig.adminSignType === "Editorial" ? "AUE" : "AUR"
-        return <Typography variant={"caption"} color={'red'}>{`Kicked (${adminSignType}) on ${D604DateFormat(sig.dateTime ?? "")} by `}<UserFullNameAndBadge badge={sig.badge} /></Typography>
+        return <Typography variant={"caption"} color={isDark ? 'error.light' : 'error.main'}>{`Kicked (${adminSignType}) on ${D604DateFormat(sig.dateTime ?? "")} by `}<UserFullNameAndBadge badge={sig.badge} /></Typography>
     }
 
     switch (sig.signType) {
@@ -86,7 +86,8 @@ const signTypeLabel = (sig: RoutingSignature) => {
 }
 
 //Don't pay attention to the isResponsive and clickable props, it's only for the demo app to reuse this code
-export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller[], isResponsive?: boolean, clickable?: boolean): Row[] {
+export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller[], isDark: boolean, isResponsive?: boolean, clickable?: boolean): Row[] {
+
 
     // const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
 
@@ -114,7 +115,7 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
                                     <Typography variant={'subtitle1'}>
                                         <UserFullNameAndBadge badge={sig.badge} />
                                     </Typography>
-                                    {signTypeLabel(sig)}
+                                    {signTypeLabel(sig, isDark)}
                                 </div>
                             </Grid>
                         </>)

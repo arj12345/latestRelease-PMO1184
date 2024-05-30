@@ -421,6 +421,8 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                             value={overrideReason}
                             onChange={handleOverrideReasonChange}
                             label={"Override Reason"}
+                            maxRows={3}
+                            multiline={true}
                             inputProps={{maxLength: 255, required:false}}
                             helperText={overrideReasonError ? "This field is required" : overrideReason.length + "/255"}
                             fullWidth

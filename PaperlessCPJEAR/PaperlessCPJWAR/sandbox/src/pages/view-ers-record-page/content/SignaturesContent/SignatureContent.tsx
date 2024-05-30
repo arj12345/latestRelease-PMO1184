@@ -1,5 +1,5 @@
 import { BodyCell, Filter, HeadCell, Order, OriginTable, Row, TableResponsiveProps } from "@d604/origin-ui";
-import { Typography } from "@mui/material";
+import {Typography, useTheme} from "@mui/material";
 import axios from "axios";
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -27,6 +27,10 @@ const COLUMN_ITEMS: (x?: boolean) => HeadCell[] = ((isResponsive?: boolean) => [
 
 export function SignaturesContent({ isResponsive, xref, xrefSequence }: SignatureContentProps) {
 
+    const theme = useTheme()
+
+    const isDark = theme.palette.mode === 'dark'
+
     const dispatch: DispatchType = useDispatch();
     const cancelTokenSource = axios.CancelToken.source();
 
@@ -38,7 +42,7 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
     const processType = getProcessType(ersDetails)
     const [rows, setRows] = useState<Row[]>(
-        isStructural(processType) ? SignaturesStructuralData(ersDetails, isResponsive) : SignaturesData(allSignatures, isResponsive))
+        isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(allSignatures, isDark, isResponsive))
 
     const [columns, setColumns] = useState(COLUMN_ITEMS(isResponsive));
     const [sortedTableData, setSortedTableData] = useState(rows)
@@ -56,6 +60,10 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
         dispatch(getAllCPJSignatures({ forceRefresh: false, cancelTokenSource: null }, xref, xrefSequence))
 
     }, [xref, xrefSequence])
+
+    useEffect(() => {
+        setRows(isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(allSignatures, isDark, isResponsive))
+    }, [isDark])
 
     const getResponsiveExpandedContent: (row: Row) => JSX.Element = ((row: Row) => {
 
@@ -140,18 +148,22 @@ function getComparator<Key extends keyof any>(
 }
 
 //Don't pay attention to the isResponsive and clickable props, it's only for the demo app to reuse this code
-const SignaturesData: (signaturesResponse: SignatureWithOQESAndFiller[], isResponsive?: boolean, clickable?: boolean) => Row[] =
-    ((signaturesResponse: SignatureWithOQESAndFiller[], isResponsive?: boolean, clickable?: boolean) => TableDataSignaturesAdapter(
+const SignaturesData: (signaturesResponse: SignatureWithOQESAndFiller[], isDark: boolean, isResponsive?: boolean, clickable?: boolean) => Row[] =
+    ((signaturesResponse: SignatureWithOQESAndFiller[], isDark: boolean, isResponsive?: boolean, clickable?: boolean) => TableDataSignaturesAdapter(
         signaturesResponse,
+        isDark,
         isResponsive,
-        clickable
+        clickable,
+
     )
     )
 
-const SignaturesStructuralData: (ersDetails: ErsDetails, isResponsive?: boolean, clickable?: boolean) => Row[] =
-    ((ersDetails: ErsDetails, isResponsive?: boolean, clickable?: boolean) => TableStructuralDataAdapter(
+const SignaturesStructuralData: (ersDetails: ErsDetails, isDark: boolean, isResponsive?: boolean, clickable?: boolean) => Row[] =
+    ((ersDetails: ErsDetails, isDark: boolean, isResponsive?: boolean, clickable?: boolean) => TableStructuralDataAdapter(
         ersDetails,
+        isDark,
         isResponsive,
-        clickable
+        clickable,
+
     )
     )

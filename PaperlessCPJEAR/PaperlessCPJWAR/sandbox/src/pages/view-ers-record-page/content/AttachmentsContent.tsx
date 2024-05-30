@@ -688,7 +688,7 @@ function AttachmentListItem(props: AttachmentListItem) {
     const {isMobile} = useContext(ThemeProviderContext)
     const {isAuthorizedForAttAdd, isAuthorizedForAttDelete} = {...permissions};
     const isAttachmentDisabled = attachmentMetaData.routingType === "K" ||
-        attachmentMetaData.status === AttachmentStatuses.INACTIVE;
+        attachmentMetaData.status === AttachmentStatuses.KICKED || attachmentMetaData.status === AttachmentStatuses.DEACTIVATED;
     const userProfileName = userProfile && (
         userProfile.middleInitial !== "!!NOT_SET!!" ? `${userProfile.firstName} ${userProfile.middleInitial}. ${userProfile.lastName}` :
             `${userProfile.firstName} ${userProfile.lastName}`

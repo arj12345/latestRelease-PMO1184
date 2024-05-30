@@ -80,7 +80,7 @@ function displayChip(signType: string, isDrawer: boolean) {
     />
 }
 
-export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?: boolean, clickable?: boolean): Row[] {
+export function TableStructuralDataAdapter(tableData: ErsDetails, isDark: boolean, isResponsive?: boolean, clickable?: boolean): Row[] {
 
     const signatureRows: Row[] = [];
     const routings = tableData.routings;

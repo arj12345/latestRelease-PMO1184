@@ -48,6 +48,7 @@ import {GatherAllData} from "../../../../../../model/internal/Miscellaneous";
 import {getCurrentRouting, isLayeredRouting} from "../../../../../../utils/ers";
 import {useParams} from "react-router-dom";
 import AdjustIcon from '@mui/icons-material/Adjust';
+import {isStructural} from "../../../../../../utils/processTypeChecks";
 import {ThemeProviderContext} from "@d604/origin-ui";
 
 
@@ -174,7 +175,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            {isSuperUser && <Tooltip title={"More"} onClickCapture={() => {
+            {isSuperUser && !isStructural(processType) && <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
                     <IconButton

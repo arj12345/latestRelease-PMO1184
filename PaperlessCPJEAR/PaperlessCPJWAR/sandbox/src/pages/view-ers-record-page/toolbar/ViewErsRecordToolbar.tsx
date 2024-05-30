@@ -79,7 +79,7 @@ import getProcessType, {
     getRelatedXREFsUNSAT
 } from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
-import {allCPJ, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
+import {allCPJ, isStructural, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
@@ -621,14 +621,17 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 {signDrawerOpen && <SignRoutingStepDrawer/>}
                 {!isMobile &&
                 <>
-                    <Chip
-                        label={`Sequence ${selectedSequence}`}
-                        onClick={handleChipClick}
-                        icon={<Restore/>}
-                        onDelete={handleChipClick}
-                        deleteIcon={<ArrowDropDown/>}
-                        variant="outlined"
-                    />
+                    {
+                        !isStructural &&
+                        <Chip
+                            label={`Sequence ${selectedSequence}`}
+                            onClick={handleChipClick}
+                            icon={<Restore/>}
+                            onDelete={handleChipClick}
+                            deleteIcon={<ArrowDropDown/>}
+                            variant="outlined"
+                        />
+                    }
                     <Menu
                         style={{minWidth: '8.875rem'}}
                         anchorEl={menuAnchorEl}
@@ -699,24 +702,30 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         horizontal: 'right',
                     }}
                 >
-                    {isMobile && (
+                    {isMobile && !isStructural && (
                         <div>
                             {SequenceMenuItems()}
                             <Divider/>
                         </div>
                     )}
-                    <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
-                    <Divider/>
-                    <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
-                    <Divider/>
+
+                    {!isStructural &&
+                        <>
+                            <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
+                        <Divider/>
+                        <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
+                            <Divider/>
+                        </>
+                    }
+
                     <MenuItem disabled={disableInitializeXREF} onClick={handleInitializeJointClick}>
                         Initialize Joint
                     </MenuItem>
                     <MenuItem disabled={disableConvertToDesktop} onClick={handleConvertToDesktopClick}>
                         Convert to Desktop
                     </MenuItem>
-                    {isSuperUser && <Divider/>}
-                    {isSuperUser &&
+                    {isSuperUser && !isStructural && <Divider/>}
+                    {isSuperUser && !isStructural &&
                     <MenuItem onClick={handleManageOverridesClick}>Manage Overrides...</MenuItem>}
                 </Menu>
             </Grid>

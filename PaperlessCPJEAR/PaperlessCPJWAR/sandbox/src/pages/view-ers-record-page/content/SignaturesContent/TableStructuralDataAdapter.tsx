@@ -1,12 +1,9 @@
 import { D604DateFormat, Row } from "@d604/origin-ui";
 import { PersonOutlineOutlined } from "@mui/icons-material";
-import { Avatar, Badge, Chip, Grid, IconButton, Tooltip, Typography, styled } from "@mui/material";
+import { Avatar, Badge, Chip, Grid, Typography, styled } from "@mui/material";
 import { CSSProperties } from "react";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
-import { DesktopSignature, ErsDetails, Routing, SignatureWithOQESAndFiller, User } from "../../../../model";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../redux/store";
-import { selectErsDetails, selectMyInfo } from "../../../../redux/selectors";
+import { DesktopSignature, ErsDetails, Routing } from "../../../../model";
 
 
 const StyledBadge = styled(Badge)(({ theme }) => ({
@@ -41,25 +38,7 @@ const StyledBadge = styled(Badge)(({ theme }) => ({
 })) as typeof Badge;
 
 function displayEditButton(isResponsive?: boolean, overriding?: boolean) {
-    return <Tooltip title={"Edit"}>
-        <span>
-            <IconButton
-                //{/*This is here to show as a proof of concept if you need to modify your actions depending on the breakpoint*/}
-                // sx={{
-                //     display: isResponsive ? {
-                //         xs: 'none',
-                //         sm: 'inline-flex',
-                //         md: 'inline-flex',
-                //         lg: 'inline-flex',
-                //         xl: 'inline-flex'
-                //     } : 'inline-flex'
-                // }}
-                disabled={overriding} onClick={() => console.log("Edit button clicked")}
-            >
-                {/* <Edit /> */}
-            </IconButton>
-        </span>
-    </Tooltip>
+    return <></>
 }
 
 const avatar = (userName: string) => {
@@ -68,10 +47,23 @@ const avatar = (userName: string) => {
         // const firstLetter = userName?.givenname.charAt(0);
         // const secondLetter = userName?.surname.charAt(0);
 
-        return userName.substring(0, 2);
+        return userName.substring(0, 2).toUpperCase();
 
     } else {
         return <PersonOutlineOutlined />
+    }
+}
+
+const signTypeLabel = (sig: DesktopSignature) => {
+
+    switch (sig.sigStatus) {
+        case "S":
+        case "K":
+            return "Signed"
+        case "Z":
+            return "Partially Signed"
+        case "P":
+            return "PREVed"
     }
 }
 
@@ -89,7 +81,7 @@ function displayChip(signType: string, isDrawer: boolean) {
 }
 
 export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?: boolean, clickable?: boolean): Row[] {
-    
+
     const signatureRows: Row[] = [];
     const routings = tableData.routings;
 
@@ -97,9 +89,9 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?:
         routings.forEach((routing: Routing) => {
 
             const signatures = routing?.signatures;
-            
+
             if (signatures) {
-                
+
                 signatures.forEach((sig: DesktopSignature, index) => {
 
                     const oqes = sig.oqeFieldData;
@@ -122,9 +114,7 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?:
                                             <Typography variant={'subtitle1'}>
                                                 <UserFullNameAndBadge badge={sig.badge} />
                                             </Typography>
-                                            <Typography variant={"caption"} color={'text.secondary'}>
-                                                {sig.reasonForKick}
-                                            </Typography>
+                                            {signTypeLabel(sig)}
                                         </div>
                                     </Grid>
                                 </>)
@@ -151,9 +141,9 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isResponsive?:
             date: { value: "" },
             comment: { value: "" },
             oqes: { value: "" },
+            signatureId: { value: "" },
         })
     }
 
     return signatureRows;
 }
-

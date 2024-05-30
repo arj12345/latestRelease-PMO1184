@@ -53,30 +53,9 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
     }
 
     useEffect(() => {
-        //Load Signatures Data
         dispatch(getAllCPJSignatures({ forceRefresh: false, cancelTokenSource: null }, xref, xrefSequence))
 
     }, [xref, xrefSequence])
-
-    // useEffect(() => {
-    //     console.log(sortedTableData, "Sorted table data")
-    // }, [sortedTableData])
-
-    // useEffect(() => {
-
-    //     const dataBeingOverridden = true
-
-    //     if (dataBeingOverridden) {
-
-    //         const updatedOverrideMap2 = {};
-    //         // rows.forEach((row: Row) => updatedOverrideMap2[row.badge.value] = true);
-
-    //         setOverridingRowMap2(updatedOverrideMap2);
-
-    //     } else {
-    //         setOverridingRowMap2({});
-    //     }
-    // }, []);
 
     const getResponsiveExpandedContent: (row: Row) => JSX.Element = ((row: Row) => {
 

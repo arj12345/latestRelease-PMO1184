@@ -38,25 +38,7 @@ const StyledBadge = styled(Badge)(({ theme }) => ({
 })) as typeof Badge;
 
 function displayEditButton(isResponsive?: boolean, overriding?: boolean) {
-    return <Tooltip title={"Edit"}>
-        <span>
-            <IconButton
-                //{/*This is here to show as a proof of concept if you need to modify your actions depending on the breakpoint*/}
-                // sx={{
-                //     display: isResponsive ? {
-                //         xs: 'none',
-                //         sm: 'inline-flex',
-                //         md: 'inline-flex',
-                //         lg: 'inline-flex',
-                //         xl: 'inline-flex'
-                //     } : 'inline-flex'
-                // }}
-                disabled={overriding} onClick={() => console.log("Edit button clicked")}
-            >
-                {/* <Edit /> */}
-            </IconButton>
-        </span>
-    </Tooltip>
+    return <></>
 }
 
 const avatar = (userName: string) => {
@@ -156,6 +138,7 @@ export function TableDataSignaturesAdapter(tableData: SignatureWithOQESAndFiller
         date: { value: "" },
         comment: { value: "" },
         oqes: { value: "" },
+        signatureId: { value: "" },
     }]
 }
 

@@ -7,9 +7,9 @@ import {
     LinearProgress,
     Menu,
     MenuItem,
-    Switch, Tooltip,
-    Typography,
-    useTheme
+    Switch,
+    Tooltip,
+    Typography
 } from "@mui/material";
 import {RoutingAccordionsProps} from "./RoutingAccordionsProps";
 import React, {useCallback, useContext, useEffect, useMemo, useState} from "react";
@@ -28,21 +28,18 @@ import {RootState} from "../../../../../redux/store";
 import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
-    selectEditorialDrawerOpenState, selectErsDetails,
+    selectEditorialDrawerOpenState,
+    selectErsDetails,
     selectProcessData,
-    selectReworkDrawerOpenState, selectReworkSignatures,
-    selectSignDrawerState, selectStopLightStatus
+    selectReworkDrawerOpenState,
+    selectReworkSignatures,
+    selectSignDrawerState,
+    selectStopLightStatus
 } from "../../../../../redux/selectors";
 import {Drawers, PROCESS_TYPES} from "../../../../../constants/Strings";
 import {GatherAllData} from "../../../../../model/internal/Miscellaneous";
 import getProcessType, {anyValidSignsCurrentRouting, getCurrentRouting, getPreviousSeq} from "../../../../../utils/ers";
-import {
-    DesktopSignature,
-    ErsDetailsState,
-    ReworkSignaturesState,
-    Routing,
-    SignatureWithOQESAndFiller
-} from "../../../../../model";
+import {ErsDetailsState, ReworkSignaturesState, Routing, SignatureWithOQESAndFiller} from "../../../../../model";
 import {findPendingSigns} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 import {ThemeProviderContext} from "@d604/origin-ui";
@@ -310,20 +307,19 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                         display: "flex",
                         alignItems: 'center',
                     }}>
-                    <Typography style={{marginRight: '1.5rem'}} variant={'h6'}>
-                        {title}
-                    </Typography>
-                    {!title.startsWith("Electronic Desktop") && stopLightStatus ?
-                        <Tooltip title={'Stoplight Status'}>
-                        <TrafficOutlinedIcon
-                            color={stopLightStatus === "RED" ? "error" : stopLightStatus === "YELLOW" ? "warning"  :  stopLightStatus === "GREEN" ? "success" : "disabled" }
-                        />
-                        </Tooltip>
-                    :
-                    null
-                    }
+                        <Typography style={{marginRight: '.5rem'}} variant={'h6'}>
+                            {title}
+                        </Typography>
+                        {!title.startsWith("Electronic Desktop") && stopLightStatus ?
+                            <Tooltip title={'Stoplight Status'}>
+                                <TrafficOutlinedIcon
+                                    color={stopLightStatus === "RED" ? "error" : stopLightStatus === "YELLOW" ? "warning" : stopLightStatus === "GREEN" ? "success" : "disabled"}
+                                />
+                            </Tooltip>
+                            :
+                            null
+                        }
                     </div>
-
                     <div style={{display: 'flex', marginRight: '1.5rem'}}>
                         <FormControlLabel
                             disabled={!(routings || []).some((routing) => routing.status === "S" || routing.status === "P" || routing.status === "Z")}

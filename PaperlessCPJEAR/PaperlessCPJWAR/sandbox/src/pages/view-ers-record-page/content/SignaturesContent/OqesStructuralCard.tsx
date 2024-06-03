@@ -159,7 +159,7 @@ export function OqesStructuralCard(props: OqesStructuralCardProps) {
                     <HeaderText>
                         Objective Quality Evidence (OQE)
                     </HeaderText>
-                    {(structuralOQEs.length) ?
+                    {(structuralOQEs?.length) ?
                         <>
                             {structuralOQEs.map((oqe: any, index: number) => (
                                 oqe.labelName ?

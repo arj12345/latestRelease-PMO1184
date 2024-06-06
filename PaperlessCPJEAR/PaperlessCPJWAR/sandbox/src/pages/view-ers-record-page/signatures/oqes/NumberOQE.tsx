@@ -24,7 +24,8 @@ interface NumberOQEProps {
   defaultValues: Map<string, string>;
   setDefaultValues: (map: Map<string, string>) => void;
   previousOQEValue:string|undefined;
-  lastEventTriggered: React.MutableRefObject<LastEventTriggeredType | undefined>
+  lastEventTriggered: React.MutableRefObject<LastEventTriggeredType | undefined>,
+  isValidating: boolean
 }
 
 export default function NumberOQE({
@@ -42,10 +43,10 @@ export default function NumberOQE({
                                     lastOQETriggered,
                                     defaultValues,
                                     setDefaultValues,
-                                    previousOQEValue, lastEventTriggered
+                                    previousOQEValue, lastEventTriggered, isValidating
                                   }: NumberOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
   const error = errors[fieldObj.oqe]?.length <= 24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length > 24 ? errors[fieldObj.oqe] : null;
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
@@ -122,7 +123,7 @@ export default function NumberOQE({
         <TextField
             autoComplete='off'
             helperText={getHelperText()}
-            error={!!error}
+            error={!!error || !!longError}
             fullWidth
             variant='filled'
             value={fieldObj.value || ''}

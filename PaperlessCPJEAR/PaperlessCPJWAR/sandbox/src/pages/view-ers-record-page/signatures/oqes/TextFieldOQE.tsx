@@ -30,6 +30,7 @@ interface TextFieldOQEProps {
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousOQEValue:string|undefined;
+  isValidating: boolean
 }
 
 export default function TextFieldOQE({
@@ -49,11 +50,12 @@ export default function TextFieldOQE({
   oqeRequiredBool,
   errors,
   setErrors,
-  previousOQEValue
+  previousOQEValue,
+  isValidating
 }: TextFieldOQEProps) {
   const {isMobile} = useContext(ThemeProviderContext)
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
@@ -199,7 +201,7 @@ export default function TextFieldOQE({
         <TextField
           autoComplete='off'
           helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-          error={!!error}
+          error={!!error || !!longError}
           variant='filled'
           value={fieldObj.value || ''}
           key={fieldObj.oqe}

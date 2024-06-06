@@ -35,7 +35,8 @@ interface CollectionOQEProps {
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousFillers: MapCollection;
-  ersInfo: ErsInfo
+  ersInfo: ErsInfo;
+  isValidating: boolean;
 }
 
 function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: string, counter?: number) {
@@ -45,9 +46,9 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
 }
 
 export default function CollectionOQE(props: CollectionOQEProps) {
-  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors, ersInfo} = props;
+  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors, ersInfo, isValidating} = props;
   const isRequired = isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || isValidating, [oqes, isValidating]);
   const defaultState = getCollectionArrayDefaultState(fieldObj, processType);
   const [collectionMap, setCollectionMap] = React.useState<MapCollection>(fieldObj.value || { 0: defaultState });
   const maxLength = fieldObj.maxLength || DEFAULT_OQE_LENGTH;
@@ -146,8 +147,8 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 <Typography style={{ flex: 1, textAlign: 'left' }} variant='subtitle2'>
                   {label.substring(0, label.length - 1)} {parseInt(key) + 1}
                 </Typography>
-                <IconButton disabled={deleteDisabled} onClick={() => handleRemoveOQEItem(key)}>
-                  <CancelOutlinedIcon color={deleteDisabled ? 'disabled' : 'error'} />
+                <IconButton disabled={deleteDisabled || isDisabled} onClick={() => handleRemoveOQEItem(key)}>
+                  <CancelOutlinedIcon color={(deleteDisabled || isDisabled) ? 'disabled' : 'error'} />
                 </IconButton>
               </div>
               {fillerMicOptions.length > 0?
@@ -191,7 +192,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                       disabled={isDisabled}
                       inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
                       maxRows={maxLength > 25 ? 2 : 1}
-                      error={!!error}
+                      error={!!error || !!longError}
                       helperText={error || ' '}
                       multiline
                       fullWidth
@@ -214,7 +215,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 disabled={isDisabled}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
                 maxRows={maxLength > 25 ? 2 : 1}
-                error={!!errorType}
+                error={!!errorType || !!longErrorType}
                 helperText={errorType || ' '}
                 multiline
                 onChange={(e) => handleInputChange(key, 'FillerMatType', e.target.value, nameType)}
@@ -235,7 +236,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 disabled={isDisabled}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
                 maxRows={maxLength > 25 ? 2 : 1}
-                error={!!errorSize}
+                error={!!errorSize || !!longErrorSize}
                 helperText={errorSize || ' '}
                 multiline
                 onChange={(e) => handleInputChange(key, 'FillerMatSize', e.target.value, nameSize)}
@@ -281,7 +282,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
           );
         })}
 
-        <Button fullWidth variant='outlined' style={{margin:'1.5rem 0rem'}} onClick={handleAddOQEItem}>
+        <Button disabled={isDisabled} fullWidth variant='outlined' style={{margin:'1.5rem 0rem'}} onClick={handleAddOQEItem}>
           <AddOutlinedIcon style={{ marginRight: '.5rem' }} /> Additional {label.substring(0, label.length - 1)}
         </Button>
       

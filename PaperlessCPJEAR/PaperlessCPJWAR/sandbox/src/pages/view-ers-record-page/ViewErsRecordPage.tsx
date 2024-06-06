@@ -514,29 +514,30 @@ export default function ViewErsRecordPage() {
 
         if((processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) && currentRouting !== INITIAL_CPJ_ROUTING){
 
-            if(relatedXrefData){
-                const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData.relatedXref || [], ersDetails)
+            if(relatedXrefResponse && !relatedXrefResponse.isFetching){
+                if(relatedXrefData){
+                    const unsatXrefs = getRelatedXREFsUNSAT(relatedXrefData.relatedXref || [], ersDetails)
 
-                if(unsatXrefs.length > 0){
-                    const unsatDisplay = unsatXrefs.join(', ')
+                    if(unsatXrefs.length > 0){
+                        const unsatDisplay = unsatXrefs.join(', ')
 
+                        handleAddAlert({
+                            severity: 'warning',
+                            key: "Related Xrefs Error",
+                            title: "This record can't be worked!",
+                            message: `Prior shielding lines are not complete for bay(s): ${unsatDisplay}`
+                        })
+                    }
+                }
+                else{
                     handleAddAlert({
-                        severity: 'warning',
-                        key: "Related Xrefs Error",
+                        severity: 'error',
+                        key: "Related Xrefs Retrieval Error",
                         title: "This record can't be worked!",
-                        message: `Prior shielding lines are not complete for bay(s): ${unsatDisplay}`
+                        message: "There was a problem retrieving related XREFs. Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
                     })
                 }
             }
-            else{
-                handleAddAlert({
-                    severity: 'error',
-                    key: "Related Xrefs Retrieval Error",
-                    title: "This record can't be worked!",
-                    message: "There was a problem retrieving related XREFs. Please wait a few minutes and try refreshing this page. If this issue persists please contact Production Support at 860-433-LUNG (5864)."
-                })
-            }
-
         }
 
     }, [relatedXrefData, ersDetails, currentRouting]);

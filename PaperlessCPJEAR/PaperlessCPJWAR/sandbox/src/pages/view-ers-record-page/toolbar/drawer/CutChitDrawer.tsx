@@ -52,7 +52,7 @@ import {CutChitRequestParams, GetStopLightStatusState, Override} from "../../../
 import {
     deprogress,
     getAllCPJSignatures,
-    getAttachments,
+    getAttachments, getCurrentLayer,
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
@@ -86,7 +86,12 @@ import {
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import { oneAURecord } from "../../../../utils/adminCERUtils";
-import getProcessType, {allLEADTypes, getCurrentRouting, getNextRoutingFromPrev} from "../../../../utils/ers";
+import getProcessType, {
+    allLEADTypes,
+    getCurrentRouting,
+    getNextRoutingFromPrev,
+    isLayeredRouting
+} from "../../../../utils/ers";
 import { DrawerProps } from "./DrawerProps";
 import { RoutingsLabel } from "./Label/RoutingsLabel";
 import { getDrawerVariant } from "../../../../utils/drawers";
@@ -696,6 +701,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 if(nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4){
                     dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextState, userInfo?.badge || ""))
                 }
+            }
+            if (isLayeredRouting(nextState)) {
+                dispatch(getCurrentLayer({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "",nextSequence, processType, nextState));
             }
         }
     }

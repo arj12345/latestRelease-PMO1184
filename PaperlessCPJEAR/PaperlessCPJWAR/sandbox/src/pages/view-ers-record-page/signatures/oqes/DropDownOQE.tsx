@@ -46,7 +46,8 @@ interface DropDownOQEProps {
   oqesRequiringComment: string[];
   previousOQEValue:string|undefined;
   processType: string
-  leadInstallReqObj?: LeadInstallRequirements
+  leadInstallReqObj?: LeadInstallRequirements,
+  isValidating: boolean
 }
 
 export default function DropDownOQE({
@@ -77,10 +78,11 @@ export default function DropDownOQE({
   oqesRequiringComment,
   previousOQEValue,
   processType,
-  leadInstallReqObj
+  leadInstallReqObj,
+  isValidating
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
@@ -325,7 +327,7 @@ export default function DropDownOQE({
           <TextField
             autoComplete='off'
             helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-            error={!!error}
+            error={!!error || !!longError}
             variant='filled'
             {...params}
             required={isRequired}

@@ -85,7 +85,7 @@ import {
   P1_RECORDS_REVIEW,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT, PIP_TRADE_RTI_P1,
+  P1_WELDROOT, P2_REFIT, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
@@ -186,7 +186,7 @@ import {
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
-import {validateP2, validateP2Services} from './validations/validateP2';
+import {refitChecks, validateP2, validateP2Services} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
 import {
   validateGapOqes,
@@ -383,6 +383,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const relatedXrefs: RelatedXref[] | undefined = relatedXrefsReponse?.data?.relatedXref
   const level4Related = relatedXrefs?.filter((related) => related.level === "4") || []
   const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
+
 
   const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
@@ -766,6 +767,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   setParentOQEsDefaults={setParentOQEsDefaults}
                   lastOQETriggered={lastOQETriggered}
                   id={uniqueOQEName}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -791,6 +793,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqeRequiredBool={oqeRequiredBool}
                   lastOQETriggered={lastOQETriggered}
                   lastEventTriggered={lastEventTriggered}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -821,6 +824,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   parentOQEsDefaults={parentOQEsDefaults}
                   setRtKickCorrectedOqeValues={setRtKickCorrectedOqeValues}
                   multipleSignersData={multipleSignersData}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -858,6 +862,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqesRequiringComment={oqesRequiringComment}
                   leadInstallReqObj={leadInstallRequirements}
                   processType={processType}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -893,6 +898,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   setOqesRequiringComment={setOqesRequiringComment}
                   oqesRequiringComment={oqesRequiringComment}
                   processType={processType}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -909,6 +915,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   fieldObj={field}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -928,6 +935,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   errors={errors}
                   setErrors={setErrors}
                   ersInfo={ersInfo}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -951,6 +959,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   fieldObj={field}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -1426,6 +1435,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
 
+    if(currentRouting === P2_REFIT){
+      refitChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
+    }
+
     if (currentRouting === P1_RT_VIEWER && !doesIncludeRStation && signatureType === 'Kick') {
       errorsAndWarnings.errors = true
       errorsAndWarnings.superUserStop = true;
@@ -1611,6 +1624,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleCloseConfirmationDialog() {
+    setIsValidating(false);
     setConfirmationOpen(false);
   }
 
@@ -1673,7 +1687,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         ersInfo,
         userInfo,
         signatureType,
-        'Regular',
         correctiveSign,
         overallData.overallData,
         numberOfLayers,

@@ -88,10 +88,10 @@ import {
   NQCE,
   POLY_FINAL_ERS_ROUTING,
   HIDDEN_OQE,
-  ROASSIGN, BURN_JS_VT_INSP, PIP_UT_INSP_P1, BURN_JS_UT_INSP_B4,
+  ROASSIGN, BURN_JS_VT_INSP, PIP_UT_INSP_P1, BURN_JS_UT_INSP_B4, P2_GRADE_A,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
-import {ERSOverallData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
+import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
 import { AttachmentOQEType } from './oqes/AttachmentOQE';
 import { Condition } from './SignRoutingStepDrawer';
 import {isLayeredRouting} from "../../../utils/ers";
@@ -1074,7 +1074,6 @@ export function generateNonStructuralOQEsPayload(
   ersInfo: ErsInfo,
   userInfo: User,
   signatureType: string,
-  signDetails: string,
   correctiveSign: boolean,
   overallData: ERSOverallData[],
   numberOfLayers: number,
@@ -1097,7 +1096,7 @@ export function generateNonStructuralOQEsPayload(
 
   const exclusionInspection = !!leadInstallReqObj?.leadInstallReq?.exclusionInspPanelSide // true or false
 
-
+  let signDetails = 'Regular'
 
   if (pendingSignatures && pendingSignatures.length > 0) {
     const pendingSignChangeNumber = pendingSignatures?.[0]?.changeNumber || 0;
@@ -1132,6 +1131,10 @@ export function generateNonStructuralOQEsPayload(
 
   const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const currentRouting = overallData?.[0]?.currentRouting || '';
+
+  if(currentRouting === P2_REFIT){ //P1 and P2
+    signDetails = checkForRefitSignDetails(signatureNonStructuralForm)
+  }
 
   let subRoute = getSubRoute(currentRouting, currentLayer || '');
   let specialCondition = 'NONE';
@@ -1217,10 +1220,10 @@ export function generateNonStructuralOQEsPayload(
         specialCondition = "INTERIM_SIGN"
       }
     }
-  } else {
+  } else { // else if it is a kick
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons.
-    if (currentRouting === P1_ROOT_NDT && checkForUnderWeldedKickReasons(signatureNonStructuralForm)) {
+    if (currentRouting === P1_ROOT_NDT && checkForUnderWeldedKickReasons(signatureNonStructuralForm)) { // for P1 and P2
       specialCondition = KICK_TO_WELD_ROOT;
     }
     // if WB we want to kick back to consumable insert from tack
@@ -1244,6 +1247,12 @@ export function generateNonStructuralOQEsPayload(
       if (exclusionInspection) {
         specialCondition = "PANEL_EXCLUSION_YES"
       }
+    }
+    if (processType === PROCESS_TYPES.P2 && currentRouting === P1_TACK && gradeARequired(allSignatures || [])) { //P1_TACK = "TACK" so this applies to either
+      specialCondition = "KICK_TO_GRADE_A"
+    }
+    if (currentRouting === WELDINT_OR_FINAL) {
+      specialCondition = "DO_NOT_CLEAR"
     }
 
   }
@@ -1320,6 +1329,65 @@ export function generateNonStructuralOQEsPayload(
 
   return payload;
 }
+
+const checkForRefitSignDetails = (signatureNonStructuralForm: RoutingTypeOqe[]) => {
+  let signDetails = "Regular"
+
+  let isRefit = "";
+  let newMaterialMemb1 = "";
+  let newMaterialMemb2 = "";
+  let vtMember1 = "";
+  let vtMember2 = "";
+
+  let oqe
+
+  for (oqe of signatureNonStructuralForm) {
+    if (oqe.oqe === "IS_THIS_REFIT") {
+      isRefit = oqe.value;
+    }
+    else if (oqe.oqe === "NEW_MATERIAL_MEMBER1") {
+      newMaterialMemb1 = oqe.value;
+    }
+    else if (oqe.oqe === "NEW_MATERIAL_MEMBER2") {
+      newMaterialMemb2 = oqe.value;
+    }
+    else if (oqe.oqe === "5X_VT_PERF_MEMBER1") {
+      vtMember1 = oqe.value;
+    }
+    else if (oqe.oqe === "5X_VT_PERF_MEMBER2") {
+      vtMember2 = oqe.value;
+    }
+  }
+
+  if (isRefit === "YES") {
+    if (newMaterialMemb1 === "NO" || newMaterialMemb2 === "NO" ) {
+      signDetails = "Refit Not New Material"
+    }
+    else if((newMaterialMemb1 === "YES" && vtMember1 === "N/A") || (newMaterialMemb2 === "YES" && vtMember2 === "N/A")){
+      signDetails = "Refit New Material"
+    }
+  }
+
+  return signDetails
+}
+
+const gradeARequired = (allSignatures: SignatureWithOQESAndFiller[]) => {
+
+  const validGradeASign = allSignatures.filter(
+      s =>
+          s.signature.routingType === P2_GRADE_A &&
+          isGoodSign(s.signature)
+  );
+
+  if (validGradeASign.length > 0) {
+    console.log("Valid Grade A Sign found");
+    console.log(JSON.stringify(validGradeASign));
+    return true;
+  } else {
+    console.log("No Valid Grade A Signatures found");
+    return false;
+  }
+};
 
 export function getUpdatedSequence(seq: string) {
   const nextSequenceI = parseInt(seq) + 1;

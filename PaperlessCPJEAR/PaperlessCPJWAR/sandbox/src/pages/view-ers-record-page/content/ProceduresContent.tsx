@@ -58,7 +58,8 @@ type ProcedureAction = 'S' | 'D'
 interface ProcedureCardProps {
     weldProcedure: WeldProc
     onClick: (weldProcedure: WeldProc, action: ProcedureAction) => void
-    isCurrentSequence: boolean
+    isCurrentSequence: boolean,
+    isLoading: boolean
 }
 
 interface AddProcedureDialogProps {
@@ -271,9 +272,9 @@ function AddProcedureDialog({open, onClose, xref, handleOnSuccessClose}: AddProc
 
 }
 
-function ProcedureCard({weldProcedure, onClick, isCurrentSequence}: ProcedureCardProps){
+function ProcedureCard({weldProcedure, onClick, isCurrentSequence, isLoading}: ProcedureCardProps){
     const selected = weldProcedure.wp_selected?.trim() === 'S' || weldProcedure.wp_selected?.trim() === 'M';
-    const isDisabled = weldProcedure.wp_tech_sht.trim().toUpperCase() === "NO-PROC" || weldProcedure.wp_tech_sht.trim().toUpperCase() === "NO PROC" || !isCurrentSequence
+    const isDisabled = weldProcedure.wp_tech_sht.trim().toUpperCase() === "NO-PROC" || weldProcedure.wp_tech_sht.trim().toUpperCase() === "NO PROC" || !isCurrentSequence || isLoading
     const theme = useTheme();
 
     return <PaperWrapper sx ={selected?{border:'3px solid', borderColor:theme.palette.primary.main}:undefined} >
@@ -322,6 +323,10 @@ function ProcedureCard({weldProcedure, onClick, isCurrentSequence}: ProcedureCar
 
 }
 
+interface ProceduresLoadingInterface {
+    [key: string]: boolean
+}
+
 export function ProceduresContent({ersDetails, isCurrentSequence=true}: ContentProps) {
     const weldProcedures = ersDetails?.weldProcs || [];
     const xref = ersDetails?.xref;
@@ -329,6 +334,7 @@ export function ProceduresContent({ersDetails, isCurrentSequence=true}: ContentP
     const dispatch: DispatchType = useDispatch();
 
     const [addProcedureOpen, setAddProcedureOpen] = useState(false);
+    const [procedureLoading, setProcedureLoading] = useState<ProceduresLoadingInterface>({})
 
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {
@@ -348,15 +354,19 @@ export function ProceduresContent({ersDetails, isCurrentSequence=true}: ContentP
       };
 
     function handleWeldProcedureClick (weldProcedure: WeldProc, action: ProcedureAction){
+        const wpKey = `${weldProcedure.wp_tech_sht}_${weldProcedure.wp_revision}_${weldProcedure.wp_selected}`
+        setProcedureLoading((prev)=>({...prev, [wpKey]: true}))
         dispatch(postWeldProcedureAction({cancelTokenSource:null, forceRefresh:true}, xref, action,  weldProcedure))
         .then(data=>{
             const alertProps: AlertProps = {
                 severity: 'success',
             };
+            setProcedureLoading((prev)=>({...prev, [wpKey]: false}))
             dispatch(openAlertSnackbar(action ==='D'?'Procedure diselected!':'Procedure selected!', alertProps));
             dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
         })
         .catch(error=>{
+            setProcedureLoading((prev)=>({...prev, [wpKey]: false}))
             alertDialogProps.title = `Oops, couldn't ${action ==='D'?'deselect':'select'} Procedure!`;
             alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE
             dispatch(setAlertDialogProps(alertDialogProps));
@@ -425,7 +435,7 @@ export function ProceduresContent({ersDetails, isCurrentSequence=true}: ContentP
                     alignItems="flex-start">
                         {weldProcedures.map((item: WeldProc, index: number)=>{
                             return <Grid xl = {3} lg ={3} md ={6}  xs={12} item key ={item.wp_tech_sht + index}>
-                                        <ProcedureCard weldProcedure={item} onClick={handleWeldProcedureClick} isCurrentSequence={isCurrentSequence}/>
+                                        <ProcedureCard weldProcedure={item} onClick={handleWeldProcedureClick} isCurrentSequence={isCurrentSequence} isLoading={procedureLoading[`${item.wp_tech_sht}_${item.wp_revision}_${item.wp_selected}`]}/>
                                 </Grid>
                         })}
                 </Grid>:

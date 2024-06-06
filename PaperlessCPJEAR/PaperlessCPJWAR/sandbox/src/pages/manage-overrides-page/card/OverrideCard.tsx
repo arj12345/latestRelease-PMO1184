@@ -6,13 +6,26 @@ import React, {useContext} from 'react';
 import {OverrideCardProps} from './OverrideCardProps';
 import {UserFullNameAndBadge} from '../../../components/user/UserFullNameAndBadge';
 import {ThemeProviderContext} from "@d604/origin-ui";
+import {useSelector} from "react-redux";
+import {RootState} from "../../../redux/store";
+import {selectPermissions} from "../../../redux/selectors";
+import {isSuperUser} from "../../view-ers-record-page/signatures/utils";
 
 export function OverrideCard(props: OverrideCardProps) {
   const theme = useTheme();
 
+
   const {isMobile} = useContext(ThemeProviderContext)
 
-  const { index, item, onDisableOverride } = props;
+  const { index, item, onDisableOverride, processType } = props;
+
+  const permissionState = useSelector((state: RootState) => selectPermissions(state, processType));
+
+  const permissions = permissionState?.data;
+
+  const isSuper = permissions ? isSuperUser(permissions) : false;
+
+  const canUserManageOverrides = permissions?.isAuthorizedForAnyOverrides === "Y"
 
   return (
     <Grid key={index} md={6} lg ={4} item xs={isMobile ? 12 : 4} sx={{ paddingTop: '0' }}>
@@ -23,7 +36,7 @@ export function OverrideCard(props: OverrideCardProps) {
             action={
               <Tooltip title={item.active == 'N' ? '' : 'Disable'}>
                 <span>
-                  <IconButton disabled={item.active == 'N'} onClick={() => onDisableOverride(item)}>
+                  <IconButton disabled={item.active == 'N' || (!isSuper && !canUserManageOverrides)} onClick={() => onDisableOverride(item)}>
                     <PersonOffOutlinedIcon />
                   </IconButton>
                 </span>
@@ -49,8 +62,8 @@ export function OverrideCard(props: OverrideCardProps) {
                 marginBottom: '1rem',
               }}
             >
-              <CategoryIcon style={{ color: item.active == 'N' ? theme.palette.text.disabled : theme.palette.primary.dark }} />
-              <Typography variant='body2' color={item.active == 'N' ? 'text.disabled' : 'primary.dark'} style={{ marginLeft: '.5rem' }}>
+              <CategoryIcon style={{ color: item.active == 'N' ? theme.palette.text.disabled : theme.palette.mode === "light" ? theme.palette.primary.dark : theme.palette.primary.light }} />
+              <Typography variant='body2' color={item.active == 'N' ? 'text.disabled' : theme.palette.mode === "light" ? 'primary.dark' : 'primary.light'} style={{ marginLeft: '.5rem' }}>
                 {'Type: ' + item.id.validationType}
               </Typography>
             </div>

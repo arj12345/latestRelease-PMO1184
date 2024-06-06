@@ -1,4 +1,4 @@
-import {P2_TACK, P2_WELDROOT, P2_FIT, P2_PRETACK, WELDINT_OR_FINAL} from "../../../../constants/Strings";
+import {P2_TACK, P2_WELDROOT, P2_FIT, P2_PRETACK, WELDINT_OR_FINAL, P2_REFIT} from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { DispatchType } from "../../../../redux/store";
@@ -45,6 +45,157 @@ export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures:
     if (currentRouting === P2_PRETACK) {
         plugSerialNumberCheck(ersDetails, signatures, signatureType, oqe, setErrors, setWarnings, isSuper, errorsAndWarnings)
     }
+
+}
+
+export const refitChecks = (signatureNonStructuralForm: RoutingTypeOqe[],  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+    let isRefit = "";
+    let newMaterialMemb1 = "";
+    let newMaterialMemb2 = "";
+    let vtMember1 = "";
+    let vtMember2 = "";
+
+    let oqe
+
+    for (oqe of signatureNonStructuralForm) {
+        if (oqe.oqe === "IS_THIS_REFIT") {
+            isRefit = oqe.value;
+        }
+        else if (oqe.oqe === "NEW_MATERIAL_MEMBER1") {
+            newMaterialMemb1 = oqe.value;
+        }
+        else if (oqe.oqe === "NEW_MATERIAL_MEMBER2") {
+            newMaterialMemb2 = oqe.value;
+        }
+        else if (oqe.oqe === "5X_VT_PERF_MEMBER1") {
+            vtMember1 = oqe.value;
+        }
+        else if (oqe.oqe === "5X_VT_PERF_MEMBER2") {
+            vtMember2 = oqe.value;
+        }
+    }
+
+    if (isRefit === "NO") {
+        //Fitter Validation
+
+        if (newMaterialMemb1 === "YES" || newMaterialMemb1 === "NO") {
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER1"]: `New material member 1 must be set to N/A if the joint was not previously tacked or welded` }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER1"]: `New material member 1 must be set to N/A if the joint was not previously tacked or welded` }));
+            }
+        }
+        if (newMaterialMemb2 === "YES" || newMaterialMemb2 === "NO") {
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER2"]: "New material member 2 must be set to N/A if the joint was not previously tacked or welded" }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER2"]: "New material member 2 must be set to N/A if the joint was not previously tacked or welded" }));
+            }
+        }
+
+        if (vtMember1 === "YES" || vtMember1 === "NO") {
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER1"]: "5XVT of member 1 must be set to N/A if the joint was not previously tacked or welded" }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER1"]: "5XVT of member 1 must be set to N/A if the joint was not previously tacked or welded" }));
+            }
+        }
+        if (vtMember2 === "YES" || vtMember2 === "NO") {
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER2"]: "5XVT of member 2 must be set to N/A if the joint was not previously tacked or welded" }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER2"]: "5XVT of member 2 must be set to N/A if the joint was not previously tacked or welded" }));
+            }
+        }
+    }
+    else if (isRefit === "YES") {
+        if (newMaterialMemb1 === "NO") {
+            if (vtMember1 === "NO" || vtMember1 === "N/A") {
+                //ERROR for having no 5xvt check with old material
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER1"]: "5XVT of member 1 must be performed before signing" }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER1"]: "5XVT of member 1 must be performed before signing" }));
+                }
+            }
+        }
+        if (newMaterialMemb2 === "NO") {
+            if (vtMember2 === "NO" || vtMember2 === "N/A") {
+                //ERROR for having no 5xvt check with old material
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER2"]: "5XVT of member 2 must be performed before signing" }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER2"]: "5XVT of member 2 must be performed before signing" }));
+                }
+            }
+        }
+        if (newMaterialMemb1 === "YES") {
+            if (vtMember1 === "YES") {
+                //ERROR for saying 5xvt check done with old material
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER1"]: "5XVT of member 1 must be set to N/A if it is new material" }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER1"]: "5XVT of member 1 must be set to N/A if it is new material" }));
+                }
+            }
+        }
+        if (newMaterialMemb2 === "YES") {
+            if (vtMember2 === "YES") {
+                //ERROR for saying 5xvt check done with old material
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER2"]: "5XVT of member 2 must be set to N/A if it is new material" }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, ["5X_VT_PERF_MEMBER2"]: "5XVT of member 2 must be set to N/A if it is new material" }));
+                }
+            }
+        }
+        if (newMaterialMemb1 === "N/A") {
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER1"]: "If the joint was previously tacked or welded you must answer if new material for member 1" }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER1"]: "If the joint was previously tacked or welded you must answer if new material for member 1" }));
+            }
+        }
+        if (newMaterialMemb2 === "N/A") {
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER2"]: "If the joint was previously tacked or welded you must answer if new material for member 2" }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["NEW_MATERIAL_MEMBER2"]: "If the joint was previously tacked or welded you must answer if new material for member 2" }));
+            }
+        }
+    }
+
+
 
 }
 

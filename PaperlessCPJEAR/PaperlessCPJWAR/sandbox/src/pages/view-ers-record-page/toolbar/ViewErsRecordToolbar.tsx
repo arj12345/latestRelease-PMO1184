@@ -128,6 +128,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
 
     const isSuperUser = !!(permissions?.isSuperUser === "Y")
+    const isAuthorizedForCutChit = !!(permissions?.isAuthorizedForCutChit === "Y")
 
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -713,8 +714,13 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         <>
                             <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
                         <Divider/>
+
+                        {(isSuperUser || isAuthorizedForCutChit) &&
+                            <>
                         <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
                             <Divider/>
+                            </>
+                            }
                         </>
                     }
 
@@ -724,8 +730,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     <MenuItem disabled={disableConvertToDesktop} onClick={handleConvertToDesktopClick}>
                         Convert to Desktop
                     </MenuItem>
-                    {isSuperUser && !isStructural && <Divider/>}
-                    {isSuperUser && !isStructural &&
+                    {!isStructural && <Divider/>}
+                    {!isStructural &&
                     <MenuItem onClick={handleManageOverridesClick}>Manage Overrides...</MenuItem>}
                 </Menu>
             </Grid>

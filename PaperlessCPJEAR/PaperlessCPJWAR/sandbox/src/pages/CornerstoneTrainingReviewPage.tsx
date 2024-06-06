@@ -34,8 +34,8 @@ export default function CornerstoneTrainingReviewPage() {
     const theme = useTheme();
     const dispatch = useDispatch();
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-    const userBadge = "107885";  //Test badge with many expired courses
-    //const userBadge = userData?.badge || "";
+    //const userBadge = "107885";  //Test badge with many expired courses
+    const userBadge = userData?.badge || "";
     const expiredCornerStoneTrainingsRequest = useSelector(
         (state: RootState) => selectCornerStoneExpired(state, userBadge)
     );

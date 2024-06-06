@@ -29,7 +29,7 @@ import {
     selectCPJSignatures,
     selectCutChitDrawerOpenState,
     selectEditorialDrawerOpenState,
-    selectErsDetails,
+    selectErsDetails, selectPermissions,
     selectProcessData,
     selectReworkDrawerOpenState,
     selectReworkSignatures,
@@ -99,6 +99,11 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const routingPendingSign = findPendingSigns(signatures, currentRouting)
     const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
     const allRoutingSignatures = overallData?.signatures
+    const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
+
+    const isSuperUser = !!(permissions?.isSuperUser === "Y")
+    const isAuthorizedForRework = !!(permissions?.isAuthorizedForRework === "Y")
+    const isAuthorizedForEditorial = !!(permissions?.isAuthorizedForEditorial === "Y")
 
     anyValidSignsCurrentRouting(allRoutingSignatures || [], clickedRouting)
     const previousSeq = getPreviousSeq(ersDetails?.sequence || "");
@@ -267,9 +272,14 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 horizontal: 'right',
             }}
         >
+            {(isSuperUser || isAuthorizedForRework) &&
             <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
+            }
+
+            {(isSuperUser || isAuthorizedForEditorial) &&
             <MenuItem disabled={isEditorialDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
+            }
         </Menu>
         <Accordion
             disableGutters

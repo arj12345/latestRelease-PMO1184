@@ -75,7 +75,8 @@ export default function SearchResultsPage() {
         <ErsRecordIcon style ={{width: 24, height: 24}}/>
         <div >
             <Typography variant="subtitle2">{ers.xref}</Typography>
-            <Typography variant='caption' color='textSecondary'>Lorem ipsum</Typography>
+            
+            {/* <Typography variant='caption' color='textSecondary'>Lorem ipsum</Typography> TODO: 6/5/24 Note should show Sequence e.g. "Seq 02"  Currently service does not provide this data. */} 
         </div>
     </div>
     }

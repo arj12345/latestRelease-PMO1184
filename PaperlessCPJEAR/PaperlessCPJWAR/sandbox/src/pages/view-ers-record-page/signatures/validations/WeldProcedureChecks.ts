@@ -88,7 +88,7 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
   return errorMessage;
 }
 
-export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
+export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
 
   let errorMessage = `It appears that you're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
@@ -139,12 +139,21 @@ export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo:
   }
 
   if (errorMessage?.length > 0) {
-    setErrors((prev) => ({ ...prev, "IS_THIS_REFIT": errorMessage }));
+
+    if(isSuper){
+      setWarnings((prev) => ({ ...prev, "REFIT_WELD_QUAL_WARNING": errorMessage }));
+      errorsAndWarnings.warnings = true
+    }
+    else{
+      setErrors((prev) => ({ ...prev, "IS_THIS_REFIT": errorMessage }));
+      errorsAndWarnings.errors = true
+    }
+
     // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER1": errorMessage }));
     // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER2": errorMessage }));
   }
 
-  errorsAndWarnings.errors = !!errorMessage
+  //errorsAndWarnings.errors = !!errorMessage
 }
 
 export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {

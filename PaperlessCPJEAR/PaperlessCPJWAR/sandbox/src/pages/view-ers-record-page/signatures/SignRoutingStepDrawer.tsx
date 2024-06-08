@@ -1435,7 +1435,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
 
-    if(currentRouting === P2_REFIT){
+    if(currentRouting === P2_REFIT){ //P1 and P2
       refitChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
     }
 

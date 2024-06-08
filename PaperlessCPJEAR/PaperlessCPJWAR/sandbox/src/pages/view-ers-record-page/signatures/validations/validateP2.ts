@@ -5,7 +5,11 @@ import { DispatchType } from "../../../../redux/store";
 import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
-import { validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
+import {
+    selectedTechSheetQualifiedRefit, validateRefitWelderQuals,
+    validateWelderQuals,
+    welderQualValidationRequired
+} from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP2} from "./MicChecks";
 import {validatePreHeatInterpass} from "./TemperatureChecks";
 import {isGoodSign} from "../utils";
@@ -26,6 +30,11 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
 
     if (micValidationRequired(requiredValidations)){
         await validateMicsP2(dispatch, userInfo, ersDetails, setWarnings, signatureNonStructuralForm, errorsAndWarnings)
+    }
+
+    //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO
+    if (selectedTechSheetQualifiedRefit(requiredValidations)) {
+        await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if (currentRouting === P2_WELDROOT || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL) {

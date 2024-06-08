@@ -494,7 +494,13 @@ export const updateCpjWeldQual = (userOptions: Options, welderQualParameters: We
     const cache = selectUpdateWelderQualRequest(getState());
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES, options, { method: 'post', url: UPDATE_CPJ_WELDER_QUAL, data: welderQualParameters }));
+      return dispatch(genericRequest(UPDATE_CPJ_WELDER_QUAL_ACTION_TYPES, options, { method: 'post', url: UPDATE_CPJ_WELDER_QUAL, data: welderQualParameters, adapter: jankServiceAdapter({
+          200: {
+            isCase: (response: any) => response?.data?.status?.status === 'Failed',
+            actualCode: 400,
+            extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+          },
+        }), }));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

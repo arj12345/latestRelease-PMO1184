@@ -1,12 +1,14 @@
 const subdomain = window.location.hostname.split('.')[0];
 
+//5/21/24 Informed by V.Niezrecki that Unisys will be using the below URL
+//https://misapp2-dev9.ebnet.gdeb.com:7092/Mobile_ERS/
+
 export const isLocal = subdomain === 'localhost';
-export const isDev = subdomain.indexOf('-dev') === (subdomain.length - 4);
-const isStage = subdomain.indexOf('-stg') === (subdomain.length - 4);
-const isProd = subdomain.indexOf('-prd') === (subdomain.length - 4);
+export const isDev = subdomain.indexOf('-dev') === (subdomain.length - 4) || subdomain.includes(`misapp2-dev`);
+const isStage = subdomain.indexOf('-stg') === (subdomain.length - 4) || subdomain.includes(`misapp2-stg`);
+const isProd = subdomain.indexOf('-prd') === (subdomain.length - 4) || subdomain.includes(`misapp2-prd`);
 
 const isLocalDev =  !isLocal&&!isDev&&!isStage&&!isProd;
-
 
 // export const EDT_EJB_BASE = isLocal?'/rest_ejb':isStage? 'https://ebdt-stg.ebnet.gdeb.com/rest_ejb': isDev? 'https://ebdt-dev.ebnet.gdeb.com/rest_ejb' :'https://ebdt-prd.ebnet.gdeb.com/rest_ejb'; 
 export const MOBILE_ERS_BASE = isLocal?'http://localhost:3000/Mobile_ERS/rest':isLocalDev? `http://${subdomain}:3000/Mobile_ERS/rest`:isDev?'https://ebdtw-dev.ebnet.gdeb.com/Mobile_ERS/rest':isStage?'https://ebdtw-stg.ebnet.gdeb.com/Mobile_ERS/rest':'https://ebdtw-prd.ebnet.gdeb.com/Mobile_ERS/rest';

@@ -61,7 +61,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType, i
   const hasUploadPermissions = permissions?.isAuthorizedForAttAdd === 'Y';
 
   const isRequired = isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => (isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || !hasUploadPermissions || isValidating), [oqes, hasUploadPermissions, isValidating]);
+  const isDisabled = React.useMemo(() => (isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || !hasUploadPermissions), [oqes, hasUploadPermissions]);
   const [open, setOpen] = React.useState(false);
   const [attachments, setAttachments] = React.useState<AttachmentOQEMap>(fieldObj.value || {});
 
@@ -109,7 +109,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType, i
                 key={index}
                 icon={<AttachFileIconWrapper fontSize='inherit' />}
                 action={
-                  <IconButton disabled={isDisabled} size='small' onClick={() => handleRemoveAttachment(index)}>
+                  <IconButton disabled={isDisabled || isValidating} size='small' onClick={() => handleRemoveAttachment(index)}>
                     <HighlightOffIconWrapper />
                   </IconButton>
                 }
@@ -128,7 +128,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType, i
         </div>
       )}
 
-      <Button disabled={isDisabled} fullWidth variant='outlined' style={{ margin: '1.5rem 0rem' }} onClick={handleAddAttachmentDialogOpen}>
+      <Button disabled={isDisabled || isValidating} fullWidth variant='outlined' style={{ margin: '1.5rem 0rem' }} onClick={handleAddAttachmentDialogOpen}>
         <AddOutlinedIcon style={{ marginRight: '.5rem' }} /> Add Attachment
       </Button>
     </>

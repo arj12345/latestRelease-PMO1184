@@ -82,7 +82,7 @@ export default function DropDownOQE({
   isValidating
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
 
@@ -304,7 +304,7 @@ export default function DropDownOQE({
   return (
     <div>
       <Autocomplete
-        disabled={isDisabled}
+        disabled={isDisabled || isValidating}
         autoComplete
         autoHighlight
         clearOnEscape

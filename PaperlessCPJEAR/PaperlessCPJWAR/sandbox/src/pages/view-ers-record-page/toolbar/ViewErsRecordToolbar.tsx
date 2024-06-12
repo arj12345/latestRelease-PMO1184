@@ -26,6 +26,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {useLocation, useNavigate, useParams} from "react-router-dom";
 import {
     AUTHORIZATION_TABLE_WP_VALIDATION,
+    BUDDYCHECK,
     COMPLM,
     DEFAULT_ERROR_ALERT_MESSAGE,
     Drawers,
@@ -89,7 +90,7 @@ import ThemedLink from "../../../components/custom-components/ThemedLink";
 import {ExpiredCornerStone} from "../../../model/internal/Validations";
 import {Override} from "../../../model/internal/Miscellaneous";
 import {RelatedXref, SignatureWithOQESAndFiller} from "../../../model";
-import {findPendingSigns} from "../signatures/utils";
+import {buddyCheckSameBadge, findPendingSigns} from "../signatures/utils";
 import {getPQSErrors, pqsRoutingValidationRequired} from "../signatures/validations/PQSChecks";
 import {cornerStoneValidationRequired} from "../signatures/validations/CornerstoneChecks";
 import {
@@ -162,7 +163,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
     const [expiredTraining, setExpiredTraining] = useState(false);
     const [pqsTraining, setPqsTraining] = useState(false);
-    const [weldProceduresTraining, setWeldProceduresTraining] = useState(false);
+    const [weldProceduresNotQualified, setWeldProceduresNotQualified] = useState(false);
     const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
     const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
     const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
@@ -270,7 +271,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         pqsError = true;
                     } finally {
                         if (pqsError) {
-                            isSuperUser ? setPqsTraining(true) : setPqsTraining(false)
+                            isSuperUser ? setPqsTraining(false) : setPqsTraining(true)
 
                             handleAddAlert({
                                 key: "PQS",
@@ -304,7 +305,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
                     const errorMessage = await getWeldProceduresQualificationErrors(dispatch, userBadge, ersDetails, allProcedures);
                     if (errorMessage?.length > 0) {
-                        isSuperUser ? setWeldProceduresTraining(true) : setWeldProceduresTraining(false)
+                        isSuperUser ? setWeldProceduresNotQualified(false) : setWeldProceduresNotQualified(true)
                         warningMessage = errorMessage;
                         handleAddAlert({
                             key: "WPS",
@@ -464,7 +465,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         else{
             if (
                 isBadgeMismatchCorrective ||
-                expiredTraining || pqsTraining || weldProceduresTraining ||
+                expiredTraining || pqsTraining || weldProceduresNotQualified ||
                 (pqsErrorsRequest && pqsErrorsRequest.isFetching) ||
                 (pqsErrorsRequestWithPosition && pqsErrorsRequestWithPosition.isFetching) ||
                 (cornerStoneExpired && cornerStoneExpired.isFetching) ||
@@ -482,7 +483,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }
             return true;
         }
-    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresTraining, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest])
+    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresNotQualified, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (
@@ -605,6 +606,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     return true
                 }
             }
+        }
+
+        if(currentRouting === BUDDYCHECK && userData && buddyCheckSameBadge(userData, signatures) && !isSuperUser){
+            return true
         }
 
         return false

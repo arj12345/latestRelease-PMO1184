@@ -478,10 +478,11 @@ export function determineOqesToHideFromDesignData(leadInstallReqObj: LeadInstall
 
 export function getHideOqeList(processType: string, isJointButtWeld: boolean, currentRouting: string, polyFirstLayer?: string, leadInstallReqObj?: LeadInstallRequirements): string[] {
   if (processType === PROCESS_TYPES.P1) {
-    if (isJointButtWeld) return ['INSERT_MIC', 'INSERT_MATERIAL_TYPE', 'INSERT_SIZE', 'RMR_NUM', 'NOT_RECORDED_MQS', 'CONS_INS_COMPATIBLE'];
+    if (!isJointButtWeld) return ['INSERT_MIC', 'INSERT_MATERIAL_TYPE', 'INSERT_SIZE', 'RMR_NUM', 'NOT_RECORDED_MQS', 'CONS_INS_COMPATIBLE'];
   }
   if (processType === PROCESS_TYPES.P2) {
-    if (isJointButtWeld) return ['INSERT_MIC', 'INSERT_MATERIAL_TYPE', 'INSERT_SIZE'];
+    // if it is not a butt weld then hide these oqes
+    if (!isJointButtWeld) return ['INSERT_MIC', 'INSERT_MATERIAL_TYPE', 'INSERT_SIZE'];
   }
 
   if (processType === PROCESS_TYPES.POLY || allLEADTypes(processType)) {

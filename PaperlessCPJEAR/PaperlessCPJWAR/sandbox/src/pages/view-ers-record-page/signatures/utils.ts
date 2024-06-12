@@ -33,7 +33,6 @@ import {
   KICK_TO_WELD_ROOT,
   NORMAL_OQE,
   OQE_COLLECTIONS,
-  P1_BUDDYCHECK,
   P1_CONSUMABLE_INSERT,
   P1_FILE_RT_FILM_PACKS,
   P1_FINAL_LAYER_VT,
@@ -50,7 +49,6 @@ import {
   P1_RT_KICK_5XVT,
   P1_RT_KICK_CORRECTED,
   P1_RT_SHOOTER,
-  P2_BUDDYCHECK,
   P2_POSTTACK,
   P2_PRETACK,
   P2_ROOT_UNSAT_CORRECTED,
@@ -88,7 +86,7 @@ import {
   NQCE,
   POLY_FINAL_ERS_ROUTING,
   HIDDEN_OQE,
-  ROASSIGN, BURN_JS_VT_INSP, PIP_UT_INSP_P1, BURN_JS_UT_INSP_B4, P2_GRADE_A,
+  ROASSIGN, BURN_JS_VT_INSP, PIP_UT_INSP_P1, BURN_JS_UT_INSP_B4, P2_GRADE_A, BUDDYCHECK,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -467,6 +465,19 @@ export function getEditorialOverrideFound(cpjSignatures: SignatureWithOQESAndFil
     }
   }
   return false;
+}
+
+export function buddyCheckSameBadge(userInfo: User, signatures: SignatureWithOQESAndFiller[]) {
+
+  const currentBadge = userInfo?.badge
+
+  const lastGoodFitSign = signatures.find((sig) => isGoodSign(sig.signature) && sig.signature.routingType === P2_FIT)
+
+  if(lastGoodFitSign?.signature && currentBadge){
+    return true
+  }
+
+  return false
 }
 
 export function validateNumericEntry(value: string, additionalRequirementsObject: any, displayType2: string) {
@@ -1799,7 +1810,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
   switch (processType) {
     case PROCESS_TYPES.P2:
       switch (routingName) {
-        case P2_BUDDYCHECK:
+        case BUDDYCHECK:
           // console.log("BUDDY CHECK found")
           nineCharacterRoutingName = `BUDDY CHK`;
           break;
@@ -1940,7 +1951,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case P1_POSTTACK:
           nineCharacterRoutingName = `POST TK I`;
           break;
-        case P1_BUDDYCHECK:
+        case BUDDYCHECK:
           nineCharacterRoutingName = `BUDDY CHK`;
           break;
         case P1_ROOT_KICK_CORRECTED:

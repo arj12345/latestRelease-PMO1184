@@ -46,7 +46,7 @@ export default function NumberOQE({
                                     previousOQEValue, lastEventTriggered, isValidating
                                   }: NumberOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe]?.length <= 24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length > 24 ? errors[fieldObj.oqe] : null;
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
@@ -129,7 +129,7 @@ export default function NumberOQE({
             value={fieldObj.value || ''}
             key={fieldObj.oqe}
             //TODO make sure to grab disabled from additionalRequirements json string
-            disabled={isDisabled}
+            disabled={isDisabled || isValidating}
             inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
             maxRows={fieldObj.maxLength > 25 ? 2 : 1}
             multiline

@@ -1,13 +1,14 @@
 import React, {useContext, useEffect, useLayoutEffect, useState} from "react";
 import {PageHeader} from "../../components/header/PageHeader";
 import {
+    BUDDYCHECK,
     BURN_JS_RTI_B4,
     BURN_JS_TFA_B4,
     CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE, INITIAL_CPJ_ROUTING,
     Labels,
     NO_PROCEDURES_MESSAGE,
-    NO_PROCEDURES_TITLE, PIP_TRADE_RTI_P1,
+    NO_PROCEDURES_TITLE, P2_FIT, PIP_TRADE_RTI_P1,
     PROCESS_TYPES, ROASSIGN,
     SEARCH_ERROR_ALERT_MESSAGE,
     SEARCH_ERROR_ALERT_TITLE
@@ -66,7 +67,7 @@ import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/dr
 import {AppContext} from "../../utils/LayoutWrapper";
 import { allCPJ, poly } from "../../utils/processTypeChecks";
 import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers";
-import {getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
+import {buddyCheckSameBadge, getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
 import { SignaturesContent } from "./content/SignaturesContent/SignatureContent";
 import {isN811InspectionRouting, isN834InspectionRouting} from "../../utils/signatures";
@@ -317,6 +318,20 @@ export default function ViewErsRecordPage() {
         }
 
     }, [multipleSignersResponse])
+
+    useEffect(()=> {
+        if (currentRouting === BUDDYCHECK) { //P1 and P2
+            if(userInfo && buddyCheckSameBadge(userInfo, signatures)){
+                handleAddAlert({
+                    severity: 'warning',
+                    key: "Buddy Check Same Signer",
+                    title: "You're not authorized to sign!",
+                    message: `Buddy Check cannot be signed by the same person who signed for the FIT step.`
+                })
+            }
+
+        }
+    },[currentRouting, cpjSignaturesState])
 
     useEffect(() => {
         if(currentRouting){

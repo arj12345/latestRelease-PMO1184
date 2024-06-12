@@ -82,10 +82,10 @@ import {
   P1_INT_KICK_CORRECTED,
   P1_INT_LAYER_INSPECTION,
   P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
-  P1_RECORDS_REVIEW,
+  P1_RECORDS_REVIEW, P1_ROOT_KICK_CORRECTED,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT, P2_REFIT, PIP_TRADE_RTI_P1,
+  P1_WELDROOT, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
@@ -186,7 +186,7 @@ import {
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
-import {refitChecks, validateP2, validateP2Services} from './validations/validateP2';
+import {correctedOqeChecks, refitChecks, validateP2, validateP2Services} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
 import {
   validateGapOqes,
@@ -1361,7 +1361,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           }
         }
         if (!isNaN(numericValue)) {
-          if (!allowZero && numericValue === 0) {
+          if (allowZero == false && numericValue === 0) {
             if(isSuper){
               errorsAndWarnings.warnings = true;
               setWarnings((prev) => ({...prev, [oqe.oqe]: `${oqe.oqeDisplayname} value must be greater than zero.`}));
@@ -1437,6 +1437,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     if(currentRouting === P2_REFIT){ //P1 and P2
       refitChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
+    }
+
+    if(currentRouting === P1_ROOT_KICK_CORRECTED || currentRouting === P2_ROOT_UNSAT_CORRECTED){ //P1 and P2
+      correctedOqeChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if (currentRouting === P1_RT_VIEWER && !doesIncludeRStation && signatureType === 'Kick') {

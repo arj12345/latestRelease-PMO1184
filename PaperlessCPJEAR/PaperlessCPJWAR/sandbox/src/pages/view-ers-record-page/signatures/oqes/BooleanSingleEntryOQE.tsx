@@ -23,7 +23,7 @@ type RadioButtonString = 'YES' | 'NO';
 export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors, setErrors, previousOQEValue, isValidating}: BooleanSingleEntryOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const [radio, setRadio] = React.useState<RadioButtonString>('NO');
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || isValidating, [oqes, isValidating]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
@@ -49,7 +49,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
 
   return (
     <>
-      <FormControl sx ={{marginBottom:'1rem'}} disabled={isDisabled}>
+      <FormControl sx ={{marginBottom:'1rem'}} disabled={isDisabled  || isValidating}>
         <FormLabel component={'div'}>
           <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
         </FormLabel>
@@ -67,7 +67,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
           value={fieldObj.value || ''}
           key={fieldObj.oqe}
           error={!!error || !!longError}
-          disabled={isDisabled}
+          disabled={isDisabled || isValidating}
           inputProps={{ maxLength: fieldObj.maxLength || DEFAULT_OQE_LENGTH, style: { textTransform: 'uppercase' } }}
           maxRows={(fieldObj.maxLength || DEFAULT_OQE_LENGTH) > 25 ? 2 : 1}
           multiline

@@ -55,7 +55,7 @@ export default function TextFieldOQE({
 }: TextFieldOQEProps) {
   const {isMobile} = useContext(ThemeProviderContext)
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
@@ -156,7 +156,7 @@ export default function TextFieldOQE({
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDatePicker
               key={fieldObj.oqe}
-              disabled={isDisabled}
+              disabled={isDisabled || isValidating}
               label={fieldObj.oqeDisplayname}
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
@@ -178,7 +178,7 @@ export default function TextFieldOQE({
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DesktopDatePicker
               key={fieldObj.oqe}
-              disabled={isDisabled}
+              disabled={isDisabled || isValidating}
               label={fieldObj.oqeDisplayname}
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
@@ -206,7 +206,7 @@ export default function TextFieldOQE({
           value={fieldObj.value || ''}
           key={fieldObj.oqe}
           //TODO make sure to grab disabled from additionalRequirements json string
-          disabled={isDisabled}
+          disabled={isDisabled || isValidating}
           inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
           maxRows={fieldObj.maxLength > 25 ? 2 : 1}
           multiline

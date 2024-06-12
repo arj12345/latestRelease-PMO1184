@@ -1,4 +1,12 @@
-import {P2_TACK, P2_WELDROOT, P2_FIT, P2_PRETACK, WELDINT_OR_FINAL, P2_REFIT} from "../../../../constants/Strings";
+import {
+    P2_TACK,
+    P2_WELDROOT,
+    P2_FIT,
+    P2_PRETACK,
+    WELDINT_OR_FINAL,
+    P2_REFIT,
+    P2_FINAL_NDT
+} from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
 import { DispatchType } from "../../../../redux/store";
@@ -6,13 +14,16 @@ import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawe
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import {
-    selectedTechSheetQualifiedRefit, validateRefitWelderQuals,
+    selectableTechSheetQualifiedRootCorrected,
+    selectedTechSheetQualifiedRefit, validateRefitOrCorrectedWelderQuals,
     validateWelderQuals,
     welderQualValidationRequired
 } from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP2} from "./MicChecks";
 import {validatePreHeatInterpass} from "./TemperatureChecks";
 import {isGoodSign} from "../utils";
+import {getFillersName} from "../../../../utils/signatures";
+import {MapCollection} from "../../../../model/ers/Ers";
 
 export const validateP2Services = async (signValidationProps: SignDrawerValidationProps) => {
 
@@ -25,7 +36,7 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings)
+        await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if (micValidationRequired(requiredValidations)){
@@ -34,12 +45,19 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
 
     //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO
     if (selectedTechSheetQualifiedRefit(requiredValidations)) {
-        await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper)
+        await validateRefitOrCorrectedWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper, currentRouting)
     }
 
-    if (currentRouting === P2_WELDROOT || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL) {
-        await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
+    if(selectableTechSheetQualifiedRootCorrected(requiredValidations)){
+        const moreWeldingRequired = signatureNonStructuralForm.find((oqe) => oqe.oqe === "WELDING_REQUIRED" && oqe.value === "YES")
+        if(moreWeldingRequired){
+            await validateRefitOrCorrectedWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, false, errorsAndWarnings, setWarnings, isSuper, currentRouting)
+        }
     }
+    //commented out for now, in old code this check was P1 Only
+    // if (currentRouting === P2_WELDROOT || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL) {
+    //     await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
+    // }
 
 }
 
@@ -54,8 +72,120 @@ export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures:
     if (currentRouting === P2_PRETACK) {
         plugSerialNumberCheck(ersDetails, signatures, signatureType, oqe, setErrors, setWarnings, isSuper, errorsAndWarnings)
     }
+    if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
+        fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
+    }
+    if(currentRouting === P2_FINAL_NDT){
+        finalIdAccessibleCheck(oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
+    }
 
 }
+
+export const finalIdAccessibleCheck = (oqe: RoutingTypeOqe, errorsAndWarnings: ErrorsAndWarnings, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+    if(oqe.oqe === "FINAL_ID_PERCENTAGE"){
+        if(oqe?.value){
+            const oqeAsInt = parseInt(oqe.value)
+            //Convert value to a number and see if it is between 0 and 100 percent.  Error if not true
+            if (!(oqeAsInt >= 0 && oqeAsInt <= 100)) {
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, ["FINAL_ID_PERCENTAGE"]: `${oqe.value} is not an acceptable Final ID Accessible value between 0-100` }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, ["FINAL_ID_PERCENTAGE"]: `${oqe.value} is not an acceptable Final ID Accessible value between 0-100` }));
+                }
+            }
+        }
+    }
+}
+
+export const fillerMaterialChecks = (ersDetails: ErsDetails, oqe: RoutingTypeOqe, errorsAndWarnings: ErrorsAndWarnings, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+    const weldProcs = ersDetails.weldProcs || []
+
+    if(oqe.oqe === "FILLERS_COLLECTION" && oqe?.value){
+        const value = oqe.value as MapCollection
+        Object.values(value).forEach((oqeFillerSet)=> {
+            const fillerMatType = oqeFillerSet.FillerMatType
+            const collectionCount = oqeFillerSet.Counter
+
+            const doAnyMatsMatch = weldProcs.some((proc) => proc?.wp_consum?.trim() === fillerMatType.trim())
+
+            if(!doAnyMatsMatch){
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, [getFillersName(collectionCount.toString(), "Type")]: `Filler Material Type ${collectionCount} is invalid` }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, [getFillersName(collectionCount.toString(), "Type")]: `Filler Material Type ${collectionCount} is invalid` }));
+                }
+            }
+        })
+    }
+    else if(oqe.oqe === "FILLER_MATERIAL_TYPE"){
+        const fillerMatType = oqe?.value
+
+        if(fillerMatType){
+            const doAnyMatsMatch = weldProcs.some((proc) => proc?.wp_consum?.trim() === fillerMatType.trim())
+
+            if(!doAnyMatsMatch){
+                if(isSuper){
+                    errorsAndWarnings.warnings = true;
+                    setWarnings((prev) => ({ ...prev, ["FILLER_MATERIAL_TYPE"]: `Filler Material Type is invalid` }));
+                }
+                else{
+                    errorsAndWarnings.errors = true;
+                    setErrors((prev) => ({ ...prev, ["FILLER_MATERIAL_TYPE"]: `Filler Material Type is invalid` }));
+                }
+            }
+        }
+
+
+    }
+
+
+
+}
+
+export const correctedOqeChecks = (signatureNonStructuralForm: RoutingTypeOqe[],  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+    let moreWeldingRequired = "";
+    let excavation = "";
+
+    let oqe
+
+    for (oqe of signatureNonStructuralForm) {
+        if (oqe.oqe === "WELDING_REQUIRED") {
+            moreWeldingRequired = oqe.value;
+        }
+        else if (oqe.oqe === "5XVT_EXCAVATION") {
+            excavation = oqe.value;
+        }
+    }
+
+    if (moreWeldingRequired === "YES" && excavation === "NO") {
+        if(isSuper){
+            errorsAndWarnings.warnings = true;
+            setWarnings((prev) => ({ ...prev, ["5XVT_EXCAVATION"]: "If more welding is required, 5XVT Excavation must be performed" }));
+        }
+        else{
+            errorsAndWarnings.errors = true;
+            setErrors((prev) => ({ ...prev, ["5XVT_EXCAVATION"]: "If more welding is required, 5XVT Excavation must be performed" }));
+        }
+    }
+    else if (moreWeldingRequired === "NO" && excavation === "YES") {
+        if(isSuper){
+            errorsAndWarnings.warnings = true;
+            setWarnings((prev) => ({ ...prev, ["5XVT_EXCAVATION"]: "5XVT Excavation can only be selected as 'Yes' if more welding is required" }));
+        }
+        else{
+            errorsAndWarnings.errors = true;
+            setErrors((prev) => ({ ...prev, ["5XVT_EXCAVATION"]: "5XVT Excavation can only be selected as 'Yes' if more welding is required" }));
+        }
+    }
+
+}
+
 
 export const refitChecks = (signatureNonStructuralForm: RoutingTypeOqe[],  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
     let isRefit = "";

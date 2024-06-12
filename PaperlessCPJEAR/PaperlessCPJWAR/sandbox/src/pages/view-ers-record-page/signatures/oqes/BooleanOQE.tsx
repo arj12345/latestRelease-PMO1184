@@ -63,7 +63,7 @@ export default function BooleanOQE({
     isValidating
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
-  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent || isValidating, [oqes, disableComponent, isValidating]);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
   const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
@@ -200,7 +200,7 @@ export default function BooleanOQE({
 
   return (
       <>
-    <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled} error={!!error || !!longError}>
+    <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled || isValidating} error={!!error || !!longError}>
       <FormLabel sx ={{marginTop:'1rem'}} component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>

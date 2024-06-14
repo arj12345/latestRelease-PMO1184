@@ -57,7 +57,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
     const {heatNumber1, heatNumber2, heatNumber3, heatNumber4} = assignment;
     heatNumbers.push(...[heatNumber1, heatNumber2, heatNumber3, heatNumber4]);
   });
-  const fillerMicOptions = Array.from(new Set(heatNumbers));
+  const fillerMicOptions = Array.from(new Set(heatNumbers)).filter(Boolean); //filter out nulls undefines and empty strings
 
   React.useEffect(() => {
     onChange(fieldObj.oqe, collectionMap);

@@ -883,19 +883,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     const list = () => (
         <>
-            <Typography variant="overline">Sequence Progression</Typography>
-            <Grid container>
-                <Typography variant="h4">{ersDetails.sequence}</Typography>
-                <IconButton>
-                    <ArrowForwardIcon style={{ color: "red", fontSize: ".8rem" }} />
-                </IconButton>
-                <Typography variant="h4">{nextSequence}</Typography>
-            </Grid>
-            <Typography paragraph variant="body2" textAlign="left" style={{ marginTop: "1rem" }}>Please ensure that you
-                have reviewed ERS Comments, Tech-Pub-278 and all selected Procedures before submitting this Cut
-                Chit.</Typography>
-            <Typography paragraph variant="caption" color={'textSecondary'} style={{ marginBottom: "1rem" }}>* Indicates
-                required fields</Typography>
             <div>
                 <TextField
                     variant="filled"
@@ -1097,6 +1084,21 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                             </Tooltip>
                         </div>
                     </Toolbar>
+                    <div style={{margin: '0 1.5rem .5rem 1.5rem'}}>
+                    <Typography variant="overline">Sequence Progression</Typography>
+                    <Grid container>
+                        <Typography variant="h4">{ersDetails.sequence}</Typography>
+                        <IconButton>
+                            <ArrowForwardIcon style={{ color: "red", fontSize: ".8rem" }} />
+                        </IconButton>
+                        <Typography variant="h4">{nextSequence}</Typography>
+                    </Grid>
+                    <Typography paragraph variant="body2" textAlign="left" style={{ marginTop: "1rem" }}>Please ensure that you
+                        have reviewed ERS Comments, Tech-Pub-278 and all selected Procedures before submitting this Cut
+                        Chit.</Typography>
+                    <Typography paragraph variant="caption" color={'textSecondary'} style={{ marginBottom: "1rem" }}>* Indicates
+                        required fields</Typography>
+                    </div>
                 </AppBarStyled>
                 <DrawerContainer $width={"100%"}>
                     {list()}

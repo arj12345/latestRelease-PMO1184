@@ -238,6 +238,7 @@ const DrawerContainer = styled('div', {
   overflowY: 'auto',
   padding: '.5rem .25rem 1.5rem 1.5rem',
   scrollbarGutter: 'stable',
+
 }));
 
 type SignType = 'Sign' | 'Partial' | 'Kick' | 'Audit';
@@ -619,9 +620,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   );
 
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
-    setSignatureType(value);
-    setErrors({});
-    setWarnings({});
+    if(value){
+      setSignatureType(value);
+      setErrors({});
+      setWarnings({});
+    }
   }
 
   function handlePin() {
@@ -863,6 +866,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   leadInstallReqObj={leadInstallRequirements}
                   processType={processType}
                   isValidating={isValidating}
+                  currentRouting={currentRouting}
               />
             </div>
         );
@@ -899,6 +903,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqesRequiringComment={oqesRequiringComment}
                   processType={processType}
                   isValidating={isValidating}
+                  currentRouting={currentRouting}
               />
             </div>
         );
@@ -2072,30 +2077,31 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               </IconButton>
             </Tooltip>
           </Toolbar>
+          <div style={{margin: '0rem 1.5rem 1.5rem 1.5rem' }}>
+            <Typography color={'primary.light'} variant='subtitle2'>
+              Routing
+            </Typography>
+            <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+              {getSignDrawerTitle()}
+            </Typography>
+            <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
+              * Indicates required fields
+            </Typography>
+            <ToggleButtonGroupWrapped fullWidth color='primary' disabled={isLoading} value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
+              <ToggleButton value='Sign'>SAT</ToggleButton>
+              <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW} value='Partial'>
+                PARTIAL
+              </ToggleButton>
+              <ToggleButton value='Kick'>KICK</ToggleButton>
+              {processType === PROCESS_TYPES.P1 && currentRouting === P1_RECORDS_REVIEW ? <ToggleButton value='Audit'>AUDIT</ToggleButton> : undefined}
+            </ToggleButtonGroupWrapped>
+          </div>
         </AppBar>
         <DrawerContainer $width={isMobile ? '100%' : ''}>
           {isLoading ? (
               <Skeleton height={'100vh'} width={'100%'} />
           ) : (
               <>
-                <Typography color={'primary.light'} variant='subtitle2'>
-                  Routing
-                </Typography>
-                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-                  {getSignDrawerTitle()}
-                </Typography>
-                <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
-                  * Indicates required fields
-                </Typography>
-                <ToggleButtonGroupWrapped fullWidth color='primary' value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
-                  <ToggleButton value='Sign'>SAT</ToggleButton>
-                  <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW} value='Partial'>
-                    PARTIAL
-                  </ToggleButton>
-                  <ToggleButton value='Kick'>KICK</ToggleButton>
-                  {processType === PROCESS_TYPES.P1 && currentRouting === P1_RECORDS_REVIEW ? <ToggleButton value='Audit'>AUDIT</ToggleButton> : undefined}
-                </ToggleButtonGroupWrapped>
-
                 <div style={{ gap: '.5rem', display: 'flex', flexDirection: 'column', margin: '1.5rem 0rem' }}>
                   {signatureType === 'Sign' ? generateSatSignatureFields() : signatureType === 'Partial' ? generatePartialSignatureFields() : generateKickSignatureFields()}
 
@@ -2124,7 +2130,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           )}
         </DrawerContainer>
         <div style={{ padding: '1rem 1.5rem' }}>
-          <Button disabled={isSubmitDisabled || isValidating || isSignOffLoading} variant='contained' fullWidth onClick={handleExecuteSign}>
+          <Button disabled={isSubmitDisabled || isValidating || isSignOffLoading || isLoading} variant='contained' fullWidth onClick={handleExecuteSign}>
             Submit {isSignOffLoading || isValidating ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
           </Button>
         </div>

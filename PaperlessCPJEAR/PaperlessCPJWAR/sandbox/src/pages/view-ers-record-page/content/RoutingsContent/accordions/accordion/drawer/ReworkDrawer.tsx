@@ -760,34 +760,36 @@ export function ReworkDrawer() {
                         </IconButton>
                     </Tooltip>
                 </Toolbar>
+                <div style={{margin: '0 1.5rem 1.5rem 1.5rem'}}>
+                    <Typography
+                        variant={"subtitle2"}
+                        sx={{color: theme.palette.primary.light}}
+                        marginBottom={".25rem"}
+                    >
+                        Reopening
+                    </Typography>
+                    <Typography
+                        sx={{
+                            color: theme.palette.mode === "light" ? theme.palette.primary.darker : theme.palette.primary.lighter,
+                            textTransform: "capitalize"
+                        }}
+                        marginBottom={".5rem"}
+                        variant={"h5"}
+                    >
+                        {routingType.toLowerCase()}
+                    </Typography>
+                    <Typography color={"textSecondary"} marginBottom={".5rem"} variant={"body2"}>
+                        This will Kick all Current Signatures for <br/>
+                        Routings up to, and including, this one.
+                    </Typography>
+                    <Typography variant={"caption"} color={"textSecondary"}>
+                        <em>* Indicates required fields</em>
+                    </Typography>
+                </div>
             </AppBar>
             <DrawerBody>
                 <div>
                     <DrawerSection>
-                        <Typography
-                            variant={"subtitle2"}
-                            sx={{color: theme.palette.primary.light}}
-                            marginBottom={".25rem"}
-                        >
-                            Reopening
-                        </Typography>
-                        <Typography
-                            sx={{
-                                color: theme.palette.mode === "light" ? theme.palette.primary.darker : theme.palette.primary.lighter,
-                                textTransform: "capitalize"
-                            }}
-                            marginBottom={".5rem"}
-                            variant={"h5"}
-                        >
-                            {routingType.toLowerCase()}
-                        </Typography>
-                        <Typography color={"textSecondary"} marginBottom={".5rem"} variant={"body2"}>
-                            This will Kick all Current Signatures for <br/>
-                            Routings up to, and including, this one.
-                        </Typography>
-                        <Typography variant={"caption"} color={"textSecondary"}>
-                            <em>* Indicates required fields</em>
-                        </Typography>
                         <InputsContainer>
                             <TextField
                                 autoComplete={"off"}

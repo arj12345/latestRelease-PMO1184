@@ -116,10 +116,28 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			
 			List<RoutingSignature> listWithoutRegularKicks = filterOutNonReworkKicksOnCurrentSequence(resultList);
 			
+//			System.out.println("LIST WITHOUT REGULAR KICKS");
+//			for(RoutingSignature i : listWithoutRegularKicks) {
+//				System.out.println(i.getRoutingType() + " " + i.getXrefSeq());
+//			}
+			
 			List<RoutingSignature> currentSequenceLastOfRoutingType = filterDownToLastOfRoutingType(listWithoutRegularKicks);
+//			System.out.println("currentSequenceLastOfRoutingType");
+//			for(RoutingSignature i : currentSequenceLastOfRoutingType) {
+//				System.out.println(i.getRoutingType() + " " + i.getXrefSeq());
+//			}
+			
 			List<RoutingSignature> prevSequenceLastOfRoutingType = filterDownToLastOfRoutingType(prevSeqResultList);
+//			System.out.println("prevSequenceLastOfRoutingType");
+//			for(RoutingSignature i : prevSequenceLastOfRoutingType) {
+//				System.out.println(i.getRoutingType() + " " + i.getXrefSeq());
+//			}
 			
 			List<RoutingSignature> combinedList = combineMissingRoutings(currentSequenceLastOfRoutingType, prevSequenceLastOfRoutingType);
+//			System.out.println("combinedList");
+//			for(RoutingSignature i : combinedList) {
+//				System.out.println(i.getRoutingType() + " " + i.getXrefSeq());
+//			}
 			
 			List<RoutingSignatureWithRoutingNumber> comparableList = Lists.newArrayList();
 			
@@ -128,7 +146,7 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				BigDecimal routingNumber = null;
 				BigDecimal secondaryRoutingNumber = null;
 				
-				System.out.println("Querying routing table for " + routingType + " and " + processType);
+				//System.out.println("Querying routing table for " + routingType + " and " + processType);
 				
 				Query routingNumberQuery = em.createQuery(
 						"Select a from Routing a where a.id.routingType = :arg1 and a.id.processType = :arg2");
@@ -145,8 +163,8 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 					routingNumber = routing.getRoutingOrder();
 					secondaryRoutingNumber = routing.getRoutingOrderSecondary();
 					
-					System.out.println("ROUTING IS " + routing);
-					System.out.println("ROUTING NUMBER IS " + routingNumber);
+//					System.out.println("ROUTING IS " + routing);
+//					System.out.println("ROUTING NUMBER IS " + routingNumber);
 				}
 				
 			
@@ -156,8 +174,18 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 				comparableList.add(signatureWithNumber);
 			}
 			
+//			System.out.println("COMPARABLE LIST");
+//			for(RoutingSignatureWithRoutingNumber i : comparableList) {
+//				System.out.println(i.getRoutingType() + " " + i.getXrefSeq());
+//			}
+			
 			//Sort here
 			Collections.sort(comparableList, new RoutingSignatureComparator());
+			
+//			System.out.println("COMPARABLE LIST AFTER SORT");
+//			for(RoutingSignatureWithRoutingNumber i : comparableList) {
+//				System.out.println(i.getRoutingType() + " " + i.getXrefSeq());
+//			}
 			
 			List<RoutingSignature> sortedSignatureList = Lists.newArrayList();
 			
@@ -188,7 +216,17 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			
 			//Filter down to the applicable routings from the list. Checking for conditional OQE and seeing if optional routings apply, if not, remove them.
 			
+//			System.out.println("LIST AFTER CONVERT TO ADD OQES");
+//			for(SignatureWithOqesAndFillersJson i : signsWithOQEsFillersList) {
+//				System.out.println(i.getSignature().getRoutingType() + " " + i.getSignature().getXrefSeq());
+//			}
+			
 			List<SignatureWithOqesAndFillersJson> listWithNonApplicableRemoved = removeNonApplicableRoutings(signsWithOQEsFillersList);
+			
+//			System.out.println("LIST AFTER REMOVAL");
+//			for(SignatureWithOqesAndFillersJson i : listWithNonApplicableRemoved) {
+//				System.out.println(i.getSignature().getRoutingType() + " " + i.getSignature().getXrefSeq());
+//			}
 			
 			SimpleResponse response = createResponse(listWithNonApplicableRemoved);
 			setOutput(response);
@@ -220,7 +258,8 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 							//System.out.println("FOUND A MATCH");
 							// For ROOT NDT (P1) if our first sign said more ROOT NDT needed, but the second sign said NO this code was filtering both signs out of the list, skipping over ROOT NDT here to avoid this scenario
 							// This does not happen for a routing like WELD INT OR FINAL because the FINAL_LAYER oqe is not a true "CONDITION" in the ROUTING_TYPE_OQES table, we derive that condition in the front end code
-							if(!(processType.equals("P1") && signature.getRoutingType().equals("ROOT NDT"))) { 
+							// Also skipping over a root unsat corrected issue with P2 since it is a kick forward. If more welding required = NO we should not be filtering out WELD ROOT
+							if(!(processType.equals("P1") && signature.getRoutingType().equals("ROOT NDT")) && !(processType.equals("P2") && signature.getRoutingType().equals("ROOT UNSAT CORRECTED"))) {
 								signaturesToRemove.add(sign);
 							}
 						}

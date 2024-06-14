@@ -10,13 +10,14 @@ import {
   CONDITION_TYPE_APPEND,
   CONDITION_TYPE_FILTER,
   CONDITION_TYPE_REPLACE,
-  LIST_ITEM_DELIMITER,
+  LIST_ITEM_DELIMITER, P2_ROOT_NDT,
   PROCESS_TYPES
 } from '../../../../constants/Strings';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
 import Collapse from '@mui/material/Collapse';
 import usePrevious from '../../../../custom-hooks/usePrevious';
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 interface DropDownOQEProps {
   isPartialSignature?: boolean
@@ -47,7 +48,8 @@ interface DropDownOQEProps {
   previousOQEValue:string|undefined;
   processType: string
   leadInstallReqObj?: LeadInstallRequirements,
-  isValidating: boolean
+  isValidating: boolean,
+  currentRouting: string
 }
 
 export default function DropDownOQE({
@@ -79,12 +81,14 @@ export default function DropDownOQE({
   previousOQEValue,
   processType,
   leadInstallReqObj,
-  isValidating
+  isValidating,
+    currentRouting
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
+  const kickInfoMessage = (fieldObj?.value === "20 - Not Welded" || fieldObj?.value === "21 - Weld Incomplete") && currentRouting === P2_ROOT_NDT ? "Under Welded Kick Reason selected. Next Routing will be WELD ROOT" : null;
 
 
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;
@@ -340,10 +344,14 @@ export default function DropDownOQE({
           />
         )}
       />
-      <Collapse in={!!helperMessage}>
+      <Collapse in={!!helperMessage || !!kickInfoMessage}>
         <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
-        <WarningAmberOutlinedIcon color='warning' />
-        <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{helperMessage||''}</i></Typography>
+          {!!helperMessage ?
+              <WarningAmberOutlinedIcon color='warning' />
+              :
+              <InfoOutlinedIcon color='info'/>
+          }
+        <Typography component={'div'}  variant='caption' color={'textSecondary'} ><i>{helperMessage||kickInfoMessage||''}</i></Typography>
       </div>
       </Collapse>
       <Collapse in={!!longError}>

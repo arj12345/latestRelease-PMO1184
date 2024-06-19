@@ -30,7 +30,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
-        await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm, errorsAndWarnings)
+        await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm, setWarnings, isSuper, errorsAndWarnings)
     }
 
     if (welderQualValidationRequired(requiredValidations)) {

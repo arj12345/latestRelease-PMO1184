@@ -186,7 +186,13 @@ import {
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
-import {correctedOqeChecks, refitChecks, validateP2, validateP2Services} from './validations/validateP2';
+import {
+  correctedOqeChecks,
+  refitChecks,
+  validateInsertTypesAndSizes,
+  validateP2,
+  validateP2Services
+} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
 import {
   validateGapOqes,
@@ -1435,8 +1441,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
     });
 
+    if(isJointButtWeld){
+      validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper)
+    }
+
     if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
       errorsAndWarnings.errors = true
+      errorsAndWarnings.superUserStop = true
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
 
@@ -1648,12 +1659,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function executeCPJSignService(){
     const correctiveSign = routingPendingSign?.length > 0 ? true : false;
+
     const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((sig) => {
       return verifyValidOQE(
           signatureType,
           sig,
           currentRouting,
-          allSignatures,
+          signatures,
           rtKickCorrectedOqeValues,
           ersInfo,
           currentLayerData,
@@ -1675,7 +1687,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           signatureType,
           sig,
           currentRouting,
-          allSignatures,
+          signatures,
           rtKickCorrectedOqeValues,
           ersInfo,
           currentLayerData,
@@ -2217,7 +2229,7 @@ function isNonStructuralSubmitDisabled(
     signatureType: SignType,
     nonStructuralComment: string,
     currentRouting: string,
-    cpjSignatures: SignatureWithOQESAndFiller[],
+    signatures: SignatureWithOQESAndFiller[],
     rtKickCorrectedOqeValues: Map<string, string>,
     ersInfo: ErsInfo,
     currentLayer: string,
@@ -2263,7 +2275,7 @@ function isNonStructuralSubmitDisabled(
                       signatureType,
                       oqe,
                       currentRouting,
-                      cpjSignatures,
+                      signatures,
                       rtKickCorrectedOqeValues,
                       ersInfo,
                       currentLayer,
@@ -2291,7 +2303,7 @@ function isNonStructuralSubmitDisabled(
                   signatureType,
                   oqe,
                   currentRouting,
-                  cpjSignatures,
+                  signatures,
                   rtKickCorrectedOqeValues,
                   ersInfo,
                   currentLayer,

@@ -52,12 +52,12 @@ import {CutChitRequestParams, GetStopLightStatusState, Override} from "../../../
 import {
     deprogress,
     getAllCPJSignatures,
-    getAttachments, getCurrentLayer,
+    getAttachments, getCPJRoutings, getCurrentLayer,
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
     getERSOverallData, getERSShieldingLeadReq, getERSShieldingPolyReq,
-    getNextStateWithConditionCheck, getStopLightStatus, getValidateMultipleSigns,
+    getNextStateWithConditionCheck, getOverrides, getReworkSignatures, getStopLightStatus, getValidateMultipleSigns,
     openEditorialDrawer,
     openReworkDrawer,
     postCPJCutChit,
@@ -692,6 +692,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
             dispatch(getAllCPJSignatures({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
             dispatch(getAttachments({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
+            dispatch(getReworkSignatures({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType)).catch(Error);
+            dispatch(getOverrides({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType)).catch(Error);
+            dispatch(getCPJRoutings({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+
             if (processType === PROCESS_TYPES.POLY) {
                 dispatch(getStopLightStatus({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
                 dispatch(getERSShieldingPolyReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);

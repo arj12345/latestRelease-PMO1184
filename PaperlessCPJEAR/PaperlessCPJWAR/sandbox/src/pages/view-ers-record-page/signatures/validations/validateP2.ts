@@ -32,7 +32,7 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
-        await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm, errorsAndWarnings)
+        await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm, setWarnings, isSuper,  errorsAndWarnings)
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
@@ -145,6 +145,46 @@ export const fillerMaterialChecks = (ersDetails: ErsDetails, oqe: RoutingTypeOqe
     }
 
 
+
+}
+
+interface OqeAndValue {
+    oqeName: string,
+    oqeValue: string
+}
+
+export function validateInsertTypesAndSizes(signatureNonStructuralForm: RoutingTypeOqe[], ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean){
+
+    let insertMaterials: OqeAndValue[] = []
+    let insertSizes: OqeAndValue[] = []
+
+    const insertMaterialsOqeValue = signatureNonStructuralForm.find((oqe) => oqe.oqe === "INSERT_MATERIAL_TYPE" && oqe.value)?.value
+
+    if(insertMaterialsOqeValue){
+        insertMaterials.push({oqeName: "INSERT_MATERIAL_TYPE", oqeValue: insertMaterialsOqeValue})
+    }
+
+    const fillersCollectionValues = signatureNonStructuralForm.find((oqe) => oqe.oqe === "FILLERS_COLLECTION" && oqe.value)?.value as MapCollection
+
+    if(fillersCollectionValues){
+        const valuesOnly = Object.values(fillersCollectionValues).map(
+            value => ({oqeName:`INSERT_MATERIAL_TYPE_${value.Counter}`, oqeValue: value.FillerMatType})
+        ) as OqeAndValue[]
+        insertMaterials.push(...valuesOnly)
+    }
+
+    const insertSizesOqeValue = signatureNonStructuralForm.find((oqe) => oqe.oqe === "INSERT_SIZE" && oqe.value)?.value
+
+    if(insertSizesOqeValue){
+        insertSizes.push({oqeName: "INSERT_SIZE", oqeValue: insertSizesOqeValue})
+    }
+
+    if(fillersCollectionValues){
+        const valuesOnly = Object.values(fillersCollectionValues).map(
+            value => ({oqeName:`INSERT_SIZE_${value.Counter}`, oqeValue: value.FillerMatSize})
+        ) as OqeAndValue[]
+        insertSizes.push(...valuesOnly)
+    }
 
 }
 

@@ -57,7 +57,7 @@ import {
     closeReworkDrawer,
     deprogress,
     gatherAllProcessData,
-    getAllCPJSignatures, getAttachments,
+    getAllCPJSignatures, getAttachments, getCurrentLayer,
     getERSDetails,
     getERSInfo,
     getNextStateWithConditionCheck,
@@ -95,7 +95,12 @@ import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { isGoodSign } from "../../../../../signatures/utils";
-import {anyValidSignsCurrentRouting, getNextRoutingFromPrev, getPreviousSeq} from "../../../../../../../utils/ers";
+import {
+    anyValidSignsCurrentRouting,
+    getNextRoutingFromPrev,
+    getPreviousSeq,
+    isLayeredRouting
+} from "../../../../../../../utils/ers";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -517,6 +522,8 @@ export function ReworkDrawer() {
                 lastModified: overallData[0].lastModified ?? "",
                 lastPrev: getLastPrev(),
             };
+
+
             dispatch(postAdminUpdateRework(options, postBody)).then(async(data: any) => {
                 const routing = signaturesToPrev.length > 0? nextState : routingType;
                 const alertProps: AlertProps = {
@@ -539,13 +546,17 @@ export function ReworkDrawer() {
                 dispatch(getERSInfo(options, xrefId, xrefSeq)).catch(Error);
                 dispatch(getAllCPJSignatures(options, xrefId)).catch(Error);
                 dispatch(getAttachments(options, xrefId, processType)).catch(Error);
+                dispatch(getReworkSignatures(options, xrefId, xrefSeq, processType)).catch(Error);
                 if(processType === PROCESS_TYPES.POLY){
                     dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xrefId, xrefSeq)).catch(Error);
                 }
 
                 if(data === PIP_TRADE_RTI_P1 || data === CAULK_JS_RTI_C4 || data === BURN_JS_RTI_B4){
-                    console.log("STEPPED IN NO DEBUG")
                     dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xrefId, xrefSeq, processType, data, userInfo?.badge || ""))
+                }
+
+                if (isLayeredRouting(data)) {
+                    dispatch(getCurrentLayer({ cancelTokenSource: null, forceRefresh: true }, xrefId,xrefSeq, processType, data));
                 }
                 setIsReworkLoading(false)
                 setProcess("");

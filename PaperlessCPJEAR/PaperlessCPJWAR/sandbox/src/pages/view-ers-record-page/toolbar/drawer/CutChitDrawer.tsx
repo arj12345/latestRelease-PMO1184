@@ -48,7 +48,7 @@ import {
     SignatureWithOQESFillersAndProcessType
 } from "../../../../model";
 import { PostCpjRoutingParameters, PrintCpjCardParameters, PutCpjRoutingParameters } from "../../../../model/ers/Ers";
-import {CutChitRequestParams, GetStopLightStatusState, Override} from "../../../../model/internal/Miscellaneous";
+import { CutChitRequestParams, GetStopLightStatusState, Override } from "../../../../model/internal/Miscellaneous";
 import {
     deprogress,
     getAllCPJSignatures,
@@ -110,7 +110,7 @@ import { DRAWER_WIDTH } from "@d604/origin-ui/dist/utils/constants";
 import { checkForSuperIntendentOverride } from "../../../../utils/overrides";
 import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
+import { AlertDialogProps } from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 
 interface DrawerStyles {
     $width: string;
@@ -157,8 +157,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const mode = theme.palette.mode;
     const greyColor = mode === "light" ? 200 : 900;
     const cancelTokenSource = axios.CancelToken.source();
-    const [cutChitReviewOpen, setCutChitReviewOpen] = useState(false);
-    const [discardOpen, setDiscardOpen] = useState(false);
 
     const [process, setProcessChange] = useState('');
     const [deficiency, setDeficiency] = useState('');
@@ -172,7 +170,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const prevRoutingsCPJ = useRef<any>([]);
 
     const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
-    // const ersInfo = useSelector((state: RootState) => selectErsInfo(state, xref || ""))?.data;
 
     const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref || "", ersDetails.sequence));
     const ersInfo = ersInfoResponse?.data as ErsInfo;
@@ -466,7 +463,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             deficiencyCode: getFirstCharacterCode(deficiencySelected),
             deficiencyDescription: deficiencyDescription
         })
-
     };
 
     function handleDesktopCheckBox(e: any, routings: any, routing: any) {
@@ -513,7 +509,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function handleDialogWorkOrder(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
-        if(validWorkOrderError){
+        if (validWorkOrderError) {
             setValidWorkOrderError(false)
         }
         setCutChit({ ...cutChit, dialog_work_order: eValue })
@@ -550,7 +546,20 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             }
 
         }
-        setCutChitReviewOpen(true)
+
+        const alertDialogProps: AlertDialogProps = {
+            title: "Submit Cut Chit?",
+            message: getCutChitReviewMessage(),
+            open: true,
+            onClose: handleWarningCancelClick,
+            action: 'Cancel',
+            secondaryAction: 'Submit',
+            onAction: handleWarningCancelClick,
+            onSecondaryAction: handleCutChitSubmit,
+            variant: 'warning',
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+
     }
 
     function handlePin() {
@@ -558,9 +567,30 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         setRightDrawerPinned({ isPinned: newValue });
     }
 
+    function handleWarningCancelClick() {
+
+        const alertDialogProps: AlertDialogProps = {
+            open: false,
+            onClose: () => { },
+        };
+        dispatch(setAlertDialogProps(alertDialogProps));
+        dispatch(setIncomingDrawer(Drawers.NONE));
+    }
+
     function handleCloseDrawer() {
         if (isFormDirty) {
-            setDiscardOpen(true)
+            const alertDialogProps: AlertDialogProps = {
+                title: DISCARD_CHANGES_TITLE,
+                message: DISCARD_CHANGES_MESSAGE,
+                open: true,
+                onClose: handleWarningCancelClick,
+                action: 'Cancel',
+                secondaryAction: 'Discard',
+                onAction: handleCancelDiscard,
+                onSecondaryAction: handleCancelClick,
+                variant: 'warning',
+            };
+            dispatch(setAlertDialogProps(alertDialogProps));
         } else {
             handleCancelClick()
         }
@@ -596,7 +626,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handleCancelDiscard() {
-        setDiscardOpen(false);
         dispatch(setIncomingDrawer(Drawers.NONE));
     }
 
@@ -716,7 +745,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 dispatch(getStopLightStatus({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
                 dispatch(getERSShieldingPolyReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
             }
-            if(allLEADTypes(processType)){
+            if (allLEADTypes(processType)) {
                 dispatch(getERSShieldingLeadReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
                 if(nextRoutingDisplay === PIP_TRADE_RTI_P1 || nextRoutingDisplay === CAULK_JS_RTI_C4 || nextRoutingDisplay === BURN_JS_RTI_B4){
                     dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextRoutingDisplay, userInfo?.badge || ""))
@@ -1011,28 +1040,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     return (
         <>
             <ThisMayTakeFewMinutes open={isCutting} message={"Executing Cut Chit"} />
-            <AlertDialog
-                variant="warning"
-                title="Submit Cut Chit?"
-                message={getCutChitReviewMessage()}
-                open={cutChitReviewOpen}
-                onClose={() => setCutChitReviewOpen(false)}
-                action="Cancel"
-                secondaryAction="Submit"
-                onAction={() => setCutChitReviewOpen(false)}
-                onSecondaryAction={handleCutChitSubmit}
-            />
-            <AlertDialog
-                variant="warning"
-                title={DISCARD_CHANGES_TITLE}
-                message={DISCARD_CHANGES_MESSAGE}
-                open={discardOpen}
-                onClose={() => setDiscardOpen(false)}
-                action="Cancel"
-                secondaryAction="Discard"
-                onAction={handleCancelDiscard}
-                onSecondaryAction={handleCancelClick}
-            />
             <AlertDialog
                 variant="error"
                 title={DEFAULT_ERROR_ALERT_TITLE}

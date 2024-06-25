@@ -30,8 +30,8 @@ export const selectAdminUpdateReworkRequest = (state: RootState, seq: string, pr
     return state.signaturesReducer.adminUpdateReworkRequests[key];
 }
 
-export const selectGetNextStateWithConditionCheckRequest = (state: RootState, jointType: string, leadTrade: string) => {
-    const key = `${jointType}_${leadTrade}`;
+export const selectGetNextStateWithConditionCheckRequest = (state: RootState, jointType: string, leadTrade: string, id?: number) => {
+    const key = `${jointType}_${leadTrade}_${id || ''}`;
     return state.signaturesReducer.getNextStateWithConditionCheckRequests[key];
 }
 

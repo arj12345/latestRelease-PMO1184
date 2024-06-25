@@ -2111,7 +2111,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         </AppBar>
         <DrawerContainer $width={isMobile ? '100%' : ''}>
           {isLoading ? (
-              <Skeleton height={'100vh'} width={'100%'} />
+              <Skeleton height={'100vh'} width={'100%'} style={{WebkitTransform:'scale(1,1)'}}/>
           ) : (
               <>
                 <div style={{ gap: '.5rem', display: 'flex', flexDirection: 'column', margin: '1.5rem 0rem' }}>

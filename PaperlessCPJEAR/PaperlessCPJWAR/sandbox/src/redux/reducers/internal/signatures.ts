@@ -81,7 +81,7 @@ export default function signaturesReducer(state: IDefaultState = defaultState, a
     const cutChitKey = `${action?.xref}_${action?.seq}_${action?.processType}`;
     const jointHullKey = `${action?.jointNumber}_${action?.hull}`;
     const seqPTKey = `${action?.previousSeq}_${action?.processType}`;
-    const jtLTKey = `${action?.jointType}_${action?.leadTrade}`;
+    const jtLTKey = `${action?.jointType}_${action?.leadTrade}_${action?.id || ''}`;
     const xrefSeqPtRoutingBadgeKey = `${action?.xref}_${action?.seq}_${action?.processType}_${action?.currentRouting}_${action?.userBadge}`;
 
     switch (action.type) {

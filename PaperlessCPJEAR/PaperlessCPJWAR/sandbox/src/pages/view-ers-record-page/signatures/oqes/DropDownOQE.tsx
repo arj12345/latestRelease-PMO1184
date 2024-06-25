@@ -190,6 +190,12 @@ export default function DropDownOQE({
 
       if (defaultValues.has(id) && prevPreviousOQEValue === previousOQEValue) {
 
+      //TODO oqe default was overwriting corrective sign previous value. This change fixes that but may need to looked at again in future
+      if(previousOQEValue && (previousOQEValue !== oqeDefaultValue)){
+        setTextfieldValue(previousOQEValue)
+        return
+      }
+
       onChange(fieldObj.oqe, oqeDefaultValue);
 
       handleCommentRequired(oqeDefaultValue || '');

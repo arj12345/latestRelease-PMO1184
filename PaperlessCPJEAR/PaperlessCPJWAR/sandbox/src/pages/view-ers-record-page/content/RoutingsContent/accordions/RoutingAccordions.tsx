@@ -257,6 +257,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
 
     const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
     const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && sig.signature.pending === "P"))
+    const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
 
     return <>
         <Menu
@@ -273,7 +274,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             }}
         >
             {(isSuperUser || isAuthorizedForRework) &&
-            <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework...</MenuItem>
+            <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
             }
 
             {(isSuperUser || isAuthorizedForEditorial) &&

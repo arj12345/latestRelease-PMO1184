@@ -99,7 +99,12 @@ import { D604DateFormat } from "../../../../utils/DateFormatter";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
 import { allCPJ } from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
-import { getIsJointButtWeld, getUpdatedSequence, getProcessTypeNextJob } from "../../signatures/utils";
+import {
+    getIsJointButtWeld,
+    getUpdatedSequence,
+    getProcessTypeNextJob,
+    convertRoutingNameToDesktop
+} from "../../signatures/utils";
 import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
 import { DRAWER_WIDTH } from "@d604/origin-ui/dist/utils/constants";
 import { checkForSuperIntendentOverride } from "../../../../utils/overrides";
@@ -198,6 +203,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] = overridesState?.data;
 
+    const [nextRoutingDisplay, setNextRoutingDisplay] = useState(INITIAL_CPJ_ROUTING)
 
     const getNextSequenceAsString = (seq: string) => {
         const nextSequenceI = parseInt(seq) + 1;
@@ -211,7 +217,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const DEFAULT_CC_NEXTJOB: PostCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: nextSequence,
-        cpj_status: nextState,
+        cpj_status: nextRoutingDisplay,
         next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true)
     };
 
@@ -225,7 +231,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         signaturesWithOqesAndFillers: [],
         xrefSeq: ersDetails.sequence,
         xrefId: ersDetails.xref,
-        cutChitRouting: nextState,
+        cutChitRouting: nextRoutingDisplay,
         comment: "",
         processCode: "",
         processDescription: "",
@@ -306,7 +312,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             const isPolyXref = processType === PROCESS_TYPES.POLY;
 
             const options: Options = {
-                cancelTokenSource: cancelTokenSource,
+                cancelTokenSource: null,
                 forceRefresh: true
             };
             const signatures: SignatureWithOQESFillersAndProcessType[] = prevRoutingsCPJ.current.map((signatureToPrev: SignatureWithOQESAndFiller) => {
@@ -332,10 +338,14 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 exclusionInspection: exclusionInspection,
                 action: AdminActions.CUT_CHIT
             };
-            dispatch(getNextStateWithConditionCheck(options, postBody)).catch(Error);
+            dispatch(getNextStateWithConditionCheck(options, postBody, lastPrev?.signature?.id)).then((data) =>
+                {
+                    setNextRoutingDisplay(data)
+                }
+            ).catch(Error);
         }
         else if (ersInfo && prevRoutingsCPJ.current.length === 0) {
-            nextState = INITIAL_CPJ_ROUTING;
+            setNextRoutingDisplay(INITIAL_CPJ_ROUTING);
         }
     }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
 
@@ -375,7 +385,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function getCutChitReviewMessage(): JSX.Element {
         const mainMessage = (prevRoutingsCPJ.current.length > 0 || prevRoutingsDesktop.current.length > 0) ?
-            `This will deprogress the record to the next sequence (${nextState}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence with status ${INITIAL_CPJ_ROUTING}`;
+            `This will deprogress the record to the next sequence (${nextRoutingDisplay}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence with status ${INITIAL_CPJ_ROUTING}`;
         const prevRoutings: any[] = [];
 
         if (prevRoutingsDesktop.current.length <= 0 && processType === "Other") {
@@ -530,9 +540,15 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handleCutChitReviewOpen() {
-        if (nextState) {
-            setCutChitCPJ({ ...cutChitCPJ, cutChitRouting: nextState });
-            setNextJob({ ...nextJob, cpj_status: nextState, next_job: nextState })
+        if (nextRoutingDisplay) {
+            setCutChitCPJ({ ...cutChitCPJ, cutChitRouting: nextRoutingDisplay });
+            if(nextRoutingDisplay === INITIAL_CPJ_ROUTING){
+                setNextJob({ ...nextJob, cpj_status: nextRoutingDisplay, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) })
+            }
+            else{
+                setNextJob({ ...nextJob, cpj_status: convertRoutingNameToDesktop(nextRoutingDisplay, processType), next_job: convertRoutingNameToDesktop(nextRoutingDisplay, processType) })
+            }
+
         }
         setCutChitReviewOpen(true)
     }
@@ -603,7 +619,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 //     setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
                 // } else {
                 setCutChitSuccessMessage(
-                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextState}.`);
+                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextRoutingDisplay}.`);
                 handleCancelClick();
                 // }
             })
@@ -662,7 +678,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         await dispatch(printCpjCard(options, updateWP))
                     }
 
-                    setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextState}.`);
+                    setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextRoutingDisplay}.`);
                     handleCancelClick();
                 } catch (error: any) {
                     const errorMessage = error?.response?.data?.message;
@@ -702,12 +718,12 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             }
             if(allLEADTypes(processType)){
                 dispatch(getERSShieldingLeadReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
-                if(nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4){
-                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextState, userInfo?.badge || ""))
+                if(nextRoutingDisplay === PIP_TRADE_RTI_P1 || nextRoutingDisplay === CAULK_JS_RTI_C4 || nextRoutingDisplay === BURN_JS_RTI_B4){
+                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextRoutingDisplay, userInfo?.badge || ""))
                 }
             }
-            if (isLayeredRouting(nextState)) {
-                dispatch(getCurrentLayer({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "",nextSequence, processType, nextState));
+            if (isLayeredRouting(nextRoutingDisplay)) {
+                dispatch(getCurrentLayer({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "",nextSequence, processType, nextRoutingDisplay));
             }
         }
     }

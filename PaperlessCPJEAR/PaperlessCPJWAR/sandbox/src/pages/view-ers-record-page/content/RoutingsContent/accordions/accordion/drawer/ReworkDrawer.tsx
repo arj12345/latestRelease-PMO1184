@@ -10,7 +10,7 @@ import {
     FormGroup,
     IconButton,
     MenuItem,
-    Paper,
+    Paper, Skeleton,
     styled,
     TextField,
     Theme,
@@ -80,7 +80,7 @@ import {
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers, PIP_TRADE_RTI_P1,
+    Drawers, INITIAL_CPJ_ROUTING, PIP_TRADE_RTI_P1,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -94,13 +94,15 @@ import {AccordionRouting} from "../../../../../../../model/general/AccordionRout
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
-import { isGoodSign } from "../../../../../signatures/utils";
+import {convertRoutingNameToDesktop, isGoodSign} from "../../../../../signatures/utils";
 import {
     anyValidSignsCurrentRouting,
     getNextRoutingFromPrev,
     getPreviousSeq,
     isLayeredRouting
 } from "../../../../../../../utils/ers";
+import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
+import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -148,6 +150,7 @@ export function ReworkDrawer() {
     const [process, setProcess] = useState<string>("");
     const [deficiency, setDeficiency] = useState<string>("");
     const [signaturesToPrev, setSignaturesToPrev] = useState<SignatureWithOQESAndFiller[]>([]);
+
     const userInfoRequest = useSelector<RootState, UserState>(
         (state: RootState) => selectMyInfo(state)
     );
@@ -171,6 +174,8 @@ export function ReworkDrawer() {
     const getNexStateRequest = useSelector<RootState, GetNextStateWithConditionCheckState | undefined>(
         (state: RootState) => selectGetNextStateWithConditionCheckRequest(state, ersInfo?.jointType ?? "", ersInfo?.leadTrade ?? "")
     );
+
+    const [nextRoutingDisplay, setNextRoutingDisplay] = useState("")
 
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xrefId));
 
@@ -224,6 +229,13 @@ export function ReworkDrawer() {
         return true;
     }, [isStructural, previousSeqErsDetails, selectedRouting, allRoutingSignatures]);
     const routingName = formatRoutingName(routingType);
+    const desktopRoutings = previousSeqErsDetails?.routings || [];
+    const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
+    const [isReworkLoading, setIsReworkLoading] = useState<boolean>(false)
+    const reworkSignaturesLoading = !reworkSignaturesRequest || reworkSignaturesRequest?.isFetching
+
+    const isPrevDrawer = canPrevAtAll && (signaturesThatCanBePreved.length > 0 || (isStructural && desktopRoutings?.length > 0))
+
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
             This will Kick the Current Signatures for all Current Routing(s) up to and including
@@ -231,12 +243,12 @@ export function ReworkDrawer() {
             &nbsp;Routing and reopen it for rework. This action can't be undone.
         </Typography>
     );
-
-    const desktopRoutings = previousSeqErsDetails?.routings || [];
-    const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
-    const [isReworkLoading, setIsReworkLoading] = useState<boolean>(false)
-
-
+    const confirmationDialogMessagePrev: JSX.Element = (
+        <div>
+            <Typography variant="body2" display="block">{`This will open the ${nextRoutingDisplay} Routing and PREV the following signatures.`}</Typography>
+            {getPrevRoutingsForSubmit()}
+        </div>
+    );
   
     const options: Options = {
         cancelTokenSource: cancelTokenSource
@@ -277,7 +289,7 @@ export function ReworkDrawer() {
             const isPolyXref = processType === PROCESS_TYPES.POLY;
 
             const options: Options = {
-                cancelTokenSource: cancelTokenSource,
+                cancelTokenSource: null,
                 forceRefresh: true
             };
             const signatures: SignatureWithOQESFillersAndProcessType[] = signaturesToPrev.map((signatureToPrev: SignatureWithOQESAndFiller) => {
@@ -303,9 +315,27 @@ export function ReworkDrawer() {
                 action: AdminActions.REWORK,
                 specialCondition: specialCondition
             };
-            dispatch(getNextStateWithConditionCheck(options, postBody)).catch(Error);
+            dispatch(getNextStateWithConditionCheck(options, postBody, lastPrev?.signature?.id)).then((data) =>
+                {
+                    setNextRoutingDisplay(data)
+                }
+            ).catch(Error);
         }
     }, [stopLightStatus, ersInfo, reworkSignatures, processType, signaturesToPrev]);
+
+    function getPrevRoutingsForSubmit() {
+        const prevRoutings: any[] = [];
+
+
+        signaturesToPrev.forEach((prevRouting: any) => {
+            const record = prevRouting?.signature;
+            prevRoutings.push(<Typography key={prevRouting.routingType} variant="body2" display="block"
+                                          marginTop="1rem">• {record.routingType} ({record.signType}) signed
+                by <UserFullNameAndBadge badge={record.badge} /> on {D604DateFormat(record.dateTime)}</Typography>)
+        });
+
+        return prevRoutings
+    }
 
     function handleCloseDrawer() {
         if (isFormDirty) {
@@ -394,11 +424,13 @@ export function ReworkDrawer() {
     }
 
     function handleSubmitClick() {
+
+
         const alertDialogProps: AlertDialogProps = {
             open: true,
             onClose: handleCancelClick,
-            title: "Submit Rework?",
-            message: confirmationDialogMessage,
+            title: isPrevDrawer ? "Submit Rework Prev?" : "Submit Rework?",
+            message: isPrevDrawer ? confirmationDialogMessagePrev : confirmationDialogMessage,
             variant: "warning",
             action: "Cancel",
             secondaryAction: "Submit",
@@ -518,14 +550,14 @@ export function ReworkDrawer() {
                 userDept: departmentnumber,
                 previousSeq: previousSeq,
                 processType: processType,
-                openRecordForPrevs: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
+                openRecordForPrevs: signaturesToPrev.length > 0 ? nextRoutingDisplay ?? "" : routingType,
                 lastModified: overallData[0].lastModified ?? "",
                 lastPrev: getLastPrev(),
             };
 
 
             dispatch(postAdminUpdateRework(options, postBody)).then(async(data: any) => {
-                const routing = signaturesToPrev.length > 0? nextState : routingType;
+                const routing = signaturesToPrev.length > 0? nextRoutingDisplay : routingType;
                 const alertProps: AlertProps = {
                     severity: "success"
                 };
@@ -534,8 +566,8 @@ export function ReworkDrawer() {
                 const postBody2: PostCpjRoutingParameters = {
                     xref: xrefId,
                     seq: xrefSeq,
-                    cpj_status: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
-                    next_job: signaturesToPrev.length > 0 ? nextState ?? "" : routingType,
+                    cpj_status: signaturesToPrev.length > 0 ? convertRoutingNameToDesktop(nextRoutingDisplay, processType) ?? "" : convertRoutingNameToDesktop(routingType, processType),
+                    next_job: signaturesToPrev.length > 0 ? convertRoutingNameToDesktop(nextRoutingDisplay, processType) ?? "" : convertRoutingNameToDesktop(routingType,processType),
                 };
                 try{
                     await dispatch(postCpjRouting(options, postBody2, processType));
@@ -720,7 +752,7 @@ export function ReworkDrawer() {
         <Drawer
             PaperProps={{
                 sx: {
-                    width: DRAWER_WIDTH
+                    width: DRAWER_WIDTH,
                 }
             }}
             hideBackdrop
@@ -753,7 +785,7 @@ export function ReworkDrawer() {
                             flex: 1
                         }}
                     >
-                        Rework
+                        {canPrevAtAll ? 'Rework PREV' : 'Rework KICK'}
                     </Typography>
                     {!lgDown &&
                     <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
@@ -771,7 +803,8 @@ export function ReworkDrawer() {
                         </IconButton>
                     </Tooltip>
                 </Toolbar>
-                <div style={{margin: '0 1.5rem 1.5rem 1.5rem'}}>
+                {!canPrevAtAll &&
+                <div style={{margin: '0 1.5rem 0 1.5rem'}}>
                     <Typography
                         variant={"subtitle2"}
                         sx={{color: theme.palette.primary.light}}
@@ -793,11 +826,24 @@ export function ReworkDrawer() {
                         This will Kick all Current Signatures for <br/>
                         Routings up to, and including, this one.
                     </Typography>
-                    <Typography variant={"caption"} color={"textSecondary"}>
-                        <em>* Indicates required fields</em>
-                    </Typography>
+
                 </div>
+            }
+                <Typography style={{margin: '0 1.5rem .5rem 1.5rem'}} variant={"caption"} color={"textSecondary"}>
+                    <em>* Indicates required fields</em>
+                </Typography>
             </AppBar>
+
+            {canPrevAtAll && reworkSignaturesLoading ?
+                <div style={{  overflowY: 'auto',
+                    padding: '.5rem .25rem 1.5rem 1.5rem',
+                    scrollbarGutter: 'stable',
+                    height:'100%'}}>
+                <Skeleton style={{height:'100%', width:"100%", WebkitTransform:'scale(1,1)'}}/>
+                {/*had to add WebkitTransform:'scale(1,1) in order for the skeleton to take the full height of the drawer, by default skeleton scales down*/}
+
+                </div>
+            :
             <DrawerBody>
                 <div>
                     <DrawerSection>
@@ -859,12 +905,12 @@ export function ReworkDrawer() {
                         </InputsContainer>
 
                     </DrawerSection>
-                    {canPrevAtAll && (signaturesThatCanBePreved.length > 0 || (isStructural && desktopRoutings?.length > 0)) &&
+                    {isPrevDrawer &&
                     <>
                         <Divider sx={{margin: ".5rem 0 0 0"}}/>
                         <DrawerSection>
                             <Typography variant={"subtitle1"}>
-                                Do any of the following Signatures need to be marked for PREV?
+                                Which of the following Signatures need to be PREV'ed?
                             </Typography>
                             <Typography
                                 variant={"caption"}
@@ -929,6 +975,7 @@ export function ReworkDrawer() {
                     Submit {isReworkLoading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
                 </Button>
             </DrawerBody>
+            }
         </Drawer>
     )
 }

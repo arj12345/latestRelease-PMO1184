@@ -342,15 +342,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
                 if (expiredCornerStoneTrainings.length > 0) {
 
-                    let warningMessage = "It appears that some of your training needs attention. You won't be " +
-                        "able to sign this record until all of your training " +
-                        "is up to date. ";
-                    if (isSuperUser) {
-                        setExpiredTraining(false);
-                        warningMessage = "It appears that some of your training needs attention. You, as a " +
+                    //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
+                    let warningMessage = "It appears that some of your training needs attention.  ";
+                        if (isSuperUser) {
+                            setExpiredTraining(false);
+                            warningMessage = "It appears that some of your training needs attention. You, as a " +
                             "super-user, may continue signing this record. ";
-                    } else {
-                        setExpiredTraining(true);
+                        } else {
+                        setExpiredTraining(false);  //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
+                        // setExpiredTraining(true);
                     }
 
                 const warningMessageComponent: JSX.Element = (
@@ -366,7 +366,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     handleAddAlert({
                         key: "Cornerstone",
                         severity: "warning",
-                        title: "Cornerstone Training Required!",
+                        title: "Cornerstone Training Warning!",
                         message: warningMessageComponent
                     });
                 }

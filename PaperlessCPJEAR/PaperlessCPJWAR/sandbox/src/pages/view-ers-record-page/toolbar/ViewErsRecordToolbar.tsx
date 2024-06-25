@@ -627,8 +627,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 {signDrawerOpen && <SignRoutingStepDrawer/>}
                 {!isMobile &&
                 <>
-                    {
-                        !isStructural &&
                         <Chip
                             label={`Sequence ${selectedSequence}`}
                             onClick={handleChipClick}
@@ -637,7 +635,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                             deleteIcon={<ArrowDropDown/>}
                             variant="outlined"
                         />
-                    }
                     <Menu
                         style={{minWidth: '8.875rem'}}
                         anchorEl={menuAnchorEl}
@@ -708,26 +705,24 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         horizontal: 'right',
                     }}
                 >
-                    {isMobile && !isStructural && (
+                    {isMobile &&  (
                         <div>
                             {SequenceMenuItems()}
                             <Divider/>
                         </div>
                     )}
 
-                    {!isStructural &&
-                        <>
-                            <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
-                        <Divider/>
 
-                        {(isSuperUser || isAuthorizedForCutChit) &&
-                            <>
-                        <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
-                            <Divider/>
-                            </>
-                            }
+                        <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
+                    <Divider/>
+
+                    {(isSuperUser || isAuthorizedForCutChit) &&
+                        <>
+                    <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
+                        <Divider/>
                         </>
-                    }
+                        }
+
 
                     <MenuItem disabled={disableInitializeXREF} onClick={handleInitializeJointClick}>
                         Initialize Joint

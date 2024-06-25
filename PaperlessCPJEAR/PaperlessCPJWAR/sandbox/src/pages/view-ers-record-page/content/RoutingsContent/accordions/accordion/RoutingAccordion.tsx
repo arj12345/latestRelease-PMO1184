@@ -177,7 +177,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            {(isSuperUser || isAuthorizedForRework || isAuthorizedForEditorial) && !isStructural(processType) && <Tooltip title={"More"} onClickCapture={() => {
+            {((isSuperUser || isAuthorizedForRework || isAuthorizedForEditorial) || isStructural(processType))  && <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
                     <IconButton

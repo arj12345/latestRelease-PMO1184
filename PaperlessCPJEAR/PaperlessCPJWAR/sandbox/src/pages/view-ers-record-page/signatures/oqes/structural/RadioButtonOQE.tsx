@@ -48,23 +48,23 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
         })}
       </RadioGroup>
     </FormControl>
-          {/*<Collapse in={fieldObj.value === "Other"}>*/}
-          {/*    <TextField*/}
-          {/*        fullWidth*/}
-          {/*        autoComplete='off'*/}
-          {/*        helperText=' '*/}
-          {/*        variant='filled'*/}
-          {/*        value={fieldObj.secondaryValue}*/}
-          {/*        key={"Other"}*/}
-          {/*        disabled={isDisabled}*/}
-          {/*        inputProps={{ maxLength: otherLength ? parseInt(otherLength) : undefined, style: { textTransform: 'uppercase' } }}*/}
-          {/*        maxRows={otherLength ? parseInt(otherLength) : 0 > 25 ? 2 : 1}*/}
-          {/*        multiline*/}
-          {/*        onChange={handleChangeOtherValue}*/}
-          {/*        required={true}*/}
-          {/*        label={"Please Specify"}*/}
-          {/*    />*/}
-          {/*</Collapse>*/}
+          <Collapse in={fieldObj.value === "Other"}>
+              <TextField
+                  fullWidth
+                  autoComplete='off'
+                  helperText=' '
+                  variant='filled'
+                  value={fieldObj.secondaryValue}
+                  key={"Other"}
+                  disabled={isDisabled}
+                  inputProps={{ maxLength: otherLength ? parseInt(otherLength) : undefined, style: { textTransform: 'uppercase' } }}
+                  maxRows={otherLength ? parseInt(otherLength) : 0 > 25 ? 2 : 1}
+                  multiline
+                  onChange={handleChangeOtherValue}
+                  required={true}
+                  label={"Please Specify"}
+              />
+          </Collapse>
       </>
   );
 }

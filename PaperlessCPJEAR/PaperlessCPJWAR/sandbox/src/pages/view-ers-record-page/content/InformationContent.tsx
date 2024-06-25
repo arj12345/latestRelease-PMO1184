@@ -230,8 +230,8 @@ export function InformationContent(props: ContentProps) {
                                         {generateInformationCardRow("Joint Type", ersInfo?.jointType)}
                                         {generateInformationCardRow("Joint Rev", ersInfo?.jointRev)}
                                         {generateInformationCardRow("Joint MIC Level", ersInfo?.jointMicLevel)}
-                                        {/*{generateInformationCardRow("Sheath", ersInfo?.sheath)}*/}
-                                        {/*{generateInformationCardRow("Low Melt Heat Controls", ersInfo?.heatControl)}*/}
+                                        {generateInformationCardRow("Sheath", ersInfo?.sheath)}
+                                        {generateInformationCardRow("Low Melt Heat Controls", ersInfo?.heatControl)}
                                         {generateInformationCardRow("IC1", ersInfo?.ic1)}
                                         {generateInformationCardRow("IC2", ersInfo?.ic2)}
                                         {generateInformationCardRow("Subsafe", ersInfo?.subSafe)}
@@ -240,11 +240,11 @@ export function InformationContent(props: ContentProps) {
                                         {generateInformationCardRow("FR-2", ersInfo?.fr2)}
                                         {generateInformationCardRow("LOC", ersInfo?.loc)}
                                         {generateInformationCardRow("Level", ersInfo?.level)}
-                                        {/*{generateInformationCardRow("Key Event", ersInfo?.keyEvent)}*/}
-                                        {/*{generateInformationCardRow("Test Form", ersInfo?.testForm)}*/}
-                                        {/*{generateInformationCardRow("Test Section 1", ersInfo?.testSection1)}*/}
-                                        {/*{generateInformationCardRow("Test Section 2", ersInfo?.testSection2)}*/}
-                                        {/*{generateInformationCardRow("Test Section 3", ersInfo?.testSection3)}*/}
+                                        {generateInformationCardRow("Key Event", ersInfo?.keyEvent)}
+                                        {generateInformationCardRow("Test Form", ersInfo?.testForm)}
+                                        {generateInformationCardRow("Test Section 1", ersInfo?.testSection1)}
+                                        {generateInformationCardRow("Test Section 2", ersInfo?.testSection2)}
+                                        {generateInformationCardRow("Test Section 3", ersInfo?.testSection3)}
                                     </Grid>
                                 </ErsInfoCard>
                             </Grid>
@@ -273,13 +273,13 @@ export function InformationContent(props: ContentProps) {
                                         {generateInformationCardRow("Material Type 1", ersInfo?.matlType1)}
                                         {generateInformationCardRow("UF Material Type 1", ersInfo?.ufMatlType1)}
                                         {generateInformationCardRow("Material Level 1", ersInfo?.matlLevel1)}
-                                        {/*{generateInformationCardRow("APPL 1", ersInfo?.appl1)}*/}
+                                        {generateInformationCardRow("APPL 1", ersInfo?.appl1)}
                                         {generateInformationCardRow("Part 2", ersInfo?.part2)}
                                         {generateInformationCardRow("Thickness 2/Wall Dmt", ersInfo?.thickness2)}
                                         {generateInformationCardRow("Material Type 2", ersInfo?.matlType2)}
                                         {generateInformationCardRow("UF Material Type 2", ersInfo?.ufMatlType2)}
                                         {generateInformationCardRow("Material Level 2", ersInfo?.matlLevel2)}
-                                        {/*{generateInformationCardRow("APPL 2", ersInfo?.appl2)}*/}
+                                        {generateInformationCardRow("APPL 2", ersInfo?.appl2)}
                                     </Grid>
                                 </ErsInfoCard>
                             </Grid>
@@ -288,7 +288,7 @@ export function InformationContent(props: ContentProps) {
                                     <Grid container rowSpacing={1} justifyContent={"space-between"}>
                                         {generateInformationCardRow("VT", ersInfo?.vtNdt)}
                                         {generateInformationCardRow("VT Root", ersInfo?.vtroot)}
-                                        {/*{generateInformationCardRow("VT TPR", ersInfo?.vtTaper)}*/}
+                                        {generateInformationCardRow("VT TPR", ersInfo?.vtTaper)}
                                         {generateInformationCardRow("VT Final", ersInfo?.vtfinal)}
                                     </Grid>
                                 </ErsInfoCard>

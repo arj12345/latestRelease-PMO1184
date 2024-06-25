@@ -34,7 +34,8 @@ interface BooleanOQEProps {
   parentOQEsDefaults: Map<string, string>;
   setRtKickCorrectedOqeValues: (map: Map<string, string>) => void;
   previousOQEValue:string|undefined;
-  multipleSignersData: ValidateMultipleSignersResponse | null
+  multipleSignersData: ValidateMultipleSignersResponse | null,
+  isValidating: boolean
 }
 
 export default function BooleanOQE({
@@ -58,7 +59,8 @@ export default function BooleanOQE({
   parentOQEsDefaults,
   setRtKickCorrectedOqeValues,
   previousOQEValue,
-  multipleSignersData
+  multipleSignersData,
+    isValidating
 }: BooleanOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
@@ -198,7 +200,7 @@ export default function BooleanOQE({
 
   return (
       <>
-    <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled} error={!!error}>
+    <FormControl sx={{ marginBottom: '1rem' }} disabled={isDisabled || isValidating} error={!!error || !!longError}>
       <FormLabel sx ={{marginTop:'1rem'}} component={'div'}>
         <Typography color='textPrimary' variant='subtitle1'>{`${fieldObj.oqeDisplayname}${isRequired ? ' *' : ''}`}</Typography>
       </FormLabel>

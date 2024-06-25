@@ -52,12 +52,12 @@ import { CutChitRequestParams, GetStopLightStatusState, Override } from "../../.
 import {
     deprogress,
     getAllCPJSignatures,
-    getAttachments,
+    getAttachments, getCPJRoutings, getCurrentLayer,
     getCutChitSignatures,
     getERSDetails,
     getERSInfo,
     getERSOverallData, getERSShieldingLeadReq, getERSShieldingPolyReq,
-    getNextStateWithConditionCheck, getStopLightStatus, getValidateMultipleSigns,
+    getNextStateWithConditionCheck, getOverrides, getReworkSignatures, getStopLightStatus, getValidateMultipleSigns,
     openEditorialDrawer,
     openReworkDrawer,
     postCPJCutChit,
@@ -86,7 +86,12 @@ import {
 import { DispatchType, RootState } from "../../../../redux/store";
 import { ThisMayTakeFewMinutes } from "../../../../utils/ThisMayTakeFewMinutes";
 import { oneAURecord } from "../../../../utils/adminCERUtils";
-import getProcessType, { allLEADTypes, getCurrentRouting, getNextRoutingFromPrev } from "../../../../utils/ers";
+import getProcessType, {
+    allLEADTypes,
+    getCurrentRouting,
+    getNextRoutingFromPrev,
+    isLayeredRouting
+} from "../../../../utils/ers";
 import { DrawerProps } from "./DrawerProps";
 import { RoutingsLabel } from "./Label/RoutingsLabel";
 import { getDrawerVariant } from "../../../../utils/drawers";
@@ -94,7 +99,12 @@ import { D604DateFormat } from "../../../../utils/DateFormatter";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
 import { allCPJ } from "../../../../utils/processTypeChecks";
 import CPJFinalSignoff from "../../signatures/signoff/P2/CPJFinalSignOff";
-import { getIsJointButtWeld, getUpdatedSequence, getProcessTypeNextJob } from "../../signatures/utils";
+import {
+    getIsJointButtWeld,
+    getUpdatedSequence,
+    getProcessTypeNextJob,
+    convertRoutingNameToDesktop
+} from "../../signatures/utils";
 import { REASON_INPUT_MAX_LENGTH } from "../../../../constants/Numbers";
 import { DRAWER_WIDTH } from "@d604/origin-ui/dist/utils/constants";
 import { checkForSuperIntendentOverride } from "../../../../utils/overrides";
@@ -190,6 +200,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] = overridesState?.data;
 
+    const [nextRoutingDisplay, setNextRoutingDisplay] = useState(INITIAL_CPJ_ROUTING)
+
     const getNextSequenceAsString = (seq: string) => {
         const nextSequenceI = parseInt(seq) + 1;
         return nextSequenceI < 10 ? `0${nextSequenceI.toString()}` : nextSequenceI.toString();
@@ -202,7 +214,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const DEFAULT_CC_NEXTJOB: PostCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: nextSequence,
-        cpj_status: nextState,
+        cpj_status: nextRoutingDisplay,
         next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true)
     };
 
@@ -216,7 +228,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         signaturesWithOqesAndFillers: [],
         xrefSeq: ersDetails.sequence,
         xrefId: ersDetails.xref,
-        cutChitRouting: nextState,
+        cutChitRouting: nextRoutingDisplay,
         comment: "",
         processCode: "",
         processDescription: "",
@@ -297,7 +309,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             const isPolyXref = processType === PROCESS_TYPES.POLY;
 
             const options: Options = {
-                cancelTokenSource: cancelTokenSource,
+                cancelTokenSource: null,
                 forceRefresh: true
             };
             const signatures: SignatureWithOQESFillersAndProcessType[] = prevRoutingsCPJ.current.map((signatureToPrev: SignatureWithOQESAndFiller) => {
@@ -323,10 +335,14 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 exclusionInspection: exclusionInspection,
                 action: AdminActions.CUT_CHIT
             };
-            dispatch(getNextStateWithConditionCheck(options, postBody)).catch(Error);
+            dispatch(getNextStateWithConditionCheck(options, postBody, lastPrev?.signature?.id)).then((data) =>
+                {
+                    setNextRoutingDisplay(data)
+                }
+            ).catch(Error);
         }
         else if (ersInfo && prevRoutingsCPJ.current.length === 0) {
-            nextState = INITIAL_CPJ_ROUTING;
+            setNextRoutingDisplay(INITIAL_CPJ_ROUTING);
         }
     }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
 
@@ -366,7 +382,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function getCutChitReviewMessage(): JSX.Element {
         const mainMessage = (prevRoutingsCPJ.current.length > 0 || prevRoutingsDesktop.current.length > 0) ?
-            `This will deprogress the record to the next sequence (${nextState}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence with status ${INITIAL_CPJ_ROUTING}`;
+            `This will deprogress the record to the next sequence (${nextRoutingDisplay}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence with status ${INITIAL_CPJ_ROUTING}`;
         const prevRoutings: any[] = [];
 
         if (prevRoutingsDesktop.current.length <= 0 && processType === "Other") {
@@ -520,9 +536,15 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     }
 
     function handleCutChitReviewOpen() {
-        if (nextState) {
-            setCutChitCPJ({ ...cutChitCPJ, cutChitRouting: nextState });
-            setNextJob({ ...nextJob, cpj_status: nextState, next_job: nextState })
+        if (nextRoutingDisplay) {
+            setCutChitCPJ({ ...cutChitCPJ, cutChitRouting: nextRoutingDisplay });
+            if(nextRoutingDisplay === INITIAL_CPJ_ROUTING){
+                setNextJob({ ...nextJob, cpj_status: nextRoutingDisplay, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) })
+            }
+            else{
+                setNextJob({ ...nextJob, cpj_status: convertRoutingNameToDesktop(nextRoutingDisplay, processType), next_job: convertRoutingNameToDesktop(nextRoutingDisplay, processType) })
+            }
+
         }
 
         const alertDialogProps: AlertDialogProps = {
@@ -626,7 +648,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 //     setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
                 // } else {
                 setCutChitSuccessMessage(
-                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextState}.`);
+                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextRoutingDisplay}.`);
                 handleCancelClick();
                 // }
             })
@@ -685,7 +707,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         await dispatch(printCpjCard(options, updateWP))
                     }
 
-                    setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextState}.`);
+                    setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextRoutingDisplay}.`);
                     handleCancelClick();
                 } catch (error: any) {
                     const errorMessage = error?.response?.data?.message;
@@ -715,15 +737,22 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
             dispatch(getAllCPJSignatures({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
             dispatch(getAttachments({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", processType)).catch(Error);
+            dispatch(getReworkSignatures({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType)).catch(Error);
+            dispatch(getOverrides({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType)).catch(Error);
+            dispatch(getCPJRoutings({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+
             if (processType === PROCESS_TYPES.POLY) {
                 dispatch(getStopLightStatus({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
                 dispatch(getERSShieldingPolyReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
             }
             if (allLEADTypes(processType)) {
                 dispatch(getERSShieldingLeadReq({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
-                if (nextState === PIP_TRADE_RTI_P1 || nextState === CAULK_JS_RTI_C4 || nextState === BURN_JS_RTI_B4) {
-                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextState, userInfo?.badge || ""))
+                if(nextRoutingDisplay === PIP_TRADE_RTI_P1 || nextRoutingDisplay === CAULK_JS_RTI_C4 || nextRoutingDisplay === BURN_JS_RTI_B4){
+                    dispatch(getValidateMultipleSigns({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence, processType, nextRoutingDisplay, userInfo?.badge || ""))
                 }
+            }
+            if (isLayeredRouting(nextRoutingDisplay)) {
+                dispatch(getCurrentLayer({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "",nextSequence, processType, nextRoutingDisplay));
             }
         }
     }
@@ -903,19 +932,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     const list = () => (
         <>
-            <Typography variant="overline">Sequence Progression</Typography>
-            <Grid container>
-                <Typography variant="h4">{ersDetails.sequence}</Typography>
-                <IconButton>
-                    <ArrowForwardIcon style={{ color: "red", fontSize: ".8rem" }} />
-                </IconButton>
-                <Typography variant="h4">{nextSequence}</Typography>
-            </Grid>
-            <Typography paragraph variant="body2" textAlign="left" style={{ marginTop: "1rem" }}>Please ensure that you
-                have reviewed ERS Comments, Tech-Pub-278 and all selected Procedures before submitting this Cut
-                Chit.</Typography>
-            <Typography paragraph variant="caption" color={'textSecondary'} style={{ marginBottom: "1rem" }}>* Indicates
-                required fields</Typography>
             <div>
                 <TextField
                     variant="filled"
@@ -1095,6 +1111,21 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                             </Tooltip>
                         </div>
                     </Toolbar>
+                    <div style={{margin: '0 1.5rem .5rem 1.5rem'}}>
+                    <Typography variant="overline">Sequence Progression</Typography>
+                    <Grid container>
+                        <Typography variant="h4">{ersDetails.sequence}</Typography>
+                        <IconButton>
+                            <ArrowForwardIcon style={{ color: "red", fontSize: ".8rem" }} />
+                        </IconButton>
+                        <Typography variant="h4">{nextSequence}</Typography>
+                    </Grid>
+                    <Typography paragraph variant="body2" textAlign="left" style={{ marginTop: "1rem" }}>Please ensure that you
+                        have reviewed ERS Comments, Tech-Pub-278 and all selected Procedures before submitting this Cut
+                        Chit.</Typography>
+                    <Typography paragraph variant="caption" color={'textSecondary'} style={{ marginBottom: "1rem" }}>* Indicates
+                        required fields</Typography>
+                    </div>
                 </AppBarStyled>
                 <DrawerContainer $width={"100%"}>
                     {list()}

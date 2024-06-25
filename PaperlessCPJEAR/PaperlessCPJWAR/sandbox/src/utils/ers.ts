@@ -225,10 +225,11 @@ export const getOverrideTypesForProcessType = (processType: string) => {
 
   //Universal override types.
   const overrideTypes = [
-    {
-      name: 'CORNERSTONE',
-      value: 'CORNERSTONE',
-    },
+    //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
+    // {
+    //   name: 'CORNERSTONE',
+    //   value: 'CORNERSTONE',
+    // },
     {
       name: 'EDITORIAL',
       value: 'EDITORIAL',

@@ -30,6 +30,7 @@ interface TextFieldOQEProps {
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousOQEValue:string|undefined;
+  isValidating: boolean
 }
 
 export default function TextFieldOQE({
@@ -49,7 +50,8 @@ export default function TextFieldOQE({
   oqeRequiredBool,
   errors,
   setErrors,
-  previousOQEValue
+  previousOQEValue,
+  isValidating
 }: TextFieldOQEProps) {
   const {isMobile} = useContext(ThemeProviderContext)
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
@@ -154,7 +156,7 @@ export default function TextFieldOQE({
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <MobileDatePicker
               key={fieldObj.oqe}
-              disabled={isDisabled}
+              disabled={isDisabled || isValidating}
               label={fieldObj.oqeDisplayname}
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
@@ -176,7 +178,7 @@ export default function TextFieldOQE({
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DesktopDatePicker
               key={fieldObj.oqe}
-              disabled={isDisabled}
+              disabled={isDisabled || isValidating}
               label={fieldObj.oqeDisplayname}
               inputFormat='MM/DD/YYYY'
               value={fieldObj.value || dayjs()}
@@ -199,12 +201,12 @@ export default function TextFieldOQE({
         <TextField
           autoComplete='off'
           helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-          error={!!error}
+          error={!!error || !!longError}
           variant='filled'
           value={fieldObj.value || ''}
           key={fieldObj.oqe}
           //TODO make sure to grab disabled from additionalRequirements json string
-          disabled={isDisabled}
+          disabled={isDisabled || isValidating}
           inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
           maxRows={fieldObj.maxLength > 25 ? 2 : 1}
           multiline

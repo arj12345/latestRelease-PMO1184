@@ -11,11 +11,18 @@ import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawe
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
 import { validatePreHeatInterpass } from "./TemperatureChecks";
-import { selectedTechSheetQualifiedRefit, validateRefitWelderQuals, validateWelderQuals, welderQualValidationRequired } from "./WeldProcedureChecks";
+import {
+    selectableTechSheetQualifiedRootCorrected,
+    selectedTechSheetQualifiedRefit,
+    validateRefitOrCorrectedWelderQuals,
+    validateWelderQuals,
+    welderQualValidationRequired
+} from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP1, validateMicsP2} from "./MicChecks";
 import {checkForWeldEngOverride} from "../../../../utils/overrides";
 import {Override} from "../../../../model/internal/Miscellaneous";
 import {UserInfo} from "os";
+import {fillerMaterialChecks} from "./validateP2";
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
@@ -23,11 +30,11 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
 
     const pqsOQEsToValidate: any = pqsDynamicOQEValidationRequired(requiredValidations)
     if (pqsDynamicOQEValidationRequired(requiredValidations)) {
-        await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm, errorsAndWarnings)
+        await validateAllPQSQualifications(userInfo, setErrors, pqsOQEsToValidate, signatureNonStructuralForm, setWarnings, isSuper, errorsAndWarnings)
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings)
+        await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if (micValidationRequired(requiredValidations)){
@@ -36,11 +43,18 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
 
     //Needed on REFIT where NEW_MATERIAL_MEMBER1 or NEW_MATERIAL_MEMBER answer equals NO
     if (selectedTechSheetQualifiedRefit(requiredValidations)) {
-        await validateRefitWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings)
+        await validateRefitOrCorrectedWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper, currentRouting)
     }
 
     if (currentRouting === P1_WELDROOT || currentRouting === P1_TACK || currentRouting === WELDINT_OR_FINAL) {
         await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
+    }
+
+    if(selectableTechSheetQualifiedRootCorrected(requiredValidations)){
+        const moreWeldingRequired = signatureNonStructuralForm.find((oqe) => oqe.oqe === "WELDING_REQUIRED" && oqe.value === "YES")
+        if(moreWeldingRequired){
+            await validateRefitOrCorrectedWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, false, errorsAndWarnings, setWarnings, isSuper, currentRouting)
+        }
     }
 
 }
@@ -53,12 +67,69 @@ export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRout
 
     if (currentRouting === P1_TACK || currentRouting === P1_WELDROOT || currentRouting === WELDINT_OR_FINAL) {
         preHeat2andInterpass2Required(ersInfo, signatureType, oqe, setErrors, errorsAndWarnings);
+
+        if(oqe.oqe === "WELD_PROCESS"){
+            if(oqe?.value){
+                validateWeldProcessAgainstSelectedProcs(oqe?.value, ersDetails, setErrors, setWarnings, isSuper, errorsAndWarnings)
+            }
+        }
     }
 
     if(currentRouting === P1_RT_KICK_CORRECTED){
         weldEngineeringErrors(currentRouting, oqe, overrides, userInfo, setErrors, errorsAndWarnings)
     }
 
+    if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
+        fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
+    }
+
+}
+
+const validateWeldProcessAgainstSelectedProcs = (weldProcess: string, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
+    let proc
+    let matchFound = false
+    let selectedWeldProcFound = false
+
+    const weldProcedures = ersDetails.weldProcs || []
+
+    for(proc of weldProcedures){
+
+        const selectedValue = proc.wp_selected
+
+
+        if(selectedValue === "M" || selectedValue === "S"){
+            selectedWeldProcFound = true
+            const procedureValue = proc.wp_proc
+
+            if(procedureValue){
+                if(weldProcess.trim() === procedureValue.trim()){
+                    matchFound = true
+                    break
+                }
+            }
+        }
+    }
+
+    if(!selectedWeldProcFound){
+        if(isSuper){
+            errorsAndWarnings.warnings = true;
+            setWarnings((prev) => ({ ...prev, ["WELD_PROCESS"]: "No Weld Procedures to validate Weld Process " + weldProcess + " against. Check to see if one was selected (ACT = 'S' or 'M')" }));
+        }
+        else{
+            errorsAndWarnings.errors = true;
+            setErrors((prev) => ({ ...prev, ["WELD_PROCESS"]: "No Weld Procedures to validate Weld Process " + weldProcess + " against. Check to see if one was selected (ACT = 'S' or 'M')" }));
+        }
+    }
+    else if(!matchFound){
+        if(isSuper){
+            errorsAndWarnings.warnings = true;
+            setWarnings((prev) => ({ ...prev, ["WELD_PROCESS"]: "The Weld Process " + weldProcess + " does not match up with any of the selected Weld Procedures." }));
+        }
+        else{
+            errorsAndWarnings.errors = true;
+            setErrors((prev) => ({ ...prev, ["WELD_PROCESS"]: "The Weld Process " + weldProcess + " does not match up with any of the selected Weld Procedures." }));
+        }
+    }
 }
 
 export const weldEngineeringErrors = (currentRouting: string, oqe: RoutingTypeOqe, overrides: Override[], userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings) => {

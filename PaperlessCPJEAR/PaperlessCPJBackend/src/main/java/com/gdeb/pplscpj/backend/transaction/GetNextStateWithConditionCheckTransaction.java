@@ -180,6 +180,11 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		
 		
+		
+		//waiting on confirmation from SEs to confirm if this requirment still exists. If so i will uncomment and modify the next if statement
+//		if(routingTypeHasCondition && routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && leadTrade.equals("904")) {
+//			conditionValue = "YES";
+//		}
 		// for POST TACK INSP if lead trade is 904, do not check the oqes for the condition. Set it to buddy check required
 		if(routingTypeHasCondition && routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && !leadTrade.equals("904")) {
 			
@@ -285,8 +290,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
 				|| conditionName.equalsIgnoreCase("GREEN")
-				|| conditionName.equalsIgnoreCase("WB")
-				|| conditionName.equalsIgnoreCase("BUDDY_CHECK_REQUIRED")) {
+				|| conditionName.equalsIgnoreCase("WB")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}

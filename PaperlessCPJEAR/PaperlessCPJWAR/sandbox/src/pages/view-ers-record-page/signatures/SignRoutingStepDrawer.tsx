@@ -82,10 +82,10 @@ import {
   P1_INT_KICK_CORRECTED,
   P1_INT_LAYER_INSPECTION,
   P1_IS_CONSUMABLE_INSERT_COMPATIBLE,
-  P1_RECORDS_REVIEW,
+  P1_RECORDS_REVIEW, P1_ROOT_KICK_CORRECTED,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT, PIP_TRADE_RTI_P1,
+  P1_WELDROOT, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
@@ -186,7 +186,13 @@ import {
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
-import {validateP2, validateP2Services} from './validations/validateP2';
+import {
+  correctedOqeChecks,
+  refitChecks,
+  validateInsertTypesAndSizes,
+  validateP2,
+  validateP2Services
+} from './validations/validateP2';
 import {validateP1, validateP1Services} from './validations/validateP1';
 import {
   validateGapOqes,
@@ -238,6 +244,7 @@ const DrawerContainer = styled('div', {
   overflowY: 'auto',
   padding: '.5rem .25rem 1.5rem 1.5rem',
   scrollbarGutter: 'stable',
+
 }));
 
 type SignType = 'Sign' | 'Partial' | 'Kick' | 'Audit';
@@ -383,6 +390,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const relatedXrefs: RelatedXref[] | undefined = relatedXrefsReponse?.data?.relatedXref
   const level4Related = relatedXrefs?.filter((related) => related.level === "4") || []
   const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
+
 
   const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
@@ -618,9 +626,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   );
 
   function handleSignTypeChange(event: React.MouseEvent, value: SignType) {
-    setSignatureType(value);
-    setErrors({});
-    setWarnings({});
+    if(value){
+      setSignatureType(value);
+      setErrors({});
+      setWarnings({});
+    }
   }
 
   function handlePin() {
@@ -766,6 +776,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   setParentOQEsDefaults={setParentOQEsDefaults}
                   lastOQETriggered={lastOQETriggered}
                   id={uniqueOQEName}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -791,6 +802,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqeRequiredBool={oqeRequiredBool}
                   lastOQETriggered={lastOQETriggered}
                   lastEventTriggered={lastEventTriggered}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -821,6 +833,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   parentOQEsDefaults={parentOQEsDefaults}
                   setRtKickCorrectedOqeValues={setRtKickCorrectedOqeValues}
                   multipleSignersData={multipleSignersData}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -858,6 +871,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqesRequiringComment={oqesRequiringComment}
                   leadInstallReqObj={leadInstallRequirements}
                   processType={processType}
+                  isValidating={isValidating}
+                  currentRouting={currentRouting}
               />
             </div>
         );
@@ -893,6 +908,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   setOqesRequiringComment={setOqesRequiringComment}
                   oqesRequiringComment={oqesRequiringComment}
                   processType={processType}
+                  isValidating={isValidating}
+                  currentRouting={currentRouting}
               />
             </div>
         );
@@ -909,6 +926,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   fieldObj={field}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -928,6 +946,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   errors={errors}
                   setErrors={setErrors}
                   ersInfo={ersInfo}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -951,6 +970,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   fieldObj={field}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
+                  isValidating={isValidating}
               />
             </div>
         );
@@ -1352,7 +1372,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           }
         }
         if (!isNaN(numericValue)) {
-          if (!allowZero && numericValue === 0) {
+          if (allowZero == false && numericValue === 0) {
             if(isSuper){
               errorsAndWarnings.warnings = true;
               setWarnings((prev) => ({...prev, [oqe.oqe]: `${oqe.oqeDisplayname} value must be greater than zero.`}));
@@ -1421,9 +1441,22 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
     });
 
+    if(isJointButtWeld){
+      validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper)
+    }
+
     if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
       errorsAndWarnings.errors = true
+      errorsAndWarnings.superUserStop = true
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
+    }
+
+    if(currentRouting === P2_REFIT){ //P1 and P2
+      refitChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
+    }
+
+    if(currentRouting === P1_ROOT_KICK_CORRECTED || currentRouting === P2_ROOT_UNSAT_CORRECTED){ //P1 and P2
+      correctedOqeChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if (currentRouting === P1_RT_VIEWER && !doesIncludeRStation && signatureType === 'Kick') {
@@ -1611,6 +1644,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function handleCloseConfirmationDialog() {
+    setIsValidating(false);
     setConfirmationOpen(false);
   }
 
@@ -1625,12 +1659,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function executeCPJSignService(){
     const correctiveSign = routingPendingSign?.length > 0 ? true : false;
+
     const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((sig) => {
       return verifyValidOQE(
           signatureType,
           sig,
           currentRouting,
-          allSignatures,
+          signatures,
           rtKickCorrectedOqeValues,
           ersInfo,
           currentLayerData,
@@ -1652,7 +1687,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           signatureType,
           sig,
           currentRouting,
-          allSignatures,
+          signatures,
           rtKickCorrectedOqeValues,
           ersInfo,
           currentLayerData,
@@ -1673,7 +1708,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         ersInfo,
         userInfo,
         signatureType,
-        'Regular',
         correctiveSign,
         overallData.overallData,
         numberOfLayers,
@@ -2055,30 +2089,31 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               </IconButton>
             </Tooltip>
           </Toolbar>
+          <div style={{margin: '0rem 1.5rem 1.5rem 1.5rem' }}>
+            <Typography color={'primary.light'} variant='subtitle2'>
+              Routing
+            </Typography>
+            <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
+              {getSignDrawerTitle()}
+            </Typography>
+            <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
+              * Indicates required fields
+            </Typography>
+            <ToggleButtonGroupWrapped fullWidth color='primary' disabled={isLoading} value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
+              <ToggleButton value='Sign'>SAT</ToggleButton>
+              <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW} value='Partial'>
+                PARTIAL
+              </ToggleButton>
+              <ToggleButton value='Kick'>KICK</ToggleButton>
+              {processType === PROCESS_TYPES.P1 && currentRouting === P1_RECORDS_REVIEW ? <ToggleButton value='Audit'>AUDIT</ToggleButton> : undefined}
+            </ToggleButtonGroupWrapped>
+          </div>
         </AppBar>
         <DrawerContainer $width={isMobile ? '100%' : ''}>
           {isLoading ? (
-              <Skeleton height={'100vh'} width={'100%'} />
+              <Skeleton height={'100vh'} width={'100%'} style={{WebkitTransform:'scale(1,1)'}}/>
           ) : (
               <>
-                <Typography color={'primary.light'} variant='subtitle2'>
-                  Routing
-                </Typography>
-                <Typography color={theme.palette.mode === 'dark' ? 'primary.lighter' : 'primary.darker'} variant='h5'>
-                  {getSignDrawerTitle()}
-                </Typography>
-                <Typography style={{ margin: '1rem 0rem' }} variant='body2' color='textSecondary'>
-                  * Indicates required fields
-                </Typography>
-                <ToggleButtonGroupWrapped fullWidth color='primary' value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
-                  <ToggleButton value='Sign'>SAT</ToggleButton>
-                  <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW} value='Partial'>
-                    PARTIAL
-                  </ToggleButton>
-                  <ToggleButton value='Kick'>KICK</ToggleButton>
-                  {processType === PROCESS_TYPES.P1 && currentRouting === P1_RECORDS_REVIEW ? <ToggleButton value='Audit'>AUDIT</ToggleButton> : undefined}
-                </ToggleButtonGroupWrapped>
-
                 <div style={{ gap: '.5rem', display: 'flex', flexDirection: 'column', margin: '1.5rem 0rem' }}>
                   {signatureType === 'Sign' ? generateSatSignatureFields() : signatureType === 'Partial' ? generatePartialSignatureFields() : generateKickSignatureFields()}
 
@@ -2107,7 +2142,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           )}
         </DrawerContainer>
         <div style={{ padding: '1rem 1.5rem' }}>
-          <Button disabled={isSubmitDisabled || isValidating || isSignOffLoading} variant='contained' fullWidth onClick={handleExecuteSign}>
+          <Button disabled={isSubmitDisabled || isValidating || isSignOffLoading || isLoading} variant='contained' fullWidth onClick={handleExecuteSign}>
             Submit {isSignOffLoading || isValidating ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ''}
           </Button>
         </div>
@@ -2194,7 +2229,7 @@ function isNonStructuralSubmitDisabled(
     signatureType: SignType,
     nonStructuralComment: string,
     currentRouting: string,
-    cpjSignatures: SignatureWithOQESAndFiller[],
+    signatures: SignatureWithOQESAndFiller[],
     rtKickCorrectedOqeValues: Map<string, string>,
     ersInfo: ErsInfo,
     currentLayer: string,
@@ -2240,7 +2275,7 @@ function isNonStructuralSubmitDisabled(
                       signatureType,
                       oqe,
                       currentRouting,
-                      cpjSignatures,
+                      signatures,
                       rtKickCorrectedOqeValues,
                       ersInfo,
                       currentLayer,
@@ -2268,7 +2303,7 @@ function isNonStructuralSubmitDisabled(
                   signatureType,
                   oqe,
                   currentRouting,
-                  cpjSignatures,
+                  signatures,
                   rtKickCorrectedOqeValues,
                   ersInfo,
                   currentLayer,

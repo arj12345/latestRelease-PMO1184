@@ -69,9 +69,9 @@ function displayChip(signType: string, isDrawer: boolean) {
 
 const signTypeLabel = (sig: RoutingSignature, isDark: boolean) => {
 
-    if (sig.kicked === "K" && sig.signType === "S") {
-        const adminSignType = sig.adminSignType === "Editorial" ? "AUE" : "AUR"
-        return <Typography variant={"caption"} color={isDark ? 'error.light' : 'error.main'}>{`Kicked (${adminSignType}) on ${D604DateFormat(sig.dateTime ?? "")} by `}<UserFullNameAndBadge badge={sig.badge} /></Typography>
+    if (sig.kicked === "K" && (sig.signType === "S" || sig.signType === "P")) {
+        const adminSignType = sig.adminSignType === "Editorial" ? "(AUE) " : sig.adminSignType === "Rework" ? "(AUR) " : ""
+        return <Typography variant={"caption"} color={isDark ? 'error.light' : 'error.main'}>{`Kicked ${adminSignType}on ${D604DateFormat(sig.dateTime ?? "")} by `}<UserFullNameAndBadge badge={sig.badge} /></Typography>
     }
 
     switch (sig.signType) {

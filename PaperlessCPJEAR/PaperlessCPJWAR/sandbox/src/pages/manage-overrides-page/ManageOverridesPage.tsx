@@ -1,7 +1,7 @@
 import React, {useCallback, useContext, useEffect, useState} from 'react';
 import {AlertDialogProps, PillTab, ThemeProviderContext} from '@d604/origin-ui';
 import {useNavigate, useParams} from 'react-router-dom';
-import {ROUTES} from '../../constants/Urls';
+import {MapRoutes, ROUTES} from '../../constants/Urls';
 import {PageHeader} from '../../components/header/PageHeader';
 import {
   DEFAULT_ERROR_ALERT_MESSAGE,
@@ -34,6 +34,8 @@ import axios from '../../utils/axiosInstance';
 import {OverridesBlankCanvasState} from '../../svg/OverridesBlankCanvasState';
 import {OverrideCard} from './card/OverrideCard';
 import {ManageOverridesSkeleton} from './skeleton/ManageOverridesSkeleton';
+import {isSuperUser} from "../view-ers-record-page/signatures/utils";
+import {isStructural} from "../../utils/processTypeChecks";
 
 
 export default function ManageOverridesPage() {
@@ -65,6 +67,10 @@ export default function ManageOverridesPage() {
 
   const permissions = permissionState?.data;
 
+  const isSuper = permissions ? isSuperUser(permissions) : false;
+
+  const canUserManageOverrides = permissions?.isAuthorizedForAnyOverrides === "Y"
+
   const overridesState = useSelector((state: RootState) => selectOverrides(state, xref, sequence, processType));
 
   const overrides: Override[] | null = overridesState?.data;
@@ -83,6 +89,9 @@ export default function ManageOverridesPage() {
 
   const cancelTokenSource = axios.CancelToken.source();
 
+
+
+
   const handleCloseAlertDialog = useCallback(() => {
     const alertDialogProps: AlertDialogProps = {
       open: false,
@@ -92,10 +101,10 @@ export default function ManageOverridesPage() {
   }, [dispatch]);
 
   useEffect(() => {
-    if (permissions && permissions?.isSuperUser === 'N') {
-      nav(ROUTES.HOME);
+    if (isStructural(processType)) {
+      nav(MapRoutes.VIEW_ERS_RECORD(xref));
     }
-  }, [nav, permissions]);
+  }, [nav, processType]);
 
   useEffect(() => {
     (async () => {
@@ -249,7 +258,7 @@ export default function ManageOverridesPage() {
                   paddingTop: isMobile ? '1.5rem' : '',
                 }}
               >
-                <Button style={{ width: '100%', paddingLeft: '.5rem' }} onClick={() => setIsOpenAdd(true)} variant={'contained'}>
+                <Button disabled={!isSuper && !canUserManageOverrides} style={{ width: '100%', paddingLeft: '.5rem' }} onClick={() => setIsOpenAdd(true)} variant={'contained'}>
                   <AddIcon style={{ marginRight: '.5rem' }} /> ADD OVERRIDE
                 </Button>
               </Grid>
@@ -270,7 +279,7 @@ export default function ManageOverridesPage() {
               </Tabs>
               <Grid container spacing={3} >
                 {displayOverrides?.map((item: Override, i: number) => (
-                  <OverrideCard key={item.id.badge+item.id.validationType+i} onDisableOverride={handleDisableOverride} item={item} index={i} />
+                  <OverrideCard key={item.id.badge+item.id.validationType+i} onDisableOverride={handleDisableOverride} item={item} index={i} processType={processType} />
                 ))}
               </Grid>
               <Snackbar

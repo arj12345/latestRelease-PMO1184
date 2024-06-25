@@ -1,6 +1,9 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
@@ -23,97 +26,52 @@ public class CheckForPermissionsTransaction extends Transaction{
 	@Override
 	public void execute() {
 		
-		String isSuperUser = "N";
-		String isAuthorizedForAttDelete = "N";
-		String isAuthorizedForAttAdd = "N";
+		String isSuperUser = checkForRole(processType, "SUPERUSER");
+		String isAuthorizedForAttDelete = checkForRole(processType, "DELETE_ATTACHMENT");
+		String isAuthorizedForAttAdd = checkForRole(processType, "ADD_ATTACHMENT");
+		String isAuthorizedForCutChit = checkForRole(processType, "CUT CHIT");
+		String isAuthorizedForRework = checkForRole(processType, "REWORK");
+		String isAuthorizedForEditorial = checkForRole(processType, "EDITORIAL");
+		String isAuthorizedForAnyOverrides = checkForRole(processType, "OVERRIDE%");
 		
-		boolean superUser = checkForSuperUser(processType);
-		boolean authorizedDelete = checkForDeleteAttachmentRole(processType);
-		boolean authorizedAdd = checkForAddAttachmentRole(processType);
-		
-		if(superUser == true) {
-			isSuperUser = "Y";
-		}
-		if(authorizedDelete == true) {
-			isAuthorizedForAttDelete = "Y";
-		}
-		if(authorizedAdd == true) {
-			isAuthorizedForAttAdd = "Y";
-		}
-		
-		CheckForPermissionsResponse permissionsResponse = new CheckForPermissionsResponse(isSuperUser, isAuthorizedForAttDelete, isAuthorizedForAttAdd);
+		CheckForPermissionsResponse permissionsResponse = new CheckForPermissionsResponse(isSuperUser, isAuthorizedForAttDelete, isAuthorizedForAttAdd, isAuthorizedForCutChit, isAuthorizedForRework, isAuthorizedForEditorial, isAuthorizedForAnyOverrides);
 		
 		SimpleResponse response = createResponse(permissionsResponse);
 		setOutput(response);
 		
 	}
 	
-	private boolean checkForSuperUser(String processType) {
-		//query authorization table and get list of appropriate user roles
-		
-		Query authQuery = em.createQuery(
-				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
-
-		authQuery.setParameter("arg1", "SUPERUSER");
-		authQuery.setParameter("arg2", "SUPERUSER");
-		authQuery.setParameter("arg3", processType);
-		
-		List<String> resultList = authQuery.getResultList();
-		
-		String[] userRoles = new String[0];
-		String roles = "";
-		
-		if(resultList.size()>0) {
-			roles = resultList.get(0);
-			if(roles != null) {
-				userRoles = roles.split(",");
-			}
-		}
-		
-		//checking for super user role
-		boolean doesUserHavePermission = false;
-		for(String role : userRoles) {
-			if(sc.isCallerInRole(role.trim())) {
-				doesUserHavePermission = true;
-				break;
-			}
-		}
-		
-		//checking for userID
-		if(doesUserHavePermission == false) {
-			for(String role : userRoles) {
-				if(sc.getCallerPrincipal().getName()!=null && sc.getCallerPrincipal().getName().equals(role.trim())) {
-					doesUserHavePermission = true;
-					break;
-				}
-			}
-		}
-		
-		return doesUserHavePermission;
-	}
-	
-	private boolean checkForDeleteAttachmentRole(String processType) {
+	private String checkForRole(String processType, String roleString) {
 		boolean isAuthorized = false;
-
+		String userHasRole = "N";
+		
 		// query authorization table and get list of appropriate user roles
 
-		Query authQuery = em.createQuery(
-				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
+		String query = "Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3";
+		
+		if(roleString.equals("OVERRIDE%")) {
+			query = "Select a.rolesAllowed from Authorization a where upper(a.id.action) like :arg1 and upper(a.id.signType) like :arg2 and a.id.processType = :arg3";
+		}
+		
+		Query authQuery = em.createQuery(query);
 
-		authQuery.setParameter("arg1", "DELETE_ATTACHMENT");
-		authQuery.setParameter("arg2", "DELETE_ATTACHMENT");
+		authQuery.setParameter("arg1", roleString);
+		authQuery.setParameter("arg2", roleString);
 		authQuery.setParameter("arg3", processType);
 		
 
 		List<String> resultList = authQuery.getResultList();
 
-		String[] userRoles = new String[0];
-		String roles = "";
+		Set<String> userRoles = new HashSet<String>();
 
 		if (resultList.size() > 0) {
-			roles = resultList.get(0);
-			if (roles != null) {
-				userRoles = roles.split(",");
+			for(String roles : resultList) {
+				if(roles != null && !roles.isEmpty()) {
+					String[] tempRoles = roles.split(",");
+					for(String temp : tempRoles) {
+						userRoles.add(temp);
+					}
+				}
 			}
 		}
 
@@ -136,54 +94,11 @@ public class CheckForPermissionsTransaction extends Transaction{
 			}
 		}
 
-		return isAuthorized;
-	}
-	
-	private boolean checkForAddAttachmentRole(String processType) {
-		boolean isAuthorized = false;
-
-		// query authorization table and get list of appropriate user roles
-
-		Query authQuery = em.createQuery(
-				"Select a.rolesAllowed from Authorization a where a.id.action = :arg1 and a.id.signType = :arg2 and a.id.processType = :arg3");
-
-		authQuery.setParameter("arg1", "ADD_ATTACHMENT");
-		authQuery.setParameter("arg2", "ADD_ATTACHMENT");
-		authQuery.setParameter("arg3", processType);
+		if(isAuthorized) {
+			userHasRole = "Y";
+		}
 		
-
-		List<String> resultList = authQuery.getResultList();
-
-		String[] userRoles = new String[0];
-		String roles = "";
-
-		if (resultList.size() > 0) {
-			roles = resultList.get(0);
-			if (roles != null) {
-				userRoles = roles.split(",");
-			}
-		}
-
-		// checking for delete attachment role
-		for (String role : userRoles) {
-			if (sc.isCallerInRole(role.trim())) {
-				isAuthorized = true;
-				break;
-			}
-		}
-
-		// checking for userID
-		if (isAuthorized == false) {
-			for (String role : userRoles) {
-				if (sc.getCallerPrincipal().getName() != null
-						&& sc.getCallerPrincipal().getName().equals(role.trim())) {
-					isAuthorized = true;
-					break;
-				}
-			}
-		}
-
-		return isAuthorized;
+		return userHasRole;
 	}
 
 	private SimpleResponse createResponse(CheckForPermissionsResponse results) {

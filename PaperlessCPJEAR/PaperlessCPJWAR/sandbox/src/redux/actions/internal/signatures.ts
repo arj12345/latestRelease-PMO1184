@@ -121,17 +121,17 @@ export const postAdminUpdateRework = (userOptions: Options, adminUpdateReworkReq
 }
 
 export const GET_NEXT_STATE_WITH_CONDITION_CHECK_ACTION_TYPES = createActionTypes('GET_NEXT_STATE_WITH_CONDITION_CHECK_ACTION_TYPES');
-export const getNextStateWithConditionCheck = (userOptions: Options, getNextStateWithConditionCheckParams: GetNextStateWithConditionCheckParams) => {
+export const getNextStateWithConditionCheck = (userOptions: Options, getNextStateWithConditionCheckParams: GetNextStateWithConditionCheckParams, id?: number) => {
     return async (dispatch: DispatchType, getState: () => RootState) => {
         const {jointType, leadTrade} = getNextStateWithConditionCheckParams;
         const options = userOptions;
-        const cache = selectGetNextStateWithConditionCheckRequest(getState(), jointType, leadTrade);
+        const cache = selectGetNextStateWithConditionCheckRequest(getState(), jointType, leadTrade, id);
         const shouldExecute = shouldReload(cache, options);
         if (shouldExecute) {
             return dispatch(genericRequest(GET_NEXT_STATE_WITH_CONDITION_CHECK_ACTION_TYPES,
                                            options,
                                            {method: 'post', url: GET_NEXT_STATE_WITH_CONDITION_CHECK, data: getNextStateWithConditionCheckParams},
-                                           {jointType, leadTrade}));
+                                           {jointType, leadTrade, id}));
         } else {
             return selectCachedDataOnceResolved(cache);
         }

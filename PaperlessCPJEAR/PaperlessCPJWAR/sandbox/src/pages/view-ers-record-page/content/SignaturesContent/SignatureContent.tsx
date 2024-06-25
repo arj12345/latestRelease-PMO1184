@@ -37,12 +37,14 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
     const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
     const ersDetails = ersDetailsResponse?.data as ErsDetails;
 
-    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref, xrefSequence));
+    const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
     const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
+    const seqSignatures = allSignatures.filter((sig) => sig?.signature?.xrefSeq === xrefSequence)
+    console.log("TESTING SIGS", seqSignatures)
 
     const processType = getProcessType(ersDetails)
     const [rows, setRows] = useState<Row[]>(
-        isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(allSignatures, isDark, isResponsive))
+        isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(seqSignatures, isDark, isResponsive))
 
     const [columns, setColumns] = useState(COLUMN_ITEMS(isResponsive));
     const [sortedTableData, setSortedTableData] = useState(rows)
@@ -58,12 +60,12 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
 
     useEffect(() => {
         dispatch(getAllCPJSignatures({ forceRefresh: false, cancelTokenSource: null }, xref, xrefSequence))
+        setRows(isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(seqSignatures, isDark, isResponsive))
+    }, [xref, xrefSequence, isDark])
 
-    }, [xref, xrefSequence])
-
-    useEffect(() => {
-        setRows(isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(allSignatures, isDark, isResponsive))
-    }, [isDark])
+    // useEffect(() => {
+    //     setRows(isStructural(processType) ? SignaturesStructuralData(ersDetails, isDark, isResponsive) : SignaturesData(seqSignatures, isDark, isResponsive))
+    // }, [isDark])
 
     const getResponsiveExpandedContent: (row: Row) => JSX.Element = ((row: Row) => {
 
@@ -71,12 +73,17 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
             return <OqesStructuralCard row={row} processType={processType} />
         }
         else {  //OQEs display card for all CPJ types
-            const signatures = allSignatures.filter(s => s?.signature?.id === parseInt(row?.signatureId?.value))
-            return <OqesCPJCard
-                signature={signatures[0].signature}
-                oqesCollection={signatures[0].oqesCollection}
-                processType={processType}
-            />
+
+            const signatures = seqSignatures.filter(s => s?.signature?.id === parseInt(row?.signatureId?.value))
+
+            if(signatures[0]?.signature){
+                return <OqesCPJCard
+                    signature={signatures[0]?.signature}
+                    oqesCollection={signatures[0]?.oqesCollection}
+                    processType={processType}
+                />
+            }
+            return <></>
         }
     })
 
@@ -89,24 +96,24 @@ export function SignaturesContent({ isResponsive, xref, xrefSequence }: Signatur
                 >
                     {processType} Signatures ({rows.length})
                 </Typography>
-                <OriginTable
-                    id={"1"}
-                    responsiveProps={{
+                    <OriginTable
+                        id={"1"}
+                        responsiveProps={{
                         ...getResponsiveProps(isResponsive),
                         tableRowExpandedContent: getResponsiveExpandedContent
                     }}
-                    paginationProps={{
+                        paginationProps={{
                         rowsPerPage: 15,
                         rowsPerPageOptions: [5, 10, 15, 20, 30, 50],
                     }}
-                    dataTitle={"Signatures"}
-                    columns={columns}
-                    searchFilters
-                    setColumns={setColumns}
-                    rows={rows}
-                    setSortedTableData={setSortedTableData}
-                    uniqueKeyMapper={uniqueRowKeyMapper}
-                />
+                        dataTitle={"Signatures"}
+                        columns={columns}
+                        searchFilters
+                        setColumns={setColumns}
+                        rows={rows}
+                        setSortedTableData={setSortedTableData}
+                        uniqueKeyMapper={uniqueRowKeyMapper}
+                        />
             </>
             }
         </div>

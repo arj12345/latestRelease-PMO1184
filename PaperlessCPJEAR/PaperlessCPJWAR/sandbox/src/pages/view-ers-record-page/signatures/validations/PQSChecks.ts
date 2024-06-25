@@ -177,17 +177,16 @@ export const getPQSValidationPayload = (targetOQE: RoutingTypeOqe, userInfo: Use
   return payloadPQS;
 }
 
-export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, pqsOQEsToValidate: any, signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings) => {
+export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, pqsOQEsToValidate: any, signatureNonStructuralForm: RoutingTypeOqe[], setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper:boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
   const validateAllPQSQualifications = pqsOQEsToValidate.map((oqeToValidate: string) =>
-    validatePQSQualification(userInfo, signatureNonStructuralForm, setErrors, oqeToValidate)
+    validatePQSQualification(userInfo, signatureNonStructuralForm, setErrors, oqeToValidate, setWarnings, isSuper, errorsAndWarnings)
   )
 
   //Promise.all takes an array of promises as input, and then returns a single Promise as output.
   //Promise.all will only go to the .then if all promises in the array of promises are resolved and none are rejected
   return Promise.all(validateAllPQSQualifications)
-    .then((anyPQSErrors) => {
-      errorsAndWarnings.errors = anyPQSErrors[0]
+    .then(() => {
       return Promise.resolve()
     })
     .catch(e => {
@@ -198,7 +197,7 @@ export const validateAllPQSQualifications = (userInfo: User, setErrors: React.Di
 
 
 
-export const validatePQSQualification = async (userInfo: User, signatureNonStructuralForm: RoutingTypeOqe[], setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, oqeToValidate: string) => {
+export const validatePQSQualification = async (userInfo: User, signatureNonStructuralForm: RoutingTypeOqe[], setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, oqeToValidate: string, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper:boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
   let pqsError = false
 
@@ -208,7 +207,16 @@ export const validatePQSQualification = async (userInfo: User, signatureNonStruc
   const r = await axios.post(VALIDATE_CPJ_PQS, getPQSValidationPayload(dynamicPQSoqes[0], userInfo))
 
   if (r.data.status.status === "Failed") {  //The service can pass with 200 but return Failed status with null data.  e.g. 5X or NA does not require pqs validation and will return null for isqualifiedoutput
-    return Promise.resolve(pqsError);
+    if(isSuper){
+      setWarnings((prev) => ({ ...prev, [dynamicPQSoqes[0].oqe]: "Error retrieving PQS qualification data." }));
+      errorsAndWarnings.warnings = true
+    }
+    else{
+      errorsAndWarnings.errors = true
+      setErrors((prev) => ({ ...prev, [dynamicPQSoqes[0].oqe]: "Error retrieving PQS qualification data." }));
+    }
+
+    return Promise.resolve();
   }
 
   const isQualList = r.data.isqualifiedoutput.isqualifiedlist
@@ -216,18 +224,27 @@ export const validatePQSQualification = async (userInfo: User, signatureNonStruc
     console.log(`${userInfo.badge} PQS Quals: ${JSON.stringify(quals)}`);
 
     // let message = `Badge ${userInfo.badge} is not qualified for this  NDT Procedure`
-    let message = `You're not qualified for this  NDT Procedure`
+    let message = `You're not qualified for this NDT Procedure`
 
     if (quals.isqualified) {
       message = `Badge ${userInfo.badge} is qualified for this NDT Procedure`
     }
     else {
       pqsError = true
-      setErrors((prev) => ({ ...prev, [dynamicPQSoqes[0].oqe]: message }));
+
+      if(isSuper){
+        setWarnings((prev) => ({ ...prev, [dynamicPQSoqes[0].oqe]: `You're not qualified for the NDT Procedure: ${dynamicPQSoqes[0].value}` }));
+        errorsAndWarnings.warnings = true
+      }
+      else{
+        errorsAndWarnings.errors = true
+        setErrors((prev) => ({ ...prev, [dynamicPQSoqes[0].oqe]: message }));
+      }
+
     }
   })
 
-  return Promise.resolve(pqsError);
+  return Promise.resolve();
 }
 
 export async function validatePQSQualsByProcedureAndPositionLead (dispatch: DispatchType, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings, isSuper: boolean, signatures: SignatureWithOQESAndFiller[], routingType: string, userBadge: string) {

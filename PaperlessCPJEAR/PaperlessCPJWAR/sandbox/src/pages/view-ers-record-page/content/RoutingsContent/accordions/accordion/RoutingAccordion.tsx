@@ -48,6 +48,7 @@ import {GatherAllData} from "../../../../../../model/internal/Miscellaneous";
 import {getCurrentRouting, isLayeredRouting} from "../../../../../../utils/ers";
 import {useParams} from "react-router-dom";
 import AdjustIcon from '@mui/icons-material/Adjust';
+import {isStructural} from "../../../../../../utils/processTypeChecks";
 import {ThemeProviderContext} from "@d604/origin-ui";
 
 
@@ -61,6 +62,8 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
     const {signatures, xrefSeq, xrefId, currentRouting, processType} = routing;
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
     const isSuperUser = permissions?.isSuperUser === 'Y'
+    const isAuthorizedForRework = permissions?.isAuthorizedForRework === 'Y'
+    const isAuthorizedForEditorial = permissions?.isAuthorizedForEditorial === 'Y'
     const [signaturesExpanded, setSignaturesExpanded] = useState<number[]>([]);
     const [currentLayer, setCurrentLayer] = useState('');
     const [plyCheckLayer, setPlyCheckLayer] = useState(''); // if we are on ply layer, we dont want the ply check number to update
@@ -174,7 +177,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     </Icon>
                 </span>
             </Tooltip>}
-            {isSuperUser && <Tooltip title={"More"} onClickCapture={() => {
+            {(isSuperUser || isAuthorizedForRework || isAuthorizedForEditorial) && !isStructural(processType) && <Tooltip title={"More"} onClickCapture={() => {
             }}>
                 <span>
                     <IconButton

@@ -440,7 +440,7 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
                     * Indicates required field
                 </RequiredCaptionText>
                 <div>
-                    <Button onClick={() => handleClose(false)}>
+                    <Button sx={{marginRight: ".5rem"}} onClick={() => handleClose(false)}>
                         Cancel
                     </Button>
                     <Button disabled={!allFieldsPopulated || isVerifyLoading || !badgeNumber.length}

@@ -26,6 +26,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {useLocation, useNavigate, useParams} from "react-router-dom";
 import {
     AUTHORIZATION_TABLE_WP_VALIDATION,
+    BUDDYCHECK,
     COMPLM,
     DEFAULT_ERROR_ALERT_MESSAGE,
     Drawers,
@@ -79,7 +80,7 @@ import getProcessType, {
     getRelatedXREFsUNSAT
 } from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
-import {allCPJ, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
+import {allCPJ, isStructural, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
@@ -89,7 +90,7 @@ import ThemedLink from "../../../components/custom-components/ThemedLink";
 import {ExpiredCornerStone} from "../../../model/internal/Validations";
 import {Override} from "../../../model/internal/Miscellaneous";
 import {RelatedXref, SignatureWithOQESAndFiller} from "../../../model";
-import {findPendingSigns} from "../signatures/utils";
+import {buddyCheckSameBadge, findPendingSigns} from "../signatures/utils";
 import {getPQSErrors, pqsRoutingValidationRequired} from "../signatures/validations/PQSChecks";
 import {cornerStoneValidationRequired} from "../signatures/validations/CornerstoneChecks";
 import {
@@ -128,6 +129,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const permissions = useSelector((state: RootState) => selectPermissions(state, processType))?.data;
 
     const isSuperUser = !!(permissions?.isSuperUser === "Y")
+    const isAuthorizedForCutChit = !!(permissions?.isAuthorizedForCutChit === "Y")
 
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
@@ -161,7 +163,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
     const [expiredTraining, setExpiredTraining] = useState(false);
     const [pqsTraining, setPqsTraining] = useState(false);
-    const [weldProceduresTraining, setWeldProceduresTraining] = useState(false);
+    const [weldProceduresNotQualified, setWeldProceduresNotQualified] = useState(false);
     const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
     const relatedXrefsReponse = useSelector((state: RootState) => selectErsRelatedShielding(state, xref || ''));
     const relatedXrefs: RelatedXref[] = relatedXrefsReponse?.data?.relatedXref || [];
@@ -269,7 +271,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         pqsError = true;
                     } finally {
                         if (pqsError) {
-                            isSuperUser ? setPqsTraining(true) : setPqsTraining(false)
+                            isSuperUser ? setPqsTraining(false) : setPqsTraining(true)
 
                             handleAddAlert({
                                 key: "PQS",
@@ -303,7 +305,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
                     const errorMessage = await getWeldProceduresQualificationErrors(dispatch, userBadge, ersDetails, allProcedures);
                     if (errorMessage?.length > 0) {
-                        isSuperUser ? setWeldProceduresTraining(true) : setWeldProceduresTraining(false)
+                        isSuperUser ? setWeldProceduresNotQualified(false) : setWeldProceduresNotQualified(true)
                         warningMessage = errorMessage;
                         handleAddAlert({
                             key: "WPS",
@@ -340,15 +342,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
                 if (expiredCornerStoneTrainings.length > 0) {
 
-                    let warningMessage = "It appears that some of your training needs attention. You won't be " +
-                        "able to sign this record until all of your training " +
-                        "is up to date. ";
-                    if (isSuperUser) {
-                        setExpiredTraining(false);
-                        warningMessage = "It appears that some of your training needs attention. You, as a " +
+                    //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
+                    let warningMessage = "It appears that some of your training needs attention.  ";
+                        if (isSuperUser) {
+                            setExpiredTraining(false);
+                            warningMessage = "It appears that some of your training needs attention. You, as a " +
                             "super-user, may continue signing this record. ";
-                    } else {
-                        setExpiredTraining(true);
+                        } else {
+                        setExpiredTraining(false);  //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
+                        // setExpiredTraining(true);
                     }
 
                 const warningMessageComponent: JSX.Element = (
@@ -364,7 +366,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                     handleAddAlert({
                         key: "Cornerstone",
                         severity: "warning",
-                        title: "Cornerstone Training Required!",
+                        title: "Cornerstone Training Warning!",
                         message: warningMessageComponent
                     });
                 }
@@ -463,7 +465,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         else{
             if (
                 isBadgeMismatchCorrective ||
-                expiredTraining || pqsTraining || weldProceduresTraining ||
+                expiredTraining || pqsTraining || weldProceduresNotQualified ||
                 (pqsErrorsRequest && pqsErrorsRequest.isFetching) ||
                 (pqsErrorsRequestWithPosition && pqsErrorsRequestWithPosition.isFetching) ||
                 (cornerStoneExpired && cornerStoneExpired.isFetching) ||
@@ -481,7 +483,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }
             return true;
         }
-    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresTraining, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest])
+    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresNotQualified, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (
@@ -606,6 +608,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }
         }
 
+        if(currentRouting === BUDDYCHECK && userData && buddyCheckSameBadge(userData, signatures) && !isSuperUser){
+            return true
+        }
+
         return false
     }
 
@@ -621,14 +627,17 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 {signDrawerOpen && <SignRoutingStepDrawer/>}
                 {!isMobile &&
                 <>
-                    <Chip
-                        label={`Sequence ${selectedSequence}`}
-                        onClick={handleChipClick}
-                        icon={<Restore/>}
-                        onDelete={handleChipClick}
-                        deleteIcon={<ArrowDropDown/>}
-                        variant="outlined"
-                    />
+                    {
+                        !isStructural &&
+                        <Chip
+                            label={`Sequence ${selectedSequence}`}
+                            onClick={handleChipClick}
+                            icon={<Restore/>}
+                            onDelete={handleChipClick}
+                            deleteIcon={<ArrowDropDown/>}
+                            variant="outlined"
+                        />
+                    }
                     <Menu
                         style={{minWidth: '8.875rem'}}
                         anchorEl={menuAnchorEl}
@@ -699,24 +708,35 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         horizontal: 'right',
                     }}
                 >
-                    {isMobile && (
+                    {isMobile && !isStructural && (
                         <div>
                             {SequenceMenuItems()}
                             <Divider/>
                         </div>
                     )}
-                    <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
-                    <Divider/>
-                    <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
-                    <Divider/>
+
+                    {!isStructural &&
+                        <>
+                            <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
+                        <Divider/>
+
+                        {(isSuperUser || isAuthorizedForCutChit) &&
+                            <>
+                        <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
+                            <Divider/>
+                            </>
+                            }
+                        </>
+                    }
+
                     <MenuItem disabled={disableInitializeXREF} onClick={handleInitializeJointClick}>
                         Initialize Joint
                     </MenuItem>
                     <MenuItem disabled={disableConvertToDesktop} onClick={handleConvertToDesktopClick}>
                         Convert to Desktop
                     </MenuItem>
-                    {isSuperUser && <Divider/>}
-                    {isSuperUser &&
+                    {!isStructural && <Divider/>}
+                    {!isStructural &&
                     <MenuItem onClick={handleManageOverridesClick}>Manage Overrides...</MenuItem>}
                 </Menu>
             </Grid>

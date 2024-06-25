@@ -11,7 +11,7 @@
 import {
   AUTHORIZATION_TABLE_MIC_VALIDATION,
   AUTHORIZATION_TABLE_WP_VALIDATION,
-  P1_PT_MT_KICK_CORRECTED,
+  P1_PT_MT_KICK_CORRECTED, P1_ROOT_KICK_CORRECTED, P2_REFIT, P2_ROOT_UNSAT_CORRECTED,
   PROCESS_TYPES
 } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
@@ -81,14 +81,14 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
       })
     }
   }
-  catch {
-    errorMessage = "Errors validating using the welder qualifications service."
+  catch (error: any){
+    errorMessage = "Errors validating using the welder qualifications service: " + error?.message
   }
 
   return errorMessage;
 }
 
-export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
+export const validateRefitOrCorrectedWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, currentRouting: string) => {
 
   let errorMessage = `It appears that you're not qualified for any ${allProcedures ? "selectable" : "of the selected"} Technique Sheets.`
 
@@ -96,7 +96,7 @@ export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo:
     const newMaterialMember1 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER1")
     const newMaterialMember2 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER2")
 
-    if (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO") {
+    if ((currentRouting === P2_REFIT && (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO")) || (currentRouting === P1_ROOT_KICK_CORRECTED || currentRouting === P2_ROOT_UNSAT_CORRECTED)) {
       
       const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
@@ -131,23 +131,33 @@ export const validateRefitWelderQuals = async (dispatch: DispatchType, userInfo:
       }
     }
     else{
-      errorMessage = ""  //If User did not select NO for both new material members 1 and 2 then return no errors.
+      errorMessage = ""  //If User did not select NO for both new material members 1 and 2 then return no errors. Or if we are not on the root corrected routings
     }
   }
-  catch {
-    errorMessage = "Errors validating using the welder qualifications service."
+  catch (error: any){
+    errorMessage = "Errors validating using the welder qualifications service: " + error?.message
   }
 
   if (errorMessage?.length > 0) {
-    setErrors((prev) => ({ ...prev, "IS_THIS_REFIT": errorMessage }));
+
+    if(isSuper){
+      setWarnings((prev) => ({ ...prev, [`${currentRouting}_WELD_QUAL_WARNING`]: errorMessage }));
+      errorsAndWarnings.warnings = true
+    }
+    else{
+      const key = currentRouting === P2_REFIT ? "IS_THIS_REFIT" : "WELDING_REQUIRED"
+      setErrors((prev) => ({ ...prev, [key]: errorMessage }));
+      errorsAndWarnings.errors = true
+    }
+
     // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER1": errorMessage }));
     // setErrors((prev) => ({ ...prev, "NEW_MATERIAL_MEMBER2": errorMessage }));
   }
 
-  errorsAndWarnings.errors = !!errorMessage
+  //errorsAndWarnings.errors = !!errorMessage
 }
 
-export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
+export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
 
   let techSheetErrorMessage = ""
   let techSheetRevErrorMessage = ""
@@ -197,16 +207,33 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
       }
     }
   }
-  catch {
-    techSheetErrorMessage = "Errors validating using the welder qualifications service."
+  catch (error: any){
+    techSheetErrorMessage = "Errors validating using the welder qualifications service: " + error?.message
   }
 
   if (techSheetErrorMessage?.length > 0) {
-    setErrors((prev) => ({ ...prev, "TECH_SHEET": techSheetErrorMessage }));
-    setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
+    if(isSuper){
+      setWarnings((prev) => ({ ...prev, "TECH_SHEET": techSheetErrorMessage }));
+      errorsAndWarnings.warnings = true
+    }
+    else{
+      setErrors((prev) => ({ ...prev, "TECH_SHEET": techSheetErrorMessage }));
+      errorsAndWarnings.errors = true
+    }
   }
 
-  errorsAndWarnings.errors = !!techSheetErrorMessage
+  if(techSheetRevErrorMessage?.length>0){
+    if(isSuper){
+      setWarnings((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
+      errorsAndWarnings.warnings = true
+    }
+    else{
+      setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
+      errorsAndWarnings.errors = true
+    }
+  }
+
+  //errorsAndWarnings.errors = !!techSheetErrorMessage
   // return {errors: false, warnings: !!techSheetErrorMessage, superUserStop: false};  //TODO Used to bypass tech sheet/rev error checks
 }
 

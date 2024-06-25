@@ -40,6 +40,7 @@ interface AttachmentOQEProps {
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
   processType: string;
+  isValidating: boolean;
 }
 
 export interface AttachmentOQEType {
@@ -52,7 +53,7 @@ interface AttachmentOQEMap {
   [key: string]: AttachmentOQEType;
 }
 
-export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }: AttachmentOQEProps) {
+export default function AttachmentOQE({ fieldObj, oqes, onChange, processType, isValidating}: AttachmentOQEProps) {
   const permissionState = useSelector((state: RootState) => selectPermissions(state, processType));
 
   const permissions = permissionState?.data;
@@ -108,7 +109,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }:
                 key={index}
                 icon={<AttachFileIconWrapper fontSize='inherit' />}
                 action={
-                  <IconButton size='small' onClick={() => handleRemoveAttachment(index)}>
+                  <IconButton disabled={isDisabled || isValidating} size='small' onClick={() => handleRemoveAttachment(index)}>
                     <HighlightOffIconWrapper />
                   </IconButton>
                 }
@@ -127,7 +128,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType }:
         </div>
       )}
 
-      <Button disabled={isDisabled} fullWidth variant='outlined' style={{ margin: '1.5rem 0rem' }} onClick={handleAddAttachmentDialogOpen}>
+      <Button disabled={isDisabled || isValidating} fullWidth variant='outlined' style={{ margin: '1.5rem 0rem' }} onClick={handleAddAttachmentDialogOpen}>
         <AddOutlinedIcon style={{ marginRight: '.5rem' }} /> Add Attachment
       </Button>
     </>

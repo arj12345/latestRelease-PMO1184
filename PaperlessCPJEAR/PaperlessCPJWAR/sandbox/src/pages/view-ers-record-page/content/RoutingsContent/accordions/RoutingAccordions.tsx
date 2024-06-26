@@ -40,7 +40,7 @@ import {Drawers, PROCESS_TYPES} from "../../../../../constants/Strings";
 import {GatherAllData} from "../../../../../model/internal/Miscellaneous";
 import getProcessType, {anyValidSignsCurrentRouting, getCurrentRouting, getPreviousSeq} from "../../../../../utils/ers";
 import {ErsDetailsState, ReworkSignaturesState, Routing, SignatureWithOQESAndFiller} from "../../../../../model";
-import {findPendingSigns} from "../../../signatures/utils";
+import {findPendingSigns, isGoodSign} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import TrafficOutlinedIcon from '@mui/icons-material/TrafficOutlined';
@@ -256,7 +256,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     }, [hideCompleted, filteredRoutings]);
 
     const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
-    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && sig.signature.pending === "P"))
+    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && (sig.signature.pending === "P" || !isGoodSign(sig.signature))) || (isStructural(processType) && (clickedRouting.status !== "S" && clickedRouting.status !== "P")))
     const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
 
     return <>
@@ -273,11 +273,11 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
                 horizontal: 'right',
             }}
         >
-            {(isSuperUser || isAuthorizedForRework) &&
+            {(isSuperUser || isAuthorizedForRework || isStructural(processType)) &&
             <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
             }
 
-            {(isSuperUser || isAuthorizedForEditorial) &&
+            {(isSuperUser || isAuthorizedForEditorial || isStructural(processType)) &&
             <MenuItem disabled={isEditorialDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
             }

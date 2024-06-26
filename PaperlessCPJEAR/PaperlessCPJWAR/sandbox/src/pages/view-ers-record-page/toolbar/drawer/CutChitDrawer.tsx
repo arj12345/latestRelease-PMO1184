@@ -382,7 +382,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function getCutChitReviewMessage(): JSX.Element {
         const mainMessage = (prevRoutingsCPJ.current.length > 0 || prevRoutingsDesktop.current.length > 0) ?
-            `This will deprogress the record to the next sequence (${nextRoutingDisplay}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence with status ${INITIAL_CPJ_ROUTING}`;
+            `This will deprogress the record to the next sequence (${nextRoutingDisplay}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence${isStructural ? '.' : ` with status ${INITIAL_CPJ_ROUTING}`}`;
         const prevRoutings: any[] = [];
 
         if (prevRoutingsDesktop.current.length <= 0 && processType === "Other") {
@@ -648,7 +648,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 //     setCutChitErrorMessage(DEFAULT_ERROR_ALERT_MESSAGE);
                 // } else {
                 setCutChitSuccessMessage(
-                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextRoutingDisplay}.`);
+                    `Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1}${isStructural ? '.' : `with the next active Routing set to ${nextRoutingDisplay}.`}`);
+
                 handleCancelClick();
                 // }
             })
@@ -732,6 +733,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         setCutChitSuccessMessage('');
 
         dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);
+        dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", sequence)).catch(Error); // need to get ERS details for existing sequence for AUR preving
         dispatch(getERSInfo({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "", nextSequence)).catch(Error);
         if (!isStructural) {
             dispatch(getERSOverallData({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "")).catch(Error);

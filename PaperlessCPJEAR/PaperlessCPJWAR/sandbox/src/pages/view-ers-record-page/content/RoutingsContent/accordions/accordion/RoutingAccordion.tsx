@@ -120,7 +120,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     }
 
 
-                    if (currentRoutingName !== WELDINT_OR_FINAL && currentRoutingName !== POLY_LAYER && currentRoutingName !== POLY_CHECK && response.data.data !== "1") {
+                    if (!isLayeredRouting(currentRoutingName) && response.data.data !== "1") {
                         const newLayerCount = parseInt(response.data.data) - 1
                         const layerString = newLayerCount.toString()
                         setCurrentLayer(layerString);

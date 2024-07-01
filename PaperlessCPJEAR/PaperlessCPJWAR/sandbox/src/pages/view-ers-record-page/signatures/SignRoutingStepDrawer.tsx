@@ -1208,8 +1208,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       await validateLeadServices(signValidationProps)
     }
 
-
-    setIsValidating(false);
     return errorsAndWarnings;
   }
 
@@ -1320,7 +1318,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       if (cpjP2(processType)) {
         validateP2(ersDetails, ersInfo, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, requiredValidations.data, signatureNonStructuralForm, errorsAndWarnings, userInfo)
       } else if (cpjP1NN(processType)) {
-        validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings)
+        validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings, signatureNonStructuralForm)
       } else if (poly(processType)) {
         validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings, thicknessSummaryData, signatureNonStructuralForm)
       } else if (allLEADTypes(processType)) {
@@ -1528,8 +1526,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
 
     //if (isSuper && !superUserStop) return true;
-
-    setIsValidating(false);
     return errorsAndWarnings;
   }
 
@@ -1631,6 +1627,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     const {warnings: warningsBoolean, errors, superUserStop, skipSnackBar} = validateErrorsForNonStructural()
 
     const {warnings: warningsServices, errors: errorsServices, superUserStop: superUserStopServices} = await validateServiceErrorsForNonStructural()
+
+    setIsValidating(false); // done validating
 
     // if you are a super user but there are super user stop errors, you cannot sign
     // OR if you are NOT a super user and there are any errors, you cannot sign
@@ -1754,6 +1752,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       return;
     }
     setIsSignOffLoading(true);
+
     dispatch(postExecuteSign({ cancelTokenSource: null, forceRefresh: true }, payload))
         .then(async (data) => {
           const newRouting = data;

@@ -2069,7 +2069,7 @@ export const determineRtKickCorrectedTransition = (cpjSignatures: SignatureWithO
     }
     // In this case if blend complete is NO, then we cannot allow a signoff, returning the string ERROR_BLEND_COMPLETE_NO so that in SignatureContentP1 we can add an error message
     else if (blendRequiredOqe && blendRequiredOqe.value === 'YES' && blendCompleteOqe && blendCompleteOqe.value === 'NO') {
-      error = 'If blend is required, you cannot sign off until blend is complete.';
+      //error = 'If blend is required, you cannot sign off until blend is complete.'; //moving this to signRoutingStepDrawer validation area, commented out since its an else if and dont want to break existing logic 7/1/24
     } else if (blendRequiredOqe && blendRequiredOqe.value === 'NO') {
       if (removeIndicationsOqe && removeIndicationsOqe.value === 'YES') {
         if (repairWeldingRequiredOqe && repairWeldingRequiredOqe.value === 'YES') {

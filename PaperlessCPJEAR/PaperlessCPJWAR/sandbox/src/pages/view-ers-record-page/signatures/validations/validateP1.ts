@@ -59,7 +59,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
 
 }
 
-export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, overrides: Override[], userInfo: User, errorsAndWarnings: ErrorsAndWarnings) => {
+export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, overrides: Override[], userInfo: User, errorsAndWarnings: ErrorsAndWarnings, signatureNonStructuralForm: RoutingTypeOqe[]) => {
 
     if (currentRouting === P1_FIT) {
         fitErrors(ersDetails, signatureType, oqe, setErrors, setWarnings, isSuper, errorsAndWarnings);
@@ -77,10 +77,29 @@ export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRout
 
     if(currentRouting === P1_RT_KICK_CORRECTED){
         weldEngineeringErrors(currentRouting, oqe, overrides, userInfo, setErrors, errorsAndWarnings)
+        validateBlendRequired(oqe, setErrors, setWarnings, isSuper, errorsAndWarnings, signatureNonStructuralForm)
     }
 
     if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
         fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
+    }
+
+}
+
+const validateBlendRequired = (oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings, signatureNonStructuralForm: RoutingTypeOqe[]) =>{
+    if(oqe.oqe === 'BLEND_COMPLETE'){
+        const blendRequiredOqe = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'BLEND_REQUIRED');
+
+        if(oqe.value === "NO" && blendRequiredOqe?.value === "YES"){
+            if(isSuper){
+                errorsAndWarnings.warnings = true;
+                setWarnings((prev) => ({ ...prev, ["BLEND_COMPLETE"]: "If blend is required, you cannot sign off until blend is complete." }));
+            }
+            else{
+                errorsAndWarnings.errors = true;
+                setErrors((prev) => ({ ...prev, ["BLEND_COMPLETE"]: "If blend is required, you cannot sign off until blend is complete." }));
+            }
+        }
     }
 
 }

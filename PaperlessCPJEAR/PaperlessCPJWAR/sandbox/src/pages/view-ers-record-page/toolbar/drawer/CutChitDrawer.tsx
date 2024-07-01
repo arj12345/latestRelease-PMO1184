@@ -338,6 +338,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             dispatch(getNextStateWithConditionCheck(options, postBody, lastPrev?.signature?.id)).then((data) =>
                 {
                     setNextRoutingDisplay(data)
+                    setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: data }));
                 }
             ).catch(Error);
         }
@@ -439,11 +440,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             cause_code: getFirstCharacterCode(processSelected),
             reason_and_cause: reasonCauseCombined
         });
-        setCutChitCPJ({
-            ...cutChitCPJ,
+        setCutChitCPJ((prev) => ({ ...prev,
             processCode: getFirstCharacterCode(processSelected),
             processDescription: processDescription
-        })
+        }))
     };
 
     const handleDeficiencyChange = (event: Event) => {
@@ -458,11 +458,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             reason_code: getFirstCharacterCode(event.target.value),
             reason_and_cause: reasonCauseCombined
         });
-        setCutChitCPJ({
-            ...cutChitCPJ,
+        setCutChitCPJ((prev) => ({ ...prev,
             deficiencyCode: getFirstCharacterCode(deficiencySelected),
             deficiencyDescription: deficiencyDescription
-        })
+        }))
     };
 
     function handleDesktopCheckBox(e: any, routings: any, routing: any) {
@@ -497,14 +496,14 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             const formattedPrevsList = prevRoutingsCPJ.current.map((routing: any) => {
                 return oneAURecord(routing, userInfo, "P", ersInfo, processType, "")
             });
-            setCutChitCPJ({ ...cutChitCPJ, signaturesWithOqesAndFillers: formattedPrevsList })
+            setCutChitCPJ((prev) => ({ ...prev, signaturesWithOqesAndFillers: formattedPrevsList }))
         }
     }
 
     function handleCutChitChange(event: Event) {
         const reasonEntry = event.target.value;
-        setCutChit({ ...cutChit, change_reason: reasonEntry });
-        setCutChitCPJ({ ...cutChitCPJ, comment: reasonEntry })
+        setCutChit((prev) => ({ ...prev, change_reason: reasonEntry }));
+        setCutChitCPJ((prev) => ({ ...prev, comment: reasonEntry }))
     }
 
     function handleDialogWorkOrder(event: React.ChangeEvent<HTMLInputElement>) {
@@ -517,32 +516,33 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function handleccNumber(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
-        setCutChitCPJ({ ...cutChitCPJ, ccNumber: eValue })
+        setCutChitCPJ((prev) => ({ ...prev,  ccNumber: eValue }))
     }
 
     function handleccReason(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
-        setCutChitCPJ({ ...cutChitCPJ, ccReason: eValue })
+        setCutChitCPJ((prev) => ({ ...prev,  ccReason: eValue }))
     }
 
     function handleccDate(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
-        setCutChitCPJ({ ...cutChitCPJ, ccDate: eValue })
+        setCutChitCPJ((prev) => ({ ...prev,  ccDate: eValue }))
     }
 
     function handleccRemarks(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
-        setCutChitCPJ({ ...cutChitCPJ, ccRemarks: eValue })
+        setCutChitCPJ((prev) => ({ ...prev,  ccRemarks: eValue }))
     }
 
     function handleCutChitReviewOpen() {
         if (nextRoutingDisplay) {
-            setCutChitCPJ({ ...cutChitCPJ, cutChitRouting: nextRoutingDisplay });
+            debugger
+
             if(nextRoutingDisplay === INITIAL_CPJ_ROUTING){
-                setNextJob({ ...nextJob, cpj_status: nextRoutingDisplay, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) })
+                setNextJob((prev) => ({ ...prev, cpj_status: nextRoutingDisplay, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
             }
             else{
-                setNextJob({ ...nextJob, cpj_status: convertRoutingNameToDesktop(nextRoutingDisplay, processType), next_job: convertRoutingNameToDesktop(nextRoutingDisplay, processType) })
+                setNextJob((prev) => ({ ...prev, cpj_status: convertRoutingNameToDesktop(nextRoutingDisplay, processType), next_job: convertRoutingNameToDesktop(nextRoutingDisplay, processType) }))
             }
 
         }

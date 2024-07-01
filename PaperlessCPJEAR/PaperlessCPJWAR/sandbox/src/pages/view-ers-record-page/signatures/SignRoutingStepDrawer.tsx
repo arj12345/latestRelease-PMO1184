@@ -40,16 +40,19 @@ import {
 import {
   selectCpjAssignments,
   selectCPJSignatures,
-  selectCurrentLayer, selectCutChitSignatures,
+  selectCurrentLayer,
+  selectCutChitSignatures,
   selectErsDetails,
   selectErsInfo,
-  selectErsLeadInstallRequirements, selectErsPolyInstallRequirements,
+  selectErsLeadInstallRequirements,
+  selectErsPolyInstallRequirements,
   selectErsRelatedShielding,
   selectGetMyInfoOqeRequest,
   selectIncomingDrawer,
   selectIncomingReworkRoutings,
   selectIncomingSelectedRouting,
-  selectMyInfo, selectNumberOfLayers,
+  selectMyInfo,
+  selectNumberOfLayers,
   selectNumberOfLeadLayers,
   selectOverrides,
   selectPendingSignatures,
@@ -59,7 +62,11 @@ import {
   selectProcessData,
   selectRequiredValidations,
   selectRoutingOqe,
-  selectSignDrawerState, selectStopLightStatus, selectSummaryThicknessData, selectValidateMultipleSignersRequest,
+  selectSignDrawerState,
+  selectStopLightStatus,
+  selectSummaryThicknessData,
+  selectUpdateCpjTestConsumable, selectUpdateCpjTestConsumables,
+  selectValidateMultipleSignersRequest,
 } from '../../../redux/selectors';
 import {DispatchType, RootState} from '../../../redux/store';
 import {useParams} from 'react-router-dom';
@@ -380,7 +387,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const routingPendingSign = findPendingSigns(signatures, currentRouting)
   const correctiveSign = signatures && routingPendingSign.length > 0 ? true : false;
   const isJointButtWeld = getIsJointButtWeld(ersInfo);
-  const disablePtCondition = signatures && enablePtOqe(signatures, specialConditions);
+  const disablePtCondition = signatures && !enablePtOqe(signatures, specialConditions);
   const polyFirstLayerReponse = useSelector((state: RootState) => selectPolyFirstLayerType(state, xref, ersDetails?.sequence));
   const polyFirstLayer = polyFirstLayerReponse?.data || '';
   const leadInstallRequirementsResponse = useSelector((state: RootState) => selectErsLeadInstallRequirements(state, xref, ersDetails?.sequence));
@@ -411,6 +418,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const thicknessSummaryData = thicknessSummaryRequest?.data;
 
   const multipleSignersData = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref, ersDetails.sequence, processType, currentRouting, userInfo?.badge))?.data
+
+  const consInsData = useSelector((state: RootState) =>  selectUpdateCpjTestConsumables(state, ersDetails?.weldProcs || []))?.map((consState) => consState?.data).filter(Boolean)
 
   //Filter out based on the current routing and if it is a Pending.
 
@@ -1442,7 +1451,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     });
 
     if(isJointButtWeld){
-      validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper)
+      validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper, currentRouting, consInsData)
     }
 
     if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {

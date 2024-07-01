@@ -170,12 +170,19 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
 
     const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
-    const matchingWeldProcs = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase() && wp?.wp_revision?.trim() === techniqueSheetRev[0]?.value?.toUpperCase())
+    const matchingWeldProcsForSheet = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase())
+
+    const matchingWeldProcsForSheetAndRev = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase() && wp?.wp_revision?.trim() === techniqueSheetRev[0]?.value?.toUpperCase())
 
     //User did not type in a technique sheet and rev that matches one from the current Weld Procedures xref page
-    if (matchingWeldProcs?.length === 0) {
-      techSheetErrorMessage = "Invalid Technique Sheet"
-      techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
+    if (matchingWeldProcsForSheetAndRev?.length === 0) {
+      if(matchingWeldProcsForSheet?.length !== 0){
+        techSheetRevErrorMessage = "Invalid Technique Sheet Rev" //if the sheet matches but the rev does not
+      }
+      else{
+        techSheetErrorMessage = "Invalid Technique Sheet"
+        techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
+      }
     }
     else {
 
@@ -202,7 +209,6 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
         const weldQualList = response?.weldqualoutputlist;
         if (!weldQualList[0].isqualified) {
           techSheetErrorMessage = "You're unqualified for this Technique Sheet"
-          techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
         }
       }
     }

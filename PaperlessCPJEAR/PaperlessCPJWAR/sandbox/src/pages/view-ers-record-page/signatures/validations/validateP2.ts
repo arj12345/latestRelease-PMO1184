@@ -9,7 +9,7 @@ import {
 } from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import { DispatchType } from "../../../../redux/store";
+import {DispatchType, RootState} from "../../../../redux/store";
 import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
@@ -24,6 +24,8 @@ import {validatePreHeatInterpass} from "./TemperatureChecks";
 import {isGoodSign} from "../utils";
 import {getFillersName} from "../../../../utils/signatures";
 import {MapCollection} from "../../../../model/ers/Ers";
+import {selectPreferences, selectUpdateCpjTestConsumable} from "../../../../redux/selectors";
+import {useSelector} from "react-redux";
 
 export const validateP2Services = async (signValidationProps: SignDrawerValidationProps) => {
 
@@ -153,7 +155,7 @@ interface OqeAndValue {
     oqeValue: string
 }
 
-export function validateInsertTypesAndSizes(signatureNonStructuralForm: RoutingTypeOqe[], ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean){
+export function validateInsertTypesAndSizes(signatureNonStructuralForm: RoutingTypeOqe[], ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, currentRouting: string, consInsData: any[] ){
 
     let insertMaterials: OqeAndValue[] = []
     let insertSizes: OqeAndValue[] = []
@@ -164,26 +166,80 @@ export function validateInsertTypesAndSizes(signatureNonStructuralForm: RoutingT
         insertMaterials.push({oqeName: "INSERT_MATERIAL_TYPE", oqeValue: insertMaterialsOqeValue})
     }
 
-    const fillersCollectionValues = signatureNonStructuralForm.find((oqe) => oqe.oqe === "FILLERS_COLLECTION" && oqe.value)?.value as MapCollection
-
-    if(fillersCollectionValues){
-        const valuesOnly = Object.values(fillersCollectionValues).map(
-            value => ({oqeName:`INSERT_MATERIAL_TYPE_${value.Counter}`, oqeValue: value.FillerMatType})
-        ) as OqeAndValue[]
-        insertMaterials.push(...valuesOnly)
-    }
-
     const insertSizesOqeValue = signatureNonStructuralForm.find((oqe) => oqe.oqe === "INSERT_SIZE" && oqe.value)?.value
 
     if(insertSizesOqeValue){
         insertSizes.push({oqeName: "INSERT_SIZE", oqeValue: insertSizesOqeValue})
     }
 
-    if(fillersCollectionValues){
-        const valuesOnly = Object.values(fillersCollectionValues).map(
-            value => ({oqeName:`INSERT_SIZE_${value.Counter}`, oqeValue: value.FillerMatSize})
-        ) as OqeAndValue[]
-        insertSizes.push(...valuesOnly)
+    if (insertMaterials.length > 0 || insertSizes.length > 0) {
+
+        let weldProcs = currentRouting === P2_TACK ? ersDetails?.weldProcs?.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M")) : ersDetails.weldProcs
+
+        if(weldProcs?.length && !(weldProcs.find((proc) => proc.wp_tech_sht.trim().toUpperCase() === "NO PROC"))){ // if there are weld procs and NONE of them are NO PROC
+            const validConsumableInserts = new Set()
+            const validInsertSizes = new Set()
+
+            consInsData.forEach((cons) => {
+                cons?.eb7hel3tabledata?.forEach((tableData: any) => {
+                    if(tableData?.inserttype?.trim()){
+                        validConsumableInserts.add(tableData?.inserttype?.trim())
+                    }
+                    if(tableData?.insertsize?.trim()){
+                        validInsertSizes.add(tableData?.insertsize?.trim())
+                    }
+                })
+            })
+
+            if(!validConsumableInserts.has(insertMaterialsOqeValue?.trim())){
+                if(isSuper){
+                    errorsAndWarnings.warnings=true
+                    insertMaterials.forEach((insert) => {
+                        setWarnings((prev) => ({ ...prev, ["INSERT_TYPE_WARNING"]: `Consumable Insert Material Type ${insert.oqeValue} entered is invalid. Valid Consumable Insert Material Types: ${Array.from(validConsumableInserts).join(', ')}` }));
+                    })
+                }
+                else{
+                    errorsAndWarnings.errors=true
+                    insertMaterials.forEach((insert) => {
+                        setErrors((prev) => ({ ...prev, [insert.oqeName]: `Invalid entry. Valid Consumable Insert Material Types: ${Array.from(validConsumableInserts).join(', ')}` }));
+                    })
+                }
+            }
+
+            if(!validInsertSizes.has(insertSizesOqeValue?.trim())){
+                if(isSuper){
+                    errorsAndWarnings.warnings=true
+                    insertSizes.forEach((insert) => {
+                        setWarnings((prev) => ({ ...prev, ["INSERT_SIZE_WARNING"]: `Consumable Insert Size ${insert.oqeValue} entered is invalid. Valid Consumable Insert Sizes: ${Array.from(validInsertSizes).join(', ')}` }));
+                    })
+                }
+                else{
+                    errorsAndWarnings.errors=true
+                    insertSizes.forEach((insert) => {
+                        setErrors((prev) => ({ ...prev, [insert.oqeName]: `Invalid entry. Valid Consumable Insert Sizes: ${Array.from(validInsertSizes).join(', ')}` }));
+                    })
+                }
+            }
+
+        }
+        else{
+            if(isSuper){
+                errorsAndWarnings.warnings=true
+                setWarnings((prev) => ({ ...prev, ["INSERT_TYPE_SIZE_WARNING"]: "No Weld Procedures to validate Consumable Insert Material Type and Insert Size. Check to see if one was selected (ACT = 'S' or 'M')" }));
+            }
+            else{
+                errorsAndWarnings.errors=true
+                insertMaterials.forEach((insert) => {
+                    setErrors((prev) => ({ ...prev, [insert.oqeName]: "No Weld Procedures to validate against. Check to see if one was selected (ACT = 'S' or 'M')" }));
+                })
+                insertSizes.forEach((insert) => {
+                    setErrors((prev) => ({ ...prev, [insert.oqeName]: "No Weld Procedures to validate against. Check to see if one was selected (ACT = 'S' or 'M')" }));
+                })
+
+            }
+        }
+
+
     }
 
 }

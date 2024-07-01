@@ -33,8 +33,8 @@ import {
     FINAL_CPJ_ROUTING,
     INITIAL_CPJ_ROUTING,
     JFP1,
-    JFP2,
-    P1_FILE_RT_FILM_PACKS, PROCESS_TYPES
+    JFP2, P1_CONSUMABLE_INSERT,
+    P1_FILE_RT_FILM_PACKS, P2_FIT, P2_TACK, PROCESS_TYPES
 } from "../../../constants/Strings";
 import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
@@ -46,7 +46,7 @@ import {
     getRequiredValidations,
     setCutChitDrawerOpen,
     setIncomingDrawer,
-    setSignDrawerOpen,
+    setSignDrawerOpen, updateCpjTestConsumable,
     updateFavoriteErslist
 } from '../../../redux/actions';
 import {
@@ -446,10 +446,25 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     }
 
     function handleSignRecordClick() {
+
+        if((processType === PROCESS_TYPES.P1 && currentRouting === P1_CONSUMABLE_INSERT) || (processType === PROCESS_TYPES.P2 && (currentRouting === P2_FIT || currentRouting === P2_TACK))){
+            retrieveConsumableInsertValuesForWeldProc()
+        }
+
         if (reworkDrawerOpen || editorialDrawerOpen || cutChitDrawerOpen) {
             dispatch(setIncomingDrawer(Drawers.SIGN));
         } else {
             dispatch(setSignDrawerOpen(true));
+        }
+    }
+
+    function retrieveConsumableInsertValuesForWeldProc(){
+        let weldProcs = currentRouting === P2_TACK ? ersDetails?.weldProcs?.filter(weldProcedure => (weldProcedure.wp_selected === "S" || weldProcedure.wp_selected === "M")) : ersDetails.weldProcs
+
+        if(weldProcs?.length){
+            weldProcs.forEach((proc) => {
+                dispatch(updateCpjTestConsumable({ cancelTokenSource: null }, {weldtechsheet: proc.wp_tech_sht?.trim(), weldrev: proc.wp_revision?.trim()})).catch(Error)
+            })
         }
     }
 

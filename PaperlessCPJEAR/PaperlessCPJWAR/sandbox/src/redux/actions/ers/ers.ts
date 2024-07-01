@@ -656,7 +656,13 @@ export const updateCpjTestConsumable = (userOptions: Options, updateCpjTestConsu
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
       return dispatch(
-        genericRequest(UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES, options, { method: 'post', url: UPDATE_CPJ_TEST_CONSUMABLE, data: updateCpjTestConsumableParameters }, { techSheet, rev })
+        genericRequest(UPDATE_CPJ_TEST_CONSUMABLE_ACTION_TYPES, options, { method: 'post', url: UPDATE_CPJ_TEST_CONSUMABLE, adapter: jankServiceAdapter({
+            200: {
+              isCase: (response: any) => response?.data?.status?.status === 'Failed',
+              actualCode: 400,
+              extractValue: (response: any) => response?.data?.status?.description || 'An unknown error occurred',
+            }
+          }), data: updateCpjTestConsumableParameters }, { techSheet, rev })
       );
     } else {
       return selectCachedDataOnceResolved(cache);

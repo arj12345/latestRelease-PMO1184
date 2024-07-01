@@ -4,10 +4,10 @@ import {
     SequenceErsInfo,
     SequenceLeadInstallRequirementsData,
     ErsDetails,
-    SequenceErsDetails
+    SequenceErsDetails, WeldProc
 } from "../../../model";
 import { RootState } from "../../store";
-import {SequenceWeldProcedure} from "../../../model/ers/Ers";
+import {SequenceWeldProcedure, UpdateCpjTestConsumableState} from "../../../model/ers/Ers";
 export const selectErsDetails = (state: RootState, xref: string, seq?: string) => {
     const key = seq? `${xref}_${seq}` : `${xref}`;
     return state.ers.ersDetails[key];
@@ -139,6 +139,17 @@ export const selectValidateCpjPqsRequest = (state: RootState, badge: string, lea
 export const selectUpdateCpjTestConsumable = (state: RootState, techSheet: string, rev: string) => {
     const key = `${techSheet}_${rev}`;
     return state.ers.updateCpjTestConsumableRequests[key];
+};
+
+export const selectUpdateCpjTestConsumables = (state: RootState, weldProcs: WeldProc[] ) => {
+    const consumableInserts: UpdateCpjTestConsumableState[] = []
+    weldProcs.forEach((proc)=> {
+        const consumable = selectUpdateCpjTestConsumable(state, proc.wp_tech_sht?.trim(), proc.wp_revision?.trim())
+        if(consumable){
+            consumableInserts.push(consumable)
+        }
+    })
+    return consumableInserts;
 };
 
 export const selectErsDetailsBulk = (state: RootState, ids: string[]) =>{

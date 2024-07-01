@@ -168,7 +168,7 @@ export default function BooleanOQE({
   },[previousOQEValue, fieldObj])
 
   React.useEffect(() => {
-
+//debugger
     if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
       //TODO oqe default was overwriting corrective sign previous value, was also causing child oqe to not be disabled. This change fixes that but may need to looked at again in future
       if(previousOQEValue && (previousOQEValue !== oqeDefaultValue)){
@@ -182,7 +182,7 @@ export default function BooleanOQE({
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [oqeDefaultValue]);
+  }, [oqeDefaultValue, defaultValues.size]);
 
   React.useEffect(() => {
 

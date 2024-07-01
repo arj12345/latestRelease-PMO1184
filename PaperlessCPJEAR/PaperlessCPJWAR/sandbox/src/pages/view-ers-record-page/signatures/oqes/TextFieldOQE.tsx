@@ -99,7 +99,7 @@ export default function TextFieldOQE({
       map.delete(id);
       setDefaultValues(new Map(map));
     }
-  }, [oqeDefaultValue]);
+  }, [oqeDefaultValue, defaultValues.size]);
 
 
   React.useEffect(()=>{

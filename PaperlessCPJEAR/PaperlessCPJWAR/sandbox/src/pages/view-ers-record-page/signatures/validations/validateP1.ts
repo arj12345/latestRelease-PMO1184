@@ -34,7 +34,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     }
 
     if (welderQualValidationRequired(requiredValidations)) {
-        await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, setWarnings, isSuper)
+        await validateWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, false, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if (micValidationRequired(requiredValidations)){

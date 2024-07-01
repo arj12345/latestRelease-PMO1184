@@ -15,11 +15,11 @@ import {
   PROCESS_TYPES
 } from "../../../../constants/Strings";
 import { ErsDetails, RoutingTypeOqe, User } from "../../../../model";
-import {ValidateCpjPqsParameters, WelderQualInput, WelderQualParameters} from "../../../../model/ers/Ers";
+import { ValidateCpjPqsParameters, WelderQualInput, WelderQualParameters } from "../../../../model/ers/Ers";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
-import {getCpjMic, updateCpjWeldQual, validateCpjPqs} from "../../../../redux/actions";
+import { getCpjMic, updateCpjWeldQual, validateCpjPqs } from "../../../../redux/actions";
 import { DispatchType } from "../../../../redux/store";
-import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
+import { ErrorsAndWarnings, ErrorType, WarningType } from "../SignRoutingStepDrawer";
 
 export const welderQualValidationRequired = (requiredValidations: RequiredValidations[]) => {
 
@@ -81,7 +81,7 @@ export const getWeldProceduresQualificationErrors = async (dispatch: DispatchTyp
       })
     }
   }
-  catch (error: any){
+  catch (error: any) {
     errorMessage = "Errors validating using the welder qualifications service: " + error?.message
   }
 
@@ -97,7 +97,7 @@ export const validateRefitOrCorrectedWelderQuals = async (dispatch: DispatchType
     const newMaterialMember2 = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "NEW_MATERIAL_MEMBER2")
 
     if ((currentRouting === P2_REFIT && (newMaterialMember1[0]?.value === "NO" || newMaterialMember2[0]?.value === "NO")) || (currentRouting === P1_ROOT_KICK_CORRECTED || currentRouting === P2_ROOT_UNSAT_CORRECTED)) {
-      
+
       const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
       const weldProcsInput: WelderQualInput[] = weldProcs?.map((wp) => {
@@ -130,21 +130,21 @@ export const validateRefitOrCorrectedWelderQuals = async (dispatch: DispatchType
         })
       }
     }
-    else{
+    else {
       errorMessage = ""  //If User did not select NO for both new material members 1 and 2 then return no errors. Or if we are not on the root corrected routings
     }
   }
-  catch (error: any){
+  catch (error: any) {
     errorMessage = "Errors validating using the welder qualifications service: " + error?.message
   }
 
   if (errorMessage?.length > 0) {
 
-    if(isSuper){
+    if (isSuper) {
       setWarnings((prev) => ({ ...prev, [`${currentRouting}_WELD_QUAL_WARNING`]: errorMessage }));
       errorsAndWarnings.warnings = true
     }
-    else{
+    else {
       const key = currentRouting === P2_REFIT ? "IS_THIS_REFIT" : "WELDING_REQUIRED"
       setErrors((prev) => ({ ...prev, [key]: errorMessage }));
       errorsAndWarnings.errors = true
@@ -172,8 +172,12 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
 
     const matchingWeldProcs = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase() && wp?.wp_revision?.trim() === techniqueSheetRev[0]?.value?.toUpperCase())
 
+    //First highest priority check to see if there is at least one selected weld procedure.  Welder qualification validation must be done on the selected procedures only.
+    if (weldProcs?.length === 0) {
+      techSheetErrorMessage = "No Weld Procedures have been selected for this xref and sequence. Check to see if one was selected (ACT = 'S' or 'M')"
+    }
     //User did not type in a technique sheet and rev that matches one from the current Weld Procedures xref page
-    if (matchingWeldProcs?.length === 0) {
+    else if (matchingWeldProcs?.length === 0) {
       techSheetErrorMessage = "Invalid Technique Sheet"
       techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
     }
@@ -207,27 +211,27 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
       }
     }
   }
-  catch (error: any){
+  catch (error: any) {
     techSheetErrorMessage = "Errors validating using the welder qualifications service: " + error?.message
   }
 
   if (techSheetErrorMessage?.length > 0) {
-    if(isSuper){
+    if (isSuper) {
       setWarnings((prev) => ({ ...prev, "TECH_SHEET": techSheetErrorMessage }));
       errorsAndWarnings.warnings = true
     }
-    else{
+    else {
       setErrors((prev) => ({ ...prev, "TECH_SHEET": techSheetErrorMessage }));
       errorsAndWarnings.errors = true
     }
   }
 
-  if(techSheetRevErrorMessage?.length>0){
-    if(isSuper){
+  if (techSheetRevErrorMessage?.length > 0) {
+    if (isSuper) {
       setWarnings((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
       errorsAndWarnings.warnings = true
     }
-    else{
+    else {
       setErrors((prev) => ({ ...prev, "TECH_SHEET_REV": techSheetRevErrorMessage }));
       errorsAndWarnings.errors = true
     }

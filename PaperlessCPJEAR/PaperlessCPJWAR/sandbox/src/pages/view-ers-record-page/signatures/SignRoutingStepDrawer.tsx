@@ -1468,6 +1468,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       correctedOqeChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
     }
 
+    alertDialogProps.onClose = handleDialogClose
+
     if (currentRouting === P1_RT_VIEWER && !doesIncludeRStation && signatureType === 'Kick') {
       errorsAndWarnings.errors = true
       errorsAndWarnings.superUserStop = true;
@@ -1526,8 +1528,19 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     }
 
     //if (isSuper && !superUserStop) return true;
+
     setIsValidating(false);
     return errorsAndWarnings;
+  }
+
+  function handleDialogClose() {
+    const alertDialogProps: AlertDialogProps = {
+      open: false,
+      onClose: () => {
+      }
+    };
+    setIsValidating(false)
+    dispatch(setAlertDialogProps(alertDialogProps));
   }
 
   async function executePolyLeadFinalSignOff() {
@@ -2257,10 +2270,12 @@ function isNonStructuralSubmitDisabled(
   if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired) && !nonStructuralComment) return true;
 
   if (signatureType === 'Kick') {
-    if (signatureNonStructuralForm.filter((oqe) => oqe.oqe?.startsWith(KICK_IDENTIFIER)).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) {
-      return true;
-    } else {
-      return false;
+    if(currentRouting !== P1_RT_VIEWER){
+      if (signatureNonStructuralForm.filter((oqe) => oqe.oqe?.startsWith(KICK_IDENTIFIER)).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) {
+        return true;
+      } else {
+        return false;
+      }
     }
   }
 
@@ -2271,10 +2286,15 @@ function isNonStructuralSubmitDisabled(
     }
   }
 
+  let filteredNonStructuralForm = signatureNonStructuralForm
+
+  if(!(currentRouting === P1_RT_VIEWER && signatureType === 'Kick')){
+    filteredNonStructuralForm = signatureNonStructuralForm
+        .filter((oqe) => !oqe.oqe?.startsWith(KICK_IDENTIFIER))
+  }
 
   if (
-      signatureNonStructuralForm
-          .filter((oqe) => !oqe.oqe?.startsWith(KICK_IDENTIFIER))
+      filteredNonStructuralForm
           .filter((oqe) => isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm))
           .some(
               (oqe) =>

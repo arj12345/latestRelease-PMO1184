@@ -277,7 +277,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
             }
 
-            {(isSuperUser || isAuthorizedForEditorial || isStructural(processType)) &&
+            {(isSuperUser || isAuthorizedForEditorial) && !isStructural(processType) && //removing structural AUE for now since dxc pmo 1165 AUE requirement is not ready
             <MenuItem disabled={isEditorialDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
             }

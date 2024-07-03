@@ -34,8 +34,8 @@ import {
     DEFAULT_ERROR_ALERT_TITLE,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers,
-    INITIAL_CPJ_ROUTING, PIP_TRADE_RTI_P1,
+    Drawers, FINAL_CPJ_ROUTING,
+    INITIAL_CPJ_ROUTING, NQCE, P1_FILE_RT_FILM_PACKS, P1_RECORDS_REVIEW, PIP_TRADE_RTI_P1,
     PROCESS_TYPES
 } from "../../../../constants/Strings";
 import {
@@ -62,7 +62,7 @@ import {
     openReworkDrawer,
     postCPJCutChit,
     postCpjRouting,
-    postCpjSignOff,
+    postCpjSignOff, postLeadSignOff, postPolySignOff,
     printCpjCard,
     putCpjRouting, setAlertDialogProps,
     setCutChitDrawerOpen,
@@ -111,6 +111,8 @@ import { checkForSuperIntendentOverride } from "../../../../utils/overrides";
 import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { AlertDialogProps } from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
+import {PostSignOffParameters} from "../../../../model/ers/ErsSignoff";
+import { getRTType } from "../../signatures/helpers";
 
 interface DrawerStyles {
     $width: string;
@@ -244,7 +246,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         processType: processType,
         lastModified: overallData?.overallData?.[0]?.lastModified,
         lastPrev: "",
-        rtType: "",
+        rtType: ersInfo ? getRTType(ersInfo) : "",
         info: JSON.stringify(ersInfo),
     };
 
@@ -266,7 +268,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const [nextJob, setNextJob] = useState<PostCpjRoutingParameters>(DEFAULT_CC_NEXTJOB);
     const [updateWP] = useState<PrintCpjCardParameters>(DEFAULT_CC_UPDATE_WELD_PROCEDURES);
     const [cutChitCPJ, setCutChitCPJ] = useState<CutChitRequestParams>(DEFAULT_CPJ_CUTCHIT);
-    const isLoading = false;
+    const [isLoading, setIsLoading] = useState(false);
     const superIntendentOverride = overrides && userInfo && processType === PROCESS_TYPES.P1 ? checkForSuperIntendentOverride(userInfo?.badge || "", overrides) : false
     const isDisabled = isDisabledCheck()
 
@@ -335,17 +337,24 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 exclusionInspection: exclusionInspection,
                 action: AdminActions.CUT_CHIT
             };
+
+            setIsLoading(true)
             dispatch(getNextStateWithConditionCheck(options, postBody, lastPrev?.signature?.id)).then((data) =>
                 {
                     setNextRoutingDisplay(data)
-                    setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: data }));
+                    setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: data, lastPrev: lastPrev?.signature?.routingType }));
+                    setNextJob((prev) => ({ ...prev, cpj_status: convertRoutingNameToDesktop(data, processType), next_job: convertRoutingNameToDesktop(data, processType) }))
+
+                    setIsLoading(false)
                 }
-            ).catch(Error);
+            ).catch(() => {
+                setIsLoading(false)
+            });
         }
         else if (ersInfo && prevRoutingsCPJ.current.length === 0) {
             setNextRoutingDisplay(INITIAL_CPJ_ROUTING);
         }
-    }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current, cutChitCPJ]);
+    }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current.length]);
 
     useEffect(() => {
         if (open && incomingDrawer !== Drawers.NONE) {
@@ -435,11 +444,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         const processDescription = processSelected.substring(3, processSelected.length).trim();
 
         setProcessChange(processSelected);
-        setCutChit({
-            ...cutChit,
+        setCutChit((prev) => ({ ...prev,
             cause_code: getFirstCharacterCode(processSelected),
             reason_and_cause: reasonCauseCombined
-        });
+        }));
         setCutChitCPJ((prev) => ({ ...prev,
             processCode: getFirstCharacterCode(processSelected),
             processDescription: processDescription
@@ -453,11 +461,10 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         const deficiencyDescription = deficiencySelected.substring(3, deficiencySelected.length).trim();
 
         setDeficiency(deficiencySelected);
-        setCutChit({
-            ...cutChit,
+        setCutChit((prev) => ({ ...prev,
             reason_code: getFirstCharacterCode(event.target.value),
             reason_and_cause: reasonCauseCombined
-        });
+        }));
         setCutChitCPJ((prev) => ({ ...prev,
             deficiencyCode: getFirstCharacterCode(deficiencySelected),
             deficiencyDescription: deficiencyDescription
@@ -479,7 +486,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             return JSON.parse(`{"operation": "${routing.operation}", "status": "PREV"}`)
         });
 
-        setCutChit({ ...cutChit, routing: formattedPrevsList })
+        setCutChit((prev) => ({ ...prev, routing: formattedPrevsList }))
     }
 
     function handleCPJCheckBox(e: any, routing: SignatureWithOQESAndFiller) {
@@ -511,7 +518,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         if (validWorkOrderError) {
             setValidWorkOrderError(false)
         }
-        setCutChit({ ...cutChit, dialog_work_order: eValue })
+        setCutChit((prev) => ({ ...prev, dialog_work_order: eValue }))
     }
 
     function handleccNumber(event: React.ChangeEvent<HTMLInputElement>) {
@@ -534,17 +541,14 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         setCutChitCPJ((prev) => ({ ...prev,  ccRemarks: eValue }))
     }
 
+
+
+
     function handleCutChitReviewOpen() {
-        if (nextRoutingDisplay) {
-            debugger
 
-            if(nextRoutingDisplay === INITIAL_CPJ_ROUTING){
-                setNextJob((prev) => ({ ...prev, cpj_status: nextRoutingDisplay, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
-            }
-            else{
-                setNextJob((prev) => ({ ...prev, cpj_status: convertRoutingNameToDesktop(nextRoutingDisplay, processType), next_job: convertRoutingNameToDesktop(nextRoutingDisplay, processType) }))
-            }
-
+        //if the prevRoutings list is at size 0, make sure to reset next job back to its default values
+        if(prevRoutingsCPJ.current.length === 0){
+            setNextJob((prev) => ({ ...prev, cpj_status: INITIAL_CPJ_ROUTING, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
         }
 
         const alertDialogProps: AlertDialogProps = {
@@ -699,8 +703,41 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     }
 
                     await dispatch(putCpjRouting(options, cutChit));
-                    await dispatch(postCpjRouting(options, nextJob, processType));
                     await dispatch(postCPJCutChit({ cancelTokenSource: null, forceRefresh: true }, cutChitCPJ));
+                    await determineIfFinalSignoffNeeded()
+
+                    if (nextRoutingDisplay === P1_FILE_RT_FILM_PACKS) {
+                        await dispatch(
+                            postCpjRouting(
+                                { forceRefresh: true, cancelTokenSource: null },
+                                {
+                                    xref: xref || "",
+                                    seq: getUpdatedSequence(ersDetails.sequence),
+                                    cpj_status: 'SOLD',
+                                    next_job: 'RTFILE',
+                                },
+                                processType
+                            )
+                        );
+                    } else if (nextRoutingDisplay === FINAL_CPJ_ROUTING){
+                        await dispatch(
+                            postCpjRouting(
+                                { forceRefresh: true, cancelTokenSource: null },
+                                {
+                                    xref: xref || "",
+                                    seq: getUpdatedSequence(ersDetails.sequence),
+                                    cpj_status: 'SOLD',
+                                    next_job: 'COMPLM',
+                                },
+                                processType
+                            )
+                        );
+                    }
+                    else{
+                        await dispatch(postCpjRouting(options, nextJob, processType));
+                    }
+
+
 
                     //Only run the update Weld Procedures if there are Prev'd records and XREF not preved up to COMPLETE else 622 error will occur on the service call.
                     // if (prevRoutingsCPJ.current.length > 0 && this.notIssuedOrNewRouting !== "COMPLETE" && this.notIssuedOrNewRouting !== "FILE RT FILM PACKS") {
@@ -708,7 +745,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         await dispatch(printCpjCard(options, updateWP))
                     }
 
-                    setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${parseInt(ersDetails.sequence) + 1} with the next active Routing set to ${nextRoutingDisplay}.`);
+                    setCutChitSuccessMessage(`Your Cut Chit has been submitted successfully. This record will deprogress to Sequence ${getUpdatedSequence(ersDetails.sequence)} with the next active Routing set to ${nextRoutingDisplay}.`);
                     handleCancelClick();
                 } catch (error: any) {
                     const errorMessage = error?.response?.data?.message;
@@ -756,6 +793,69 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             if (isLayeredRouting(nextRoutingDisplay)) {
                 dispatch(getCurrentLayer({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || "",nextSequence, processType, nextRoutingDisplay));
             }
+        }
+    }
+
+    async function determineIfFinalSignoffNeeded(){
+        if (nextRoutingDisplay === FINAL_CPJ_ROUTING || nextRoutingDisplay === P1_FILE_RT_FILM_PACKS) {
+            if (processType === PROCESS_TYPES.P2 || processType === PROCESS_TYPES.P1) {
+                await executeCPJFinalSignOff()
+            }
+            if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
+                await executePolyLeadFinalSignOff()
+            }
+        }
+    }
+
+    async function executePolyLeadFinalSignOff() {
+
+        const payload: PostSignOffParameters = {
+            comment: processType === PROCESS_TYPES.POLY ? 'Mobile POLY Final Signoff' : 'Mobile LEAD Final Signoff',
+            signoffOption: "Sign"
+        }
+        const options = {cancelTokenSource:null , forceRefresh: true}
+
+        if(processType === PROCESS_TYPES.POLY){
+            try{
+                await dispatch(postPolySignOff(options, xref || "", payload))
+                return Promise.resolve();
+            }
+            catch(error){
+                return Promise.reject();
+            }
+        }
+        else{
+            try{
+                await dispatch(postLeadSignOff(options, xref || "", payload))
+                return Promise.resolve();
+            }
+            catch(error){
+                return Promise.reject();
+            }
+        }
+    }
+
+    async function executeCPJFinalSignOff() {
+        const cpjFinalSignoff = new CPJFinalSignoff(
+            xref || "",
+            getUpdatedSequence(ersDetails.sequence),
+            'Sign',
+            processType === PROCESS_TYPES.P1 ? 'Mobile P1 Records Review Signoff' : 'Mobile P2 Final NDT Signoff',
+            isJointButtWeld,
+            nextRoutingDisplay,
+            processType
+        );
+
+        try {
+            const signatures = (await dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref?.toUpperCase() || "", getUpdatedSequence(ersDetails.sequence)))) as SignatureWithOQESAndFiller[];
+            if (signatures) {
+                const payload = cpjFinalSignoff.getCpjPayload(signatures);
+
+                await dispatch(postCpjSignOff({ forceRefresh: true, cancelTokenSource: null }, xref || "", payload));
+            }
+            return Promise.resolve();
+        } catch (error) {
+            return Promise.reject();
         }
     }
 

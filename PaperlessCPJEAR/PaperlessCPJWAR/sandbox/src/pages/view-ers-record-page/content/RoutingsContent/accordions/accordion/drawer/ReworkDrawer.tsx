@@ -25,7 +25,7 @@ import React, {useContext, useEffect, useMemo, useState} from "react";
 import {
     AdminUpdateReworkRequestParams,
     DesktopSignature,
-    ErsDetailsState,
+    ErsDetailsState, ErsInfo,
     ErsInfoState,
     GetNextStateWithConditionCheckParams,
     GetNextStateWithConditionCheckState, LeadInstallRequirements,
@@ -65,7 +65,7 @@ import {
     openAlertSnackbar,
     openEditorialDrawer,
     postAdminUpdateRework,
-    postCpjRouting,
+    postCpjRouting, postCpjSignOff, postLeadSignOff, postPolySignOff,
     setAlertDialogProps,
     setCutChitDrawerOpen,
     setIncomingDrawer,
@@ -80,7 +80,7 @@ import {
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers, INITIAL_CPJ_ROUTING, PIP_TRADE_RTI_P1,
+    Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, P1_FILE_RT_FILM_PACKS, PIP_TRADE_RTI_P1,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -94,8 +94,14 @@ import {AccordionRouting} from "../../../../../../../model/general/AccordionRout
 import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {RoutingsLabel} from "../../../../../toolbar/drawer/Label/RoutingsLabel";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
-import {convertRoutingNameToDesktop, isGoodSign} from "../../../../../signatures/utils";
 import {
+    convertRoutingNameToDesktop,
+    getIsJointButtWeld,
+    getUpdatedSequence,
+    isGoodSign
+} from "../../../../../signatures/utils";
+import {
+    allLEADTypes,
     anyValidSignsCurrentRouting,
     getNextRoutingFromPrev,
     getPreviousSeq,
@@ -103,6 +109,8 @@ import {
 } from "../../../../../../../utils/ers";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
+import {PostSignOffParameters} from "../../../../../../../model/ers/ErsSignoff";
+import CPJFinalSignoff from "../../../../../signatures/signoff/P2/CPJFinalSignOff";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -163,7 +171,7 @@ export function ReworkDrawer() {
     const ersInfoRequest = useSelector<RootState, ErsInfoState | undefined>(
         (state: RootState) => selectErsInfo(state, xrefId, xrefSeq)
     );
-    const ersInfo = ersInfoRequest?.data;
+    const ersInfo = ersInfoRequest?.data as ErsInfo;
     const ersDetailsRequest = useSelector<RootState, ErsDetailsState | undefined>(
         (state: RootState) => selectErsDetails(state, xrefId)
     );
@@ -562,17 +570,51 @@ export function ReworkDrawer() {
                     severity: "success"
                 };
                 const successDialogMessage = `Rework submitted! ${routing} is now the current routing.`;
-                dispatch(openAlertSnackbar(successDialogMessage, alertProps));
-                const postBody2: PostCpjRoutingParameters = {
-                    xref: xrefId,
-                    seq: xrefSeq,
-                    cpj_status: signaturesToPrev.length > 0 ? convertRoutingNameToDesktop(nextRoutingDisplay, processType) ?? "" : convertRoutingNameToDesktop(routingType, processType),
-                    next_job: signaturesToPrev.length > 0 ? convertRoutingNameToDesktop(nextRoutingDisplay, processType) ?? "" : convertRoutingNameToDesktop(routingType,processType),
-                };
-                try{
-                    await dispatch(postCpjRouting(options, postBody2, processType));
+
+                await determineIfFinalSignoffNeeded()
+
+                if (nextRoutingDisplay === P1_FILE_RT_FILM_PACKS) {
+                    await dispatch(
+                        postCpjRouting(
+                            { forceRefresh: true, cancelTokenSource: null },
+                            {
+                                xref: xrefId,
+                                seq: ersDetails?.sequence || "",
+                                cpj_status: 'SOLD',
+                                next_job: 'RTFILE',
+                            },
+                            processType
+                        )
+                    );
+                } else if (nextRoutingDisplay === FINAL_CPJ_ROUTING){
+                    await dispatch(
+                        postCpjRouting(
+                            { forceRefresh: true, cancelTokenSource: null },
+                            {
+                                xref: xrefId,
+                                seq: ersDetails?.sequence || "",
+                                cpj_status: 'SOLD',
+                                next_job: 'COMPLM',
+                            },
+                            processType
+                        )
+                    );
                 }
-                catch{}
+                else{
+                    const postBody2: PostCpjRoutingParameters = {
+                        xref: xrefId,
+                        seq: xrefSeq,
+                        cpj_status: signaturesToPrev.length > 0 ? convertRoutingNameToDesktop(nextRoutingDisplay, processType) ?? "" : convertRoutingNameToDesktop(routingType, processType),
+                        next_job: signaturesToPrev.length > 0 ? convertRoutingNameToDesktop(nextRoutingDisplay, processType) ?? "" : convertRoutingNameToDesktop(routingType,processType),
+                    };
+                    try{
+                        await dispatch(postCpjRouting(options, postBody2, processType));
+                    }
+                    catch{}
+                }
+
+                dispatch(openAlertSnackbar(successDialogMessage, alertProps));
+
                 dispatch(gatherAllProcessData(options, xrefId, xrefSeq, processType)).catch(Error);
                 dispatch(getERSDetails(options, xrefId)).catch(Error);
                 dispatch(getERSInfo(options, xrefId, xrefSeq)).catch(Error);
@@ -610,6 +652,69 @@ export function ReworkDrawer() {
                 };
                 dispatch(setAlertDialogProps(alertDialogProps));
             })
+        }
+    }
+
+    async function determineIfFinalSignoffNeeded(){
+        if (nextRoutingDisplay === FINAL_CPJ_ROUTING || nextRoutingDisplay === P1_FILE_RT_FILM_PACKS) {
+            if (processType === PROCESS_TYPES.P2 || processType === PROCESS_TYPES.P1) {
+                await executeCPJFinalSignOff()
+            }
+            if(processType === PROCESS_TYPES.POLY || allLEADTypes(processType)){
+                await executePolyLeadFinalSignOff()
+            }
+        }
+    }
+
+    async function executePolyLeadFinalSignOff() {
+
+        const payload: PostSignOffParameters = {
+            comment: processType === PROCESS_TYPES.POLY ? 'Mobile POLY Final Signoff' : 'Mobile LEAD Final Signoff',
+            signoffOption: "Sign"
+        }
+        const options = {cancelTokenSource:null , forceRefresh: true}
+
+        if(processType === PROCESS_TYPES.POLY){
+            try{
+                await dispatch(postPolySignOff(options, xrefId, payload))
+                return Promise.resolve();
+            }
+            catch(error){
+                return Promise.reject();
+            }
+        }
+        else{
+            try{
+                await dispatch(postLeadSignOff(options, xrefId, payload))
+                return Promise.resolve();
+            }
+            catch(error){
+                return Promise.reject();
+            }
+        }
+    }
+
+    async function executeCPJFinalSignOff() {
+        const cpjFinalSignoff = new CPJFinalSignoff(
+            xrefId,
+            ersDetails?.sequence || "",
+            'Sign',
+            processType === PROCESS_TYPES.P1 ? 'Mobile P1 Records Review Signoff' : 'Mobile P2 Final NDT Signoff',
+            getIsJointButtWeld(ersInfo),
+            nextRoutingDisplay,
+            processType
+        );
+
+        try {
+            const signatures = (await dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xrefId, ersDetails?.sequence))) as SignatureWithOQESAndFiller[];
+            if (signatures) {
+                const payload = cpjFinalSignoff.getCpjPayload(signatures);
+
+                await dispatch(postCpjSignOff({ forceRefresh: true, cancelTokenSource: null }, xrefId, payload));
+            }
+            return Promise.resolve();
+        } catch (error) {
+            return Promise.reject();
         }
     }
 

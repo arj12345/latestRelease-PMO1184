@@ -256,7 +256,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     }, [hideCompleted, filteredRoutings]);
 
     const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
-    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && (sig.signature.pending === "P" || !isGoodSign(sig.signature))) || (isStructural(processType) && (clickedRouting.status !== "S" && clickedRouting.status !== "P")))
+    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && (sig.signature.pending === "P" || !isGoodSign(sig.signature))) || (isStructural(processType) && ((clickedRouting.status !== "S" && clickedRouting.status !== "P") || clickedRouting.routingType === "REVISED JT APPROVAL")))
     const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
 
     return <>
@@ -277,7 +277,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
             }
 
-            {(isSuperUser || isAuthorizedForEditorial) && !isStructural(processType) && //removing structural AUE for now since dxc pmo 1165 AUE requirement is not ready
+            {(isSuperUser || isAuthorizedForEditorial) && //!isStructural(processType) && //removing structural AUE for now since dxc pmo 1165 AUE requirement is not ready //TODO putting structural aue back in temporarily for stage testing. Remove before TO to Prod
             <MenuItem disabled={isEditorialDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
             }

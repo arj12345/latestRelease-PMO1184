@@ -369,6 +369,7 @@ export function ReworkDrawer() {
         setProcess("");
         setDeficiency("");
         setReworkReason("");
+        setNextRoutingDisplay("")
         setSignaturesToPrev([]);
         if (rightDrawerPinned?.isPinned) {
             setRightDrawerPinned(undefined);

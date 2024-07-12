@@ -314,14 +314,16 @@ export function InformationContent(props: ContentProps) {
                             <Grid item xs={12} md={4}>
                                 <ErsInfoCard elevation={0}>
                                     <Grid container rowSpacing={1} justifyContent={"space-between"}>
-                                        {generateInformationCardRow("UT", ersInfo?.ut)}
+                                        {generateInformationCardRow("UT", ersInfo?.utNdt)}
+                                        {generateInformationCardRow("UT NOTE", ersInfo?.ut)}
                                     </Grid>
                                 </ErsInfoCard>
                             </Grid>
                             <Grid item xs={12} md={4}>
                                 <ErsInfoCard elevation={0}>
                                     <Grid container rowSpacing={1} justifyContent={"space-between"}>
-                                        {generateInformationCardRow("RT", ersInfo?.rt)}
+                                        {generateInformationCardRow("RT", ersInfo?.rtNdt)}
+                                        {generateInformationCardRow("RT NOTE", ersInfo?.rt)}
                                         {generateInformationCardRow("RT Deg", ersInfo?.rtdeg)}
                                     </Grid>
                                 </ErsInfoCard>
@@ -329,6 +331,7 @@ export function InformationContent(props: ContentProps) {
                             <Grid item xs={12} md={4}>
                                 <ErsInfoCard elevation={0}>
                                     <Grid container rowSpacing={1} justifyContent={"space-between"}>
+                                        {generateInformationCardRow("5X", ersInfo?.mtSideNdt)}
                                         {generateInformationCardRow("5X Root", ersInfo?.fiveXroot)}
                                         {generateInformationCardRow("5X Final", ersInfo?.fiveXfinal)}
                                         {generateInformationCardRow("Intermediate", ersInfo?.intermediate)}

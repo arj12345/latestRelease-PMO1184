@@ -181,13 +181,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		
 		
-		//waiting on confirmation from SEs to confirm if this requirment still exists. If so i will uncomment and modify the next if statement
-//		if(routingTypeHasCondition && routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && leadTrade.equals("904")) {
-//			conditionValue = "YES";
-//		}
-		// for POST TACK INSP if lead trade is 904, do not check the oqes for the condition. Set it to buddy check required
-		if(routingTypeHasCondition && routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && !leadTrade.equals("904")) {
-			
+		// for POST TACK INSP on P2, and TACK on P1, check to see if there is a value for buddy check
+		if(routingTypeHasCondition && (processType.equals("P2") && routingType.equalsIgnoreCase("POST TACK INSP") || (processType.equals("P1") && routingType.equalsIgnoreCase("TACK")))) {
 			for(SignatureOQESJson oqe : oqes) {
 				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();

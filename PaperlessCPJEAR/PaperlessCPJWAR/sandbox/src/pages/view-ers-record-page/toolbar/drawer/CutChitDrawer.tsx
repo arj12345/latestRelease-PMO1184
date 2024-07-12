@@ -230,7 +230,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         signaturesWithOqesAndFillers: [],
         xrefSeq: ersDetails.sequence,
         xrefId: ersDetails.xref,
-        cutChitRouting: nextRoutingDisplay,
+        cutChitRouting: INITIAL_CPJ_ROUTING,
         comment: "",
         processCode: "",
         processDescription: "",
@@ -603,6 +603,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     function handleCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
         if (reason !== 'backdropClick') {
             dispatch(setCutChitDrawerOpen(false));
+            setNextRoutingDisplay(INITIAL_CPJ_ROUTING)
             setCutChit(DEFAULT_CUTCHIT);
             setCutChitCPJ(DEFAULT_CPJ_CUTCHIT);
             setProcessChange('');

@@ -45,7 +45,7 @@ import {
     WELDINT_OR_FINAL
 } from "../../../../../../constants/Strings";
 import {GatherAllData} from "../../../../../../model/internal/Miscellaneous";
-import {getCurrentRouting, isLayeredRouting} from "../../../../../../utils/ers";
+import {checkForTaperInspectionOpenState, getCurrentRouting, isLayeredRouting} from "../../../../../../utils/ers";
 import {useParams} from "react-router-dom";
 import AdjustIcon from '@mui/icons-material/Adjust';
 import {isStructural} from "../../../../../../utils/processTypeChecks";
@@ -379,8 +379,9 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 return layeredSignaturesElement(layeredCurrentSignatures)
             }
             // Else display first signature as current
+            //7/11/24 J.Dugas noted the special TaperInspection Open Scenario.  If true then do not show this signature in routings tab.
         } else {
-            if (signatures[0]) {
+            if (signatures[0] && !checkForTaperInspectionOpenState(signatures[0])) {
                 return <SignatureCard
                     onExpand={handleSignatureExpand}
                     signature={signatures[0]}

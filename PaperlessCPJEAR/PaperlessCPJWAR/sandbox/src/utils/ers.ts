@@ -23,6 +23,7 @@ import {
   determineRtKickCorrectedTransition,
   determineRtViewerTransition, isGoodSign
 } from "../pages/view-ers-record-page/signatures/utils";
+import { AccordionRoutingSignature } from '../model/general/AccordionRouting';
 
 export const isNewportNews = (leadTrade: string) => {
   const firstLeadTradeNumber = leadTrade && parseInt(leadTrade.charAt(0));
@@ -379,5 +380,19 @@ export function anyValidSignsCurrentRouting(allRoutingSignatures: RoutingSignatu
       return true
     }
   }
+  return false
+}
+
+//  7/11/24 J.Dugas noted the special TaperInspection Open Scenario
+//  There was an intermediate signatures signed on QA/NQC NDT INSPECTION routing where Taper Inspection signature oqe was set to Open.
+//  A second signature will need to be signed on the same routing where Taper Inpsection is filled out.  Only this signature should be shown.
+export function checkForTaperInspectionOpenState(signatures: AccordionRoutingSignature) {
+
+  if (signatures?.routingType === "QA/NQC NDT INSPECTION"
+    && signatures?.additionalInfo === "TAPER INSP"
+    && signatures?.signType === "O") {
+    return true
+  }
+
   return false
 }

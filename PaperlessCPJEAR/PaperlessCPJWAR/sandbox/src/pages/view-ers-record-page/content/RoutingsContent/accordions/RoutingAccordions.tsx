@@ -255,9 +255,12 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
+
     const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
-    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && (sig.signature.pending === "P" || !isGoodSign(sig.signature))) || (isStructural(processType) && ((clickedRouting.status !== "S" && clickedRouting.status !== "P") || clickedRouting.routingType === "REVISED JT APPROVAL")))
+    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && (!signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && isGoodSign(sig.signature) && sig.signature.pending !== "P")) || (isStructural(processType) && ((clickedRouting.status !== "S" && clickedRouting.status !== "P") || clickedRouting.routingType === "REVISED JT APPROVAL")))
     const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
+
+
 
     return <>
         <Menu

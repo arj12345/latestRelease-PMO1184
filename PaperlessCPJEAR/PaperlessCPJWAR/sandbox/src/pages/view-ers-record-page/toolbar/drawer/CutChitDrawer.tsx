@@ -353,6 +353,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         }
         else if (ersInfo && prevRoutingsCPJ.current.length === 0) {
             setNextRoutingDisplay(INITIAL_CPJ_ROUTING);
+            setNextJob((prev) => ({ ...prev, cpj_status: INITIAL_CPJ_ROUTING, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
+            setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: INITIAL_CPJ_ROUTING, lastPrev: "" }));
         }
     }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current.length]);
 
@@ -546,11 +548,6 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function handleCutChitReviewOpen() {
 
-        //if the prevRoutings list is at size 0, make sure to reset next job back to its default values
-        if(prevRoutingsCPJ.current.length === 0){
-            setNextJob((prev) => ({ ...prev, cpj_status: INITIAL_CPJ_ROUTING, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
-        }
-
         const alertDialogProps: AlertDialogProps = {
             title: "Submit Cut Chit?",
             message: getCutChitReviewMessage(),
@@ -702,7 +699,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                             }, xref, payload));
                         }
                     }
-
+                    
                     await dispatch(putCpjRouting(options, cutChit));
                     await dispatch(postCPJCutChit({ cancelTokenSource: null, forceRefresh: true }, cutChitCPJ));
                     await determineIfFinalSignoffNeeded()

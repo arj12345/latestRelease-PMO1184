@@ -2058,7 +2058,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           onClose={handleCloseDrawer}
           anchor={'right'}
           PaperProps={{
-            sx: { height: '100%', overflowY: 'auto' },
+            sx: { height: '100%', overflowY: 'auto', width: '20rem'},
           }}
       >
         <AlertDialog

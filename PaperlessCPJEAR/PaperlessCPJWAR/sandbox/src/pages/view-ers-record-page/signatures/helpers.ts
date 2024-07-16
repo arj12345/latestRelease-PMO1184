@@ -303,7 +303,7 @@ export function checkForExistingSignsOnLayer(signatures: SignatureWithOQESAndFil
       sig.signature.subRoute === parseInt(currentLayer) &&
         isGoodSign(sig.signature)
   );
-  console.log('WELD INT OR FINAL SIGNS LENGTH = ' + weldIntOrFinalLayerSignatures.length);
+  //console.log('WELD INT OR FINAL SIGNS LENGTH = ' + weldIntOrFinalLayerSignatures.length);
 
   if (weldIntOrFinalLayerSignatures && weldIntOrFinalLayerSignatures.length > 0) {
     doSignaturesExistForLayer = true;
@@ -366,7 +366,7 @@ export const hideFinalLayer = (
 ) => {
   let hideMe = true;
 
-  console.log(currentWeldCountValue, 'currentWeldCountValue', currentLayer);
+  //console.log(currentWeldCountValue, 'currentWeldCountValue', currentLayer);
   if (currentRouting === WELDINT_OR_FINAL && oqe.oqe === 'FINAL_LAYER') {
     if (checkForExistingSignsOnLayer(signatures, currentLayer)) {
       if (determineFinalSignForLayer(signatures, currentLayer)) {
@@ -379,7 +379,7 @@ export const hideFinalLayer = (
     }
   } else if (currentRouting === WELDINT_OR_FINAL && oqe.oqe === 'INT_INSPECTION') {
     if (intInspectionValue) {
-      console.log('FOUND INT INSPECTION VALUE TRUE');
+      //console.log('FOUND INT INSPECTION VALUE TRUE');
       if (checkForExistingSignsOnLayer(signatures, currentLayer)) {
         if (determineFinalSignForLayer(signatures, currentLayer)) {
           hideMe = false;
@@ -441,11 +441,11 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
       if (!wallThickness || parseFloat(wallThickness) === 0 || wallThickness === '') {
         hideMe = false;
       } else {
-        console.log(`FIT - ACTUAL_WALL_THICK oqe has been hidden/disabled`);
+        //console.log(`FIT - ACTUAL_WALL_THICK oqe has been hidden/disabled`);
       }
     } else if (oqe.oqe === 'ACTUAL_DIMENSION' && ersInfo.jointType !== 'WS') {
       hideMe = true;
-      console.log(`FIT - ACTUAL_DIMENSION oqe has been hidden/disabled`);
+      //console.log(`FIT - ACTUAL_DIMENSION oqe has been hidden/disabled`);
     }
   }
 
@@ -533,7 +533,7 @@ export function verifyValidOQE(
 
   if (signatureType === 'Kick') {
     if (validKickOQE(oqe) && !oqeIsChildOfCollection(oqe)) {
-      console.log(signatureType, 'signatureType');
+      //console.log(signatureType, 'signatureType');
       return true;
     }
   }
@@ -658,9 +658,9 @@ export const hideSpecialLeadCase = (relatedXrefs: RelatedXref[], oqe: RoutingTyp
 
   const secondaryID = relatedXrefs.find((related) => related.joint === oqe.relatedJointTitle)?.secId;  //This is the actual sec ID of the current Joint
 
-  console.log(secondaryID)
+  //console.log(secondaryID)
   // console.log(oqe.additionalRequirements)
-  console.log(oqe.oqe)
+  //console.log(oqe.oqe)
   // if (specialJointF4Scenario && oqe.oqe === "GAP") {  //Don't hide the GAP <.03 oqe per additonalRequirements json structure if special scenario is in play.
   //   // console.log(oqe.oqe)
   // }

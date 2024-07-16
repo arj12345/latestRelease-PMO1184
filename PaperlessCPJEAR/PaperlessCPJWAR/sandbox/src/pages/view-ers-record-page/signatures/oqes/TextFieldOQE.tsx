@@ -112,7 +112,7 @@ export default function TextFieldOQE({
     if(!previousOQEValue) return;
 
    
-    console.log(previousOQEValue,'previousOQEValue')
+    // console.log(previousOQEValue,'previousOQEValue')
 
     if(fieldObj.displayType2 === 'DATE' && fieldObj?.value === undefined){
       handleDateChange(dayjs(previousOQEValue))

@@ -26,7 +26,7 @@ const getBadge = (routing: string, allCPJSignatures: SignatureWithOQESAndFiller[
   //If a signature is found on routing then return badge # else return empty string as part of 52 required oqes
   const badge = numberOfValidSigns && signature[numberOfValidSigns - 1] ? signature[numberOfValidSigns - 1].signature.badge : '';
 
-  console.log(`${routing} Badge: ${badge}`);
+  // console.log(`${routing} Badge: ${badge}`);
 
   return badge;
 };
@@ -45,7 +45,7 @@ const getOQEValue = (routing: string, oqeID: string, allCPJSignatures: Signature
     oqeValue = signature[numberOfValidSigns - 1]?.oqesCollection?.find((oqe) => oqe.name.trim() === oqeID);
   }
 
-  console.log(`${oqeID} : ${oqeValue}`);
+  // console.log(`${oqeID} : ${oqeValue}`);
 
   return oqeValue?.value || '';
 };
@@ -88,9 +88,9 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
   }
 
   getAllSignatures() {
-    console.log('**** All CPJ Signatures **************');
-    console.log(this.allCPJSignatures);
-    console.log('********************************');
+    // console.log('**** All CPJ Signatures **************');
+    // console.log(this.allCPJSignatures);
+    // console.log('********************************');
   }
 
   //Filter out TACK signature based on Sign or Prev and Not Kicked.
@@ -116,7 +116,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     motherHoodRev = motherHoodRev ? motherHoodRev.value : '';
 
-    console.log(`Motherhood Rev: ${motherHoodRev}`);
+    // console.log(`Motherhood Rev: ${motherHoodRev}`);
 
     return motherHoodRev;
   }
@@ -220,7 +220,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let finalDispositionDate = signature[0] ? signature[0].signature.dateTime : ''; //.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
-    console.log(finalDispositionDate ? 'Final NDT Disposition Date: ' + finalDispositionDate : 'Final NDT Disposition Date: ');
+    // console.log(finalDispositionDate ? 'Final NDT Disposition Date: ' + finalDispositionDate : 'Final NDT Disposition Date: ');
 
     return convertToERSMainFrameFormat(finalDispositionDate || ''); //, "NDT_DISPOSITION_DATE") : ""; // dont need to pass in NDT DISPOSITION DATE field here anymore if we are getting sign date instead of oqe
   }
@@ -230,7 +230,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
       (s) => isGoodSign(s.signature) && s.signature.routingType === P1_RECORDS_REVIEW
     );
 
-    console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
+    // console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
 
     return convertToERSMainFrameFormat(signature?.[0]?.signature?.dateTime || '', ERS_FINAL_SOLD_DATE);
   }
@@ -256,7 +256,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
       //Potentially could be multiple FILLER_MIC values but reqs say get value of first MIC filler record
       fillerMaterial1 = fillerMICRecords && fillerMICRecords?.[0]?.value;
     }
-    console.log('Filler Material 1: ' + fillerMaterial1);
+    // console.log('Filler Material 1: ' + fillerMaterial1);
 
     return fillerMaterial1 ? fillerMaterial1 : '';
   }
@@ -272,7 +272,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let rtDegrees = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'RT_DEGREE');
 
-    console.log('RT Degrees: ' + rtDegrees);
+    // console.log('RT Degrees: ' + rtDegrees);
 
     return rtDegrees?.value || '';
   }
@@ -283,7 +283,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let rtFinalDisp = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'FINAL_DISPOSITION');
 
-    console.log('RT Final Disposition: ' + rtFinalDisp);
+    // console.log('RT Final Disposition: ' + rtFinalDisp);
 
     return rtFinalDisp?.value || '';
   }
@@ -329,7 +329,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let oqeValue = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'KICKREASON1');
 
-    console.log(`Kick Reason 1: ${oqeValue}`);
+    // console.log(`Kick Reason 1: ${oqeValue}`);
 
     return oqeValue?.value || '';
   }
@@ -340,7 +340,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let oqeValue = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'KICK_DEPT_1');
 
-    console.log(`Kick Dept 1: ${oqeValue}`);
+    // console.log(`Kick Dept 1: ${oqeValue}`);
 
     return oqeValue?.value || '';
   }
@@ -351,7 +351,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
 
     let oqeValue = signature[0] && signature[0].oqesCollection.find((oqe) => oqe.name.trim() === 'KICK_DEPT_2');
 
-    console.log(`Kick Dept 2: ${oqeValue}`);
+    // console.log(`Kick Dept 2: ${oqeValue}`);
 
     return oqeValue?.value || '';
   }
@@ -369,7 +369,7 @@ export default class FinalP1ERSPackage extends FinalERSPackage {
   getCutDate() {
     const currentDate = new Date();
     const convertedDate = convertToERSMainFrameFormat(currentDate.toLocaleDateString(), 'CUT_CHIT');
-    console.log(`Cut Date: ${convertedDate}`);
+    // console.log(`Cut Date: ${convertedDate}`);
     return convertedDate; //TODO CGOLDM-2218
   }
 }

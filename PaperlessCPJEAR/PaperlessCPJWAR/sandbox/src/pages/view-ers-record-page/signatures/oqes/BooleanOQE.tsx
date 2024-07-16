@@ -109,10 +109,10 @@ export default function BooleanOQE({
 
     if (processType === PROCESS_TYPES.P1 && fieldObj.oqe === 'SHOT_QUAL_SAT') {
       if (value === 'YES') {
-        console.log('Activating RT Viewer Stations');
+        // console.log('Activating RT Viewer Stations');
         setDisableCollections(false);
       } else {
-        console.log('Deactivati RT Viewer Stations');
+        // console.log('Deactivati RT Viewer Stations');
         setDisableCollections(true);
       }
     }

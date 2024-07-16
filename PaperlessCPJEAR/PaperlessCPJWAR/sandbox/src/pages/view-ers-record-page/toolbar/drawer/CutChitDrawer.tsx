@@ -699,7 +699,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                             }, xref, payload));
                         }
                     }
-                    
+
                     await dispatch(putCpjRouting(options, cutChit));
                     await dispatch(postCPJCutChit({ cancelTokenSource: null, forceRefresh: true }, cutChitCPJ));
                     await determineIfFinalSignoffNeeded()

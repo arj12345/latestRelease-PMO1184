@@ -69,7 +69,7 @@ export default function AttachmentOQE({ fieldObj, oqes, onChange, processType, i
     onChange(fieldObj.oqe, attachments);
   }, [Object.entries(attachments).length]);
 
-  console.log(attachments, 'attachments');
+  //console.log(attachments, 'attachments');
 
   function handleAddAttachmentDialogOpen(event: React.MouseEvent<HTMLButtonElement>): void {
     setOpen(true);

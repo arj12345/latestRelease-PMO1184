@@ -58,14 +58,14 @@ export default class SpecialConditionsP1 {
   
   
     currentStates() {
-      console.log(`%cSpecial Condition States`, 'color: yellow; background: black; padding: 4px')
-      console.log(`RT Type: ${this.rtType}`)
-      console.log(`OPTO: ${this.opto_}`)
-      console.log(`Joint Num: ${this.getJointNum()}`)
-      console.log(`Lead Trade: ${this.getLeadTrade()}`)
-      console.log(`Butt Weld (WB): ${this.buttWeld()}`)
-      console.log(`4016 Invoked: ${this.note4016_}`)
-      console.log(`4042 Invoked: ${this.note4042_}`)
+      // console.log(`%cSpecial Condition States`, 'color: yellow; background: black; padding: 4px')
+      // console.log(`RT Type: ${this.rtType}`)
+      // console.log(`OPTO: ${this.opto_}`)
+      // console.log(`Joint Num: ${this.getJointNum()}`)
+      // console.log(`Lead Trade: ${this.getLeadTrade()}`)
+      // console.log(`Butt Weld (WB): ${this.buttWeld()}`)
+      // console.log(`4016 Invoked: ${this.note4016_}`)
+      // console.log(`4042 Invoked: ${this.note4042_}`)
     }
   
   }

@@ -254,14 +254,14 @@ export class SpecialConditionsP1 {
   }
 
   currentStates() {
-    console.log(`%cSpecial Condition States`, 'color: yellow; background: black; padding: 4px');
-    console.log(`RT Type: ${this.rtType}`);
-    console.log(`OPTO: ${this.opto_}`);
-    console.log(`Joint Num: ${this.getJointNum()}`);
-    console.log(`Lead Trade: ${this.getLeadTrade()}`);
-    console.log(`Butt Weld (WB): ${this.buttWeld()}`);
-    console.log(`4016 Invoked: ${this.note4016_}`);
-    console.log(`4042 Invoked: ${this.note4042_}`);
+    // console.log(`%cSpecial Condition States`, 'color: yellow; background: black; padding: 4px');
+    // console.log(`RT Type: ${this.rtType}`);
+    // console.log(`OPTO: ${this.opto_}`);
+    // console.log(`Joint Num: ${this.getJointNum()}`);
+    // console.log(`Lead Trade: ${this.getLeadTrade()}`);
+    // console.log(`Butt Weld (WB): ${this.buttWeld()}`);
+    // console.log(`4016 Invoked: ${this.note4016_}`);
+    // console.log(`4042 Invoked: ${this.note4042_}`);
   }
 }
 
@@ -416,7 +416,7 @@ export const determineSpecialLeadL6Scenario = (relatedXREFS: RelatedXref[]) => {
         })
       }
 
-      console.log(`C4 Count: ${jointC4Count} F4 Count: ${joinF4Count}`)
+      // console.log(`C4 Count: ${jointC4Count} F4 Count: ${joinF4Count}`)
 
       if (joinF4Count === 1 && jointC4Count === 3) {
         specialScenario = true;
@@ -678,7 +678,7 @@ export const checkOnLengthAndRounding = (oqe: OqeField) => {
 
     let lengthWithPrecision = 0;
 
-    console.log('step');
+    // console.log('step');
     if (parseInt(precision) === 0) {
       lengthWithPrecision = value.length;
     } else if (parseInt(precision) > 0) {
@@ -706,7 +706,7 @@ export const checkOnLengthAndRounding = (oqe: OqeField) => {
     if (rounded % 1 == 0 && !roundedString.includes('.')) {
       //whole number without a decimal
       if (parseInt(precision) === 0) {
-        console.log(roundedLength);
+        // console.log(roundedLength);
 
         roundedLength = roundedLength; //if precision is 0 we do not need to make sure precision + a decimal can fit.
       } else if (parseInt(precision) > 0) {
@@ -811,7 +811,7 @@ function generateOqesCollectionsForPayload(
   let collectionIndex = 0;
   let nonCollectionIndex = 0;
   let hiddenOqeIndex = 100;
-  console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
+  // console.log(signatureNonStructuralForm, 'INSIDE PAYLOAD');
   signatureNonStructuralForm.forEach((oqe) => {
     if (oqe.displayType === "NUMBER") {
       const {value, oqe: name} = oqe;
@@ -825,7 +825,7 @@ function generateOqesCollectionsForPayload(
        }
     }
     if (oqe.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION && signatureType !== 'Kick') {
-      console.log(oqe, 'oqeFILLERS');
+      // console.log(oqe, 'oqeFILLERS');
       const value = oqe.value;
       if (value) {
         Object.entries(value).forEach(([key, oqeCollection]) => {
@@ -926,10 +926,10 @@ function generateOqesCollectionsForPayload(
     //Children collection oqes
     if (!(oqe.displayType === 'COLLECTION')) {
       const parentOqeName = getChildsParent(oqe.additionalRequirements) || ''; //TODO ask Wynn
-      console.log(parentOqeName, 'parentOqeName');
+      // console.log(parentOqeName, 'parentOqeName');
       const counter1 = parseInt(oqe.oqe.at(-1) || '1') || 1;
       const parentOQEObj = signatureNonStructuralFormCollections.find((oqe) => oqe.oqe === parentOqeName);
-      console.log(parentOQEObj, 'parentOQEObj');
+      // console.log(parentOQEObj, 'parentOQEObj');
       const collectionType = getCollectionType(parentOQEObj?.additionalRequirements || '');
       const collectionName = collectionType.length === 0 ? parentOqeName + '=)' + 'Layer ' + counter1 : collectionType === "JOINTS" ? parentOqeName + '=)' + oqe.relatedJointTitle || "" : parentOqeName + '=)' + 'STATION ' + counter1; //TODO determine LEAD joint collections
 
@@ -999,7 +999,7 @@ function getSignType(sign: string) {
   if (sign === 'Partial') return 'Z';
   if (sign === 'Audit') return 'A';
 
-  console.log(sign, 'sss');
+  // console.log(sign, 'sss');
   return '';
 }
 
@@ -1046,7 +1046,7 @@ export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], c
     }
   }
 
-  console.log(weldIntOrFinalLayerSignatures, 'weldIntOrFinalLayerSignatures');
+  // console.log(weldIntOrFinalLayerSignatures, 'weldIntOrFinalLayerSignatures');
   if (weldIntOrFinalLayerSignatures.length === 0) {
     // if there are no signs on this layer yet, there is nothing to compare to
     return true;
@@ -1113,7 +1113,7 @@ export function generateNonStructuralOQEsPayload(
     const pendingSignChangeNumber = pendingSignatures?.[0]?.changeNumber || 0;
     // const subRoute = pendingSignatures?.[0]?.subRoute || 0;
 
-    console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
+    // console.log('Pending Sign Change Number: ' + pendingSignChangeNumber); //Filter out based on the current routing and if it is a Pending.
 
     // const allPendingPrevs = allSeqSignatures?.filter(
     //   (signature) =>
@@ -1124,7 +1124,7 @@ export function generateNonStructuralOQEsPayload(
 
     pendingSignatures.forEach((pendingSig) => {
 
-      console.log(`Routing: ${pendingSig?.routingType} SubRoute: ${pendingSig?.subRoute}`);
+      // console.log(`Routing: ${pendingSig?.routingType} SubRoute: ${pendingSig?.subRoute}`);
 
       if ((pendingSig?.changeNumber || 0) > pendingSignChangeNumber ) {
         adminUpdatePrevsList.push({
@@ -1155,8 +1155,8 @@ export function generateNonStructuralOQEsPayload(
     //TODO: filter out kick signs except for special P1 case for RT VIEWER where oqe outside of KICKREASON appear and special condition SHOT_QUAL_SAT is needed.
     //       first noticed when trying to do standard kick on TACK routing and BUDDY_CHECK_REQUIRED special condition was activated.
     if (oqe.condition !== null && oqe.condition !== 'NONE' && (signatureType !== "Kick" || (signatureType === "Kick" && oqe.oqe === "SHOT_QUAL_SAT"))) {
-      console.log(`Special Condition Found for this routing. Special Condition=${oqe.condition}`);
-      console.log(oqe.value);
+      // console.log(`Special Condition Found for this routing. Special Condition=${oqe.condition}`);
+      // console.log(oqe.value);
       if (oqe.value === 'YES') {
         specialCondition = oqe.condition;
       }
@@ -1391,8 +1391,8 @@ const gradeARequired = (allSignatures: SignatureWithOQESAndFiller[]) => {
   );
 
   if (validGradeASign.length > 0) {
-    console.log("Valid Grade A Sign found");
-    console.log(JSON.stringify(validGradeASign));
+    // console.log("Valid Grade A Sign found");
+    // console.log(JSON.stringify(validGradeASign));
     return true;
   } else {
     console.log("No Valid Grade A Signatures found");

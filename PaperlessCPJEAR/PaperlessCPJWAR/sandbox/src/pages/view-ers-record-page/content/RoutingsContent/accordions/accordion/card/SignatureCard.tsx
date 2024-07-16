@@ -115,7 +115,7 @@ export function SignatureCard(props: SignatureCardProps) {
         .filter(oqe => oqe.collectionName?.includes("_COLLECTION"))
         .filter(oqe => (oqe.collectionName !== "RT_STATIONS_COLLECTION" && oqe.collectionName !== "SHEET_FAB_VT_INSP_COLLECTION" && oqe.collectionName !== "FINAL_DMG_VT_COLLECTION" && oqe.collectionName !== "SHT_LAND_VT_COLLECTION"))
 
-    console.log("ACTUAL OQE", actualOqeCollections)
+    //console.log("ACTUAL OQE", actualOqeCollections)
     const normalOqes = oqesCollection.filter(oqe => !oqe.collectionName?.includes("_COLLECTION") && oqe.displayName !== HIDDEN_OQE);
 
     const dispatch = useDispatch();

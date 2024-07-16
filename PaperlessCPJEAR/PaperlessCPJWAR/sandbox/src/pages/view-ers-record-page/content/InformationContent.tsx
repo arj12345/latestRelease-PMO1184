@@ -74,7 +74,7 @@ export function InformationContent(props: ContentProps) {
     );
     const ersInfo = ersInfoRequest?.data
 
-    console.log("selected sequencee ", selectedSequence, ersInfo)
+    //console.log("selected sequencee ", selectedSequence, ersInfo)
     const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
         (state: RootState) => selectPmiViewsRequest(state, xref, showWorkOrderViews)
     );

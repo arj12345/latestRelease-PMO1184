@@ -72,9 +72,9 @@ export default class FinalERSPackage {
   }
 
   getAllSignatures() {
-    console.log('**** All CPJ Signatures **************');
-    console.log(this.allCPJSignatures);
-    console.log('********************************');
+    // console.log('**** All CPJ Signatures **************');
+    // console.log(this.allCPJSignatures);
+    // console.log('********************************');
   }
 
   //For P2 this is defined as the signer of the POST TACK INSP Routing
@@ -82,7 +82,7 @@ export default class FinalERSPackage {
   getFitterBadge() {
     const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P1_POSTTACK);
 
-    console.log(signature[0] ? 'Fitter Badge: ' + signature[0].signature.badge : '');
+    //console.log(signature[0] ? 'Fitter Badge: ' + signature[0].signature.badge : '');
 
     return signature[0] ? signature[0].signature.badge : '';
   }
@@ -117,9 +117,9 @@ export default class FinalERSPackage {
       }
     }
 
-    console.log('SHIP or SHOP: ' + shipOrShop?.value);
-    console.log('Location: ' + location?.value);
-    console.log('Location Code: ' + locationCode);
+    // console.log('SHIP or SHOP: ' + shipOrShop?.value);
+    // console.log('Location: ' + location?.value);
+    // console.log('Location Code: ' + locationCode);
 
     return locationCode;
   }

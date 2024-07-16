@@ -289,7 +289,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
             (action?.body as string[])?.forEach(record => {
                 const ersRecord = action.data && action.data.find((ers: ErsDetails) => ers.xref === record);
                 if(!ersRecord) return;
-                console.log(record, 'Traverse the response and find the data!');
+                // console.log(record, 'Traverse the response and find the data!');
                 newState.ersDetails[record] = {...newState.ersDetails[record], ...DEFAULT_SUCCESS_PROPS(action), data: cleanDesktopData(ersRecord)};
             });
             return newState; 

@@ -16,7 +16,7 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
   const optionsList = fieldObj?.radioButton?.map((obj) => obj.oqeOption).filter(Boolean) || [];
   const isRequired = fieldObj.required === 'T';
   const otherLength = fieldObj.radioButton?.find(oqe => oqe.oqeOption === "Other")?.textFieldLength
-  console.log("RADIO OBJECT", fieldObj)
+  // console.log("RADIO OBJECT", fieldObj)
 
   if (!isRequired) optionsList?.unshift('');
 

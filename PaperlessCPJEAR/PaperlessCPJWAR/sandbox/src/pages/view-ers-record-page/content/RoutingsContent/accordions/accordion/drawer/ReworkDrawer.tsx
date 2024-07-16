@@ -486,8 +486,8 @@ export function ReworkDrawer() {
                    currentSeqRouting?.status !== "P";
         }) ?? [];
 
-        console.log("we made it")
-        console.log(filteredRoutings)
+        // console.log("we made it")
+        // console.log(filteredRoutings)
 
         return filteredRoutings.map((routing: Routing, index: number) => {
                 const isSelected = selectedPrevRoutings.findIndex((desktopRouting: any) => {
@@ -519,7 +519,7 @@ export function ReworkDrawer() {
         );
     };
 
-    console.log("SELECTOR STATE", useSelector((state) => state))
+    //console.log("SELECTOR STATE", useSelector((state) => state))
 
     async function handleCpjSubmit() {
         if (reworkSignatures && userInfo && ersInfo && overallData && overallData.length > 0) {

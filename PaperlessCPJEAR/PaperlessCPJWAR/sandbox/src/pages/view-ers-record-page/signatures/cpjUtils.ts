@@ -13,7 +13,7 @@ export const convertToERSMainFrameFormat = (dateString: string, oqeType?: string
 
     mainFrameTypeDate = mm + '/' + dd + '/' + yy;
   } else {
-    console.log(dateString);
+    // console.log(dateString);
     const dateToConvert = new Date(dateString);
 
     const dd = String(dateToConvert.getDate()).padStart(2, '0');

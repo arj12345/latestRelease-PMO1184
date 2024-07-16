@@ -27,9 +27,9 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   }
 
   getAllSignatures() {
-    console.log('**** All CPJ Signatures **************');
-    console.log(this.allCPJSignatures);
-    console.log('********************************');
+    // console.log('**** All CPJ Signatures **************');
+    // console.log(this.allCPJSignatures);
+    // console.log('********************************');
   }
 
   //Rev Used – go to last Fitter signoff and find the drawing rev from OQE.
@@ -37,7 +37,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
     //Filter out FIT signature based on Sign or Prev and Not Kicked.
     const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FIT);
     let drawingRev = signature?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'DRAWING_REV');
-    console.log('Drawing Rev: ' + drawingRev ? drawingRev?.value : '');
+    // console.log('Drawing Rev: ' + drawingRev ? drawingRev?.value : '');
 
     return drawingRev?.value || '';
   }
@@ -51,7 +51,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
     let motherHoodRev = signatureTACK[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'MOTHERHOOD_REV');
 
-    console.log(`Motherhood Rev: ${motherHoodRev}`);
+    // console.log(`Motherhood Rev: ${motherHoodRev}`);
 
     return motherHoodRev?.value || '';
   }
@@ -92,7 +92,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   getFinalInspectionBadge() {
     const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
 
-    console.log(signature[0] ? 'Final Inspector Badge: ' + signature[0].signature.badge : '');
+    // console.log(signature[0] ? 'Final Inspector Badge: ' + signature[0].signature.badge : '');
 
     return signature[0] ? signature[0].signature.badge : '';
   }
@@ -104,7 +104,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
     //ERS only takes in one character.  convert true/false to Y/N
 
-    console.log('Final ID OK: ' + finalIDOK);
+    // console.log('Final ID OK: ' + finalIDOK);
 
     return finalIDOK?.value === 'YES' ? 'Y' : 'N';
   }
@@ -117,7 +117,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
     //    let finalDispositionDate = signature[0] ? signature[0].oqesCollection.find(oqe => oqe.name.trim() === "NDT_DISPOSITION_DATE") : "";
 
-    console.log(finalDispositionDate ? 'Final NDT Disposition Date: ' + finalDispositionDate : '');
+    // console.log(finalDispositionDate ? 'Final NDT Disposition Date: ' + finalDispositionDate : '');
 
     return convertToERSMainFrameFormat(finalDispositionDate); //, "NDT_DISPOSITION_DATE") : "";
   }
@@ -125,7 +125,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   getSoldDate() {
     const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
 
-    console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
+    // console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
 
     return convertToERSMainFrameFormat(signature?.[0]?.signature?.dateTime || '', ERS_FINAL_SOLD_DATE);
   }
@@ -149,7 +149,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
       fillerMaterial1 = fillerMICRecords?.[0]?.value;
     }
 
-    console.log('Filler Material 1: ' + fillerMaterial1);
+    // console.log('Filler Material 1: ' + fillerMaterial1);
 
     return fillerMaterial1 || '???';
   }

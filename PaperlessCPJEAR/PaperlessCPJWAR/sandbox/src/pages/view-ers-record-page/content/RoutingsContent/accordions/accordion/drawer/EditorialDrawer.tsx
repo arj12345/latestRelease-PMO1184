@@ -189,7 +189,7 @@ export function EditorialDrawer() {
     const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
     const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0) || isEditorialLoading;
           
-        console.log(layeredSignatures,'layeredSignatures')
+        //console.log(layeredSignatures,'layeredSignatures')
 
     useEffect(() => {
         return () => {

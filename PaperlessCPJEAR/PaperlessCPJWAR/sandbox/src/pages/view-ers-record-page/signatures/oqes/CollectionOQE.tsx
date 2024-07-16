@@ -73,7 +73,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
     const keys = Object.keys(collectionMap);
     const key = keys.length === 0 ? 0 : parseInt(keys.at(-1) as string) + 1;
 
-    console.log(keys.length+1)
+    // console.log(keys.length+1)
 
     setCollectionMap((prev) => ({
       ...prev,

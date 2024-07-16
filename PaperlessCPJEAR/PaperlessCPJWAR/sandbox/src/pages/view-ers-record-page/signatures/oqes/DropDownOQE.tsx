@@ -213,7 +213,7 @@ export default function DropDownOQE({
       upperCaseValue = value.toUpperCase();
     }
 
-    console.log(` Selected Option is: ${upperCaseValue}`);
+    // console.log(` Selected Option is: ${upperCaseValue}`);
 
     setInputValue(upperCaseValue);
 

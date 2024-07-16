@@ -75,7 +75,7 @@ export default function HomePage() {
                 dispatch(getERSDetailsBulk({cancelTokenSource: sourceToken}, ersToFetch))
                     .catch((error) => {
                         //Back up in case the bulk getter fails like in local env
-                        console.log(error);
+                        //console.log(error);
                         ersToFetch.map((xref) => {
                             dispatch(getERSDetails({cancelTokenSource: sourceToken}, xref)).catch(Error)
                         })

@@ -4,6 +4,7 @@ import { Avatar, Badge, Chip, Grid, Typography, styled } from "@mui/material";
 import { CSSProperties } from "react";
 import { UserFullNameAndBadge } from "../../../../components/user/UserFullNameAndBadge";
 import { DesktopSignature, ErsDetails, Routing } from "../../../../model";
+import { checkSigTabForTaperInspectionOpenState } from "../../../../utils/ers";
 
 
 const StyledBadge = styled(Badge)(({ theme }) => ({
@@ -94,41 +95,45 @@ export function TableStructuralDataAdapter(tableData: ErsDetails, isDark: boolea
 
                 signatures.forEach((sig: DesktopSignature, index) => {
 
-                    const oqes = sig.oqeFieldData;
+                    if (!checkSigTabForTaperInspectionOpenState(sig)) {
 
-                    signatureRows.push({
-                        actions: {
-                            value: "Editing",
-                            display: ((_r: Row, _s?: CSSProperties, _d?: boolean, overriding?: boolean) =>
-                                displayEditButton(isResponsive, overriding))
-                        },
-                        signee: {
-                            value: sig.name,
-                            display: ((_: Row, style?: CSSProperties, drawer?: boolean) =>
-                                <>
-                                    <Grid xs={12} md={6} item style={{ display: "flex", alignItems: 'center' }}>
-                                        <Avatar sx={{ backgroundColor: 'grey.600' }}>
-                                            {avatar(sig.name)}
-                                        </Avatar>
-                                        <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '1rem' }}>
-                                            <Typography variant={'subtitle1'}>
-                                                <UserFullNameAndBadge badge={sig.badge} />
-                                            </Typography>
-                                            {signTypeLabel(sig)}
-                                        </div>
-                                    </Grid>
-                                </>)
-                        },
-                        routing: { value: routing.operation },
-                        type: {
-                            value: sig.sigStatus,
-                            display: ((_: Row, style?: CSSProperties, drawer?: boolean) => displayChip(sig.sigStatus, !!drawer))
-                        },
-                        date: { value: D604DateFormat(sig.date ?? "") },
-                        comment: { value: sig.additionalInfo ?? "" },
-                        oqes: { value: JSON.stringify(oqes) },
-                        signatureId: { value: index.toString() }
-                    })
+                        const oqes = sig.oqeFieldData;
+
+                        signatureRows.push({
+                            actions: {
+                                value: "Editing",
+                                display: ((_r: Row, _s?: CSSProperties, _d?: boolean, overriding?: boolean) =>
+                                    displayEditButton(isResponsive, overriding))
+                            },
+                            signee: {
+                                value: sig.name,
+                                display: ((_: Row, style?: CSSProperties, drawer?: boolean) =>
+                                    <>
+                                        <Grid xs={12} md={6} item style={{ display: "flex", alignItems: 'center' }}>
+                                            <Avatar sx={{ backgroundColor: 'grey.600' }}>
+                                                {avatar(sig.name)}
+                                            </Avatar>
+                                            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: '1rem' }}>
+                                                <Typography variant={'subtitle1'}>
+                                                    <UserFullNameAndBadge badge={sig.badge} />
+                                                </Typography>
+                                                {signTypeLabel(sig)}
+                                            </div>
+                                        </Grid>
+                                    </>)
+                            },
+                            routing: { value: routing.operation },
+                            type: {
+                                value: sig.sigStatus,
+                                display: ((_: Row, style?: CSSProperties, drawer?: boolean) => displayChip(sig.sigStatus, !!drawer))
+                            },
+                            date: { value: D604DateFormat(sig.date ?? "") },
+                            comment: { value: sig.additionalInfo ?? "" },
+                            oqes: { value: JSON.stringify(oqes) },
+                            signatureId: { value: index.toString() }
+
+                        })
+                    }
                 })
             }
         })

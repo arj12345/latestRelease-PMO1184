@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/Mobile_ERS/static/css/main.16680775.css",
-    "main.js": "/Mobile_ERS/static/js/main.1fba5a27.js",
+    "main.css": "/Mobile_ERS/static/css/main.b8be9e18.css",
+    "main.js": "/Mobile_ERS/static/js/main.00ada267.js",
     "static/js/498.0251f5db.chunk.js": "/Mobile_ERS/static/js/498.0251f5db.chunk.js",
     "static/js/703.547e792c.chunk.js": "/Mobile_ERS/static/js/703.547e792c.chunk.js",
     "static/js/198.1dc9a5fd.chunk.js": "/Mobile_ERS/static/js/198.1dc9a5fd.chunk.js",
@@ -46,14 +46,14 @@
     "static/media/roboto-greek-ext-700-normal.woff2": "/Mobile_ERS/static/media/roboto-greek-ext-700-normal.9674bc0ae12c2551d9d1.woff2",
     "static/media/roboto-greek-ext-100-normal.woff2": "/Mobile_ERS/static/media/roboto-greek-ext-100-normal.39f6384cff49b7ba80fe.woff2",
     "index.html": "/Mobile_ERS/index.html",
-    "main.16680775.css.map": "/Mobile_ERS/static/css/main.16680775.css.map",
-    "main.1fba5a27.js.map": "/Mobile_ERS/static/js/main.1fba5a27.js.map",
+    "main.b8be9e18.css.map": "/Mobile_ERS/static/css/main.b8be9e18.css.map",
+    "main.00ada267.js.map": "/Mobile_ERS/static/js/main.00ada267.js.map",
     "498.0251f5db.chunk.js.map": "/Mobile_ERS/static/js/498.0251f5db.chunk.js.map",
     "703.547e792c.chunk.js.map": "/Mobile_ERS/static/js/703.547e792c.chunk.js.map",
     "198.1dc9a5fd.chunk.js.map": "/Mobile_ERS/static/js/198.1dc9a5fd.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.16680775.css",
-    "static/js/main.1fba5a27.js"
+    "static/css/main.b8be9e18.css",
+    "static/js/main.00ada267.js"
   ]
 }

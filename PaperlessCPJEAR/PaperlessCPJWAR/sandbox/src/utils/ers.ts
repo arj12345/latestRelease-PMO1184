@@ -1,5 +1,6 @@
 import {
   DesktopComment,
+  DesktopSignature,
   ErsDetails, ErsInfo,
   Info,
   RelatedXref,
@@ -391,6 +392,21 @@ export function checkForTaperInspectionOpenState(signatures: AccordionRoutingSig
   if (signatures?.routingType === "QA/NQC NDT INSPECTION"
     && signatures?.additionalInfo === "TAPER INSP"
     && signatures?.signType === "O") {
+    return true
+  }
+
+  return false
+}
+
+//  7/11/24 J.Dugas noted the special TaperInspection Open Scenario
+//  7/22/24 Follow-up noted that User Not Found signature should not be shown on Signatures Tab similar to how we did the check for Routings Tab displays.
+//  There was an intermediate signatures signed on QA/NQC NDT INSPECTION routing where Taper Inspection signature oqe was set to Open.
+//  A second signature will need to be signed on the same routing where Taper Inpsection is filled out.  Only this signature should be shown.
+export function checkSigTabForTaperInspectionOpenState(signature: DesktopSignature) {
+
+  if (signature?.badge === ""
+    && signature?.additionalInfo === "TAPER INSP"
+    && signature?.sigStatus === "O") {
     return true
   }
 

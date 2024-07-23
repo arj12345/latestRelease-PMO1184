@@ -34,8 +34,8 @@ export default React.memo(function StringOQE({ fieldObj, onChange, oqes }: Strin
       key={fieldObj.sequence}
       disabled={isDisabled}
       inputProps={{ maxLength: fieldObj.length, style: { textTransform: 'uppercase' } }}
-      maxRows={parseInt(fieldObj.length) > 25 ? 2 : 1}
-      multiline
+      //maxRows={parseInt(fieldObj.length) > 25 ? 2 : 1}
+      //multiline
       onChange={handleInputChange}
       required={fieldObj.required === 'T'}
       label={fieldObj.labelName}

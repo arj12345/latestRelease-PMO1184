@@ -1005,8 +1005,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             <TextField
                 variant='filled'
                 label='Comment'
-                multiline={true}
-                maxRows={2}
+                //multiline={true}
+                //maxRows={2}
                 helperText={`${signatureStructuralForm?.comment?.length || 0}/44`}
                 inputProps={{ maxLength: 44, style: { textTransform: 'uppercase' } }}
                 required={true}

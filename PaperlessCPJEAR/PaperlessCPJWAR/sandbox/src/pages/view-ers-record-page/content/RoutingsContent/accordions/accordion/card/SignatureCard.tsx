@@ -42,6 +42,7 @@ import {selectUserProfileRequest} from "../../../../../../../redux/selectors";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 import AdjustIcon from '@mui/icons-material/Adjust';
 import {getCollectionTitle} from "../../../../../signatures/helpers";
+import {isStructural} from "../../../../../../../utils/processTypeChecks";
 
 
 const HeaderText = ((props: TypographyProps) => (
@@ -108,6 +109,8 @@ export function SignatureCard(props: SignatureCardProps) {
         badge, dateTime, signType, adminSignType, modifiedTime, kicked,
         oqesCollection, comments, additionalInfo, id
     } = props.signature;
+
+    const processType = props.processType
 
     // TODO filtering out collection titles that come from the backend (they can be removed now since we display oqes a bit differently )
     // TODO make sure to do all collection types here
@@ -428,6 +431,7 @@ export function SignatureCard(props: SignatureCardProps) {
                     </Grid>
                     <Grid item xs={12} md={4}>
                         <SectionContainer>
+                            {isStructural(processType) && <div>
                             <OqeContainer>
                                 <HeaderText>
                                     Additional Info
@@ -437,7 +441,9 @@ export function SignatureCard(props: SignatureCardProps) {
                                 </BodyValueText>
                             </OqeContainer>
                             <Gap/>
-                            <OqeContainer>
+                            </div>}
+
+                            {!isStructural(processType) && <div><OqeContainer>
                                 <HeaderText>
                                     Comments
                                 </HeaderText>
@@ -445,7 +451,9 @@ export function SignatureCard(props: SignatureCardProps) {
                                     {comments || "--"}
                                 </BodyValueText>
                             </OqeContainer>
-                            <Gap/>
+                                <Gap/>
+                            </div>
+                            }
                             <OqeContainer>
                                 <HeaderText>
                                     Attachments

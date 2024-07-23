@@ -171,10 +171,10 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                               {...params}
                               autoComplete={"off"}
                               required={fieldObj.oqeRequired === 'Y'}
-                              multiline
+                              //multiline
                               helperText={error || ' '}
                               error={!!error}
-                              maxRows={maxLength > 25 ? 2 : 1}
+                              //maxRows={maxLength > 25 ? 2 : 1}
                               variant={"filled"}
                               inputProps={{
                                 ...params.inputProps,
@@ -191,10 +191,10 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                       value={oqe.FillerMic || ''}
                       disabled={isDisabled || isValidating}
                       inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
-                      maxRows={maxLength > 25 ? 2 : 1}
+                      //maxRows={maxLength > 25 ? 2 : 1}
                       error={!!error || !!longError}
                       helperText={error || ' '}
-                      multiline
+                      //multiline
                       fullWidth
                       onChange={(e) => handleInputChange(key, 'FillerMic', e.target.value, name)}
                       required={isRequired}
@@ -214,10 +214,10 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 value={oqe.FillerMatType || ''}
                 disabled={isDisabled || isValidating}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
-                maxRows={maxLength > 25 ? 2 : 1}
+                //maxRows={maxLength > 25 ? 2 : 1}
                 error={!!errorType || !!longErrorType}
                 helperText={errorType || ' '}
-                multiline
+                //multiline
                 onChange={(e) => handleInputChange(key, 'FillerMatType', e.target.value, nameType)}
                 required={isRequired}
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMatType}
@@ -235,10 +235,10 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 value={oqe.FillerMatSize || ''}
                 disabled={isDisabled || isValidating}
                 inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
-                maxRows={maxLength > 25 ? 2 : 1}
+                //maxRows={maxLength > 25 ? 2 : 1}
                 error={!!errorSize || !!longErrorSize}
                 helperText={errorSize || ' '}
-                multiline
+                //multiline
                 onChange={(e) => handleInputChange(key, 'FillerMatSize', e.target.value, nameSize)}
                 required={isRequired}
                 label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMatSize}
@@ -258,8 +258,8 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                   value={oqe.FillerRmrNum || ''}
                   disabled={isDisabled || isValidating}
                   inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
-                  maxRows={maxLength > 25 ? 2 : 1}
-                  multiline
+                  //maxRows={maxLength > 25 ? 2 : 1}
+                  //multiline
                   onChange={(e) => handleInputChange(key, 'FillerRmrNum', e.target.value)}
                   required={fieldObj.oqeRequired === 'Y'}
                   label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerRmrNum}

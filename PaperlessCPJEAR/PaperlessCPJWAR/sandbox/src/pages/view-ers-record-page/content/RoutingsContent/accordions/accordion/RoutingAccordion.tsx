@@ -365,6 +365,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                                 onExpand={handleSignatureExpand}
                                 isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
                                 signature={signature}
+                                processType={processType}
                             />
                         </div> : <React.Fragment key={index}/>)}
                 </div>
@@ -386,6 +387,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     onExpand={handleSignatureExpand}
                     signature={signatures[0]}
                     isExpanded={!!signaturesExpanded.find(x => signatures[0].id === x)}
+                    processType={processType}
                 />
             }
         }
@@ -411,6 +413,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                             onExpand={handleSignatureExpand}
                             isExpanded={!!signaturesExpanded.find(x => signature.id === x)}
                             signature={signature}
+                            processType={processType}
                         />
                     </div>
                     // For every iteration, map expects a return, returning empty fragment

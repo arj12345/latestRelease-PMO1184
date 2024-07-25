@@ -115,16 +115,16 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
       !(pmiViewsRequest?.isFetching.valueOf() ?? true);
 
     allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
-      allDataLoaded = allDataLoaded && !sequenceErsInfo.isLoading;
+      allDataLoaded = allDataLoaded && sequenceErsInfo.isLoading === false;
     });
 
     allSequencesErsDetails.forEach((sequenceErsDetails: SequenceErsDetails) => {
-      allDataLoaded = allDataLoaded && !sequenceErsDetails.isLoading;
+      allDataLoaded = allDataLoaded && sequenceErsDetails.isLoading === false;
     });
 
     if (processType === PROCESS_TYPES.OTHER || processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
       allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
-        allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
+        allDataLoaded = allDataLoaded && sequenceWeldProcedure.isLoading === false;
       });
     }
     return allDataLoaded;
@@ -140,26 +140,26 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
       !(processDataRequest?.isFetching.valueOf() ?? true) &&
       !(pmiViewsRequest?.isFetching.valueOf() ?? true);
     allSequencesErsInfo.forEach((sequenceErsInfo: SequenceErsInfo) => {
-      allDataLoaded = allDataLoaded && !sequenceErsInfo.isLoading;
+      allDataLoaded = allDataLoaded && sequenceErsInfo.isLoading === false;
     });
     if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
       allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
-        allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
+        allDataLoaded = allDataLoaded && sequenceWeldProcedure.isLoading === false;
       });
     }
     else if (allLEADTypes(processType)) {
       allSequencesWeldProcedures.forEach((sequenceWeldProcedure: SequenceWeldProcedure) => {
-        allDataLoaded = allDataLoaded && !sequenceWeldProcedure.isLoading;
+        allDataLoaded = allDataLoaded && sequenceWeldProcedure.isLoading === false;
       });
       allSequencesLeadInstallRequirements.forEach((sequenceLeadInstallRequirements: SequenceLeadInstallRequirementsData) => {
-        allDataLoaded = allDataLoaded && !sequenceLeadInstallRequirements.isLoading;
+        allDataLoaded = allDataLoaded && sequenceLeadInstallRequirements.isLoading === false;
       });
     }
     else if (processType === PROCESS_TYPES.POLY) {
       allDataLoaded = allDataLoaded && !(thicknessSummariesRequest?.isFetching.valueOf() ?? true);
       allDataLoaded = allDataLoaded && !(stopLightStatusesRequest?.isFetching.valueOf() ?? true);
       allSequencesPolyInstallRequirements.forEach((sequencePolyInstallRequirements: SequencePolyInstallRequirementsData) => {
-        allDataLoaded = allDataLoaded && !sequencePolyInstallRequirements.isLoading;
+        allDataLoaded = allDataLoaded && sequencePolyInstallRequirements.isLoading === false;
       });
     }
     return allDataLoaded;
@@ -261,7 +261,7 @@ export function PrintPDFReport({ printReport, ersDetails, isStructural, setPrint
   }
 
   function printStructuralReport() {
-    const noNullsOrUndefined = userInfo && viewKeys;
+    const noNullsOrUndefined = userInfo && viewKeys && ersDetails && allSequencesErsInfo && allSequencesErsDetails && allSequencesWeldProcedures && oqeProcessTypeData;
     if (noNullsOrUndefined) {
       // if (noNullsOrUndefined && hasSufficientDataForP2()) {
       const props: StructuralPdfProps = {

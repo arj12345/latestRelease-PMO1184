@@ -27,7 +27,7 @@ export default function parseStructuralSignatures(allSeqERSDetails: SequenceErsD
             const desktopOQEs = sig.oqeFieldData;
             //130 characters across to work with
             const totalOQEs = [];
-            if (desktopOQEs.length > 0) {
+            if (desktopOQEs?.length > 0) {
                 const OQELabel = ["", { content: "OQES:", styles: { halign: 'right' } }];
                 totalOQEs.push(OQELabel);
                 let numberOfDisplayOQEs = desktopOQEs.length;

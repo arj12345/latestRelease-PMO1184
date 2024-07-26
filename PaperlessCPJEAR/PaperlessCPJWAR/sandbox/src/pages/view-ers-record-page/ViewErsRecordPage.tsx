@@ -24,7 +24,7 @@ import {
     useMediaQuery,
     useTheme
 } from "@mui/material";
-import {useLocation, useNavigate, useParams} from "react-router-dom";
+import {useLocation, useNavigate, useOutletContext, useParams} from "react-router-dom";
 import {RoutingsContent} from "./content/RoutingsContent/RoutingsContent";
 import {InformationContent} from "./content/InformationContent";
 import {ProceduresContent} from "./content/ProceduresContent";
@@ -184,6 +184,8 @@ export default function ViewErsRecordPage() {
     const permissionsData = useSelector((state: RootState) => selectPermissions(state, processType || ''))?.data;
 
     const isSuper = (permissionsData && isSuperUser(permissionsData)) || false
+
+    const [alerts, setAlerts]: any = useOutletContext()
 
     const [isSequenceLoading, setIsSequenceLoading] = useState(false)
     const isLoading = isLoadingChecks()
@@ -495,7 +497,7 @@ export default function ViewErsRecordPage() {
     useEffect(() => {
         const title = "Historical View!";
         if (isCurrentSequence) {
-
+            setAlerts(alerts.filter((alert: any) => alert.title !== title))
         } else {
             handleAddAlert({
                 severity: 'info',

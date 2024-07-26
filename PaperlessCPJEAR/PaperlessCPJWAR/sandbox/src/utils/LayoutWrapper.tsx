@@ -136,7 +136,7 @@ export default function LayoutWrapper(): JSX.Element {
                     $rightDrawerWidth={rightDrawerPinned?.isPinned ? rightDrawerPinned?.width ?? DRAWER_WIDTH : undefined}
                 >
                     <Container maxWidth={isStretched ? false : 'xl'}>
-                        <Outlet/>
+                        <Outlet context={[alerts, setAlerts]}/>
                         <Snackbar
                             open={snackbarOpen}
                             onClose={() => dispatch(closeAlertSnackbar())}

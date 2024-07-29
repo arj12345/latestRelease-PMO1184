@@ -362,7 +362,7 @@ export function ProceduresContent({ersDetails, isCurrentSequence=true}: ContentP
                 severity: 'success',
             };
             setProcedureLoading((prev)=>({...prev, [wpKey]: false}))
-            dispatch(openAlertSnackbar(action ==='D'?'Procedure diselected!':'Procedure selected!', alertProps));
+            dispatch(openAlertSnackbar(action ==='D'?'Procedure deselected!':'Procedure selected!', alertProps));
             dispatch(getERSDetails({cancelTokenSource:null, forceRefresh:true}, xref))
         })
         .catch(error=>{

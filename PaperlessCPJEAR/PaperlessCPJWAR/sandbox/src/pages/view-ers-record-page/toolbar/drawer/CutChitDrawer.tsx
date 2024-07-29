@@ -405,7 +405,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
         prevRoutingsDesktop.current.forEach((prevRouting: any) => {
             const record = prevRouting?.signatures?.[0];
-            prevRoutings.push(
+            record&&prevRoutings.push(
                 <Typography
                     key={prevRouting.routingType}
                     variant="body2"
@@ -413,7 +413,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     marginTop="1rem"
                 >
                     • {prevRouting.operation} ({prevRouting.status}) signed by
-                    <UserFullNameAndBadge badge={record.badge} /> on
+                    <UserFullNameAndBadge badge={record?.badge} /> on
                     {D604DateFormat(record.date)}
                 </Typography>
             )
@@ -482,11 +482,18 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         } else { //Routing is unchecked so need to filter it out of prevs list.
             prevRoutingsDesktop.current = prevRoutingsDesktop.current.filter((routing: any) => routing.operation !== selectedOperation)
         }
-
+        
         //Create map of Admin Cut Records
         const formattedPrevsList = prevRoutingsDesktop.current.map((routing: any) => {
             return JSON.parse(`{"operation": "${routing.operation}", "status": "PREV"}`)
         });
+
+        //TODO 7/23/24 J.Dugas noticed that Cut Chit was not working for certain scenarios where FIT-UP was prev'd.  Confirmed through Desktop 
+        // and MF testing that a prev of LEAD TRADE FIT-UP must be paired with a REVISED JT APPROVAL PREV in order for Cut to be successfull 
+        if(prevRoutingsDesktop?.current[0]?.operation === "LEAD TRADE FIT-UP"){
+            formattedPrevsList.push(JSON.parse(`{"operation": "REVISED JT APPROVAL", "status": "PREV"}`))
+            // prevRoutingsDesktop.current.push(routings[1]);
+        }
 
         setCutChit((prev) => ({ ...prev, routing: formattedPrevsList }))
     }

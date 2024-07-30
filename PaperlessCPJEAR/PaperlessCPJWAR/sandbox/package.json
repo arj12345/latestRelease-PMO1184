@@ -1,7 +1,7 @@
 {
   "name": "Mobile ERS",
-  "version": "3.9.1",
-  "buildDate": "July 24, 2024 10:39",
+  "version": "3.9.2",
+  "buildDate": "July 30, 2024 9:43",
   "author": "nla",
   "private": true,
   "homepage": "/Mobile_ERS",
@@ -34,9 +34,11 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "node updateBuildVersion.js && node updateBuildDate.js && react-scripts build",
+    "build": "rm -r ../../PaperlessCPJWAR/src/main/webapp/static && node updateBuildVersion.js && node updateBuildDate.js && react-scripts build && cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "cleanWAR": "rm -r ../../PaperlessCPJWAR/src/main/webapp/static && ../../PaperlessCPJWAR/src/main/webapp/*.json",
+    "copyToWar": "cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/"
   },
   "eslintConfig": {
     "extends": [

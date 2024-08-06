@@ -86,7 +86,14 @@ import {
   NQCE,
   POLY_FINAL_ERS_ROUTING,
   HIDDEN_OQE,
-  ROASSIGN, BURN_JS_VT_INSP, PIP_UT_INSP_P1, BURN_JS_UT_INSP_B4, P2_GRADE_A, BUDDYCHECK,
+  ROASSIGN,
+  BURN_JS_VT_INSP,
+  PIP_UT_INSP_P1,
+  BURN_JS_UT_INSP_B4,
+  P2_GRADE_A,
+  BUDDYCHECK,
+  PIP_IV_INSP_P1,
+  BURN_JS_IV_INSP,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -1864,6 +1871,9 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
         case PIP_UT_INSP_P1:
           nineCharacterRoutingName = `PIPINSP2`;
           break;
+        case PIP_IV_INSP_P1:
+          nineCharacterRoutingName = `PIPIVINSP`;
+          break;
       }
       break;
     case PROCESS_TYPES.LEADL3:
@@ -1924,6 +1934,12 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
           break;
         case QA_NQC_REVIEW_B4:
           nineCharacterRoutingName = `REVJT`;
+          break;
+        case BURN_JS_IV_INSP:
+          nineCharacterRoutingName = `BRNIVINSP`;
+          break;
+        case BURN_JS_VT_INSP:
+          nineCharacterRoutingName = `BRNVTINSP`;
           break;
       }
       break;

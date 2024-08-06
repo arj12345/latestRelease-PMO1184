@@ -313,6 +313,9 @@ export function getCurrentRouting(processType: string, overallData: GatherAllDat
     if (overallData?.overallData?.length) {
       return overallData?.overallData?.[0]?.currentRouting;
     }
+    else{
+      return INITIAL_CPJ_ROUTING
+    }
   }
 
   if(!ersDetails?.nextJob?.trim()){

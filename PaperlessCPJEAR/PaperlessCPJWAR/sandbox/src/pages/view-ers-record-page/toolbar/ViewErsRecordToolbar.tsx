@@ -731,7 +731,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                         <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
                     <Divider/>
 
-                    {(isSuperUser || isAuthorizedForCutChit) || isStructural &&
+                    {((isSuperUser || isAuthorizedForCutChit) || isStructural) &&
                         <>
                     <MenuItem disabled={disableCutChit} onClick={handleCutChitClick}>Cut Chit...</MenuItem>
                         <Divider/>

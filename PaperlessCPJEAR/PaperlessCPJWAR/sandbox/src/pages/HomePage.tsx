@@ -31,12 +31,17 @@ import {ErsDetails, ErsPreference} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import {containSameElements} from "../utils/lists";
 import getProcessType from "../utils/ers";
+import useQuery from "../custom-hooks/useQuery";
+import {MapRoutes} from "../constants/Urls";
 
 
 export default function HomePage() {
 
     const nav = useNavigate();
+    const query = useQuery();
     const dispatch: DispatchType = useDispatch();
+
+    const record = query.get('record')
 
     const [showAlert, setShowAlert] = useStorage(StorageKeys.HOME_ERS_RECORD_ALERT, true);
     const [xref, setXref] = useState('');
@@ -85,6 +90,12 @@ export default function HomePage() {
 
         }
     }, [recentERS, favoriteERS]);
+
+    useEffect(() => {
+        if(record){
+            nav(MapRoutes.VIEW_ERS_RECORD(record))
+        }
+    },[])
 
     function handleAlertOnClose() {
         setShowAlert(false)

@@ -72,22 +72,24 @@ export default function HomePage() {
 
     useEffect(() => {
 
-        if (ersToFetch.length) {
-            //check if elements changed
-            if (!containSameElements<ErsPreference>(previousRecentErs || [], recentERS, (obj1, obj2) => obj1.xref === obj2.xref) ||
-                !containSameElements<ErsPreference>(previousFavoriteERS || [], favoriteERS, (obj1, obj2) => obj1.xref === obj2.xref)) {
+        if(!record) { // if mobile is opened from an older url with query params, if there is an xref, skip over the ersList call
+            if (ersToFetch.length) {
+                //check if elements changed
+                if (!containSameElements<ErsPreference>(previousRecentErs || [], recentERS, (obj1, obj2) => obj1.xref === obj2.xref) ||
+                    !containSameElements<ErsPreference>(previousFavoriteERS || [], favoriteERS, (obj1, obj2) => obj1.xref === obj2.xref)) {
 
-                dispatch(getERSDetailsBulk({cancelTokenSource: sourceToken}, ersToFetch))
-                    .catch((error) => {
-                        //Back up in case the bulk getter fails like in local env
-                        //console.log(error);
-                        ersToFetch.map((xref) => {
-                            dispatch(getERSDetails({cancelTokenSource: sourceToken}, xref)).catch(Error)
+                    dispatch(getERSDetailsBulk({cancelTokenSource: sourceToken}, ersToFetch))
+                        .catch((error) => {
+                            //Back up in case the bulk getter fails like in local env
+                            //console.log(error);
+                            ersToFetch.map((xref) => {
+                                dispatch(getERSDetails({cancelTokenSource: sourceToken}, xref)).catch(Error)
+                            })
                         })
-                    })
+                }
+
+
             }
-
-
         }
     }, [recentERS, favoriteERS]);
 

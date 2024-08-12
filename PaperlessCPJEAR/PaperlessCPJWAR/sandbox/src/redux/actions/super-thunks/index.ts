@@ -102,14 +102,12 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
     if (!xref) return reportAndReject(dispatch, 'Cannot pull Ers Data for unknown xref');
     let ersDetails;
-    let ersInfo;
     let currentRouting
 
     const userInfo = selectMyInfo(getState())
 
     try {
-      ersInfo = await Promise.all([dispatch(getERSDetails(userOptions, xref))]);
-      ersDetails = ersInfo?.[0] as ErsDetails;
+      ersDetails = await dispatch(getERSDetails(userOptions, xref));
       const {hull, jointNum, sequence} = ersDetails;
 
       const processType = getProcessType(ersDetails);

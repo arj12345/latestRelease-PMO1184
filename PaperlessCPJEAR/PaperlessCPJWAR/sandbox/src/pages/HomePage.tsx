@@ -41,6 +41,10 @@ export default function HomePage() {
     const query = useQuery();
     const dispatch: DispatchType = useDispatch();
 
+    // this was added to support older urls, we are attempting to grab a record query param from the url. The record param is the XREF
+    //URLS we currently support:
+    //New: https://ebdtw-stg.ebnet.gdeb.com/Mobile_ERS/9Z0TY
+    //Old: https://ebdtw-stg.ebnet.gdeb.com/Mobile_ERS/?app=ers&form=view&record=9Z0TY, https://ebdtw-dev.ebnet.gdeb.com/Mobile_ERS/?record=9Z0TY
     const record = query.get('record')
 
     const [showAlert, setShowAlert] = useStorage(StorageKeys.HOME_ERS_RECORD_ALERT, true);
@@ -72,7 +76,7 @@ export default function HomePage() {
 
     useEffect(() => {
 
-        if(!record) { // if mobile is opened from an older url with query params, if there is an xref, skip over the ersList call
+        if(!record) { // if mobile is opened from an older url with the record (xref) query param, skip over the ersList call, this was causing issues on the view ers record page when we called it before navigating
             if (ersToFetch.length) {
                 //check if elements changed
                 if (!containSameElements<ErsPreference>(previousRecentErs || [], recentERS, (obj1, obj2) => obj1.xref === obj2.xref) ||
@@ -94,6 +98,7 @@ export default function HomePage() {
     }, [recentERS, favoriteERS]);
 
     useEffect(() => {
+        // if we were able to grab a record (xref) query param, we want to navigate to the view ers record page and pass in the record (xref)
         if(record){
             nav(MapRoutes.VIEW_ERS_RECORD(record))
         }

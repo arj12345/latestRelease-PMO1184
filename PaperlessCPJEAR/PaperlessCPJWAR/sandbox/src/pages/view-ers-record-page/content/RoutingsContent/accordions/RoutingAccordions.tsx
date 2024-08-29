@@ -280,7 +280,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
             }
 
-            {(isSuperUser || isAuthorizedForEditorial) && !isStructural(processType) &&
+            {(isSuperUser || isAuthorizedForEditorial || isStructural(processType)) &&
             <MenuItem disabled={isEditorialDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
             }

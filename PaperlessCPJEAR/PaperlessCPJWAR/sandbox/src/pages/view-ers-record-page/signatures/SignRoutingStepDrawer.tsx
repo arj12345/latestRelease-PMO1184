@@ -170,6 +170,7 @@ import {
   isCommentRequiredBasedOnOtherKick,
   isOQEDisabled,
   isOqeRequired,
+  isSpecialStructuralScenarios,
   isSuperUser,
   SpecialConditionsP1Type,
 } from './utils';
@@ -2215,6 +2216,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 }
 
 function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signatureType: SignType) {
+
+  // console.log("signatureType:" + signatureType);
+  // console.log("PAYLOAD:" + JSON.stringify(payload));
+
+  //Added as part of PMO-1165 Drop 2 follow-up.  
+  //CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers.
+  if (isSpecialStructuralScenarios(payload)) return false;
+  
   if (signatureType === 'Partial' && !payload.comment) return true;
 
   if (payload.oqeFieldList.oqeField.some((oqe) => oqe.required === 'T' && !!!oqe.value)) return true;

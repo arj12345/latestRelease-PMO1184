@@ -19,7 +19,7 @@ import {
   Attachment,
   Routing, LeadInstallRequirements, RelatedXref, ValidateMultipleSignersResponse
 } from '../../../model';
-import { OqeField } from '../../../model/ers/ErsSignoff';
+import { OqeField, PostCpjSignOffParameters } from '../../../model/ers/ErsSignoff';
 import {
   BURN_JS_RTI_B4,
   BURN_JS_TFA_B4,
@@ -106,7 +106,7 @@ import {isNumber} from "../../../utils/Strings";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
-  if (oqe.endsWith('1') || !/\d$/.test(oqe)) return false;
+    if (oqe.endsWith('1') || !/\d$/.test(oqe)) return false;
 
   const oqeValues = new Map();
 
@@ -133,6 +133,40 @@ export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: st
   }
 
   return false;
+}
+
+//Added as part of PMO-1165 Drop 2 follow-up.  
+//CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers.
+//if we are on structural back gouge routing and OQE is S09-NDT-PERFORMED or S09-YOKE-NO
+// then check value entered by user for S09-BCKG-IND.  if Y then do not disable and leave as required
+export function isStructuralOqeDisabledBasedOnConditionalAnswers(objOqes: OqeField[], oqe: string) {
+
+  if (oqe === "S09-NDT-PERFORMED" || oqe === "S09-YOKE-NO") {
+
+    const backGougeRequired = objOqes.filter((obj) => obj.legacyName === "S09-BCKG-IND");
+
+    if (backGougeRequired[0]?.value?.toUpperCase() !== "Y") {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+//if we are on structural back gouge routing and OQE is S09-NDT-PERFORMED or S09-YOKE-NO
+// then check value entered by user for S09-BCKG-IND.  if Y then do not disable and leave as required
+export function isSpecialStructuralScenarios(payload: PostCpjSignOffParameters,) {
+
+  const oqesList = payload.oqeFieldList.oqeField;
+
+  const backGougeRequired = oqesList.filter((obj) => obj.legacyName === "S09-BCKG-IND");
+  
+  if(backGougeRequired[0]?.value?.toUpperCase() !== "Y" && backGougeRequired[0]?.value !== "" ){
+    return true;
+  }
+
+    return false;
+
 }
 
 export function isStructuralOqeDisabledBasedOnOtherOqes(objOqes: OqeField[], oqe: string) {

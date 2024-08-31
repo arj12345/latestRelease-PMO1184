@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { TextField } from '@mui/material';
 import { OqeField } from '../../../../../model/ers/ErsSignoff';
-import { isStructuralOqeDisabledBasedOnOtherOqes } from '../../utils';
+import { isStructuralOqeDisabledBasedOnOtherOqes, isStructuralOqeDisabledBasedOnConditionalAnswers  } from '../../utils';
 
 interface StringOQEProps {
   fieldObj: OqeField;
@@ -13,6 +13,18 @@ export default React.memo(function StringOQE({ fieldObj, onChange, oqes }: Strin
   const isNumber = fieldObj.type.toUpperCase() === 'NUMBER' ||  fieldObj.correctionFactor === 'T' || parseInt(fieldObj.precision) > 0 || fieldObj.roundValue === 'T';
   const isDisabled = React.useMemo(() => isStructuralOqeDisabledBasedOnOtherOqes(oqes, fieldObj.legacyName) || fieldObj.readOnly === 'Y', [oqes]);
 
+  //CGOLDM-2499 - Details listed out in comments of the function.
+  const isDisabledConditional = React.useMemo(() => isStructuralOqeDisabledBasedOnConditionalAnswers(oqes, fieldObj.legacyName), [oqes]);
+
+  //Added for CGOLDM-2499 to clear out payload oqe values when the parent conditional OQE is set to anything other than "Y"
+  useEffect(()=>{
+
+    if(isDisabledConditional){
+      onChange(fieldObj.labelName, "");
+    }
+
+  }, [isDisabledConditional])
+
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     if (isNumber) {
       const percision = fieldObj.precision 
@@ -22,8 +34,8 @@ export default React.memo(function StringOQE({ fieldObj, onChange, oqes }: Strin
           return;
       }
     }
-    onChange(fieldObj.labelName, e.target.value);
-  }
+        onChange(fieldObj.labelName, e.target.value);
+      }
 
   return (
     <TextField
@@ -31,13 +43,13 @@ export default React.memo(function StringOQE({ fieldObj, onChange, oqes }: Strin
       helperText=' '
       variant='filled'
       value={fieldObj.value}
-      key={fieldObj.sequence}
-      disabled={isDisabled}
+            key={fieldObj.sequence}
+      disabled={isDisabled || isDisabledConditional}
       inputProps={{ maxLength: fieldObj.length, style: { textTransform: 'uppercase' } }}
       //maxRows={parseInt(fieldObj.length) > 25 ? 2 : 1}
       //multiline
       onChange={handleInputChange}
-      required={fieldObj.required === 'T'}
+      required={isDisabledConditional ? false : fieldObj.required === 'T'}
       label={fieldObj.labelName}
     />
   );

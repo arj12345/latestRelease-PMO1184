@@ -17,7 +17,7 @@ export default function createPolyInfoPage(documentProperties: DocumentPropertie
     documentProperties.doc.setFontSize(18);
     documentProperties.doc.setFont("Helvetica");
     documentProperties.doc.text(
-        "GENERAL DYNAMICS ELECTRIC BOAT DIVISION",
+        "GENERAL DYNAMICS ELECTRIC BOAT CORPORATION",
         docWidth / 2,
         documentProperties.lineHeight * 2,
         "center"

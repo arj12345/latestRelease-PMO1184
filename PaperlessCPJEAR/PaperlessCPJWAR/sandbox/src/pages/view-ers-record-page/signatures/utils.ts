@@ -174,7 +174,8 @@ export function isSpecialStructuralScenarios(payload: PostCpjSignOffParameters,)
   else if (bgRequiredValue === "") {  //Required OQE and must be filled out
     return SUBMIT_DISABLE_BG;
   }
-  else if (bgRequiredValue === "N" || bgRequiredValue === "C" ) {  // Y, N or C oqes allowed here where N and C entries do not require NDT and Yoke No. 
+  else if (bgRequiredValue !== "Y" ) {  // Y, N or C oqes allowed here where N and C entries do not require NDT and Yoke No. 
+  // else if (bgRequiredValue === "N" || bgRequiredValue === "C" ) {  // Y, N or C oqes allowed here where N and C entries do not require NDT and Yoke No. 
     return SUBMIT_ENABLE_BG;
   }
   else if (bgRequiredValue === "Y" && ndtPerformed[0]?.value?.toUpperCase() !== "" && yokeNo[0]?.value?.toUpperCase() !== "") {  //Y and all required OQES filled out

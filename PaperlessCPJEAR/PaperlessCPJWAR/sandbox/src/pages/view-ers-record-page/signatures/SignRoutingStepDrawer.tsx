@@ -96,6 +96,8 @@ import {
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
+  SUBMIT_DISABLE_BG,
+  SUBMIT_ENABLE_BG,
   WARNINGS_MESSAGE,
   WARNINGS_TITLE,
   WELDINT_OR_FINAL,
@@ -170,7 +172,7 @@ import {
   isCommentRequiredBasedOnOtherKick,
   isOQEDisabled,
   isOqeRequired,
-  isSpecialStructuralScenarios,
+  isSpecialStructuralScenarios as getSpecialStructuralScenarios,
   isSuperUser,
   SpecialConditionsP1Type,
 } from './utils';
@@ -1115,6 +1117,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   function handleSignStructuralRouting() {
     if (signatureStructuralForm) {
+      debugger
       if (isStructuralPayloadValid()) {
         promptForSignatureConfirmation();
       }
@@ -2220,12 +2223,24 @@ function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signature
   // console.log("signatureType:" + signatureType);
   // console.log("PAYLOAD:" + JSON.stringify(payload));
 
+  //Partial signs always require a comment
+  //Check 1
+  if (signatureType === 'Partial' && !payload.comment) return true;
+  
+  //Check 2
   //Added as part of PMO-1165 Drop 2 follow-up.  
   //CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers.
-  if (isSpecialStructuralScenarios(payload)) return false;
-  
-  if (signatureType === 'Partial' && !payload.comment) return true;
+  //Force enable/disable of Submit due to some special signer oqe entry conditions.  If NONE then proceed with Check 3
+  const specialStructuralScenarios = getSpecialStructuralScenarios(payload);
+  // console.log(specialStructuralScenarios);
+  if (specialStructuralScenarios === SUBMIT_DISABLE_BG){
+    return true;
+  }
+  else if(specialStructuralScenarios === SUBMIT_ENABLE_BG){
+    return false
+  }
 
+  //Check 3 - Uses just the information returned from DXC oqe signatures service.
   if (payload.oqeFieldList.oqeField.some((oqe) => oqe.required === 'T' && !!!oqe.value)) return true;
 
   return false;

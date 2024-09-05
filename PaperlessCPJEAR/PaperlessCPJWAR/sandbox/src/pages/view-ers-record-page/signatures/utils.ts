@@ -94,6 +94,9 @@ import {
   BUDDYCHECK,
   PIP_IV_INSP_P1,
   BURN_JS_IV_INSP,
+  SUBMIT_DISABLE_BG,
+  SUBMIT_ENABLE_BG,
+  NORMAL_CONDITIONS,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -160,13 +163,23 @@ export function isSpecialStructuralScenarios(payload: PostCpjSignOffParameters,)
   const oqesList = payload.oqeFieldList.oqeField;
 
   const backGougeRequired = oqesList.filter((obj) => obj.legacyName === "S09-BCKG-IND");
-  
-  if(backGougeRequired[0]?.value?.toUpperCase() !== "Y" && backGougeRequired[0]?.value !== "" ){
-    return true;
+  const ndtPerformed = oqesList.filter((obj) => obj.legacyName === "S09-NDT-PERFORMED");
+  const yokeNo = oqesList.filter((obj) => obj.legacyName === "S09-YOKE-NO");
+
+  const bgRequiredValue = backGougeRequired[0]?.value?.toUpperCase();
+
+  if(bgRequiredValue === undefined ){  //Not on Backgouge special condition checks
+    return NORMAL_CONDITIONS
   }
-
-    return false;
-
+  else if (bgRequiredValue === "") {  //Required OQE and must be filled out
+    return SUBMIT_DISABLE_BG;
+  }
+  else if (bgRequiredValue === "N" || bgRequiredValue === "C" ) {  // Y, N or C oqes allowed here where N and C entries do not require NDT and Yoke No. 
+    return SUBMIT_ENABLE_BG;
+  }
+  else if (bgRequiredValue === "Y" && ndtPerformed[0]?.value?.toUpperCase() !== "" && yokeNo[0]?.value?.toUpperCase() !== "") {  //Y and all required OQES filled out
+    return SUBMIT_ENABLE_BG;
+  }
 }
 
 export function isStructuralOqeDisabledBasedOnOtherOqes(objOqes: OqeField[], oqe: string) {

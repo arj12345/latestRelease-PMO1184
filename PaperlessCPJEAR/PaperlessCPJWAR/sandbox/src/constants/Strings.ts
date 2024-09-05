@@ -356,3 +356,8 @@ export enum Drawers {
 export const ERS_FINAL_SOLD_DATE = 'ERS_FINAL_SOLD_DATE';
 
 export const HIDDEN_OQE = "HIDDEN";
+
+  //CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers by signer.
+  export const NORMAL_CONDITIONS = "NORMAL_CONDITIONS";
+  export const SUBMIT_DISABLE_BG = "SUBMIT_DISABLE_BG";
+  export const SUBMIT_ENABLE_BG = "SUBMIT_ENABLE_BG";

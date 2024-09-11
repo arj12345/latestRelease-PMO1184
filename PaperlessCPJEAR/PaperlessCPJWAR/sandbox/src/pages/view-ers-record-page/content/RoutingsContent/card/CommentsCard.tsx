@@ -32,6 +32,7 @@ export function CommentsCard(props: CommentsCardProps) {
     const [inputValue, setInputValue] = useState('')
     const [isCommentUploading, setIsCommentUploading] = useState(false)
     const [openBackGougeDialog, setOpenBackGougeDialog] = useState<boolean>(false);
+     const [openVolumetricDialog, setOpenVolumetricDialog] = useState<boolean>(false);
 
     const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data;
 
@@ -91,6 +92,18 @@ export function CommentsCard(props: CommentsCardProps) {
         }
     }
 
+    function handleVolumetricOpenClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
+        if (reason !== 'backdropClick') {
+            setOpenVolumetricDialog(true)
+        }
+    }
+
+    function handleVolumetricCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
+        if (reason !== 'backdropClick') {
+            setOpenVolumetricDialog(false)
+        }
+    }
+
     function handleBackGougeClose(event?: {}) {
 
     }
@@ -99,6 +112,37 @@ export function CommentsCard(props: CommentsCardProps) {
         setIsCommentUploading(true);
 
         const commentToWrite = "READY FOR BKGMT";
+
+        (async () => {
+            try {
+                if (isStructural) {
+                    await dispatch(addCommentToErs({ cancelTokenSource: null, forceRefresh: true }, xref,
+                        {
+                            sequence: sequence,
+                            comment: commentToWrite,
+                            date: "",
+                            name: "",
+                            badge: userInfo?.badge || "",
+                            dept: userInfo?.departmentnumber || "",
+                        })).then(await dispatch(getERSDetails({
+                            cancelTokenSource: null,
+                            forceRefresh: true
+                        }, xref)));
+                }
+            } catch (err) {
+                const title = "Comment failed to post!"
+                handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
+            } finally {
+                setIsCommentUploading(false)
+                setInputValue("")
+            }
+        })()
+    }
+
+    function handleVolumetricCompleteButtonClick() {
+        setIsCommentUploading(true);
+
+        const commentToWrite = "Volumetric Complete";
 
         (async () => {
             try {
@@ -137,6 +181,17 @@ export function CommentsCard(props: CommentsCardProps) {
             {/* <ThisMayTakeFewMinutes open={isConverting} message={"Converting record..."} /> */}
             <AlertDialog
                 variant="warning"
+                title={`Post "VOLUMETRIC COMPLETE"?`}
+                message={`This will post a Comment in your name stating that the record is "Volumetric Complete".  This action can't be undone.`}
+                open={openVolumetricDialog}
+                onClose={handleBackGougeClose}
+                action="CANCEL"
+                secondaryAction="POST"
+                onAction={handleVolumetricCancelClick}
+                onSecondaryAction={handleVolumetricCompleteButtonClick}
+            />
+            <AlertDialog
+                variant="warning"
                 title={`Post "READY FOR BKGMT"?`}
                 message={`This will post a Comment in your name stating that the record is "READY FOR BKGMT".  This action can't be undone.`}
                 open={openBackGougeDialog}
@@ -172,6 +227,11 @@ export function CommentsCard(props: CommentsCardProps) {
                 multiline
             />
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                {isStructural && <Button disabled={!isCurrentSequence} variant='outlined'
+                    onClick={handleVolumetricOpenClick}
+                    sx={{ marginRight: '.5rem' }}>
+                    VOLUMETRIC COMPLETE{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
+                </Button>}
                 {isStructural && <Button disabled={!isCurrentSequence} variant='outlined'
                     onClick={handleBackGougeOpenClick}
                     sx={{ marginRight: '.5rem' }}>

@@ -249,8 +249,9 @@ export function CommentsCard(props: CommentsCardProps) {
                 autoHighlight
                 clearOnEscape
                 fullWidth
+                color={'text.secondary'}
                 options={predefinedComments}
-                groupBy={() => "or choose a predefined comment."}
+                groupBy={() => "or choose a predefined comment"}
                 getOptionLabel={(option) => typeof option === "string" ? option : option.title}
                 onInputChange={(e, newValue) =>
                     handleCommentInputChange(newValue)

@@ -1,5 +1,5 @@
 import { AlertDialog } from "@d604/origin-ui";
-import { Button, Card, CardContent, CardHeader, CircularProgress, styled, TextField, Typography } from "@mui/material";
+import { Autocomplete, Button, Card, CardContent, CardHeader, CircularProgress, styled, TextField, Typography } from "@mui/material";
 import { useContext, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { DEFAULT_ERROR_ALERT_MESSAGE } from "../../../../../constants/Strings";
@@ -22,6 +22,16 @@ const BlankCanvasContainer = styled('div')({
 
 const MAX_LENGTH = 44
 
+const predefinedComments = [{ title: "READY FOR BKGMT" }, { title: "VOLUMETRIC COMPLETE" }]
+
+const options = predefinedComments.map((option) => {
+    const firstLetter = option.title[0].toUpperCase();
+    return {
+        firstLetter: /[0-9]/.test(firstLetter) ? '0-9' : firstLetter,
+        ...option,
+    };
+});
+
 export function CommentsCard(props: CommentsCardProps) {
     const { handleAddAlert } = useContext(AppContext)
     const dispatch: DispatchType = useDispatch()
@@ -32,6 +42,7 @@ export function CommentsCard(props: CommentsCardProps) {
     const [inputValue, setInputValue] = useState('')
     const [isCommentUploading, setIsCommentUploading] = useState(false)
     const [openBackGougeDialog, setOpenBackGougeDialog] = useState<boolean>(false);
+    const [openVolumetricDialog, setOpenVolumetricDialog] = useState<boolean>(false);
 
     const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data;
 
@@ -73,10 +84,26 @@ export function CommentsCard(props: CommentsCardProps) {
                 const title = "Comment failed to post!"
                 handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
             } finally {
+                dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+                dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true },
+                    xref,
+                    sequence,
+                    processType));
                 setIsCommentUploading(false)
                 setInputValue("")
             }
         })()
+    }
+
+    function handleCommentInputChange(comment: string) {
+        setInputValue(comment)
+
+        if (comment?.toUpperCase() === "READY FOR BKGMT") {
+            handleBackGougeOpenClick()
+        }
+        else if (comment?.toUpperCase() === "VOLUMETRIC COMPLETE") {
+            handleVolumetricOpenClick()
+        }
     }
 
     function handleBackGougeOpenClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
@@ -88,6 +115,18 @@ export function CommentsCard(props: CommentsCardProps) {
     function handleBackGougeCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
         if (reason !== 'backdropClick') {
             setOpenBackGougeDialog(false)
+        }
+    }
+
+    function handleVolumetricOpenClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
+        if (reason !== 'backdropClick') {
+            setOpenVolumetricDialog(true)
+        }
+    }
+
+    function handleVolumetricCancelClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
+        if (reason !== 'backdropClick') {
+            setOpenVolumetricDialog(false)
         }
     }
 
@@ -120,6 +159,39 @@ export function CommentsCard(props: CommentsCardProps) {
                 const title = "Comment failed to post!"
                 handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
             } finally {
+                dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+                setIsCommentUploading(false)
+                setInputValue("")
+            }
+        })()
+    }
+
+    function handleVolumetricCompleteButtonClick() {
+        setIsCommentUploading(true);
+
+        const commentToWrite = "VOLUMETRIC COMPLETE";
+
+        (async () => {
+            try {
+                if (isStructural) {
+                    await dispatch(addCommentToErs({ cancelTokenSource: null, forceRefresh: true }, xref,
+                        {
+                            sequence: sequence,
+                            comment: commentToWrite,
+                            date: "",
+                            name: "",
+                            badge: userInfo?.badge || "",
+                            dept: userInfo?.departmentnumber || "",
+                        })).then(await dispatch(getERSDetails({
+                            cancelTokenSource: null,
+                            forceRefresh: true
+                        }, xref)));
+                }
+            } catch (err) {
+                const title = "Comment failed to post!"
+                handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
+            } finally {
+                dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
                 setIsCommentUploading(false)
                 setInputValue("")
             }
@@ -135,6 +207,17 @@ export function CommentsCard(props: CommentsCardProps) {
         <CardContent>
 
             {/* <ThisMayTakeFewMinutes open={isConverting} message={"Converting record..."} /> */}
+            <AlertDialog
+                variant="warning"
+                title={`Post "VOLUMETRIC COMPLETE"?`}
+                message={`This will post a Comment in your name stating that the record is "VOLUMETRIC COMPLETE".  This action can't be undone.`}
+                open={openVolumetricDialog}
+                onClose={handleBackGougeClose}
+                action="CANCEL"
+                secondaryAction="POST"
+                onAction={handleVolumetricCancelClick}
+                onSecondaryAction={handleVolumetricCompleteButtonClick}
+            />
             <AlertDialog
                 variant="warning"
                 title={`Post "READY FOR BKGMT"?`}
@@ -161,22 +244,60 @@ export function CommentsCard(props: CommentsCardProps) {
                     </Typography>
                 </BlankCanvasContainer>
             }
-            <TextField
-                style={{ width: '100%', marginTop: '1.5rem' }}
-                variant={"filled"}
-                value={inputValue}
-                onChange={(s) => setInputValue(s.target.value)}
-                label="Write a comment..."
-                inputProps={{ maxLength: MAX_LENGTH, }}
-                helperText={`${inputValue.length}/${MAX_LENGTH}`}
-                multiline
-            />
+            {isStructural ? <Autocomplete
+                freeSolo
+                autoHighlight
+                clearOnEscape
+                fullWidth
+                color={'text.secondary'}
+                options={predefinedComments}
+                groupBy={() => "or choose a predefined comment"}
+                getOptionLabel={(option) => typeof option === "string" ? option : option.title}
+                onInputChange={(e, newValue) =>
+                    handleCommentInputChange(newValue)
+                }
+
+                renderInput={(params) => (
+                    <TextField
+                        style={{ width: '100%', marginTop: '1.5rem' }}
+
+                        autoComplete='off'
+                        helperText={`${inputValue.length}/${MAX_LENGTH}`}
+                        variant='filled'
+                        {...params}
+                        // required={fieldObj.required === 'T'}
+                        inputProps={{
+                            ...params.inputProps,
+                            maxLength: 44,
+                            style: { ...params.inputProps.style, textTransform: 'uppercase' },
+                        }}
+                        label="Write a comment..."
+                        onChange={(s) => setInputValue(s.target.value)}
+
+                    />
+                )}
+            /> :
+                <TextField
+                    style={{ width: '100%', marginTop: '1.5rem' }}
+                    variant={"filled"}
+                    value={inputValue}
+                    onChange={(s) => setInputValue(s.target.value)}
+                    label="Write a comment..."
+                    inputProps={{ maxLength: MAX_LENGTH, }}
+                    helperText={`${inputValue.length}/${MAX_LENGTH}`}
+                    multiline
+                />}
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                {/* {isStructural && <Button disabled={!isCurrentSequence} variant='outlined'
+                    onClick={handleVolumetricOpenClick}
+                    sx={{ marginRight: '.5rem' }}>
+                    VOLUMETRIC COMPLETE{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
+                </Button>}
                 {isStructural && <Button disabled={!isCurrentSequence} variant='outlined'
                     onClick={handleBackGougeOpenClick}
                     sx={{ marginRight: '.5rem' }}>
                     READY FOR BKGMT{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
-                </Button>}
+                </Button>} */}
                 <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained'
                     onClick={handleButtonClick}>
                     POST{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}

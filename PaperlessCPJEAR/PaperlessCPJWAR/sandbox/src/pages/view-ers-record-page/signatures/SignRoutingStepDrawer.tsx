@@ -96,6 +96,10 @@ import {
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
+  STRUCT_PENETRANT_MANUFACTURER,
+  STRUCT_PENETRANT_TYPE,
+  SUBMIT_DISABLE_BG,
+  SUBMIT_ENABLE_BG,
   WARNINGS_MESSAGE,
   WARNINGS_TITLE,
   WELDINT_OR_FINAL,
@@ -170,8 +174,10 @@ import {
   isCommentRequiredBasedOnOtherKick,
   isOQEDisabled,
   isOqeRequired,
+  isSpecialStructuralScenarios as getSpecialStructuralScenarios,
   isSuperUser,
   SpecialConditionsP1Type,
+  getStructuralSpecialConditions,
 } from './utils';
 import {
   enablePtOqe,
@@ -1050,6 +1056,20 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     setIsValidating(true);
     let valid: boolean = true;
     signatureStructuralForm.oqeFieldList.oqeField.forEach((oqe) => {
+
+      const structuralErrors = getStructuralSpecialConditions(currentRouting, oqe, signatureStructuralForm);
+
+      if (structuralErrors === STRUCT_PENETRANT_MANUFACTURER) {
+        valid = valid && false;
+        alertDialogProps.title = 'OQE Error (Penetrant Manufacturer)';
+        alertDialogProps.message = `(Liquid) Penetrant Test (PT) Applicable Procedures requires a Penetrant Manufacturer to be entered.`;
+      }
+      else if (structuralErrors === STRUCT_PENETRANT_TYPE) {
+        valid = valid && false;
+        alertDialogProps.title = 'OQE Error (Penetrant Type)';
+        alertDialogProps.message = `(Liquid) Penetrant Test (PT) Applicable Procedures requires a Penetrant Type to be selected.`;
+      }
+      
       if (oqe.type.toUpperCase() === 'NUMBER' || oqe.correctionFactor === 'T' || parseInt(oqe.precision) > 0 || oqe.roundValue === 'T') {
         if (oqe.value.endsWith('.')) {
           valid = valid && false;
@@ -2215,8 +2235,28 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 }
 
 function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signatureType: SignType) {
-  if (signatureType === 'Partial' && !payload.comment) return true;
 
+  // console.log("signatureType:" + signatureType);
+  // console.log("PAYLOAD:" + JSON.stringify(payload));
+
+  //Partial signs always require a comment
+  //Check 1
+  if (signatureType === 'Partial' && !payload.comment) return true;
+  
+  //Check 2
+  //Added as part of PMO-1165 Drop 2 follow-up.  
+  //CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers.
+  //Force enable/disable of Submit due to some special signer oqe entry conditions.  If NONE then proceed with Check 3
+  const specialStructuralScenarios = getSpecialStructuralScenarios(payload);
+  // console.log(specialStructuralScenarios);
+  if (specialStructuralScenarios === SUBMIT_DISABLE_BG){
+    return true;
+  }
+  else if(specialStructuralScenarios === SUBMIT_ENABLE_BG){
+    return false
+  }
+
+  //Check 3 - Uses just the information returned from DXC oqe signatures service.
   if (payload.oqeFieldList.oqeField.some((oqe) => oqe.required === 'T' && !!!oqe.value)) return true;
 
   return false;

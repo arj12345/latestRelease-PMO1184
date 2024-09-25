@@ -19,7 +19,7 @@ import {
   Attachment,
   Routing, LeadInstallRequirements, RelatedXref, ValidateMultipleSignersResponse
 } from '../../../model';
-import { OqeField } from '../../../model/ers/ErsSignoff';
+import { OqeField, PostCpjSignOffParameters, PostOtherSignOffParameters } from '../../../model/ers/ErsSignoff';
 import {
   BURN_JS_RTI_B4,
   BURN_JS_TFA_B4,
@@ -94,6 +94,12 @@ import {
   BUDDYCHECK,
   PIP_IV_INSP_P1,
   BURN_JS_IV_INSP,
+  SUBMIT_DISABLE_BG,
+  SUBMIT_ENABLE_BG,
+  NORMAL_CONDITIONS,
+  STRUCT_APPLICABLE_PROCEDURE,
+  STRUCT_PENETRANT_MANUFACTURER,
+  STRUCT_PENETRANT_TYPE,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -103,10 +109,11 @@ import {isLayeredRouting} from "../../../utils/ers";
 import {poly} from "../../../utils/processTypeChecks";
 import convertStringToNumber from "./validations/validatePOLY";
 import {isNumber} from "../../../utils/Strings";
+import { AlertDialogProps } from '@d604/origin-ui';
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
-  if (oqe.endsWith('1') || !/\d$/.test(oqe)) return false;
+    if (oqe.endsWith('1') || !/\d$/.test(oqe)) return false;
 
   const oqeValues = new Map();
 
@@ -133,6 +140,96 @@ export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: st
   }
 
   return false;
+}
+
+//Added as part of PMO-1165 Drop 2 follow-up.  
+//CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers.
+//if we are on structural back gouge routing and OQE is S09-NDT-PERFORMED or S09-YOKE-NO
+// then check value entered by user for S09-BCKG-IND.  if Y then do not disable and leave as required
+//CGOLDM-2500 - Mobile ERS - Conditional Applicable procedure and penetrant type and penetrant manufacturer
+export function isStructuralOqeDisabledBasedOnConditionalAnswers(objOqes: OqeField[], oqe: string) {
+  if (oqe === "S09-NDT-PERFORMED" || oqe === "S09-YOKE-NO") {  //CGOLDM-2499 Checks
+    const backGougeRequired = objOqes.filter((obj) => obj.legacyName === "S09-BCKG-IND");
+    if (backGougeRequired[0]?.value?.toUpperCase() !== "Y") {
+      return true;
+    }
+  }
+  else if(oqe === STRUCT_APPLICABLE_PROCEDURE || oqe === STRUCT_PENETRANT_TYPE){  //CGOLDM-2500 Check 1
+    const ndt1value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-1")[0].value;
+    const ndt2value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-2")[0].value;
+    const ndt3value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-3")[0].value;
+
+    if(((ndt1value !== "MT" && ndt1value !== "PT") && (ndt2value !== "MT" && ndt2value !== "PT") && (ndt3value !== "MT" && ndt3value !== "PT"))){
+      return true;
+    }
+  }
+  else if(oqe === "S10-YOKE-PROD-IND"){
+    const ndt1value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-1")[0].value;
+    const ndt2value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-2")[0].value;
+    const ndt3value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-3")[0].value;
+
+    if(((ndt1value !== "MT") && (ndt2value !== "MT") && (ndt3value !== "MT"))){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+//Added as part of PMO-1165 Drop 2 follow-up.  
+//CGOLDM-2500 - Mobile ERS - Conditional Applicable procedure and penetrant type and penetrant manufacturer
+//  Enable special conditional oqes below if conditions become true.
+export function isStructuralOqeEnabledBasedOnConditionalAnswers(objOqes: OqeField[], oqe: string) {
+
+ if(oqe === STRUCT_APPLICABLE_PROCEDURE){
+  const ndt1value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-1")[0].value;
+  const ndt2value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-2")[0].value;
+  const ndt3value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-3")[0].value;
+
+    // console.log("NDT1 " + ndt1value + " NDT 2 " + ndt2value + " NDT 3 " + ndt3value);
+
+    if(ndt1value === "MT" || ndt1value === "PT" || ndt2value === "MT" || ndt2value === "PT" || ndt3value === "MT" || ndt3value === "PT"){
+      return true;
+    }
+  }
+  else if(oqe === "S10-YOKE-PROD-IND"){
+    const ndt1value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-1")[0].value;
+    const ndt2value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-2")[0].value;
+    const ndt3value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-3")[0].value;
+
+    if((ndt1value === "MT" || ndt2value === "MT" || ndt3value === "MT")){
+      return true;
+    }
+  }
+
+  return false;
+}
+
+//if we are on structural back gouge routing and OQE is S09-NDT-PERFORMED or S09-YOKE-NO
+// then check value entered by user for S09-BCKG-IND.  if Y then do not disable and leave as required
+export function isSpecialStructuralScenarios(payload: PostCpjSignOffParameters,) {
+
+  const oqesList = payload.oqeFieldList.oqeField;
+
+  const backGougeRequired = oqesList.filter((obj) => obj.legacyName === "S09-BCKG-IND");
+  const ndtPerformed = oqesList.filter((obj) => obj.legacyName === "S09-NDT-PERFORMED");
+  const yokeNo = oqesList.filter((obj) => obj.legacyName === "S09-YOKE-NO");
+
+  const bgRequiredValue = backGougeRequired[0]?.value?.toUpperCase();
+
+  if(bgRequiredValue === undefined ){  //Not on Backgouge special condition checks
+    return NORMAL_CONDITIONS
+  }
+  else if (bgRequiredValue === "") {  //Required OQE and must be filled out
+    return SUBMIT_DISABLE_BG;
+  }
+  else if (bgRequiredValue !== "Y" ) {  // Y, N or C oqes allowed here where N and C entries do not require NDT and Yoke No. 
+  // else if (bgRequiredValue === "N" || bgRequiredValue === "C" ) {  // Y, N or C oqes allowed here where N and C entries do not require NDT and Yoke No. 
+    return SUBMIT_ENABLE_BG;
+  }
+  else if (bgRequiredValue === "Y" && ndtPerformed[0]?.value?.toUpperCase() !== "" && yokeNo[0]?.value?.toUpperCase() !== "") {  //Y and all required OQES filled out
+    return SUBMIT_ENABLE_BG;
+  }
 }
 
 export function isStructuralOqeDisabledBasedOnOtherOqes(objOqes: OqeField[], oqe: string) {
@@ -163,6 +260,25 @@ export function isStructuralOqeDisabledBasedOnOtherOqes(objOqes: OqeField[], oqe
   }
 
   return false;
+}
+
+
+//CGOLDM-2500 - Mobile ERS - Conditional Applicable procedure and penetrant type and penetrant manufacturer
+export function getStructuralSpecialConditions(currentRouting: string, oqe: OqeField, signatureStructuralForm: PostOtherSignOffParameters) {
+
+  if (currentRouting === "INSP" && oqe.legacyName === STRUCT_APPLICABLE_PROCEDURE) {
+
+    const procedureSelected = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_APPLICABLE_PROCEDURE)[0].value;
+    const penetrantMfg = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_PENETRANT_MANUFACTURER)[0].value;
+    const penetrantType = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_PENETRANT_TYPE)[0].value;
+
+    if (procedureSelected?.includes("(PT)") && penetrantMfg === "") {
+      return STRUCT_PENETRANT_MANUFACTURER
+    }
+    else if (procedureSelected?.includes("(PT)") && penetrantType === "") {
+      return STRUCT_PENETRANT_TYPE
+    }
+  }
 }
 
 export function isOqeRequired(oqe: RoutingTypeOqe) {

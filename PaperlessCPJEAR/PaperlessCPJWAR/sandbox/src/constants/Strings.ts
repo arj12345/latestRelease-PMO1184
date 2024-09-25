@@ -356,3 +356,13 @@ export enum Drawers {
 export const ERS_FINAL_SOLD_DATE = 'ERS_FINAL_SOLD_DATE';
 
 export const HIDDEN_OQE = "HIDDEN";
+
+//CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers by signer.
+export const NORMAL_CONDITIONS = "NORMAL_CONDITIONS";
+export const SUBMIT_DISABLE_BG = "SUBMIT_DISABLE_BG";
+export const SUBMIT_ENABLE_BG = "SUBMIT_ENABLE_BG";
+
+//CGOLDM-2500 - Mobile ERS - Conditional Applicable procedure and penetrant type and penetrant manufacturer
+export const STRUCT_APPLICABLE_PROCEDURE = "S10-MT-PT-APPLIC-PROCED";
+export const STRUCT_PENETRANT_MANUFACTURER = "S10-PENETRANT-MFG";
+export const STRUCT_PENETRANT_TYPE = "S10-PENETRANT-TYPE";

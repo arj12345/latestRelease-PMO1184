@@ -195,7 +195,7 @@ function AddProcedureDialog({open, onClose, xref, handleOnSuccessClose}: AddProc
                             onChange={(e: Event)=>handleProcedureChange({...procedure, wp_proc: e.target.value})}
                             helperText ='5 character max' 
                             required 
-                            label='Procedure'/>
+                            label='Process'/>
                     </Grid>
             
             
@@ -282,7 +282,7 @@ function ProcedureCard({weldProcedure, onClick, isCurrentSequence, isLoading}: P
         <Typography variant="body2" color={'textSecondary'}>TECHNIQUE SHEET</Typography>
         <Typography variant="h6" >{weldProcedure.wp_tech_sht.trim()} - Rev {weldProcedure.wp_revision.trim()}</Typography>
         <Typography variant="body2" color={'textSecondary'}>Electrode: {weldProcedure.wp_consum.trim()}</Typography>
-        <Chip sx={{marginTop:'1.5rem', marginBottom:'1.5rem'}} size="small" label = {"Procedure: " + weldProcedure.wp_proc?.trim()}/>
+        <Chip sx={{marginTop:'1.5rem', marginBottom:'1.5rem'}} size="small" label = {"Process: " + weldProcedure.wp_proc?.trim()}/>
         <DivWrapper>
             <div>
                 <Typography variant="body2" color={'textSecondary'}>POSITION 1</Typography>

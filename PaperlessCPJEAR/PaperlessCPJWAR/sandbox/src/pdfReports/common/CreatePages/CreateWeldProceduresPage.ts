@@ -46,7 +46,7 @@ export default function createWeldProceduresPage(documentProperties: DocumentPro
                 "TECHNIQUE SHEET",
                 "REV",
                 "ELECTRODE",
-                "PROCEDURE",
+                "PROCESS",
                 "1",
                 "2",
                 "3",

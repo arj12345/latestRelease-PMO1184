@@ -366,3 +366,4 @@ export const SUBMIT_ENABLE_BG = "SUBMIT_ENABLE_BG";
 export const STRUCT_APPLICABLE_PROCEDURE = "S10-MT-PT-APPLIC-PROCED";
 export const STRUCT_PENETRANT_MANUFACTURER = "S10-PENETRANT-MFG";
 export const STRUCT_PENETRANT_TYPE = "S10-PENETRANT-TYPE";
+export const OTHER_VALUE = "OTHER_MUST_HAVE_VALUE";  //Other applicable procedure is selected a child oqe value must be specified.

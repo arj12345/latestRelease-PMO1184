@@ -84,6 +84,7 @@ import {
   KICK_IDENTIFIER,
   NON_STRUCTURAL_OQE_TYPES, NQCE, NQCI,
   OQE_COLLECTIONS,
+  OTHER_VALUE,
   P1_FILE_RT_FILM_PACKS,
   P1_FINAL_LAYER_VT,
   P1_INT_KICK_CORRECTED,
@@ -1062,12 +1063,17 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       if (structuralErrors === STRUCT_PENETRANT_MANUFACTURER) {
         valid = valid && false;
         alertDialogProps.title = 'OQE Error (Penetrant Manufacturer)';
-        alertDialogProps.message = `(Liquid) Penetrant Test (PT) Applicable Procedures requires a Penetrant Manufacturer to be entered.`;
+        alertDialogProps.message = `PT Applicable Procedures requires a Penetrant Manufacturer to be entered.`;
       }
       else if (structuralErrors === STRUCT_PENETRANT_TYPE) {
         valid = valid && false;
         alertDialogProps.title = 'OQE Error (Penetrant Type)';
-        alertDialogProps.message = `(Liquid) Penetrant Test (PT) Applicable Procedures requires a Penetrant Type to be selected.`;
+        alertDialogProps.message = `PT Applicable Procedures requires a Penetrant Type to be selected.`;
+      }
+      else if (structuralErrors === OTHER_VALUE) {
+        valid = valid && false;
+        alertDialogProps.title = 'OQE Error (Other Applicable Procedure)';
+        alertDialogProps.message = `Please specify value for Other Applicable Procedure.`;
       }
       
       if (oqe.type.toUpperCase() === 'NUMBER' || oqe.correctionFactor === 'T' || parseInt(oqe.precision) > 0 || oqe.roundValue === 'T') {

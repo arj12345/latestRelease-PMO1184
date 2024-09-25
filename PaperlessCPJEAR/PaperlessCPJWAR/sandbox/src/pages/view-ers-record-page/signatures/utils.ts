@@ -100,6 +100,7 @@ import {
   STRUCT_APPLICABLE_PROCEDURE,
   STRUCT_PENETRANT_MANUFACTURER,
   STRUCT_PENETRANT_TYPE,
+  OTHER_VALUE,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -159,7 +160,9 @@ export function isStructuralOqeDisabledBasedOnConditionalAnswers(objOqes: OqeFie
     const ndt2value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-2")[0].value;
     const ndt3value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-3")[0].value;
 
-    if(((ndt1value !== "MT" && ndt1value !== "PT") && (ndt2value !== "MT" && ndt2value !== "PT") && (ndt3value !== "MT" && ndt3value !== "PT"))){
+    if (((ndt1value !== "MT" && ndt1value !== "PT" && ndt1value !== "ET")
+      && (ndt2value !== "MT" && ndt2value !== "PT" && ndt2value !== "ET")
+      && (ndt3value !== "MT" && ndt3value !== "PT" && ndt3value !== "ET"))) {
       return true;
     }
   }
@@ -188,9 +191,11 @@ export function isStructuralOqeEnabledBasedOnConditionalAnswers(objOqes: OqeFiel
 
     // console.log("NDT1 " + ndt1value + " NDT 2 " + ndt2value + " NDT 3 " + ndt3value);
 
-    if(ndt1value === "MT" || ndt1value === "PT" || ndt2value === "MT" || ndt2value === "PT" || ndt3value === "MT" || ndt3value === "PT"){
-      return true;
-    }
+   if (ndt1value === "MT" || ndt1value === "PT" || ndt1value === "ET"
+     || ndt2value === "MT" || ndt2value === "PT" || ndt2value === "ET"
+     || ndt3value === "MT" || ndt3value === "PT" || ndt3value === "ET") {
+     return true;
+   }
   }
   else if(oqe === "S10-YOKE-PROD-IND"){
     const ndt1value = objOqes.filter((obj) => obj.legacyName === "S10-NDT-PERFORMED-1")[0].value;
@@ -269,6 +274,7 @@ export function getStructuralSpecialConditions(currentRouting: string, oqe: OqeF
   if (currentRouting === "INSP" && oqe.legacyName === STRUCT_APPLICABLE_PROCEDURE) {
 
     const procedureSelected = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_APPLICABLE_PROCEDURE)[0].value;
+    const otherPleaseSpecify = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_APPLICABLE_PROCEDURE)[0]?.secondaryValue;
     const penetrantMfg = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_PENETRANT_MANUFACTURER)[0].value;
     const penetrantType = signatureStructuralForm.oqeFieldList.oqeField.filter((obj) => obj.legacyName === STRUCT_PENETRANT_TYPE)[0].value;
 
@@ -277,6 +283,9 @@ export function getStructuralSpecialConditions(currentRouting: string, oqe: OqeF
     }
     else if (procedureSelected?.includes("(PT)") && penetrantType === "") {
       return STRUCT_PENETRANT_TYPE
+    }
+    else if (procedureSelected?.includes("Other") && otherPleaseSpecify === "") {
+      return OTHER_VALUE
     }
   }
 }

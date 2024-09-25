@@ -623,7 +623,11 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 	private Response executeTransaction(Transaction transaction) {
 		try {
 			transaction.execute();
-			return Response.ok().entity(transaction.getOutput()).build();
+			return Response.ok().entity(transaction.getOutput())
+					.header("Cache-Control", "no-cache")
+					.header("Pragma", "no-cache")
+					.header("Expires", "0")
+					.build();
 		} catch (BadRequestException e) {
 			transaction.setRollback();
 			return Response.status(400).entity(getBadRequest(e)).build();

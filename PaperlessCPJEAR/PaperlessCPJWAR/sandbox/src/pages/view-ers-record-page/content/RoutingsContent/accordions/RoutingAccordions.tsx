@@ -280,7 +280,9 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
             }
 
-            {(isSuperUser || isAuthorizedForEditorial || isStructural(processType)) &&
+            {/* CR35087 - Drop 2 PMO-ll165 request to remove ability to AUE on Structural XREFs */}
+            {/* {(isSuperUser || isAuthorizedForEditorial || isStructural(processType)) && */}
+            {(isSuperUser || isAuthorizedForEditorial) &&
             <MenuItem disabled={isEditorialDisabled}
                       onClick={handleEditorialDrawerMenuItemClick}>Editorial...</MenuItem>
             }

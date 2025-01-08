@@ -26,7 +26,16 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
 
   useEffect(()=>{
     if(fieldObj.value && !optionsList?.includes(fieldObj.value)){
-      onChange(fieldObj.labelName, "Other", fieldObj.value);
+
+      //CGOLD-2500 Put in to handle special case for QA/NQC NDT INSPECTION where the previous MDD selection does not exactly match with radio options because the (MT) or (PT) parts were removed on DXC side.
+      //e.g. MDD-02116 is the value so MDD-02116(MT) radio option must be selected.  This is different than the Other special cases where nothing matches the radio options.
+      const specialRadioSelection = optionsList.filter((option) => option.startsWith(fieldObj.value))
+
+      if(specialRadioSelection[0]){
+        onChange(fieldObj.labelName, specialRadioSelection[0]);
+      }else{
+        onChange(fieldObj.labelName, "Other", fieldObj.value);
+      }
 
     }
   }, [])
@@ -34,9 +43,10 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
     //Added for CGOLDM-2499 to clear out payload oqe values when the parent conditional OQE is set to anything other than "Y"
     useEffect(()=>{
 
-      if(isRequiredSpecialStructural){
+
+      if( isRequiredSpecialStructural){
         fieldObj.required = "T";
-        onChange(fieldObj.labelName, "");
+        fieldObj.value === "" && onChange(fieldObj.labelName, ""); //CGOLDM-2500 Added the check for empty value for 2nd part of Taper Inspection where values are returned and should not be blanked out.
       }
       else if(isNotRequiredStructSpecialCondition){
         fieldObj.required = "F";

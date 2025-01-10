@@ -1,7 +1,7 @@
 {
   "name": "Mobile ERS",
-  "version": "3.9.15",
-  "buildDate": "September 25, 2024 10:24",
+  "version": "3.9.17",
+  "buildDate": "January 10, 2025 9:53",
   "author": "nla",
   "private": true,
   "homepage": "/Mobile_ERS",
@@ -34,6 +34,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "buildSimple": "node updateBuildVersion.js && node updateBuildDate.js && react-scripts build && cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/",
     "build": "rm -r ../../PaperlessCPJWAR/src/main/webapp/static && node updateBuildVersion.js && node updateBuildDate.js && react-scripts build && cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/",
     "test": "react-scripts test",
     "eject": "react-scripts eject",

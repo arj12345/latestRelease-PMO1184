@@ -181,6 +181,21 @@ export function isStructuralOqeDisabledBasedOnConditionalAnswers(objOqes: OqeFie
 
 //Added as part of PMO-1165 Drop 2 follow-up.  
 //CGOLDM-2500 - Mobile ERS - Conditional Applicable procedure and penetrant type and penetrant manufacturer
+// Default is to return true as string unless it is special case of Taper Inspection second sign where YOKE or PROD is readOnly but empty value.  
+// S10-MT-PT-APPLIC-PROCED can also return on second sign a empty value readOnly, required value which mobile side needs  to override to allow enabled submit.  
+// In this scenario we must allow override the dxc given value of required = "true", this is a valid scenario for Taper Inspection second signature special cases.
+export function getSpecialStructuralRequiredState(oqe: OqeField) {
+  if (oqe?.legacyName === "S10-YOKE-PROD-IND" || oqe?.legacyName === "S10-MT-PT-APPLIC-PROCED") {
+    if (oqe?.readOnly === "Y" && oqe?.required === "T" && oqe?.value === "") {
+      return "F"
+    }
+  }
+
+  return "T"
+}
+
+//Added as part of PMO-1165 Drop 2 follow-up.  
+//CGOLDM-2500 - Mobile ERS - Conditional Applicable procedure and penetrant type and penetrant manufacturer
 //  Enable special conditional oqes below if conditions become true.
 export function isStructuralOqeEnabledBasedOnConditionalAnswers(objOqes: OqeField[], oqe: string) {
 

@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import { OqeField } from '../../../../../model/ers/ErsSignoff';
-import {isStructuralOqeDisabledBasedOnConditionalAnswers as isStructuralNotRequiredConditions, isStructuralOqeDisabledBasedOnOtherOqes, isStructuralOqeEnabledBasedOnConditionalAnswers as isStructuralRequiredConditions } from '../../utils';
+import {getSpecialStructuralRequiredState, isStructuralOqeDisabledBasedOnConditionalAnswers as isStructuralNotRequiredConditions, isStructuralOqeDisabledBasedOnOtherOqes, isStructuralOqeEnabledBasedOnConditionalAnswers as isStructuralRequiredConditions } from '../../utils';
 import {FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, TextField, Typography} from '@mui/material';
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import Collapse from "@mui/material/Collapse";
@@ -45,7 +45,7 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
 
 
       if( isRequiredSpecialStructural){
-        fieldObj.required = "T";
+        fieldObj.required = getSpecialStructuralRequiredState(fieldObj);
         fieldObj.value === "" && onChange(fieldObj.labelName, ""); //CGOLDM-2500 Added the check for empty value for 2nd part of Taper Inspection where values are returned and should not be blanked out.
       }
       else if(isNotRequiredStructSpecialCondition){

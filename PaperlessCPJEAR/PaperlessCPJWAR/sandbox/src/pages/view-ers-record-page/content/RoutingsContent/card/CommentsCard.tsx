@@ -22,7 +22,10 @@ const BlankCanvasContainer = styled('div')({
 
 const MAX_LENGTH = 44
 
-const predefinedComments = [{ title: "READY FOR BKGMT" }, { title: "VOLUMETRIC COMPLETE" }]
+const READ_FOR_VOLUMETRIC = "READY FOR VOLUMETRIC, INITIAL 2552 "
+
+// "ready for volumetric, initial 2552 ######" 
+const predefinedComments = [{ title: "READY FOR BKGMT" }, { title: READ_FOR_VOLUMETRIC }]
 
 const options = predefinedComments.map((option) => {
     const firstLetter = option.title[0].toUpperCase();
@@ -101,9 +104,9 @@ export function CommentsCard(props: CommentsCardProps) {
         if (comment?.toUpperCase() === "READY FOR BKGMT") {
             handleBackGougeOpenClick()
         }
-        else if (comment?.toUpperCase() === "VOLUMETRIC COMPLETE") {
-            handleVolumetricOpenClick()
-        }
+        // else if (comment?.toUpperCase() === READ_FOR_VOLUMETRIC) {
+        //     // handleVolumetricOpenClick()
+        // }
     }
 
     function handleBackGougeOpenClick(event?: {}, reason?: "backdropClick" | "escapeKeyDown") {
@@ -166,37 +169,37 @@ export function CommentsCard(props: CommentsCardProps) {
         })()
     }
 
-    function handleVolumetricCompleteButtonClick() {
-        setIsCommentUploading(true);
+    // function handleVolumetricCompleteButtonClick() {
+    //     setIsCommentUploading(true);
 
-        const commentToWrite = "VOLUMETRIC COMPLETE";
+    //     const commentToWrite = READ_FOR_VOLUMETRIC;
 
-        (async () => {
-            try {
-                if (isStructural) {
-                    await dispatch(addCommentToErs({ cancelTokenSource: null, forceRefresh: true }, xref,
-                        {
-                            sequence: sequence,
-                            comment: commentToWrite,
-                            date: "",
-                            name: "",
-                            badge: userInfo?.badge || "",
-                            dept: userInfo?.departmentnumber || "",
-                        })).then(await dispatch(getERSDetails({
-                            cancelTokenSource: null,
-                            forceRefresh: true
-                        }, xref)));
-                }
-            } catch (err) {
-                const title = "Comment failed to post!"
-                handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
-            } finally {
-                dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
-                setIsCommentUploading(false)
-                setInputValue("")
-            }
-        })()
-    }
+    //     (async () => {
+    //         try {
+    //             if (isStructural) {
+    //                 await dispatch(addCommentToErs({ cancelTokenSource: null, forceRefresh: true }, xref,
+    //                     {
+    //                         sequence: sequence,
+    //                         comment: commentToWrite,
+    //                         date: "",
+    //                         name: "",
+    //                         badge: userInfo?.badge || "",
+    //                         dept: userInfo?.departmentnumber || "",
+    //                     })).then(await dispatch(getERSDetails({
+    //                         cancelTokenSource: null,
+    //                         forceRefresh: true
+    //                     }, xref)));
+    //             }
+    //         } catch (err) {
+    //             const title = "Comment failed to post!"
+    //             handleAddAlert({ key: title, severity: "error", title: title, message: DEFAULT_ERROR_ALERT_MESSAGE })
+    //         } finally {
+    //             dispatch(getERSDetails({ cancelTokenSource: null, forceRefresh: true }, xref?.toUpperCase() || ""));
+    //             setIsCommentUploading(false)
+    //             setInputValue("")
+    //         }
+    //     })()
+    // }
 
     return <Card sx={{
         "&.MuiCardContent-root": {
@@ -207,7 +210,7 @@ export function CommentsCard(props: CommentsCardProps) {
         <CardContent>
 
             {/* <ThisMayTakeFewMinutes open={isConverting} message={"Converting record..."} /> */}
-            <AlertDialog
+            {/* <AlertDialog
                 variant="warning"
                 title={`Post "VOLUMETRIC COMPLETE"?`}
                 message={`This will post a Comment in your name stating that the record is "VOLUMETRIC COMPLETE".  This action can't be undone.`}
@@ -217,7 +220,7 @@ export function CommentsCard(props: CommentsCardProps) {
                 secondaryAction="POST"
                 onAction={handleVolumetricCancelClick}
                 onSecondaryAction={handleVolumetricCompleteButtonClick}
-            />
+            /> */}
             <AlertDialog
                 variant="warning"
                 title={`Post "READY FOR BKGMT"?`}

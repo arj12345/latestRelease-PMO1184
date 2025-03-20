@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import { OqeField } from '../../../../../model/ers/ErsSignoff';
-import {getSpecialStructuralRequiredState, isStructuralOqeDisabledBasedOnConditionalAnswers as isStructuralNotRequiredConditions, isStructuralOqeDisabledBasedOnOtherOqes, isStructuralOqeEnabledBasedOnConditionalAnswers as isStructuralRequiredConditions } from '../../utils';
+import {getSpecialStructuralNotRequiredState, getSpecialStructuralRequiredState, isStructuralOqeDisabledBasedOnConditionalAnswers as isStructuralNotRequiredConditions, isStructuralOqeDisabledBasedOnOtherOqes, isStructuralOqeEnabledBasedOnConditionalAnswers as isStructuralRequiredConditions } from '../../utils';
 import {FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, TextField, Typography} from '@mui/material';
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import Collapse from "@mui/material/Collapse";
@@ -18,7 +18,7 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
   const isRequiredSpecialStructural = React.useMemo(() => isStructuralRequiredConditions(oqes, fieldObj.legacyName), [oqes]);
 
   const optionsList = fieldObj?.radioButton?.map((obj) => obj.oqeOption).filter(Boolean) || [];
-  const isRequired = fieldObj.required === 'T';
+  const isRequired = isNotRequiredStructSpecialCondition ? false : fieldObj.required === 'T';
   const otherLength = fieldObj.radioButton?.find(oqe => oqe.oqeOption === "Other")?.textFieldLength
   // console.log("RADIO OBJECT", fieldObj)
 
@@ -42,15 +42,13 @@ export default function RadioButtonOQE({ fieldObj, oqes, onChange }: RadioButton
 
     //Added for CGOLDM-2499 to clear out payload oqe values when the parent conditional OQE is set to anything other than "Y"
     useEffect(()=>{
-
-
-      if( isRequiredSpecialStructural){
+      if(isRequiredSpecialStructural){
         fieldObj.required = getSpecialStructuralRequiredState(fieldObj);
         fieldObj.value === "" && onChange(fieldObj.labelName, ""); //CGOLDM-2500 Added the check for empty value for 2nd part of Taper Inspection where values are returned and should not be blanked out.
       }
       else if(isNotRequiredStructSpecialCondition){
-        fieldObj.required = "F";
-        onChange(fieldObj.labelName, "");
+        fieldObj.required = getSpecialStructuralNotRequiredState(fieldObj);
+        fieldObj.value === "" && onChange(fieldObj.labelName, "");
       }
   
     }, [isRequiredSpecialStructural, isNotRequiredStructSpecialCondition])

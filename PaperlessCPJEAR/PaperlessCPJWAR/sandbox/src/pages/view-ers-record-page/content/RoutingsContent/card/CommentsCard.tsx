@@ -22,9 +22,8 @@ const BlankCanvasContainer = styled('div')({
 
 const MAX_LENGTH = 44
 
-const READ_FOR_VOLUMETRIC = "READY FOR VOLUMETRIC, INITIAL 2552 "
+const READ_FOR_VOLUMETRIC = "READY FOR VOLUMETRIC, INITIAL 2552 # "
 
-// "ready for volumetric, initial 2552 ######" 
 const predefinedComments = [{ title: "READY FOR BKGMT" }, { title: READ_FOR_VOLUMETRIC }]
 
 const options = predefinedComments.map((option) => {

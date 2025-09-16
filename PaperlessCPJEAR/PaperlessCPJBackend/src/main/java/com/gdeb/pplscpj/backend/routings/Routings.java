@@ -100,7 +100,14 @@ public class Routings {
 
 			// Set additional data for routing summary record, can be updated through update
 			// service
-			record.setStatus("O");
+			//PMO-798 FLEXHOSE - For hybrid sign of FLEXHOSE build and install when the routings are initialized on first sign
+			// the status of this routing (NONWELD for FLEXHOSE and FLEXHOSEI) needs to be set to Signed "S".
+			if(displayOrder.compareTo(new BigDecimal(1)) == 0  && processType.startsWith("FLEXHOSE")){
+				record.setStatus("S");
+			}else{
+				record.setStatus("O");
+
+			}
 			record.setCurrentRouting(currentRoutingFlag);
 			record.setDisplayOrder(displayOrder);
 			record.setDetails(routingType.getDisplayName());

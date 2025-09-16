@@ -104,7 +104,19 @@
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_InspNQCI</wls:role-name>
 		<wls:principal-name>LEAD_InspNQCI</wls:principal-name>
-	</wls:security-role-assignment>	       
-       
-       
+	</wls:security-role-assignment>
+    <wls:security-role-assignment>
+        <wls:role-name>EBEWPMechanicSign</wls:role-name>
+        <wls:principal-name>EBEWPMechanicSign</wls:principal-name>
+    </wls:security-role-assignment>
+    <wls:security-role-assignment>
+        <wls:role-name>EBERSNonWeldInsp</wls:role-name>
+        <wls:principal-name>EBERSNonWeldInsp</wls:principal-name>
+    </wls:security-role-assignment>
+    <wls:security-role-assignment>
+        <wls:role-name>EBERSQAReview</wls:role-name>
+        <wls:principal-name>EBERSQAReview</wls:principal-name>
+    </wls:security-role-assignment>
+
+
 </wls:weblogic-ejb-jar>

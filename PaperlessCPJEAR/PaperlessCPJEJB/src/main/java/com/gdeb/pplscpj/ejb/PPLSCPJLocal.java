@@ -45,7 +45,9 @@ public interface PPLSCPJLocal {
 	Response initializeJoint(byte[] body);
 
 	Response executeSign(byte[] body);
-	
+
+	Response executeHybridSign(byte[] body);  //PMO-798 - Flex Hose
+
 	Response getNextState(String processType, String routingType, String action, String condition);
 
 	Response getStateTransition(String processType, String routingType);
@@ -139,4 +141,8 @@ public interface PPLSCPJLocal {
 	Response saveUserPreferences(byte[] content);
 		
 	Response deleteUserPreferences();
+
+	//PMO-798 - FLEXHOSE
+	Response getXREFsSignData(String processType, String hull);
+
 }

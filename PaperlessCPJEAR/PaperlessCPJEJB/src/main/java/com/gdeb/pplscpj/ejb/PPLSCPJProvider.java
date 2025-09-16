@@ -36,7 +36,8 @@ import com.gdeb.pplscpj.util.UserAuthException;
 		AccessRoles.CPJGRADEA, AccessRoles.CPJISSUE, AccessRoles.CPJSUPER, AccessRoles.CPJSUPER_P2, AccessRoles.CPJVT,
 		AccessRoles.CPJWELDER, AccessRoles.NQCE_REVIEW, AccessRoles.POLY_SUPERADMIN, AccessRoles.POLY_SUPERVISOR,
 		AccessRoles.POLY_INSTALL, AccessRoles.POLY_INSPNQCI, AccessRoles.LEAD_SHIELDING, AccessRoles.LEAD_SUPERADMIN,
-		AccessRoles.LEAD_SUPERVISOR, AccessRoles.LEAD_ROASSIGN, AccessRoles.LEAD_LEADTRADE, AccessRoles.LEAD_INSPNQCI })
+		AccessRoles.LEAD_SUPERVISOR, AccessRoles.LEAD_ROASSIGN, AccessRoles.LEAD_LEADTRADE, AccessRoles.LEAD_INSPNQCI,
+		AccessRoles.FLEXHOSE_NONWELD, AccessRoles.FLEXHOSE_NONWELD_INSP, AccessRoles.FLEXHOSE_REVIEW})
 @Stateless
 @Local(PPLSCPJLocal.class)
 public class PPLSCPJProvider implements PPLSCPJLocal {
@@ -256,6 +257,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		logger.info(sc.getCallerPrincipal().getName() + " called " + "executeSign");
 
 		ExecuteSignTransaction transaction = new ExecuteSignTransaction(em, sc, body);
+
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response executeHybridSign(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "executeHybridSign");
+
+		ExecuteHybridSignTransaction transaction = new ExecuteHybridSignTransaction(em, sc, body);
 
 		return executeTransaction(transaction);
 	}
@@ -612,6 +622,13 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 	@Override
 	public Response getUserProfileByBadge(String badge) {
 		GetUserProfileByBadgeTransaction transaction = new GetUserProfileByBadgeTransaction(em, sc, ad, badge);
+		return executeTransaction(transaction);
+	}
+
+	// PMO-798 - FLEXHOSE
+	@Override
+	public Response getXREFsSignData(String processType, String hull) {
+		GetXREFsSignatureDataTransaction transaction = new GetXREFsSignatureDataTransaction(em, sc, processType, hull);
 		return executeTransaction(transaction);
 	}
 

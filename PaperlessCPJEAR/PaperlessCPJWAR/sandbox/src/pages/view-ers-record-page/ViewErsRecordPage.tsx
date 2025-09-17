@@ -65,7 +65,7 @@ import getProcessType, {allLEADTypes, getCurrentRouting, getRelatedXREFsUNSAT} f
 import {ReworkDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/ReworkDrawer";
 import {EditorialDrawer} from "./content/RoutingsContent/accordions/accordion/drawer/EditorialDrawer";
 import {AppContext} from "../../utils/LayoutWrapper";
-import { allCPJ, poly } from "../../utils/processTypeChecks";
+import { allCPJ, isFlexHose, poly } from "../../utils/processTypeChecks";
 import {getRelatedXREFAndSeqAtStatusLevel, handleF1} from "./signatures/helpers";
 import {buddyCheckSameBadge, getNumberOfStations, isGoodSign, isSuperUser} from "./signatures/utils";
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
@@ -260,7 +260,6 @@ export default function ViewErsRecordPage() {
                 signatures  && dispatch(setNumberOfLayers(getNumberOfStations(signatures)));
             }
             if (processType === PROCESS_TYPES.LEADL3) {
-                //debugger
                 if (relatedXrefs && relatedXrefs.length > 0) {
 
                     if (relatedP1.length > 0) {
@@ -558,6 +557,80 @@ export default function ViewErsRecordPage() {
         }
 
     }, [relatedXrefData, ersDetails, currentRouting]);
+
+    //PMO-FLEXHOSE -798 - Validation checks if there is a NONWELD and NON WELD INSPECTION Sign
+    useEffect(() => {
+        if(isFlexHose(processType)&& currentRouting === "QA NQC REVIEW" && ersDetails?.sequence && xref){
+            dispatch(getAllCPJSignatures({cancelTokenSource: null}, xref.toUpperCase(), ersDetails.sequence)).then((signatures)=>{
+                const buildFlexHoseNonWeldValidSigns =  signatures.filter((s :any) => s.signature.signType === "S" && s.signature.kicked !== "K" && s.signature.routingType === "NONWELD");     
+                const buildFlexHoseNonWeldInspectionValidSigns =  signatures.filter((s :any) => s.signature.signType === "S" && s.signature.kicked !== "K" && s.signature.routingType === "NON WELD INSPECTION");     
+                
+                if(buildFlexHoseNonWeldValidSigns?.length > 0  && buildFlexHoseNonWeldInspectionValidSigns?.length > 0){
+
+                    let validationStringBuilder = "";
+
+                    const latestNonWeld = buildFlexHoseNonWeldValidSigns.at(-1)
+                    const nonWeldOQEs = latestNonWeld?.oqesCollection
+
+                    const NW_L1Value = nonWeldOQEs.filter((oqe: any) => oqe?.name === "L1")[0]?.value
+                    const NW_L2Value = nonWeldOQEs.filter((oqe: any) => oqe?.name === "L2")[0]?.value
+                    const NW_F1Value = nonWeldOQEs.filter((oqe: any) => oqe?.name === "FL1")[0]?.value
+                    const NW_F2Value = nonWeldOQEs.filter((oqe: any) => oqe?.name === "FL2")[0]?.value
+                    const NW_mfrL1DateQTR = nonWeldOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L1")[0]?.value
+                    const NW_mfrL1DateYear = nonWeldOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L1")[0]?.value
+                    const NW_mfrL2DateQTR = nonWeldOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L2")[0]?.value
+                    const NW_mfrL2DateYear = nonWeldOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L2")[0]?.value
+
+                    const latestNonWeldInspection = buildFlexHoseNonWeldInspectionValidSigns.at(-1)
+                    const nonWeldInspOQEs = latestNonWeldInspection?.oqesCollection
+
+                    const NWI_L1Value = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "L1")[0]?.value
+                    const NWI_L2Value = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "L2")[0]?.value
+                    const NWI_F1Value = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "FL1")[0]?.value
+                    const NWI_F2Value = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "FL2")[0]?.value
+                    const NWI_mfrL1DateQTR = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L1")[0]?.value
+                    const NWI_mfrL1DateYear = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L1")[0]?.value
+                    const NWI_mfrL2DateQTR = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L2")[0]?.value
+                    const NWI_mfrL2DateYear = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L2")[0]?.value
+
+                    if(NW_L1Value !== " " && (NW_L1Value !== NWI_L1Value)){
+                        validationStringBuilder = `${NW_L1Value} vs ${NWI_L1Value}(L1)`
+                    }
+                    if(NW_L2Value !== " " && (NW_L2Value !== NWI_L2Value)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_L2Value} vs ${NWI_L2Value}(L2)`
+                    }
+                    if(NW_F1Value !== " " && (NW_F1Value !== NWI_F1Value)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_F1Value} vs ${NWI_F1Value}(FL1)`
+                    }
+                    if(NW_F2Value !== " " && (NW_F2Value !== NWI_F2Value)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_F2Value} vs ${NWI_F2Value}(FL2)`
+                    }
+                    if(NW_mfrL1DateQTR !== " " && (NW_mfrL1DateQTR !== NWI_mfrL1DateQTR)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL1DateQTR} vs ${NWI_mfrL1DateQTR}(MQTR1)`
+                    }
+                    if(NW_mfrL1DateYear !== " " && (NW_mfrL1DateYear !== NWI_mfrL1DateYear)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL1DateYear} vs ${NWI_mfrL1DateYear}(MYR1)`
+                    }
+                    if(NW_mfrL2DateQTR !== " " && (NW_mfrL2DateQTR !== NWI_mfrL2DateQTR)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL2DateQTR} vs ${NWI_mfrL2DateQTR}(MQTR2)`
+                    }
+                    if(NW_mfrL2DateYear !== " " && (NW_mfrL2DateYear !== NWI_mfrL2DateYear)){
+                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL2DateYear} vs ${NWI_mfrL2DateYear}(MYR1)`
+                    }
+                    if(validationStringBuilder !== "" ){
+                        handleAddAlert({
+                            severity: 'warning',
+                            key: "Flexhose OQEs check error",
+                            title: "FLEXHOSE OQE Conflicts",
+                            message: `OQE conflicts NONWELD vs NON WELD INSPECTION: ${validationStringBuilder}`
+                        })
+                    }
+                }
+
+            })
+        }
+
+    }, [ersDetails, currentRouting]);
 
     useEffect(() => {
         if (ersDetails) {

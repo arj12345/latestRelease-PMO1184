@@ -147,3 +147,10 @@ export const selectFinalLayerOqeRequest = (state: RootState, xref: string, seq: 
 export const selectGetOqeForProcessTypeRequest = (state: RootState, processType: string) => {
     return state.miscellaneousReducer.getOqeForProcessTypeRequests[processType];
 };
+
+//PMO-FLEXHOSE - 798
+export const selectXREFsSignDataRequest = (state: RootState, processType: string, hull: string) => {
+    const key = `${processType}_${hull}`;
+
+    return state.miscellaneousReducer.getXREFsSignDataRequests[key];
+};

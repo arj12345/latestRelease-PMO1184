@@ -185,3 +185,21 @@ export const isStructural = (processType : string) => {
   return correctProcess;
 }
 
+export const isFlexHose = (processType : string) => {
+
+  let correctProcess = false;
+
+  switch (processType) {
+    case PROCESS_TYPES.FLEXHOSE:
+      correctProcess = true;
+      break;
+    case PROCESS_TYPES.FLEXHOSEI:
+      correctProcess = true;
+      break;
+    default:
+      break;
+  }
+
+  return correctProcess;
+}
+

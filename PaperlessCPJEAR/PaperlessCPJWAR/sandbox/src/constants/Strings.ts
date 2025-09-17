@@ -41,7 +41,9 @@ export const PROCESS_TYPES = {
     LEADC4: 'LEADC4',
     LEADF4: 'LEADF4',
     LEADB4: 'LEADB4',
-    LEADL6: 'LEADL6'
+    LEADL6: 'LEADL6',
+    FLEXHOSE: 'FLEXHOSE',    //PMO-798 = FLEXHOSE BUILD 
+    FLEXHOSEI: 'FLEXHOSEI'  //PMO-798 = FLEXHOSE INSTALL 
 };
 
 export enum AdminActions {

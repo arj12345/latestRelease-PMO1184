@@ -111,6 +111,7 @@ import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFul
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {PostSignOffParameters} from "../../../../../../../model/ers/ErsSignoff";
 import CPJFinalSignoff from "../../../../../signatures/signoff/P2/CPJFinalSignOff";
+import { isFlexHose } from "../../../../../../../utils/processTypeChecks";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -800,7 +801,10 @@ export function ReworkDrawer() {
 
     function handleAlertDialogSubmitClick() {
         setIsReworkLoading(true)
-        if (isStructural) {
+        if (isFlexHose(processType)) {
+            handleStructuralSubmit();
+            handleCpjSubmit();
+        } else if (isStructural) {
             handleStructuralSubmit();
         } else {
             handleCpjSubmit();

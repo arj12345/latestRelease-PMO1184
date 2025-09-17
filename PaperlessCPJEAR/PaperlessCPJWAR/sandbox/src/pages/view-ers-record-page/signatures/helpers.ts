@@ -35,6 +35,7 @@ import {
 } from './utils';
 import {CollectionType, MapCollection, P1FillerType} from "../../../model/ers/Ers";
 import {DEFAULT_FILLERS_COLLECTION_STATE} from "../../../constants/Defaults";
+import { isFlexHose } from '../../../utils/processTypeChecks';
 
 // RT Conditions – this is what makes something require RT.  Case 4 and 5 can only be partially derived here since it also requires OQE answers
 // Case 1:  RT = R and Opto Joint
@@ -530,7 +531,6 @@ export function verifyValidOQE(
   multipleSignersData?: ValidateMultipleSignersResponse | null
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
-
   if (signatureType === 'Kick') {
     if (validKickOQE(oqe) && !oqeIsChildOfCollection(oqe)) {
       //console.log(signatureType, 'signatureType');
@@ -573,6 +573,16 @@ export function verifyValidOQE(
 
   if(allLEADTypes(processType)){
     return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !hideSpecialLeadCase(relatedXrefs || [], oqe) && !hideForRTISuper(oqe, currentRouting, userBadge || "", isSuper, multipleSignersData);
+  }
+
+  //PMO-798 - Flexhose 
+  if (isFlexHose(processType)) {
+    if (
+      signatureType !== 'Kick' &&
+      !oqe.oqe.startsWith(KICK_IDENTIFIER)
+    ) {
+      return true;
+    }
   }
 
   return false;

@@ -27,7 +27,7 @@ import {
     KICK_ATTACHMENT,
     POST_CPJ_CUT_CHIT,
     POST_KAFKA_EVENT,
-    UPDATE_ADMIN_AUDITORIAL, GET_OQE_FOR_PROCESS_TYPE
+    UPDATE_ADMIN_AUDITORIAL, GET_OQE_FOR_PROCESS_TYPE, GET_XREFS_SIGN_DATA
 } from "../../../constants/Urls";
 import {
     AttachmentParams,
@@ -66,7 +66,7 @@ import {
     selectStopLightStatus,
     selectStopLightStatuses,
     selectSummaryThicknessData,
-    selectThicknessSummarysData, selectGetOqeForProcessTypeRequest
+    selectThicknessSummarysData, selectGetOqeForProcessTypeRequest, selectXREFsSignDataRequest
 } from "../../selectors";
 import {DispatchType, RootState} from "../../store";
 import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
@@ -591,3 +591,22 @@ export const getOqeForProcessType = (userOptions: Options, processType: string) 
         }
     }
 };
+
+//PMO-798 - FLEXHOSE
+export const GET_XREFS_SIGN_DATA_ACTION_TYPES = createActionTypes("GET_XREFS_SIGN_DATA_ACTION_TYPES");
+export const getXREFsSignData = (userOptions: Options, processType: string, hull: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const options = userOptions;
+        const cache = selectXREFsSignDataRequest(getState(), processType, hull);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(GET_XREFS_SIGN_DATA_ACTION_TYPES,
+                                           options,
+                             {method: "get", url: GET_XREFS_SIGN_DATA(processType, hull)},
+                          {processType, hull}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+};
+

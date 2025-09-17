@@ -290,6 +290,51 @@ export interface Override {
     overrideComment: string
 }
 
+export interface SignatureWithOQESAndFiller2 {
+    signature: RoutingSignature2,
+    oqesCollection: SignaturesOQES2[]
+}
+
+export interface RoutingSignature2 {
+    id: number,
+    badge: string,
+    comments: string | null,
+    additionalInfo?: string
+    dateTime: string | null,
+    routingType: string,
+    xrefSeq: string,
+    signType: string,
+    username: string,
+    xrefId: string,
+    changeNumber: number | null,
+    modifiedTime: string | null,
+    adminSignType: string | null,
+    pending: string | null,
+    correctiveSignerId: string | null,
+    correctiveSignerBadge: string | null,
+    kicked: string | null,
+    subRoute: number | null
+}
+
+export interface SignaturesOQES2 {
+    id: SignatureOQESId2,
+    collectionName: string,
+    displayName: string,
+    name: string,
+    value: string,
+    oqeType: string | null
+}
+
+export interface SignatureOQESId2 {
+    signatureId: number
+    counter1: number,
+    counter2?: number,
+    xrefSeq: string,
+    xrefId: string,
+    attachmentId?: number,
+    _persistence_fetchGroup?: string | null
+}
+
 export interface KickAttachmentState extends Omit<ReduxCache, 'data'> {
     data: string | null
 }
@@ -427,3 +472,21 @@ export interface GetOqeForFinalLayerState extends Omit<ReduxCache, 'data'> {
 export interface GetOqeForProcessTypeState extends Omit<ReduxCache, 'data'> {
     data: RoutingTypeOqe[]
 }
+
+//PMO-798-FLEXHOSE
+// export interface GetXREFsSignDataState extends Omit<ReduxCache, 'data'> {
+//     data: string | null
+// }
+export interface GetXREFsSignDataState extends Omit<ReduxCache, 'data'> {
+    // data: SignatureWithOQESAndFiller[] | null
+    data: string |null
+}
+// export interface GetXREFsSignDataState extends Omit<ReduxCache, 'data'> {
+//     data: SignatureWithOQESAndFillerState[] | null
+// }
+
+// export interface SignatureWithOQESAndFillerState {
+//     success: string,
+//     message: string,
+//     data: SignatureWithOQESAndFiller2[]
+// }

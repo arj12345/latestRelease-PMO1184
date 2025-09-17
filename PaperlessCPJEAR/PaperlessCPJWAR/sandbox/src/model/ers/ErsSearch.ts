@@ -41,11 +41,45 @@ export interface HullAndJointSearchResults {
     status: Status,
     outputdata: OutputData
 }
+// export interface SystemTypeAndLeadTradeSearchResults {
+//     status: Status,
+//     outputdata: OutputData
+// }
 
 export interface HullAndJointSearchResultsState extends Omit<ReduxCache, 'data'> {
     data: HullAndJointSearchResults | null
 }
 
+// export interface SystemTypeAndLeadTradeSearchResultsState extends Omit<ReduxCache, 'data'> {
+//     data: SystemTypeAndLeadTradeSearchResults | null
+// }
+
+export interface SystemTypeAndLeadTradeSearchResult {
+    xref: string,
+    sequence: string,
+    ship: string,
+    drawing: string,
+    joint: string,
+    rev: string,
+    workorder: string,
+    nextjob: string,
+    sys: string,
+    lt: string,
+    part1: string,
+    part2: string,
+}
+
+export interface SystemTypeAndLeadTradeSearchResults {
+    totalResults: string,
+    totalPages: string,
+    xrefDataList: SystemTypeAndLeadTradeSearchResult[],
+    isLoading: boolean
+}
+
 export interface HullOrJointSearchResultsState extends Omit<ReduxCache, 'data'> {
     data: HullOrJointResults | null
+}
+
+export interface SystemTypeAndLeadTradeSearchResultsState extends Omit<ReduxCache, 'data'> {
+    data: SystemTypeAndLeadTradeSearchResults | null
 }

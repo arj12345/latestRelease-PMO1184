@@ -43,6 +43,9 @@ export const GET_ERS_SHIELDING_RELATED = (xref: string) =>`${EBDTW_EJB_BASE}/res
 export const GET_MY_INFO_OQE = (xref:string) =>`${EBDTW_EJB_BASE}/rest/ersso/signature/${xref}`;
 export const POST_ERS_SIGNATURE_SIGN_OFF = (xref: string) => `${EBDTW_EJB_BASE}/rest/ersso/signature/signoff/${xref}`;
 export const GET_ERS_BY_HULL_AND_JOINT = (hull:string, joint:string) =>`${EBDTW_EJB_BASE}/rest/cpj/xref/${hull}/${joint}`;
+// https://ebdt-dev.ebnet.gdeb.com/rest_ejb/was.1/ers2/getAllERSData?systemType=F&&leadTrade=921
+// export const GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE = (systemType:string, leadTrade:string) =>`${EBDTW_EJB_BASE}/rest_ejb/was.1/ers2/getAllERSData?systemType=${systemType}&&leadTrade=${leadTrade}`;
+
 export const GET_CPJ_ASSIGNMENTS = (xref:string, hull: string, joint: string) => {
     let query = `${EBDTW_EJB_BASE}/rest/cpj/assignments/`;
     let firstParam = true;
@@ -65,6 +68,23 @@ export const GET_ERS_SEARCH_HULL_OR_JOINT = (hull:string, joint:string) => {
     appendQueryParamToUrl(queryObject, 'hull', hull);
 
     appendQueryParamToUrl(queryObject, 'joint', joint);
+
+    return queryObject.query;
+
+};
+
+//PMO-798 - FLEXHOSE
+export const GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE = (page: string, rowsPerPage: string, hull:string,  systemType:string, leadTrade?:string,) => {
+    let query = `${EBDTW_EJB_BASE}/rest/ersso/search/xrefs`;
+    let firstParam = true;
+
+    const queryObject = {query, firstParam};
+
+    appendQueryParamToUrl(queryObject, 'page', page);
+    appendQueryParamToUrl(queryObject, 'rowsPerPage', rowsPerPage);
+    appendQueryParamToUrl(queryObject, 'hullSerial', hull);
+    appendQueryParamToUrl(queryObject, 'systemType', systemType);
+    if(leadTrade){appendQueryParamToUrl(queryObject, 'leadTrade', leadTrade)}
 
     return queryObject.query;
 
@@ -160,6 +180,7 @@ export const GET_CURRENT_LAYER = (xref:string, seq: string, processType: string,
 export const POST_KAFKA_EVENT = `${MOBILE_ERS_BASE}/postKafkaEvent`;
 export const GET_KAFKA_CODE_FOR_EVENT = `${MOBILE_ERS_BASE}/getKafkaCodeForEvent`;
 export const POST_EXECUTE_SIGN = `${MOBILE_ERS_BASE}/executeSign`;
+export const POST_EXECUTE_HYBRID_SIGN = `${MOBILE_ERS_BASE}/executeHybridSign`;
 export const POST_ADMIN_UPDATE_REWORK = `${MOBILE_ERS_BASE}/adminUpdateRework`;
 export const GET_NEXT_STATE_WITH_CONDITION_CHECK = `${MOBILE_ERS_BASE}/getNextStateWithConditionCheck`;
 //export const GET_CPJ_SUPER_USER = (processType:string)=> `${MOBILE_ERS_BASE}/checkForSuperUser/${processType}`;
@@ -178,6 +199,8 @@ export const MOBILE_ERS_PREFERENCES = `${MOBILE_ERS_BASE}/preferences`;
 export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/checkForPermissions/${processType}`;  //TODO new thunk
 export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfile/${badge}`;
 export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`;
+export const GET_XREFS_SIGN_DATA = (processType: string, hull: string) => `${MOBILE_ERS_BASE}/getXREFSSignData/${processType}/${hull}`;  //PMO-798 - FLEXHOSE
+
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{
@@ -221,6 +244,7 @@ export const ROUTES = {
     MANAGE_OVERRIDES: `${process.env.PUBLIC_URL}/:xref/manage-overrides`,
     MANAGE_OVERRIDES_FUNC: (xref:string) => `${process.env.PUBLIC_URL}/${xref}/manage-overrides`,
     SEARCH_RESULTS: `${process.env.PUBLIC_URL}/search-results`,
+    SEARCH_RESULTS2: `${process.env.PUBLIC_URL}/search-results2`,
     CORNERSTONE_TRAINING_REVIEW: `${process.env.PUBLIC_URL}/:xref/cornerstone-training-review`
 };
 

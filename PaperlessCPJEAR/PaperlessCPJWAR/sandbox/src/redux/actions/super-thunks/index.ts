@@ -9,12 +9,12 @@ import {
   PROCESS_TYPES, ROASSIGN,
   WELDINT_OR_FINAL
 } from '../../../constants/Strings';
-import {ErsDetails, ModelView, WeldProc} from '../../../model';
-import {GatherAllData} from '../../../model/internal/Miscellaneous';
-import getProcessType, {allLEADTypes, getPreviousSeq, isLayeredRouting} from '../../../utils/ers';
-import {executeOption, Options, reportAndReject} from '../../common';
-import {selectMyInfo, selectPmiViewsRequest, selectPreferences} from '../../selectors';
-import {DispatchType, RootState} from '../../store';
+import { ErsDetails, ModelView, WeldProc } from '../../../model';
+import { GatherAllData } from '../../../model/internal/Miscellaneous';
+import getProcessType, { allLEADTypes, getPreviousSeq, isLayeredRouting } from '../../../utils/ers';
+import { executeOption, Options, reportAndReject } from '../../common';
+import { selectMyInfo, selectPmiViewsRequest, selectPreferences } from '../../selectors';
+import { DispatchType, RootState } from '../../store';
 import {
   gatherAllProcessData,
   getAllCPJSignatures,
@@ -37,13 +37,15 @@ import {
   getStopLightStatus,
   getThicknessSummary, getValidateMultipleSigns,
   getWeldProcedureBySequence,
-  searchErsByHullAndJoint
+  searchErsByHullAndJoint,
+  searchXREFsByHullandSystemType,
+  searchXREFsByHullOrSystemTypeOrLeadTrade
 } from '..';
-import {getPermissions} from '../permissions';
-import {updatePreferences} from '../preferences';
-import {Result} from '../../../model/ers/ErsSearch';
+import { getPermissions } from '../permissions';
+import { updatePreferences } from '../preferences';
+import { Result } from '../../../model/ers/ErsSearch';
 import preferences from '../../reducers/preferences';
-import {useSelector} from "react-redux";
+import { useSelector } from "react-redux";
 
 const MAX_LIST_SIZE = 25;
 export const updateFavoriteErslist = (userOptions: Options, xref: string) => {
@@ -108,14 +110,14 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
 
     try {
       ersDetails = await dispatch(getERSDetails(userOptions, xref));
-      const {hull, jointNum, sequence} = ersDetails;
+      const { hull, jointNum, sequence } = ersDetails;
 
       const processType = getProcessType(ersDetails);
 
       await dispatch(getERSInfo(userOptions, xref, sequence))
       await dispatch(getPermissions(userOptions, processType));
 
-      if(processType === PROCESS_TYPES.OTHER){
+      if (processType === PROCESS_TYPES.OTHER) {
         if (sequence && sequence !== "01") {
           const previousSeq = getPreviousSeq(sequence)
           dispatch(getERSDetails(userOptions, xref, previousSeq)).catch(Error)
@@ -140,7 +142,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
 
         //Getting required validations
         if (currentRouting) {
-            await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
+          await dispatch(getRequiredValidations(userOptions, processType, currentRouting));
 
           if (isLayeredRouting(currentRouting)) {
             await dispatch(getCurrentLayer(userOptions, xref, ersDetails.sequence, processType, currentRouting));
@@ -164,7 +166,7 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       }
 
       if (allLEADTypes(processType)) {
-        if(currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4){
+        if (currentRouting === PIP_TRADE_RTI_P1 || currentRouting === CAULK_JS_RTI_C4 || currentRouting === BURN_JS_RTI_B4) {
           await dispatch(getValidateMultipleSigns(userOptions, xref, ersDetails.sequence, processType, currentRouting, userInfo?.data?.badge || ""))
         }
 
@@ -176,11 +178,11 @@ export const loadAllErsRelatedData = (userOptions: Options, xref: string) => {
       return ersDetails;
 
 
-    }catch(error){
+    } catch (error) {
       executeOption('onError', userOptions, error);
       throw error
     }
-        
+
   }
 };
 
@@ -190,22 +192,22 @@ export const loadPmiViews = (userOptions: Options, xref: string, workOrderSpecif
     if (cache) {
       const modelViews: ModelView[] = cache.data;
 
-            if (Array.isArray(modelViews)) {
-                modelViews.forEach((modelView: ModelView) => {
-                    const {viewName, owningModelId, owningModelRev} = modelView;
-                    dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
-                });
-            }
-        } else {
-            return dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
-                const modelViews: ModelView[] = Array.isArray(response) ? response :
-                    (response !== null && response !== undefined) ? response.data : [];
+      if (Array.isArray(modelViews)) {
+        modelViews.forEach((modelView: ModelView) => {
+          const { viewName, owningModelId, owningModelRev } = modelView;
+          dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+        });
+      }
+    } else {
+      return dispatch(getPmiViews(userOptions, xref, workOrderSpecific)).then((response) => {
+        const modelViews: ModelView[] = Array.isArray(response) ? response :
+          (response !== null && response !== undefined) ? response.data : [];
 
-          modelViews.forEach((modelView: ModelView) => {
-            const { viewName, owningModelId, owningModelRev } = modelView;
-            dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
-          });
-        })
+        modelViews.forEach((modelView: ModelView) => {
+          const { viewName, owningModelId, owningModelRev } = modelView;
+          dispatch(getPmiViewImage(userOptions, viewName, owningModelId, owningModelRev));
+        });
+      })
         .catch((error: any) => {
           executeOption('onError', userOptions, error);
           throw error;
@@ -237,7 +239,7 @@ export const loadWeldProcedureDataForAllSequences = (userOptions: Options, xref:
   return async (dispatch: DispatchType) => {
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i <= currentSequenceInt; ++i) {
-      const sequence = i < 10? `0${i}` : i.toString();
+      const sequence = i < 10 ? `0${i}` : i.toString();
       await dispatch(getWeldProcedureBySequence(userOptions, xref, sequence)).catch();
     }
   }
@@ -247,7 +249,7 @@ export const loadErsInfoForAllSequences = (userOptions: Options, xref: string, c
   return async (dispatch: DispatchType) => {
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i < currentSequenceInt; ++i) {
-      const sequence = i < 10? `0${i}` : i.toString();
+      const sequence = i < 10 ? `0${i}` : i.toString();
       await dispatch(getERSInfo(userOptions, xref, sequence)).catch();
     }
   }
@@ -257,7 +259,7 @@ export const loadErsDetailsForAllSequences = (userOptions: Options, xref: string
   return async (dispatch: DispatchType) => {
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i <= currentSequenceInt; ++i) {
-      const sequence = i < 10? `0${i}` : i.toString();
+      const sequence = i < 10 ? `0${i}` : i.toString();
       await dispatch(getERSDetails(userOptions, xref, sequence)).catch();
     }
   }
@@ -267,7 +269,7 @@ export const loadPolyInstallRequirementsForAllSequences = (userOptions: Options,
   return async (dispatch: DispatchType) => {
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i < currentSequenceInt; ++i) {
-      const sequence = i < 10? `0${i}` : i.toString();
+      const sequence = i < 10 ? `0${i}` : i.toString();
       dispatch(getERSShieldingPolyReq(userOptions, xref, sequence)).catch();
     }
   }
@@ -277,8 +279,24 @@ export const loadLeadInstallRequirementsForAllSequences = (userOptions: Options,
   return async (dispatch: DispatchType) => {
     const currentSequenceInt = parseInt(currentSequence);
     for (let i = 1; i < currentSequenceInt; ++i) {
-      const sequence = i < 10? `0${i}` : i.toString();
+      const sequence = i < 10 ? `0${i}` : i.toString();
       dispatch(getERSShieldingLeadReq(userOptions, xref, sequence)).catch();
+    }
+  }
+};
+
+//PMO-798 - FLEXHOSE
+export const loadAllSearchPages = (userOptions: Options, hull: string, systemType: string, setPagesLoaded: any, totalPages: number) => {
+  return async (dispatch: DispatchType) => {
+
+    for (let i = 1; i <= totalPages; ++i) {
+      const iString = i.toString();
+      dispatch(searchXREFsByHullandSystemType(userOptions, iString, "100", hull, systemType)).then((response: any) => {
+        const tPages: string = response.totalPages;
+        if (tPages === iString) {
+          setPagesLoaded(true);
+        }
+      }).catch()
     }
   }
 };

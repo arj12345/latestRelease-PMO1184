@@ -11,6 +11,7 @@ import {
     GET_ERS_INFO_TYPES,
     GET_ERS_RELATED_SHIELDING_TYPES,
     GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES,
+    GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE,
     GET_ERS_SHIELDING_LEAD_REQ_TYPES,
     GET_ERS_SHIELDING_POLY_REQ_TYPES,
     GET_MY_INFO_OQE_ACTION_TYPES,
@@ -31,10 +32,12 @@ import {
     BULK_ERS_INFO_ACTION_TYPES,
     GET_CPJ_ASSIGNMENTS_TYPES,
     DEPROGRESS_ACTION_TYPES,
-    GET_CPJ_TEMPERATURES_TYPES
+    GET_CPJ_TEMPERATURES_TYPES,
+    GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE,
+    // GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES
 } from '../../actions';
 import {DEFAULT_SUCCESS_PROPS, DEFAULT_FAILURE_PROPS, DEFAULT_REQUEST_PROPS} from '../index';
-import { HullAndJointSearchResultsState, HullOrJointSearchResultsState } from '../../../model/ers/ErsSearch';
+import { HullAndJointSearchResultsState, HullOrJointSearchResultsState, SystemTypeAndLeadTradeSearchResults, SystemTypeAndLeadTradeSearchResultsState } from '../../../model/ers/ErsSearch';
 import { ErsSignoffState, GetMyInfoOqeState, PostCpjSignOffState, PostLeadSignOffState, PostPolySignOffState } from '../../../model/ers/ErsSignoff';
 import {
     AddCommentToErsState,
@@ -94,8 +97,16 @@ interface HullAndJointSearchResultsStateByHullJoint {
     [key: string]: HullAndJointSearchResultsState
 }
 
+interface SystemTypeAndLeadTradeSearchResultsStateBySystemTypeLeadTrade {
+    [key: string]: SystemTypeAndLeadTradeSearchResultsState
+}
+
 interface HullOrJointSearchResultsStateByHullJoint {
     [key: string]: HullOrJointSearchResultsState
+}
+
+interface XrefsSearchResultsStateByHullSystemTypeLeadTrade {
+    [key: string]: SystemTypeAndLeadTradeSearchResultsState
 }
 
 interface PostLeadSignOffStateByXref {
@@ -183,7 +194,9 @@ interface IDefaultState {
     convertShieldingLeadRequests: ConvertShieldingLeadStateByXref,
     convertShieldingPolyRequests: ConvertShieldingPolyStateByXref,
     hullAndJointSearchRequests: HullAndJointSearchResultsStateByHullJoint,
+    systemTypeAndLeadTradeSearchRequests: SystemTypeAndLeadTradeSearchResultsStateBySystemTypeLeadTrade,
     hullOrJointSearchRequests: HullOrJointSearchResultsStateByHullJoint,
+    hullOrSystemTypeOrLeadTradeSearchRequests: XrefsSearchResultsStateByHullSystemTypeLeadTrade,
     postLeadSignOffRequests: PostLeadSignOffStateByXref,
     postPolySignOffRequests: PostPolySignOffStateByXref,
     postCpjSignOffRequests: PostCpjSignOffStateByXref,
@@ -217,6 +230,8 @@ const defaultState : IDefaultState = {
     convertShieldingPolyRequests: {},
     hullAndJointSearchRequests: {},
     hullOrJointSearchRequests: {},
+    hullOrSystemTypeOrLeadTradeSearchRequests: {},
+    systemTypeAndLeadTradeSearchRequests: {},
     postLeadSignOffRequests: {},
     postPolySignOffRequests: {},
     postCpjSignOffRequests: {},
@@ -244,11 +259,14 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     const xrefSeqKey = action?.seq? `${action?.xref}_${action?.seq}` : `${action?.xref}`;
     const xrefHullJointKey = `${action?.xref}_${action?.hull}_${action?.joint}`;
     const hullJointKey = `${action?.hull}_${action?.joint}`;
+    const systemTypeLeadTradeKey = `${action?.systemType}_${action?.leadTrade}`;
     const xrefActionKey = `${action?.xref}_${action?.action}`;
     const badgeLTKey = `${action?.badge}_${action?.leadtrade}${action.position ? "_position" : ""}`;
     const techSheetRevKey = `${action?.techSheet}_${action?.rev}`;
     const techSheetThicknessKey = `${action?.techSheet}_${action?.thickness2}`;
     const hullDypnKey =  `${action?.hull}_${action?.dypn}`;
+    const hullsystemTypeLeadTradeKey = `${action?.page}_${action?.rowsPerPage}_${action?.hull}_${action?.systemType}_${action?.leadTrade}`;
+    const hullsystemTypeKey = `${action?.page}_${action?.rowsPerPage}_${action?.hull}_${action?.systemType}`;
 
     let newState: IDefaultState;
 
@@ -362,6 +380,33 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
             return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, hullOrJointSearchRequests: {...state.hullOrJointSearchRequests, [hullJointKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+        
+        //PMO-798 - FLEXHOSE    
+        case GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE[NET_STATUS.REQUEST_TYPE]:
+            return {...state, hullOrSystemTypeOrLeadTradeSearchRequests: {...state.hullOrSystemTypeOrLeadTradeSearchRequests, [hullsystemTypeLeadTradeKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
+            return {...state, hullOrSystemTypeOrLeadTradeSearchRequests: {...state.hullOrSystemTypeOrLeadTradeSearchRequests, [hullsystemTypeLeadTradeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE[NET_STATUS.FAILURE_TYPE]:
+            return {...state, hullOrSystemTypeOrLeadTradeSearchRequests: {...state.hullOrSystemTypeOrLeadTradeSearchRequests, [hullsystemTypeLeadTradeKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+        
+        //PMO-798 - FLEXHOSE   - without lead trade
+        case GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE[NET_STATUS.REQUEST_TYPE]:
+            return {...state, hullOrSystemTypeOrLeadTradeSearchRequests: {...state.hullOrSystemTypeOrLeadTradeSearchRequests, [hullsystemTypeKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        case GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE[NET_STATUS.SUCCESS_TYPE]:
+            action.data = cleanDesktopData(action.data);
+            return {...state, hullOrSystemTypeOrLeadTradeSearchRequests: {...state.hullOrSystemTypeOrLeadTradeSearchRequests, [hullsystemTypeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        case GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE[NET_STATUS.FAILURE_TYPE]:
+            return {...state, hullOrSystemTypeOrLeadTradeSearchRequests: {...state.hullOrSystemTypeOrLeadTradeSearchRequests, [hullsystemTypeKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        // case GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+        //     return {...state, systemTypeAndLeadTradeSearchRequests: {...state.systemTypeAndLeadTradeSearchRequests, [systemTypeLeadTradeKey]: {...DEFAULT_REQUEST_PROPS(action)}}};
+        // case GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+        //     action.data = cleanDesktopData(action.data);
+        //     return {...state, systemTypeAndLeadTradeSearchRequests: {...state.systemTypeAndLeadTradeSearchRequests, [systemTypeLeadTradeKey]: {...DEFAULT_SUCCESS_PROPS(action)}}};
+        // case GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+        //     return {...state, systemTypeAndLeadTradeSearchRequests: {...state.systemTypeAndLeadTradeSearchRequests, [systemTypeLeadTradeKey]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
 
         case POST_LEAD_SIGN_OFF_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
             return {...state, postLeadSignOffRequests: {...state.postLeadSignOffRequests, [action?.xref]: {...DEFAULT_REQUEST_PROPS(action)}}};

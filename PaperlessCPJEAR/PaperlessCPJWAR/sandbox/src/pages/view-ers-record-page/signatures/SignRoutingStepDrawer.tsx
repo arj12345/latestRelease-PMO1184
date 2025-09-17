@@ -134,6 +134,7 @@ import {
   postLeadSignOff,
   getThicknessSummary,
   getValidateMultipleSigns,
+  postExecuteHybridSign,
 } from '../../../redux/actions';
 import {
   OqeField,
@@ -199,7 +200,7 @@ import {
 } from '../../../model/internal/Miscellaneous';
 import {getDrawerVariant} from '../../../utils/drawers';
 import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
-import {cpjP1NN, cpjP2, poly} from '../../../utils/processTypeChecks';
+import {cpjP1NN, cpjP2, isFlexHose, poly} from '../../../utils/processTypeChecks';
 import {
   correctedOqeChecks,
   refitChecks,
@@ -221,6 +222,7 @@ import {SignDrawerValidationProps} from './validations/SignDrawerValidationProps
 import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadge";
 import {getFillersName} from "../../../utils/signatures";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
+import { AppContext } from '../../../utils/LayoutWrapper';
 
 interface DrawerStyles {
   $width: string;
@@ -305,6 +307,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
   const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
   const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostOtherSignOffParameters>({
+    signoffOption: 'Sign',
+    oqeFieldList: {
+      oqeField: [],
+    },
+    comment: '',
+  });
+  const [signatureFlexHoseForm, setSignatureFlexHoseForm] = React.useState<PostOtherSignOffParameters>({
     signoffOption: 'Sign',
     oqeFieldList: {
       oqeField: [],
@@ -1138,6 +1147,238 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         });
   }
 
+  //PMO-798 - FLEXHOSE
+  function executeFlexHoseCPJSignService(){
+    const correctiveSign = routingPendingSign?.length > 0 ? true : false;
+
+    let newStopLightStatus = "FLEXHOSE_UPDATE"
+    if(overallData?.overallData?.length === 0){
+      newStopLightStatus = "FLEXHOSE_INIT"
+    }
+
+    const visibleSignatureNonStructuralForm = signatureNonStructuralForm.filter((sig) => {
+      return verifyValidOQE(
+          signatureType,
+          sig,
+          currentRouting,
+          signatures,
+          rtKickCorrectedOqeValues,
+          ersInfo,
+          currentLayerData,
+          currentWeldCountValue,
+          isJointButtWeld,
+          processType,
+          polyFirstLayer,
+          leadInstallRequirements,
+          disableCollections,
+          relatedXrefs,
+          userInfo?.badge,
+          isSuper,
+          multipleSignersData
+      );
+    });
+
+    const visibleSignatureNonStructuralFormCollections = signatureNonStructuralFormCollections.filter((sig) => {
+      return verifyValidOQE(
+          signatureType,
+          sig,
+          currentRouting,
+          signatures,
+          rtKickCorrectedOqeValues,
+          ersInfo,
+          currentLayerData,
+          currentWeldCountValue,
+          isJointButtWeld,
+          processType,
+          polyFirstLayer,
+          leadInstallRequirements,
+          disableCollections,
+          relatedXrefs
+      );
+    });
+    const payload = generateNonStructuralOQEsPayload(
+        visibleSignatureNonStructuralForm,
+        visibleSignatureNonStructuralFormCollections,
+        nonStructuralComment,
+        ersDetails,
+        ersInfo,
+        userInfo,
+        signatureType,
+        correctiveSign,
+        overallData.overallData,
+        numberOfLayers,
+        processType,
+        currentRouting,
+        polyFirstLayer,
+        newStopLightStatus,
+        currentLayerData,
+        pendingSignatures,
+        allSignatures,
+        thicknessSummaryData,
+        leadInstallRequirements,
+        level4Related,
+        multipleSignersData
+    );
+    if (typeof payload === 'string') {
+      alertDialogProps.title = ERROR_TITLE;
+      alertDialogProps.message = payload;
+      alertDialogProps.action = 'Close';
+      alertDialogProps.variant = 'error';
+      dispatch(setAlertDialogProps(alertDialogProps));
+      return;
+    }
+    setIsSignOffLoading(true);
+
+    dispatch(postExecuteHybridSign({ cancelTokenSource: null, forceRefresh: true }, payload))
+        .then(async (data) => {
+          const newRouting = data;
+          const status = convertRoutingNameToDesktop(newRouting, processType);
+          let isPostCpjRoutingExecuted = false;
+
+
+          if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {
+            if (!(signatureType === 'Kick' && currentRouting === P1_FILE_RT_FILM_PACKS)) {
+              if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
+                await dispatch(
+                    postCpjRouting(
+                        { forceRefresh: true, cancelTokenSource: null },
+                        {
+                          xref: xref,
+                          seq: ersDetails.sequence,
+                          cpj_status: "",
+                          // next_job: "NOWLDINSP",
+                          next_job: newRouting === "COMPLETE" ? "COMPLM" : newRouting,
+                        },
+                        processType
+                    )
+                );
+              }
+            }
+          }
+
+          dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
+          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence))
+
+
+          // if we have added an attachment oqe, dispatch attachment service
+          if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
+            dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
+          }
+
+          if(currentRouting === POLY_PRE){
+            dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          }
+
+          if(allLEADTypes(processType) || poly(processType)){
+            dispatch(getThicknessSummary({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+          }
+
+          if(newRouting === PIP_TRADE_RTI_P1 || newRouting === CAULK_JS_RTI_C4 || newRouting === BURN_JS_RTI_B4){
+            await dispatch(getValidateMultipleSigns({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting, userInfo?.badge || ""))
+          }
+
+
+          if (isLayeredRouting(newRouting)) {
+            dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
+          }
+          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
+
+          if(signatureType !== "Partial"){
+            executeFlexHoseDXCSign();
+          }
+
+          // handleClose();
+          // handleCloseAlertDialog();
+          // const alertProps: AlertProps = {
+          //   severity: 'success',
+          // };
+          // dispatch(openAlertSnackbar('Signature submitted!', alertProps));
+        })
+        .catch((error) => {
+          const errorMessage = error?.response?.data?.message;
+          // if 403 or 409 display message from server
+          if(error?.response?.status === 403 || error?.response?.status === 409){
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = errorMessage;
+          }
+          else{
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
+          }
+
+          dispatch(setAlertDialogProps(alertDialogProps));
+          console.log(error, 'error');
+        })
+        .finally(()=>{
+          setIsSignOffLoading(false);
+        })
+  }
+
+  //PMO-798 - FLEXHOSE
+  function executeFlexHoseDXCSign() {
+
+    const flexHoseOQEFields = getFlexHoseDXCOQElist();
+
+    dispatch(
+      postErsSignatureSignOff({ forceRefresh: true, cancelTokenSource: cancelTokenSource }, xref || '', {
+          ...signatureFlexHoseForm,
+          signoffOption: signatureType,
+          oqeFieldList: {oqeField: flexHoseOQEFields}
+        })
+    )
+        .then((data) => {
+          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails?.sequence)).catch(Error);
+
+          handleClose();
+          handleCloseAlertDialog();
+          const alertProps: AlertProps = {
+            severity: 'success',
+          };
+          dispatch(openAlertSnackbar('Signature submitted!', alertProps));
+        })
+        .catch((error) => {
+          const message = error?.message;
+          alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+          alertDialogProps.message = message ? message : DEFAULT_ERROR_ALERT_MESSAGE;
+          dispatch(setAlertDialogProps(alertDialogProps));
+          console.log(error, 'error');
+        });
+  }
+
+  //PMO-798 - For Regular or Partial Signs we want to send the empty list, since OQE data will be stored in Mobile DB.  However for Standard Kick a Kick Code is requierd.  
+  //Get the proper Kick Code from user selection and prepare it for Kick service call.
+  function getFlexHoseDXCOQElist() {
+
+    // console.log(signatureNonStructuralForm);
+
+    if (signatureType === "Kick") {
+      return signatureFlexHoseForm.oqeFieldList.oqeField.map(oqe => oqe?.labelName?.startsWith("Kick Code") ? { ...oqe, value: getProperKickCode(oqe.labelName) } as OqeField : { ...oqe, secondaryValue: undefined });
+    }
+
+    return signatureFlexHoseForm.oqeFieldList.oqeField;
+  }
+
+  function getProperKickCode(labelName: string) {
+    debugger
+    let kickReason1 = signatureNonStructuralForm.filter((oqe: any) => oqe?.oqe === "KICKREASON1")
+    let kickReason2 = signatureNonStructuralForm.filter((oqe: any) => oqe?.oqe === "KICKREASON2")
+    let kickReason3 = signatureNonStructuralForm.filter((oqe: any) => oqe?.oqe === "KICKREASON3")
+    switch (labelName) {
+      case "Kick Code 1":
+        return kickReason1[0]?.value?.substring(0, 2)
+      case "Kick Code 2":
+        return kickReason2[0]?.value?.substring(0, 2)
+      case "Kick Code 3":
+        return kickReason3[0]?.value?.substring(0, 2)
+      default:
+        return "00";
+    }
+  }
+
   function handleSignStructuralRouting() {
     if (signatureStructuralForm) {
       if (isStructuralPayloadValid()) {
@@ -1698,7 +1939,10 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     setConfirmationOpen(false);
     if (processType === PROCESS_TYPES.OTHER) {
       executeStructuralSign();
-    } else {
+    } else if(isFlexHose(processType)){
+      executeFlexHoseCPJSignService();  //PMO-798 - FLEXHOSE
+    }
+    else {
       executeCPJSignService();
     }
   }
@@ -1915,8 +2159,32 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           .catch((error) => {
             console.log(error);
           });
-    } else {
-      if (overallDataResponse?.data) {
+    } else if(isFlexHose(processType)) {
+      if(signatureFlexHoseForm?.oqeFieldList?.oqeField?.length>0) return
+      dispatch(getMyInfoOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, xref || ''))
+          .then((data) => {
+            const isCorrectionFactor = (data.oqeField as OqeField[])?.find((oqe) => oqe.correctionFactor === 'T' && !!oqe.value);
+
+            if (!!isCorrectionFactor) {
+              setSelectCfOpen(true);
+            }
+
+            const roundedOqes = (data.oqeField as OqeField[])?.map((oqe) => {
+              return { ...oqe, value: checkOnLengthAndRounding(oqe) };
+            });
+
+            setSignatureFlexHoseForm({
+              comment: '',
+              signoffOption: 'Sign',
+              oqeFieldList: {
+                oqeField: roundedOqes || [],
+              },
+            });
+          })
+          .catch((error) => {
+            console.log(error);
+          });
+
         if (signatureNonStructuralForm.length === 0) {
           dispatch(getOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, currentRouting || '', processType))
               .then((data) => {
@@ -1926,6 +2194,29 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   if (childsHasParent.length > 0) return false;
                   return !(oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
                 });
+
+                const collectionOqes = createCollectionOqes(copy)
+
+                getOQEsWithAdditionalReqs([...collectionOqes, ...oqes], parentOQEsWithJSON, parentOQEsValues, setParentOQEsValues, defaultValues, setDefaultValues);
+
+                setSignatureNonStructuralForm(oqes);
+
+              })
+              .catch((error) => {
+                console.log(error);
+              });
+        }
+  } else {
+    if (overallDataResponse?.data) {
+      if (signatureNonStructuralForm.length === 0) {
+        dispatch(getOqe({ cancelTokenSource: cancelTokenSource, forceRefresh: true }, currentRouting || '', processType))
+            .then((data) => {
+              const copy = [...data] as RoutingTypeOqe[];
+              const oqes = copy.filter((oqe) => {
+                const childsHasParent = getChildsParent(oqe.additionalRequirements);
+                if (childsHasParent.length > 0) return false;
+                return !(oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
+              });
 
                 const collectionOqes = createCollectionOqes(copy)
 
@@ -1951,7 +2242,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     const collectionParents = data.filter((oqe: RoutingTypeOqe) => oqe.displayType === NON_STRUCTURAL_OQE_TYPES.COLLECTION && oqe.oqe !== OQE_COLLECTIONS.FILLERS_COLLECTION);
     let allChildrenLayers: RoutingTypeOqe[] = [];
     let collectionChildren: RoutingTypeOqe[] = [];
-
     if (numberOfLayers !== 0 || level4Related?.length > 0) {
       collectionParents.forEach((parentOqe: RoutingTypeOqe) => {
         const oqeCollectionMembers = getCollectionMembers(parentOqe.additionalRequirements);
@@ -2395,3 +2685,4 @@ function isNonStructuralSubmitDisabled(
 
   return false;
 }
+

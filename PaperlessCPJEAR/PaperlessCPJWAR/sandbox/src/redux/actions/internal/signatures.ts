@@ -1,4 +1,4 @@
-import { GET_ALL_CPJ_SIGNATURES, GET_NEXT_STATE_WITH_CONDITION_CHECK, GET_PENDING_SIGNATURES, GET_SIGNATURES_FOR_CUT_CHIT, GET_SIGNATURES_FOR_REWORK, GET_VALIDATE_MULTIPLE_SIGNS, POST_ADMIN_UPDATE_REWORK, POST_EXECUTE_SIGN } from "../../../constants/Urls";
+import { GET_ALL_CPJ_SIGNATURES, GET_NEXT_STATE_WITH_CONDITION_CHECK, GET_PENDING_SIGNATURES, GET_SIGNATURES_FOR_CUT_CHIT, GET_SIGNATURES_FOR_REWORK, GET_VALIDATE_MULTIPLE_SIGNS, POST_ADMIN_UPDATE_REWORK, POST_EXECUTE_HYBRID_SIGN, POST_EXECUTE_SIGN } from "../../../constants/Urls";
 import { AdminUpdateReworkRequestParams, GetNextStateWithConditionCheckParams, SignWithOQESRequestParams } from "../../../model";
 import { Options, createActionTypes, genericRequest, reportAndReject, selectCachedDataOnceResolved, shouldReload } from "../../common";
 import { selectAdminUpdateReworkRequest, selectCPJSignatures, selectCutChitSignatures, selectExecuteSignRequest, selectGetNextStateWithConditionCheckRequest, selectPendingSignatures, selectReworkSignatures, selectValidateMultipleSignersRequest } from "../../selectors";
@@ -95,6 +95,26 @@ export const postExecuteSign = (userOptions: Options, executeSignRequestParams: 
             return dispatch(genericRequest(POST_EXECUTE_SIGN_ACTION_TYPES,
                                            options,
                                            {method: 'post', url: POST_EXECUTE_SIGN, data: executeSignRequestParams},
+                                           {jointNumber, hull}));
+        } else {
+            return selectCachedDataOnceResolved(cache);
+        }
+    }
+}
+
+//PMO-798 - FLEXHOSE
+export const POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES = createActionTypes('POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES');
+export const postExecuteHybridSign = (userOptions: Options, executeSignRequestParams: SignWithOQESRequestParams) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+        const {jointNumber, hull} = executeSignRequestParams;
+        const options = userOptions;
+        const cache = selectExecuteSignRequest(getState(), jointNumber, hull);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES,
+                                           options,
+                                        //    {method: 'post', url: POST_EXECUTE_SIGN, data: executeSignRequestParams},
+                                           {method: 'post', url: POST_EXECUTE_HYBRID_SIGN, data: executeSignRequestParams},
                                            {jointNumber, hull}));
         } else {
             return selectCachedDataOnceResolved(cache);

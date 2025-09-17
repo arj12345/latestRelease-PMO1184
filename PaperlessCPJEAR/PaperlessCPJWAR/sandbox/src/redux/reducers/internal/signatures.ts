@@ -17,6 +17,7 @@ import {
     GET_SIGNATURES_FOR_REWORK_ACTION_TYPES,
     GET_VALIDATE_MULTIPLE_SIGNS_ACTION_TYPES,
     POST_ADMIN_UPDATE_REWORK_ACTION_TYPES,
+    POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES,
     POST_EXECUTE_SIGN_ACTION_TYPES
 } from "../../actions";
 import {NET_STATUS} from "../../common";
@@ -144,6 +145,23 @@ export default function signaturesReducer(state: IDefaultState = defaultState, a
                 executeSignRequests: {...state.executeSignRequests, [jointHullKey]: {...DEFAULT_SUCCESS_PROPS(action)}}
             };
         case POST_EXECUTE_SIGN_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return {
+                ...state,
+                executeSignRequests: {...state.executeSignRequests, [jointHullKey]: {...DEFAULT_FAILURE_PROPS(action)}}
+            };
+
+        //PMO-798 - FLEXHOSE
+        case POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return {
+                ...state,
+                executeSignRequests: {...state.executeSignRequests, [jointHullKey]: {...DEFAULT_REQUEST_PROPS(action)}}
+            };
+        case POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return {
+                ...state,
+                executeSignRequests: {...state.executeSignRequests, [jointHullKey]: {...DEFAULT_SUCCESS_PROPS(action)}}
+            };
+        case POST_EXECUTE_HYBRID_SIGN_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {
                 ...state,
                 executeSignRequests: {...state.executeSignRequests, [jointHullKey]: {...DEFAULT_FAILURE_PROPS(action)}}

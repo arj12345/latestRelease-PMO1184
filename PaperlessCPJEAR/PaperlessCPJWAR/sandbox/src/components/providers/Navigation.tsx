@@ -9,6 +9,7 @@ import LayoutWrapper from "../../utils/LayoutWrapper";
 import SearchResultsPage from "../../pages/SearchResultsPage";
 import ViewErsRecordPage from "../../pages/view-ers-record-page/ViewErsRecordPage";
 import CornerstoneTrainingReviewPage from "../../pages/CornerstoneTrainingReviewPage";
+import SearchResultsPage2 from "../../pages/SearchResultsPage2";
 
 
 const MainDiv = styled("div")((_) => ({
@@ -31,6 +32,7 @@ export default function Navigation() {
                     <Route path={ROUTES.VIEW_ERS_RECORD} element={<ViewErsRecordPage/>}/>
                     <Route path={ROUTES.MANAGE_OVERRIDES} element={<ManageOverridesPage/>}/>
                     <Route path={ROUTES.SEARCH_RESULTS} element={<SearchResultsPage/>}/>
+                    <Route path={ROUTES.SEARCH_RESULTS2} element={<SearchResultsPage2/>}/>
                     <Route path={ROUTES.CORNERSTONE_TRAINING_REVIEW} element={<CornerstoneTrainingReviewPage/>}/>
                 </Route>
                 <Route path={"*"} element={<ErrorScreen errorCode={"404"} homePath={ROUTES.HOME} showButton={true}

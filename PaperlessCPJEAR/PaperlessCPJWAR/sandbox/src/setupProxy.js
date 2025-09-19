@@ -39,9 +39,10 @@ const PMI_STG = 'https://pmi-searchlight-stg.ipde.gdeb.com:7111';
 const PMI_DEV = 'https://pmi-searchlight-dev.ipde.gdeb.com:7111';
 const PMI_PROD =  'https://pmi-searchlight.ipde.gdeb.com:7111';
 
-const MOBILE_ERS_WYNN = 'http://eb10008364:7001'
+const MOBILE_ERS_WYNN = 'http://eb10008364:7001';
 const MOBILE_ERS_DMYTRO = 'http://eb10008355:7001';
 const MOBILE_ERS_DYLAN = 'http://eb10006097:7001';
+const MOBILE_ERS_CALLHAN = 'http://eb10021854:7001';
 
 
 module.exports = function(app) {

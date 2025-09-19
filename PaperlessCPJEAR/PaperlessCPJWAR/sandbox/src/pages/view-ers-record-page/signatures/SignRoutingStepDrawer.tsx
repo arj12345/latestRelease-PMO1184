@@ -82,7 +82,7 @@ import {
   Drawers, ERROR_MESSAGE,
   ERROR_TITLE, FINAL_CPJ_ROUTING, FINAL_DMG_VT_INSP_L6,
   KICK_IDENTIFIER,
-  NON_STRUCTURAL_OQE_TYPES, NQCE, NQCI,
+  NON_STRUCTURAL_OQE_TYPES, NON_WELD, NQCE, NQCI,
   OQE_COLLECTIONS,
   OTHER_VALUE,
   P1_FILE_RT_FILM_PACKS,
@@ -755,6 +755,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         () => {
           return currentRouting === P1_FINAL_LAYER_VT && field.oqe === 'ACCESSIBLE_FOR_PT' && disablePtCondition;
         },
+        () => { //If we are on non weld routing for FLEX HOSE (BUILD or INSTALL), we need to disable the VENDOR_HOSE oqe if you are not a super user
+          return currentRouting === NON_WELD && field.oqe === 'VENDOR_HOSE' && !isSuper
+        }
 
         // () => {
         //   return (currentRouting === P1_FINAL_LAYER_VT && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)

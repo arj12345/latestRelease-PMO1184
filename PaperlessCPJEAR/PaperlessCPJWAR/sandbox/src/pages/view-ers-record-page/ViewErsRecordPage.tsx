@@ -594,28 +594,28 @@ export default function ViewErsRecordPage() {
                     const NWI_mfrL2DateYear = nonWeldInspOQEs.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L2")[0]?.value
 
                     if(NW_L1Value !== " " && (NW_L1Value !== NWI_L1Value)){
-                        validationStringBuilder = `${NW_L1Value} vs ${NWI_L1Value}(L1)`
+                        validationStringBuilder = `L1 `
                     }
                     if(NW_L2Value !== " " && (NW_L2Value !== NWI_L2Value)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_L2Value} vs ${NWI_L2Value}(L2)`
+                        validationStringBuilder = validationStringBuilder + `L2 `
                     }
                     if(NW_F1Value !== " " && (NW_F1Value !== NWI_F1Value)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_F1Value} vs ${NWI_F1Value}(FL1)`
+                        validationStringBuilder = validationStringBuilder + `FL1 `
                     }
                     if(NW_F2Value !== " " && (NW_F2Value !== NWI_F2Value)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_F2Value} vs ${NWI_F2Value}(FL2)`
+                        validationStringBuilder = validationStringBuilder + `FL2 `
                     }
-                    if(NW_mfrL1DateQTR !== " " && (NW_mfrL1DateQTR !== NWI_mfrL1DateQTR)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL1DateQTR} vs ${NWI_mfrL1DateQTR}(MQTR1)`
+                    if((NW_mfrL1DateQTR !== " " && NW_mfrL1DateQTR?.toUpperCase() !== "NA") && (NW_mfrL1DateQTR !== NWI_mfrL1DateQTR)){
+                        validationStringBuilder = validationStringBuilder + `MQTR1 `
                     }
-                    if(NW_mfrL1DateYear !== " " && (NW_mfrL1DateYear !== NWI_mfrL1DateYear)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL1DateYear} vs ${NWI_mfrL1DateYear}(MYR1)`
+                    if((NW_mfrL1DateYear !== " " && NW_mfrL1DateYear?.toUpperCase() !== "NA" && NW_mfrL1DateYear?.toUpperCase() !== "N/A") && (NW_mfrL1DateYear !== NWI_mfrL1DateYear)){
+                        validationStringBuilder = validationStringBuilder + `MYR1 `
                     }
-                    if(NW_mfrL2DateQTR !== " " && (NW_mfrL2DateQTR !== NWI_mfrL2DateQTR)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL2DateQTR} vs ${NWI_mfrL2DateQTR}(MQTR2)`
+                    if((NW_mfrL2DateQTR !== " " && NW_mfrL2DateQTR?.toUpperCase() !== "NA") && (NW_mfrL2DateQTR !== NWI_mfrL2DateQTR)){
+                        validationStringBuilder = validationStringBuilder + `MQTR2 `
                     }
-                    if(NW_mfrL2DateYear !== " " && (NW_mfrL2DateYear !== NWI_mfrL2DateYear)){
-                        validationStringBuilder = validationStringBuilder + ` ${NW_mfrL2DateYear} vs ${NWI_mfrL2DateYear}(MYR1)`
+                    if((NW_mfrL2DateYear !== " " && NW_mfrL2DateYear?.toUpperCase() !== "NA"  && NW_mfrL2DateYear?.toUpperCase() !== "N/A") && (NW_mfrL2DateYear !== NWI_mfrL2DateYear)){
+                        validationStringBuilder = validationStringBuilder + `MYR1 `
                     }
                     if(validationStringBuilder !== "" ){
                         handleAddAlert({

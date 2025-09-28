@@ -192,7 +192,7 @@ export default function getProcessType(ersDetails: ErsDetails) {
   const IC1 = ersDetails.Info.ic1?.trim();
   const IC2 = ersDetails.Info.ic2?.trim();
 
-  //PMO-798 - FLEXHOSE - Build XREF type is 904 leadtrade and Install XREF is 321 or 243 (Stage?) leadtrade
+  //PMO-798 - FLEXHOSE - Build XREF type is 904 (Possibly 972?) leadtrade and Install XREF is 321 or 243 (Stage?) leadtrade
   const systemType = ersDetails.Info.systemType?.trim();
   const nqcnon = ersDetails.Info.nqcnon?.trim();
   const leadTrade = ersDetails.Info.leadTrade?.trim();
@@ -216,10 +216,10 @@ export default function getProcessType(ersDetails: ErsDetails) {
 
     IC1 && leadProcessType(IC1) && (jointType = getLeadType(ersDetails.Info.secondaryId));
   }
-  else if(systemType === "F" && nqcnon === "O"  && !(leadTrade === "321" || leadTrade === "243")){
+  else if(systemType === "F" && nqcnon === "O"  && !(leadTrade === "243")){
     jointType = PROCESS_TYPES.FLEXHOSE;
   }
-  else if(systemType === "F" && nqcnon === "O"  && (leadTrade === "321" || leadTrade === "243")){  
+  else if(systemType === "F" && nqcnon === "O"  && (leadTrade === "243")){  
     jointType = PROCESS_TYPES.FLEXHOSEI;
   }
 

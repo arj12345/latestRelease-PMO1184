@@ -1366,7 +1366,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   function getProperKickCode(labelName: string) {
-    debugger
     let kickReason1 = signatureNonStructuralForm.filter((oqe: any) => oqe?.oqe === "KICKREASON1")
     let kickReason2 = signatureNonStructuralForm.filter((oqe: any) => oqe?.oqe === "KICKREASON2")
     let kickReason3 = signatureNonStructuralForm.filter((oqe: any) => oqe?.oqe === "KICKREASON3")

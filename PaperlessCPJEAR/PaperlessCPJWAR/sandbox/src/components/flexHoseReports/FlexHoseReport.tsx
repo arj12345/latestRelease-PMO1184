@@ -1,21 +1,16 @@
 import { AlertDialogProps } from "@d604/origin-ui";
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE } from "../../constants/Strings";
+import { DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES } from "../../constants/Strings";
 import {
-  ErsDetails,
-  ModelView,
-  PmiViewsState,
-  ViewKey
+  ErsDetails
 } from "../../model";
 import { getXREFsSignData, loadAllSearchPages, searchXREFsByHullandSystemType, setAlertDialogProps } from "../../redux/actions";
 import { Options } from "../../redux/common";
 import {
   getAllXREFsByHullSystemTypeLeadTrade,
   selectMyInfo,
-  selectPmiViewsRequest,
-  selectProcessData,
   selectXREFsSignDataRequest
 } from "../../redux/selectors";
 import { DispatchType, RootState } from "../../redux/store";
@@ -24,8 +19,8 @@ import getProcessType from "../../utils/ers";
 
 import { saveAs } from 'file-saver'; // Or include it via a script tag
 import { EBDTW_EJB_BASE } from "../../constants/Urls";
-import { isFlexHose } from "../../utils/processTypeChecks";
 import { SystemTypeAndLeadTradeSearchResults } from "../../model/ers/ErsSearch";
+import { isFlexHose } from "../../utils/processTypeChecks";
 
 
 interface FlexHoseReportProps {
@@ -44,15 +39,28 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
   const processType = getProcessType(ersDetails);
   const [pagesLoaded, setPagesLoaded] = useState(false);
   const [paperlessSignsLoaded, setPaperlessSignsLoaded] = useState(false);
+  const [installSignsLoaded, setInstallSignsLoaded] = useState(false);
 
   const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
 
-  const flexHoseSearchResults = useSelector((state: RootState) => getAllXREFsByHullSystemTypeLeadTrade(state, 4, hullSerial, "F"));
-  const paperlessSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, processType, hullSerial));
+  const flexHoseSearchResults = useSelector((state: RootState) => getAllXREFsByHullSystemTypeLeadTrade(state, 99, hullSerial, "F"));
+  const paperlessSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, PROCESS_TYPES.FLEXHOSE, hullSerial));
+  const installSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, PROCESS_TYPES.FLEXHOSEI, hullSerial));
 
   //Columbia hullCode BJ.  should have about 700 Build + 700 Install XREFs.  3000 total XREFs including bad ones?
 
   const ExcelJS = require('exceljs');
+
+  const hasAllFlexHoseDataLoaded = useCallback(() => {
+
+    let allDataLoaded = !(paperlessSignatures?.isFetching.valueOf() ?? true) &&
+      !(installSignatures?.isFetching.valueOf() ?? true)
+
+
+    return allDataLoaded;
+  }, [paperlessSignatures, installSignatures]);
+
+
 
   function getCurrentTimestampYYMMDDHHMM() {
     const now = new Date();
@@ -68,13 +76,26 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     return `${year}${month}${day}${hours}${minutes}`;
   }
 
+  function getBuildReviewSign(xref: string, paperlessSignatures: any) {
+
+    let targetRecord = "Zero Paperless Signatures Found.";
+    for (let i = 0; i < paperlessSignatures?.length; i++) {
+      const srec = paperlessSignatures[i].signature;
+
+      if (srec.xrefId === xref && srec.signType === "S" && srec.kicked !== "K" && srec.routingType === "QA NQC REVIEW") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
+        targetRecord = paperlessSignatures[i]
+      }
+    }
+
+    return targetRecord
+  }
+
   function getPaperlessXREFSignature(xref: string, paperlessSignatures: any) {
 
     let targetRecord = "Zero Paperless Signatures Found.";
     let nonWeldInspectionRecord;
     let nonWeldRecord;
-    for (let i = 0; i < paperlessSignatures.length; i++) {
-
+    for (let i = 0; i < paperlessSignatures?.length; i++) {
       const srec = paperlessSignatures[i].signature;
 
       if (srec.xrefId === xref && srec.signType === "S" && srec.kicked !== "K" && srec.routingType === "NON WELD INSPECTION") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
@@ -94,19 +115,17 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     }
 
     return targetRecord
-
   }
 
   function getInstallXREF(xref: string, secondaryID: string, xrefDataList: any) {
 
     for (let i = 0; i < xrefDataList.length; i++) {
-      if (xrefDataList[i].sec_id === secondaryID && (xrefDataList[i].lt === "321" || xrefDataList[i].lt === "243")) {
+      if (xrefDataList[i].sec_id === secondaryID && (xrefDataList[i].lt === "243")) {
         return xrefDataList[i].xref
       }
     }
 
     return "";
-    // return "Zero Install XREFs"
   }
 
 
@@ -117,6 +136,8 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     installValue: string,
     paperLessRecord: any,
     paperLessInstallRecord: any,
+    buildReviewSign: any,
+    installXREFRecord: boolean,
     xref: any
   ) {
 
@@ -135,10 +156,20 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     let mfrL2DateYear = ""
     let installerInitials
     let installerBadge
+    let installQTRValue = ""  //This comes from InstallXREF OQE sign only
+    let installYRValue = ""  //This comes from InstallXREF OQE sign only
+
     let reducedPressureNote
     let buildXREFLeadTrade = xref?.lt;
 
     let inspNotesAndRemarks = ""
+
+    let vendorHose = "" //This only applies to Install records, defaults to N/A but can be changed by superuser to YES
+
+    if (installXREFRecord) {
+      //True then set fabValue to be blank
+      fabValue = ""
+    }
 
     if (paperLessRecord === "Zero Paperless Signatures Found.") {
       criticality = ""
@@ -149,8 +180,13 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
       extraNotes = extraNotes + ` Mobile sign has started. ` + inspNotesAndRemarks
 
-      installerInitials = paperLessRecord?.signature?.username
-      installerBadge = paperLessRecord?.signature?.badge
+      if (paperLessRecord?.signature?.routingType === "NON WELD INSPECTION") {
+        installerInitials = paperLessRecord?.signature?.username
+      }
+
+      if (buildReviewSign?.signature) {
+        installerBadge = buildReviewSign?.signature?.badge
+      }
 
       const oqesCollection = paperLessRecord?.oqesCollection
 
@@ -171,20 +207,63 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       reducedPressureNote = oqesCollection.filter((oqe: any) => oqe?.name === "REDUCED_PRESSURE_NOTE")[0]?.value
     }
 
+    if (!paperLessInstallRecord || paperLessInstallRecord === "Zero Paperless Signatures Found.") {
+      //No Paperless Install Signature found
+    }
+    else {
+      inspNotesAndRemarks = paperLessRecord?.signature?.comments ? paperLessRecord?.signature?.comments : ""
+
+      extraNotes = extraNotes + ` Mobile sign has started. ` + inspNotesAndRemarks
+
+      const oqesCollection = paperLessInstallRecord?.oqesCollection
+
+      installQTRValue = oqesCollection.filter((oqe: any) => oqe?.name === "INSTALL_DATE_QTR")[0]?.value
+      installYRValue = oqesCollection.filter((oqe: any) => oqe?.name === "INSTALL_DATE_YR")[0]?.value
+
+      L1Value = oqesCollection.filter((oqe: any) => oqe?.name === "FL1")[0]?.value
+      L2Value = oqesCollection.filter((oqe: any) => oqe?.name === "FL2")[0]?.value
+      inspHydroQTR = oqesCollection.filter((oqe: any) => oqe?.name === "INSPECT_HYDRO-QTR")[0]?.value
+      inspHydroQTR = inspHydroQTR ? inspHydroQTR : "";
+      inspHydroYear = oqesCollection.filter((oqe: any) => oqe?.name === "INSPECT_HYDRO-YR")[0]?.value
+      inspHydroYear = inspHydroYear ? inspHydroYear : "";
+      lablePlateInstallQTR = oqesCollection.filter((oqe: any) => oqe?.name === "LABEL_PLATE_INSTALL-QTR")[0]?.value
+      lablePlateInstallQTR = lablePlateInstallQTR ? lablePlateInstallQTR : "";
+      lablePlateInstallYear = oqesCollection.filter((oqe: any) => oqe?.name === "LABEL_PLATE_INSTALL-YR")[0]?.value
+      lablePlateInstallYear = lablePlateInstallYear ? lablePlateInstallYear : "";
+      mfrL1DateQTR = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L1")[0]?.value
+      mfrL1DateYear = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L1")[0]?.value
+      mfrL2DateQTR = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L2")[0]?.value
+      mfrL2DateYear = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L2")[0]?.value
+
+      vendorHose = oqesCollection.filter((oqe: any) => oqe?.name === "VENDOR_HOSE")[0]?.value
+
+    }
+
     const hyroTestValue = `${inspHydroQTR}Q${inspHydroYear}`
     const labelPlateValue = `${lablePlateInstallQTR}Q${lablePlateInstallYear}`
     const mfrL1DateValue = `${mfrL1DateQTR}Q${mfrL1DateYear}`
     const mfrL2DateValue = `${mfrL2DateQTR}Q${mfrL2DateYear}`
 
-    extraNotes = extraNotes + ` ${xref?.nextjob} ${xref?.workorder}`
+    const installDateValue = `${installQTRValue}Q${installYRValue}`
+
+    extraNotes = extraNotes + ` ${xref?.nextjob} ${xref?.workorder} Vendor Hose: ${vendorHose}`
+
+    if (vendorHose === "YES") {
+      inspNotesAndRemarks = "Vendor Built Hose " + inspNotesAndRemarks
+    }
+    if (vendorHose === "N/A") {
+      inspNotesAndRemarks = "EB Built Hose " + inspNotesAndRemarks
+    }
+
     // Add data rows 
-    worksheet.addRow({ itemNo: itemNumber, 
-      criticality: criticality, 
-      hydroTest: hyroTestValue, 
-      labelPlate: labelPlateValue, 
-      instDate: "--", 
-      inspNotesRemarks: inspNotesAndRemarks, 
-      reducedPressure: reducedPressureNote, 
+    worksheet.addRow({
+      itemNo: itemNumber,
+      criticality: criticality,
+      hydroTest: hyroTestValue,
+      labelPlate: labelPlateValue,
+      instDate: installDateValue,
+      inspNotesRemarks: inspNotesAndRemarks,
+      reducedPressure: reducedPressureNote,
       buildXREFLeadTrade: buildXREFLeadTrade,
       miscNotes: extraNotes
     });
@@ -236,7 +315,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     };
     // worksheet.getCell(`H${startIndex + 1}`).value = "";  //Reqd replacement date L1
     worksheet.getCell(`H${startIndex + 2}`).value = "L2";
-    worksheet.getCell(`H${startIndex +3}`).fill = {
+    worksheet.getCell(`H${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
@@ -244,23 +323,19 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     // worksheet.getCell(`H${startIndex + 3}`).value = "";   //Reqd replacement date L2
 
     worksheet.getCell(`J${startIndex}`).value = "INITIALS";
-    worksheet.getCell(`J${startIndex + 1}`).value = installerInitials;
+    worksheet.getCell(`J${startIndex + 1}`).value = installerInitials?.substring(0, 2).toUpperCase();
     worksheet.getCell(`J${startIndex + 2}`).value = "BADGE";
     worksheet.getCell(`J${startIndex + 3}`).value = installerBadge;
 
     worksheet.getCell(`L${startIndex}`).value = "FAB";
     // worksheet.getCell(`L${startIndex + 1}`).value = fabValue;
     // Set a cell value to include a hyperlink
-    worksheet.getCell(`L${startIndex + 1}`).value = {
-      text: fabValue,
-      hyperlink: `${EBDTW_EJB_BASE}/Mobile_ERS/${fabValue}/`
+    if (fabValue) {
+      worksheet.getCell(`L${startIndex + 1}`).value = {
+        text: fabValue,
+        hyperlink: `${EBDTW_EJB_BASE}/Mobile_ERS/${fabValue}/`
+      }
     }
-
-    //   worksheet.getCell('A1').value = {
-    //     text: 'Visit Google',
-    //     hyperlink: 'https://www.google.com'
-    // };
-
     // Optional: Style the cell to visually indicate it's a hyperlink
     worksheet.getCell(`L${startIndex + 1}`).font = {
       color: { argb: 'FF0000FF' }, // Blue color
@@ -289,9 +364,9 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.mergeCells(`O${startIndex}:O${endIndex}`);
   }
 
-  async function createAndPopulateExcel(xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any) {
+  async function createAndPopulateExcel(xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any, installSignatures: any) {
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('ALP (SRD)');
+    const worksheet = workbook.addWorksheet('TECH EXP');
 
     // Define columns with headers and keys
     worksheet.columns = [
@@ -332,6 +407,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       textRotation: 90 // Rotates text 90 degrees clockwise
     };
     worksheet.mergeCells('C2:G2');
+    // worksheet.getCell('C2').value = `RESULTS OF INSPECTION & TESTS`;
     worksheet.getCell('C2').value = `RESULTS OF INSPECTION & TESTS (${xrefDataList[0]?.totalResults})`;
     worksheet.getCell('C2').font = {
       name: 'Arial',
@@ -429,6 +505,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getColumn("G").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("H").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("I").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("J").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("N").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("M").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("O").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
@@ -454,65 +531,49 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     if (xrefDataList) {
       xrefDataList.forEach((xrefTop: any) => {
         xrefTop?.xrefDataList.forEach((xref: any) => {
-          let installXREFRecord = false;
-          let paperLessInstallRecord;
-          let buildXREF = xref.xref;
-          let extraNotes = `${xref.part1}  ${xref.part2}`
+          if (xref?.lt !== "356") {  //The do not want any soft delete records to show in the export report.  Defined as leadTrade 356
 
-          const paperLessRecord = getPaperlessXREFSignature(xref.xref, paperlessSignatures?.data)
+            let installXREFRecord = false;
+            let paperLessInstallRecord;
+            let currentXREF = xref.xref;
+            let extraNotes = `${xref.part1}  ${xref.part2}`
 
-          const installXREF = getInstallXREF(xref.xref, xref.sec_id, xrefTop?.xrefDataList)
+            const buildReviewSign = getBuildReviewSign(xref.xref, paperlessSignatures?.data)
 
-          if (buildXREF === installXREF) {
-            extraNotes = "This is a install Record"
-            installXREFRecord = true;
-          }
-          else if (installXREF !== "") {
-            console.log(`Install XREF ${xref.xref} found.  Get OQE install QTR and YEAR here`);
-            extraNotes = "Build and Install XREFs found."
+            const paperLessRecord = getPaperlessXREFSignature(xref.xref, paperlessSignatures?.data)
 
-            paperLessInstallRecord = getPaperlessXREFSignature(xref.xref, paperlessSignatures)
-          }
+            const installXREF = getInstallXREF(xref.xref, xref.sec_id, xrefTop?.xrefDataList)
 
-          //Only add the row if it is a build record, filter out install records since they already are merged in with the build records.
-          if (!installXREFRecord) {
-            addFlexHoseRow(worksheet, startIndex, xref.sec_id, extraNotes, buildXREF, installXREF, paperLessRecord, paperLessInstallRecord, xref)
+            if (currentXREF === installXREF) {
+              extraNotes = "This is a install Record"
+              installXREFRecord = true;
+              paperLessInstallRecord = getPaperlessXREFSignature(installXREF, installSignatures?.data)
+
+            }
+            else if (installXREF !== "") {
+              console.log(`Install XREF ${installXREF} found.  Get OQE install QTR and YEAR here`);
+              extraNotes = "Build and Install XREFs found."
+              paperLessInstallRecord = getPaperlessXREFSignature(installXREF, installSignatures?.data)
+            }
+
+            addFlexHoseRow(worksheet, startIndex, xref.sec_id, extraNotes, currentXREF, installXREF, paperLessRecord, paperLessInstallRecord, buildReviewSign, installXREFRecord, xref)
             startIndex = startIndex + 4;
           }
         });
       });
     }
 
-    // Apply styling to specific cells
-    // worksheet.getCell('B2').font = { italic: true };
-    // worksheet.getCell('C3').fill = {
-    //   type: 'pattern',
-    //   pattern: 'solid',
-    //   fgColor: { argb: 'FFFFFF00' } // Yellow background
-    // };
     // Write the workbook to a file
     const flexHoseExportExcel = `Technical_Review_${getCurrentTimestampYYMMDDHHMM()}.xlsx`;
 
     await workbook.xlsx.writeBuffer().then(function (buffer: BlobPart) {
-      // done
-      console.log(buffer);
+      // console.log(buffer);
 
       const blob = new Blob([buffer], { type: "applicationi/xlsx" });
       saveAs(blob, flexHoseExportExcel);
     });
 
   }
-
-  const pmiViewsRequest = useSelector<RootState, PmiViewsState | undefined>(
-    (state: RootState) => selectPmiViewsRequest(state, xref, false)
-  );
-  const viewKeys: ViewKey[] = pmiViewsRequest?.data?.map((modelView: ModelView) => {
-    return {
-      viewName: modelView.viewName,
-      owningModelId: modelView.owningModelId,
-      owningModelRev: modelView.owningModelRev
-    };
-  }) || [];
 
   useEffect(() => {
     return () => {
@@ -532,11 +593,14 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
         dispatch(loadAllSearchPages(options, hullSerial, "F", setPagesLoaded, totalPages)).catch(Error)
       }).catch(Error)
 
-
-
-      dispatch(getXREFsSignData(options, "FLEXHOSE", hullSerial))
+      dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSE, hullSerial))
         .then(() => {
           setPaperlessSignsLoaded(true);
+        })
+
+      dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSEI, hullSerial))
+        .then(() => {
+          setInstallSignsLoaded(true);
         })
 
     }
@@ -544,34 +608,17 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
   }, [dispatch, flexReport, hullSerial, processType])
 
-  // }, [dispatch, xref, sequence, printReport, processType]);
-
-
-  // useEffect(() => {
-  //   if (flexReport) {
-  //     const options: Options = {
-  //       cancelTokenSource: cancelTokenSource,
-  //       forceRefresh: true
-  //     };
-  //     // if (isFlexHose(processType)) {
-  //     // }
-  //     setShouldPrint(true);
-  //   }
-  // }, [dispatch, xref, sequence, flexReport, processType]);
 
   useEffect(() => {
-    // if (flexReport && shouldPrint &&  !(paperlessSignatures?.isFetching)) {
-    // if (flexReport && shouldPrint && hasAllCPJDataLoaded()) {
-    if (flexReport && pagesLoaded && paperlessSignsLoaded) {
-      executeFlexHoseReport(flexHoseSearchResults, paperlessSignatures);
+    if (flexReport && pagesLoaded && hasAllFlexHoseDataLoaded()) {
+      executeFlexHoseReport(flexHoseSearchResults, paperlessSignatures, installSignatures);
     }
-  }, [flexReport, pagesLoaded, paperlessSignsLoaded]);
+  }, [flexReport, pagesLoaded, paperlessSignsLoaded, installSignsLoaded]);
 
-  const executeFlexHoseReport = (xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any) => {
-    // setShouldPrint(false);
+  const executeFlexHoseReport = (xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any, installSignatures: any) => {
     try {
       if (isFlexHose(processType)) {
-        createAndPopulateExcel(xrefDataList, paperlessSignatures);
+        createAndPopulateExcel(xrefDataList, paperlessSignatures, installSignatures);
       }
     } catch (error) {
       const alertDialogProps: AlertDialogProps = {
@@ -585,6 +632,9 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       dispatch(setAlertDialogProps(alertDialogProps));
     } finally {
       setFlexReport(false);
+      setPagesLoaded(false);
+      setPaperlessSignsLoaded(false);
+      setInstallSignsLoaded(false);
     }
   };
 
@@ -601,4 +651,5 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       <ThisMayTakeFewMinutes open={flexReport} message={"Generating Report..."} />
     </>
   );
+
 }

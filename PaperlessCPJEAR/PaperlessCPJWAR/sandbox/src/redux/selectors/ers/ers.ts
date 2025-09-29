@@ -273,15 +273,9 @@ export const selectAllSequencesLeadInstallRequirements = (state: RootState, xref
 //PMO-798 - FLEXHOSE load all search XREF pages 
 export const getAllXREFsByHullSystemTypeLeadTrade = (state: RootState, numberOfPages: number, hullSerial: string, systemType: string) => {
     const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
-
     for (let i = 1; i <= numberOfPages; ++i) {
         const xrefsList = selectHullandSystemTypeSearchRequest(state, i.toString(), "100", hullSerial, systemType);
-
-        // export const selectHullOrSystemTypeOrLeadTradeSearchRequest = (state: RootState, hullSerial: string, systemType: string, leadTrade?: string) => {
-        // let isLoadingFlag = true;
-        // if(i.toString() === xrefsList?.data?.totalPages && xrefsList?.data?.totalPages.toString()  !== ""){
-        //     isLoadingFlag = false;
-        // }
+        
         const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
             totalResults: xrefsList?.data?.totalResults.toString() || "",
             totalPages: xrefsList?.data?.totalPages.toString() || "",

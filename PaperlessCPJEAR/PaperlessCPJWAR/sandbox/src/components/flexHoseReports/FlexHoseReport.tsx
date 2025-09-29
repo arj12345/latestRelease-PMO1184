@@ -37,13 +37,13 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
   const { xref, sequence } = ersDetails;
   const cancelTokenSource = axios.CancelToken.source();
   const processType = getProcessType(ersDetails);
+  const [numberOfPagesByHull, setNumberOfPagesByHull] = useState(0);
+  const [shouldGenerateReport, setShouldGenerateReport] = useState(false);
   const [pagesLoaded, setPagesLoaded] = useState(false);
-  const [paperlessSignsLoaded, setPaperlessSignsLoaded] = useState(false);
-  const [installSignsLoaded, setInstallSignsLoaded] = useState(false);
 
   const userInfo = useSelector((state: RootState) => selectMyInfo(state)).data;
 
-  const flexHoseSearchResults = useSelector((state: RootState) => getAllXREFsByHullSystemTypeLeadTrade(state, 99, hullSerial, "F"));
+  const flexHoseSearchResults = useSelector((state: RootState) => getAllXREFsByHullSystemTypeLeadTrade(state, numberOfPagesByHull, hullSerial, "F"));
   const paperlessSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, PROCESS_TYPES.FLEXHOSE, hullSerial));
   const installSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, PROCESS_TYPES.FLEXHOSEI, hullSerial));
 
@@ -55,12 +55,12 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
     let allDataLoaded = !(paperlessSignatures?.isFetching.valueOf() ?? true) &&
       !(installSignatures?.isFetching.valueOf() ?? true)
-
+    flexHoseSearchResults.forEach((searchResult: SystemTypeAndLeadTradeSearchResults) => {
+      allDataLoaded = allDataLoaded && (searchResult.isLoading === false || !searchResult.isLoading);
+    });
 
     return allDataLoaded;
-  }, [paperlessSignatures, installSignatures]);
-
-
+  }, [flexHoseSearchResults, paperlessSignatures, installSignatures]);
 
   function getCurrentTimestampYYMMDDHHMM() {
     const now = new Date();
@@ -271,97 +271,98 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getCell(`A${startIndex}`).alignment = { vertical: 'middle', horizontal: 'center' };
     worksheet.mergeCells(`B${startIndex}:B${endIndex}`);
     worksheet.getCell(`B${startIndex}`).alignment = { vertical: 'middle', horizontal: 'center' };
-    worksheet.mergeCells(`I${startIndex}:I${endIndex}`);
-    worksheet.getCell(`I${startIndex}`).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    worksheet.mergeCells(`U${startIndex}:U${endIndex}`);
+    worksheet.getCell(`U${startIndex}`).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
-    worksheet.getCell(`C${startIndex}`).value = "L1";
-    worksheet.getCell(`C${startIndex + 1}`).fill = {
+    worksheet.getCell(`O${startIndex}`).value = "L1";
+    worksheet.getCell(`O${startIndex + 1}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
     };
     // worksheet.getCell(`C${startIndex + 1}`).value = "9.38";
-    worksheet.getCell(`C${startIndex + 1}`).value = L1Value
-    worksheet.getCell(`C${startIndex + 2}`).value = "L2";
-    worksheet.getCell(`C${startIndex + 3}`).fill = {
+    worksheet.getCell(`O${startIndex + 1}`).value = L1Value
+    worksheet.getCell(`O${startIndex + 2}`).value = "L2";
+    worksheet.getCell(`O${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
     };
-    worksheet.getCell(`C${startIndex + 3}`).value = L2Value;
+    worksheet.getCell(`O${startIndex + 3}`).value = L2Value;
 
     //F Column, MFR DATA QTR/YEAR
-    worksheet.getCell(`F${startIndex}`).value = "L1";
-    worksheet.getCell(`F${startIndex + 1}`).fill = {
+    worksheet.getCell(`R${startIndex}`).value = "L1";
+    worksheet.getCell(`R${startIndex + 1}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
     };
-    worksheet.getCell(`F${startIndex + 1}`).value = mfrL1DateValue;
-    worksheet.getCell(`F${startIndex + 2}`).value = "L2";
-    worksheet.getCell(`F${startIndex + 3}`).fill = {
+    worksheet.getCell(`R${startIndex + 1}`).value = mfrL1DateValue;
+    worksheet.getCell(`R${startIndex + 2}`).value = "L2";
+    worksheet.getCell(`R${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
     };
-    worksheet.getCell(`F${startIndex + 3}`).value = mfrL2DateValue;
+    worksheet.getCell(`R${startIndex + 3}`).value = mfrL2DateValue;
 
     //H Column, REQD REPL DATE
-    worksheet.getCell(`H${startIndex}`).value = "L1";
-    worksheet.getCell(`H${startIndex + 1}`).fill = {
+    worksheet.getCell(`T${startIndex}`).value = "L1";
+    worksheet.getCell(`T${startIndex + 1}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
     };
     // worksheet.getCell(`H${startIndex + 1}`).value = "";  //Reqd replacement date L1
-    worksheet.getCell(`H${startIndex + 2}`).value = "L2";
-    worksheet.getCell(`H${startIndex + 3}`).fill = {
+    worksheet.getCell(`T${startIndex + 2}`).value = "L2";
+    worksheet.getCell(`T${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFFFFF00' } // Green background
     };
     // worksheet.getCell(`H${startIndex + 3}`).value = "";   //Reqd replacement date L2
 
-    worksheet.getCell(`J${startIndex}`).value = "INITIALS";
-    worksheet.getCell(`J${startIndex + 1}`).value = installerInitials?.substring(0, 2).toUpperCase();
-    worksheet.getCell(`J${startIndex + 2}`).value = "BADGE";
-    worksheet.getCell(`J${startIndex + 3}`).value = installerBadge;
+    worksheet.getCell(`V${startIndex}`).value = "INITIALS";
+    worksheet.getCell(`V${startIndex + 1}`).value = installerInitials?.substring(0, 2).toUpperCase();
+    worksheet.getCell(`V${startIndex + 2}`).value = "BADGE";
+    worksheet.getCell(`V${startIndex + 3}`).value = installerBadge;
 
-    worksheet.getCell(`L${startIndex}`).value = "FAB";
+    worksheet.getCell(`X${startIndex}`).value = "FAB";
     // worksheet.getCell(`L${startIndex + 1}`).value = fabValue;
     // Set a cell value to include a hyperlink
     if (fabValue) {
-      worksheet.getCell(`L${startIndex + 1}`).value = {
+      worksheet.getCell(`X${startIndex + 1}`).value = {
         text: fabValue,
         hyperlink: `${EBDTW_EJB_BASE}/Mobile_ERS/${fabValue}/`
       }
     }
     // Optional: Style the cell to visually indicate it's a hyperlink
-    worksheet.getCell(`L${startIndex + 1}`).font = {
+    worksheet.getCell(`X${startIndex + 1}`).font = {
       color: { argb: 'FF0000FF' }, // Blue color
       underline: true
     };
 
 
-    worksheet.getCell(`L${startIndex + 2}`).value = "INSTALL";
+    worksheet.getCell(`X${startIndex + 2}`).value = "INSTALL";
     // worksheet.getCell(`L${startIndex + 3}`).value = installValue;
 
     // Set a cell value to include a hyperlink only if there is a install XREF value
     if (installValue !== "") {
-      worksheet.getCell(`L${startIndex + 3}`).value = {
+      worksheet.getCell(`X${startIndex + 3}`).value = {
         text: installValue,
         hyperlink: `${EBDTW_EJB_BASE}/Mobile_ERS/${installValue}/`
       }
     }
 
-    worksheet.getCell(`L${startIndex + 3}`).font = {
+    worksheet.getCell(`X${startIndex + 3}`).font = {
       color: { argb: 'FF0000FF' }, // Blue color
       underline: true
     };
 
-    worksheet.mergeCells(`M${startIndex}:M${endIndex}`);
-    worksheet.mergeCells(`N${startIndex}:N${endIndex}`);
-    worksheet.mergeCells(`O${startIndex}:O${endIndex}`);
+    //merge in 4 rows for values of below columns
+    worksheet.mergeCells(`Y${startIndex}:Y${endIndex}`);  //Reduced Pressure Note
+    worksheet.mergeCells(`Z${startIndex}:Z${endIndex}`);  //Lead Trade 
+    worksheet.mergeCells(`AA${startIndex}:AA${endIndex}`);  //debug data
   }
 
   async function createAndPopulateExcel(xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any, installSignatures: any) {
@@ -372,6 +373,18 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.columns = [
       { header: '', key: 'itemNo', width: 30 },
       { header: '', key: 'criticality', width: 5 },
+      { header: '', key: 'hidden1', width: 0 },  //Column C
+      { header: '', key: 'hidden2', width: 0 },
+      { header: '', key: 'hidden3', width: 0 },
+      { header: '', key: 'hidden4', width: 0 },
+      { header: '', key: 'hidden5', width: 0 },
+      { header: '', key: 'hidden6', width: 0 },
+      { header: '', key: 'hidden7', width: 0 },
+      { header: '', key: 'hidden8', width: 0 },
+      { header: '', key: 'hidden9', width: 0 },
+      { header: '', key: 'hidden10', width: 0 },
+      { header: '', key: 'hidden11', width: 0 },
+      { header: '', key: 'hidden12', width: 0 },
       { header: '', key: 'instHoseLength', width: 20 },
       { header: '', key: 'hydroTest', width: 10 },
       { header: '', key: 'labelPlate', width: 10 },
@@ -387,12 +400,10 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       { header: '', key: 'miscNotes', width: 40 },  //TODO Misc Notes to store data, hidden
     ];
 
-    worksheet.mergeCells('C1:G1');
-    worksheet.getCell('C1').value = "*NOFORN*";
-    // worksheet.getCell('C1').font = {size: 14}
-    worksheet.mergeCells('H1:J1');
-    worksheet.getCell('H1').value = `SHIP: ${hullSerial}`;
-    // worksheet.getCell('H1').font = {size: 14}
+    worksheet.mergeCells('O1:S1');
+    worksheet.getCell('O1').value = "*NOFORN*";
+    worksheet.mergeCells('T1:V1');
+    worksheet.getCell('T1').value = `SHIP: ${hullSerial}`;
 
     worksheet.mergeCells('A2:A8');
     worksheet.getCell('A2').value = "ITEM NO.";
@@ -406,79 +417,79 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getCell('B2').alignment = {
       textRotation: 90 // Rotates text 90 degrees clockwise
     };
-    worksheet.mergeCells('C2:G2');
+    worksheet.mergeCells('O2:S2');
     // worksheet.getCell('C2').value = `RESULTS OF INSPECTION & TESTS`;
-    worksheet.getCell('C2').value = `RESULTS OF INSPECTION & TESTS (${xrefDataList[0]?.totalResults})`;
-    worksheet.getCell('C2').font = {
+    worksheet.getCell('O2').value = `RESULTS OF INSPECTION & TESTS (${xrefDataList[0]?.totalResults})`;
+    worksheet.getCell('O2').font = {
       name: 'Arial',
       size: 14,
       bold: true,
       color: { argb: 'ffff6347' } // poppy color (ARGB format)
     };
 
-    worksheet.mergeCells('C3:C8');
-    worksheet.getCell('C3').value = "INSTL HOSE LENGTH (IN)";
-    worksheet.getCell('C3').font = { bold: true }
-    worksheet.getCell('C3').alignment = { wrapText: true };
+    worksheet.mergeCells('O3:O8');
+    worksheet.getCell('O3').value = "INSTL HOSE LENGTH (IN)";
+    worksheet.getCell('O3').font = { bold: true }
+    worksheet.getCell('O3').alignment = { wrapText: true };
 
-    worksheet.mergeCells('D3:D8');
-    worksheet.getCell('D3').value = "INSP & HYDRO TEST";
-    worksheet.getCell('D3').font = { bold: true }
-    worksheet.getCell('D3').alignment = { wrapText: true };
+    worksheet.mergeCells('P3:P8');
+    worksheet.getCell('P3').value = "INSP & HYDRO TEST";
+    worksheet.getCell('P3').font = { bold: true }
+    worksheet.getCell('P3').alignment = { wrapText: true };
 
-    worksheet.mergeCells('E3:E8');
-    worksheet.getCell('E3').value = "LABEL PLATE ATCH";
-    worksheet.getCell('E3').font = { bold: true }
-    worksheet.getCell('E3').alignment = { wrapText: true };
+    worksheet.mergeCells('Q3:Q8');
+    worksheet.getCell('Q3').value = "LABEL PLATE ATCH";
+    worksheet.getCell('Q3').font = { bold: true }
+    worksheet.getCell('Q3').alignment = { wrapText: true };
 
-    worksheet.mergeCells('F3:F8');
-    worksheet.getCell('F3').value = "MFR DATA QTR/YEAR";
-    worksheet.getCell('F3').font = { bold: true }
-    worksheet.getCell('F3').alignment = { wrapText: true };
+    worksheet.mergeCells('R3:R8');
+    worksheet.getCell('R3').value = "MFR DATA QTR/YEAR";
+    worksheet.getCell('R3').font = { bold: true }
+    worksheet.getCell('R3').alignment = { wrapText: true };
 
-    worksheet.mergeCells('G3:G8');
-    worksheet.getCell('G3').value = "INSTL DATE";
-    worksheet.getCell('G3').font = { bold: true }
-    worksheet.getCell('G3').alignment = { wrapText: true };
+    worksheet.mergeCells('S3:S8');
+    worksheet.getCell('S3').value = "INSTL DATE";
+    worksheet.getCell('S3').font = { bold: true }
+    worksheet.getCell('S3').alignment = { wrapText: true };
 
-    worksheet.mergeCells('H2:H8');
-    worksheet.getCell('H2').value = "REQD REPL DATE";
-    worksheet.getCell('H2').font = { bold: true }
-    worksheet.getCell('H2').alignment = { wrapText: true };
+    worksheet.mergeCells('T2:T8');
+    worksheet.getCell('T2').value = "REQD REPL DATE";
+    worksheet.getCell('T2').font = { bold: true }
+    worksheet.getCell('T2').alignment = { wrapText: true };
 
-    worksheet.mergeCells('I2:I8');
-    worksheet.getCell('I2').value = "INSP NOTES AND REMARKS";
-    worksheet.getCell('I2').font = { bold: true }
-    worksheet.getCell('I2').alignment = { wrapText: true };
+    worksheet.mergeCells('U2:U8');
+    worksheet.getCell('U2').value = "INSP NOTES AND REMARKS";
+    worksheet.getCell('U2').font = { bold: true }
+    worksheet.getCell('U2').alignment = { wrapText: true };
 
-    worksheet.mergeCells('J2:J8');
-    worksheet.getCell('J2').value = "INFORMATION AS REQUIRED";
-    worksheet.getCell('J2').font = { bold: true }
-    worksheet.getCell('J2').alignment = { wrapText: true, textRotation: 90 };
+    worksheet.mergeCells('V2:V8');
+    worksheet.getCell('V2').value = "INFORMATION AS REQUIRED";
+    worksheet.getCell('V2').font = { bold: true }
+    worksheet.getCell('V2').alignment = { wrapText: true, textRotation: 90 };
 
-    worksheet.mergeCells('L2:M2');
-    worksheet.getCell('L2').value = "REFERENCE INFO";
-    worksheet.getCell('L2').font = {
+    worksheet.mergeCells('X2:Y2');
+    worksheet.getCell('X2').value = "REFERENCE INFO";
+    worksheet.getCell('X2').font = {
       name: 'Arial',
       size: 14,
       bold: true,
       color: { argb: 'ffff6347' } // poppy color (ARGB format)
     };
 
-    worksheet.mergeCells('L3:L8');
-    worksheet.getCell('L3').value = "XREFS";
-    worksheet.getCell('L3').font = { bold: true }
-    worksheet.getCell('L3').alignment = { textRotation: 90 };
+    worksheet.mergeCells('X3:X8');
+    worksheet.getCell('X3').value = "XREFS";
+    worksheet.getCell('X3').font = { bold: true }
+    worksheet.getCell('X3').alignment = { textRotation: 90 };
 
-    worksheet.mergeCells('M3:M8');
-    worksheet.getCell('M3').value = "REDUCED PRESSURE NOTE";
-    worksheet.getCell('M3').font = { bold: true }
-    worksheet.getCell('M3').alignment = { wrapText: true, textRotation: 90 };
+    worksheet.mergeCells('Y3:Y8');
+    worksheet.getCell('Y3').value = "REDUCED PRESSURE NOTE";
+    worksheet.getCell('Y3').font = { bold: true }
+    worksheet.getCell('Y3').alignment = { wrapText: true, textRotation: 90 };
 
-    worksheet.mergeCells('N3:N8');
-    worksheet.getCell('N3').value = "LEAD TRADE";
-    worksheet.getCell('N3').font = { bold: true }
-    worksheet.getCell('N3').alignment = { wrapText: true, textRotation: 90 };
+    worksheet.mergeCells('Z3:Z8');
+    worksheet.getCell('Z3').value = "LEAD TRADE";
+    worksheet.getCell('Z3').font = { bold: true }
+    worksheet.getCell('Z3').alignment = { wrapText: true, textRotation: 90 };
 
     // Apply basic styling to the header row
     // worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -497,22 +508,25 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     };
     worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
 
-    worksheet.getColumn("C").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' }; //Column C
-    // worksheet.getColumn("C").hidden = true;  //TODO easily hide columns to move column C to column O?
-    worksheet.getColumn("D").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("E").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("F").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("G").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("H").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("I").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("J").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("N").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("M").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("O").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("O").hidden = true;
+    worksheet.getColumn("O").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' }; //Column C
+    worksheet.getColumn("P").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("Q").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("R").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("S").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("T").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("U").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("V").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("W").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("X").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("Y").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("Z").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn("AA").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
 
-    worksheet.getColumn(12).alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn(11).fill = {
+    // worksheet.getColumn("C").hidden = true;  //TODO easily hide columns to move column C to column O?
+    worksheet.getColumn("AA").hidden = true;
+
+    // worksheet.getColumn(12).alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    worksheet.getColumn(23).fill = {
       type: 'pattern',
       pattern: 'darkTrellis',
       // fgColor: { argb: 'FF4CAF50' } // Green background
@@ -528,6 +542,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
 
     let startIndex = 9;
+
     if (xrefDataList) {
       xrefDataList.forEach((xrefTop: any) => {
         xrefTop?.xrefDataList.forEach((xref: any) => {
@@ -582,41 +597,40 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
   }, []);
 
   useEffect(() => {
-    const options: Options = {
-      cancelTokenSource: cancelTokenSource,
-      forceRefresh: true
-    };
 
     if (flexReport) {
+      const options: Options = {
+        cancelTokenSource: cancelTokenSource,
+        forceRefresh: true
+      };
 
       dispatch(searchXREFsByHullandSystemType(options, "1", "100", hullSerial, "F")).then(({ totalPages }) => {
+        setNumberOfPagesByHull(totalPages)
         dispatch(loadAllSearchPages(options, hullSerial, "F", setPagesLoaded, totalPages)).catch(Error)
       }).catch(Error)
 
       dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSE, hullSerial))
-        .then(() => {
-          setPaperlessSignsLoaded(true);
-        })
+
 
       dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSEI, hullSerial))
-        .then(() => {
-          setInstallSignsLoaded(true);
-        })
 
+
+      setShouldGenerateReport(true);
     }
-    // setShouldPrint(true);
 
-  }, [dispatch, flexReport, hullSerial, processType])
+  }, [dispatch, flexReport, hullSerial])
 
 
   useEffect(() => {
-    if (flexReport && pagesLoaded && hasAllFlexHoseDataLoaded()) {
+    if (flexReport && pagesLoaded && shouldGenerateReport && hasAllFlexHoseDataLoaded()) {
       executeFlexHoseReport(flexHoseSearchResults, paperlessSignatures, installSignatures);
     }
-  }, [flexReport, pagesLoaded, paperlessSignsLoaded, installSignsLoaded]);
+  }, [flexReport, pagesLoaded, shouldGenerateReport, hasAllFlexHoseDataLoaded]);
 
   const executeFlexHoseReport = (xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any, installSignatures: any) => {
     try {
+      setShouldGenerateReport(false);
+
       if (isFlexHose(processType)) {
         createAndPopulateExcel(xrefDataList, paperlessSignatures, installSignatures);
       }
@@ -633,8 +647,6 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     } finally {
       setFlexReport(false);
       setPagesLoaded(false);
-      setPaperlessSignsLoaded(false);
-      setInstallSignsLoaded(false);
     }
   };
 

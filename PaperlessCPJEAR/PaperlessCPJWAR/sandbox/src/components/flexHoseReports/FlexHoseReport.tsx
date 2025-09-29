@@ -274,6 +274,25 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.mergeCells(`U${startIndex}:U${endIndex}`);
     worksheet.getCell(`U${startIndex}`).alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
 
+
+    worksheet.getCell(`P${startIndex}`).fill = {  //Inspection Hydro Test QTR/YR
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
+    };
+
+    worksheet.getCell(`Q${startIndex}`).fill = {  //Label Plate QTR/YR
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
+    };
+
+    worksheet.getCell(`S${startIndex}`).fill = {  //Install QTR/YR from Install XREF only
+      type: 'pattern',   
+      pattern: 'solid',
+      fgColor: { argb: 'FFE5CC00' } // orange background
+    };
+
     worksheet.getCell(`O${startIndex}`).value = "L1";
     worksheet.getCell(`O${startIndex + 1}`).fill = {
       type: 'pattern',
@@ -286,7 +305,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getCell(`O${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FFFFFF00' } // Green background
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
     };
     worksheet.getCell(`O${startIndex + 3}`).value = L2Value;
 
@@ -295,14 +314,14 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getCell(`R${startIndex + 1}`).fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FFFFFF00' } // Green background
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
     };
     worksheet.getCell(`R${startIndex + 1}`).value = mfrL1DateValue;
     worksheet.getCell(`R${startIndex + 2}`).value = "L2";
     worksheet.getCell(`R${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FFFFFF00' } // Green background
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
     };
     worksheet.getCell(`R${startIndex + 3}`).value = mfrL2DateValue;
 
@@ -311,14 +330,14 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getCell(`T${startIndex + 1}`).fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FFFFFF00' } // Green background
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
     };
     // worksheet.getCell(`H${startIndex + 1}`).value = "";  //Reqd replacement date L1
     worksheet.getCell(`T${startIndex + 2}`).value = "L2";
     worksheet.getCell(`T${startIndex + 3}`).fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FFFFFF00' } // Green background
+      fgColor: { argb: 'FFFFFF00' } // Yellow background
     };
     // worksheet.getCell(`H${startIndex + 3}`).value = "";   //Reqd replacement date L2
 
@@ -604,17 +623,18 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
         forceRefresh: true
       };
 
-      dispatch(searchXREFsByHullandSystemType(options, "1", "100", hullSerial, "F")).then(({ totalPages }) => {
-        setNumberOfPagesByHull(totalPages)
-        dispatch(loadAllSearchPages(options, hullSerial, "F", setPagesLoaded, totalPages)).catch(Error)
-      }).catch(Error)
+      (async () => {
+        try {
+          await dispatch(searchXREFsByHullandSystemType(options, "1", "100", hullSerial, "F")).then(({ totalPages }) => {
+            setNumberOfPagesByHull(totalPages)
+            dispatch(loadAllSearchPages(options, hullSerial, "F", setPagesLoaded, totalPages)).catch(Error)
+          })
+        }
+        catch (error: any) {}
+      })();
 
       dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSE, hullSerial))
-
-
       dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSEI, hullSerial))
-
-
       setShouldGenerateReport(true);
     }
 

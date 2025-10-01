@@ -276,13 +276,13 @@ export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint
 
 //PMO-798 - FLEXHOSE - with lead trade
 export const GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE = createActionTypes('GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE');
-export const searchXREFsByHullOrSystemTypeOrLeadTrade = (userOptions: Options, page: string, rowsPerPage: string, hull: string,  systemType: string, leadTrade?: string) => {
+export const searchXREFsByHullOrSystemTypeOrLeadTrade = (userOptions: Options, page: string, rowsPerPage: string, hull: string,  systemType: string, leadTrade?: string, nextJob?: string) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
     const options = userOptions;
-    const cache = selectHullOrSystemTypeOrLeadTradeSearchRequest(getState(),page, rowsPerPage, hull, systemType, leadTrade);
+    const cache = selectHullOrSystemTypeOrLeadTradeSearchRequest(getState(),page, rowsPerPage, hull, systemType, leadTrade, nextJob);
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
-      return dispatch(genericRequest(GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE, options, { method: 'get', url: GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE(page, rowsPerPage, hull, systemType, leadTrade) }, {page, rowsPerPage, hull, systemType, leadTrade}));
+      return dispatch(genericRequest(GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE, options, { method: 'get', url: GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE(page, rowsPerPage, hull, systemType, leadTrade, nextJob) }, {page, rowsPerPage, hull, systemType, leadTrade, nextJob}));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

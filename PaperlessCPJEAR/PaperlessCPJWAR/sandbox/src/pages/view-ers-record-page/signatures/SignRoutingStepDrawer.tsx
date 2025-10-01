@@ -756,7 +756,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           return currentRouting === P1_FINAL_LAYER_VT && field.oqe === 'ACCESSIBLE_FOR_PT' && disablePtCondition;
         },
         () => { //If we are on non weld routing for FLEX HOSE (BUILD or INSTALL), we need to disable the VENDOR_HOSE oqe if you are not a super user
-          return currentRouting === NON_WELD && field.oqe === 'VENDOR_HOSE' && !isSuper
+          return processType === PROCESS_TYPES.FLEXHOSEI && currentRouting === NON_WELD && field.oqe === 'VENDOR_HOSE' && !isSuper
         }
 
         // () => {

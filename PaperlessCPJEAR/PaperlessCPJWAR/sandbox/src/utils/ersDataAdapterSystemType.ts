@@ -6,7 +6,7 @@ export default function(ersList:SystemTypeAndLeadTradeSearchResult[], favoriteCe
     if (ersList) {
         return ersList.map((ers) => {
             return {
-                // actions: {value: "Favorite", display:(_:Row)=>favoriteCell(ers)},
+                //actions: {value: "Favorite", display:(_:Row)=>favoriteCell(ers)},
                 xref: {value: ers.xref||"", display:(_:Row)=> displayXrefCell(ers)},
                 sequence: {value: ers.sequence||""},
                 ship: {value: ers.ship||""},
@@ -19,6 +19,8 @@ export default function(ersList:SystemTypeAndLeadTradeSearchResult[], favoriteCe
                 lt: {value: ers.lt||"--"},
                 part1: {value: ers.part1||"--"},
                 part2: {value: ers.part2||"--"},
+                swssStatus: {value: ers.status||"--"},
+                cpjStatus: {value: ers.cpj_status||"--"},
             }
         })
     }
@@ -36,6 +38,8 @@ export default function(ersList:SystemTypeAndLeadTradeSearchResult[], favoriteCe
         lt: {value: ""},
         part1: {value: ""},
         part2: {value: ""},
+        swssStatus: {value: ""},
+        cpjStatus: {value: ""},
     }]
 
 }

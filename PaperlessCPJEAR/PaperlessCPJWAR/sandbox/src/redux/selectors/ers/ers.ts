@@ -68,9 +68,8 @@ export const selectHullOrJointSearchRequest = (state: RootState, hull: string, j
     return state.ers.hullOrJointSearchRequests[key];
 };
 
-export const selectHullOrSystemTypeOrLeadTradeSearchRequest = (state: RootState, page: string, rowsPerPage: string, hullSerial: string, systemType: string, leadTrade?: string) => {
-   
-    const key = leadTrade?`${page}_${rowsPerPage}_${hullSerial}_${systemType}_${leadTrade}` : `${page}_${rowsPerPage}_${hullSerial}_${systemType}`;
+export const selectHullOrSystemTypeOrLeadTradeSearchRequest = (state: RootState, page: string, rowsPerPage: string, hullSerial: string, systemType: string, leadTrade?: string, nextJob?: string) => {
+    const key = `${page}_${rowsPerPage}_${hullSerial}_${systemType}_${leadTrade}_${nextJob}`;
     return state.ers.hullOrSystemTypeOrLeadTradeSearchRequests[key];
 };
 
@@ -288,11 +287,11 @@ export const getAllXREFsByHullSystemTypeLeadTrade = (state: RootState, numberOfP
 };
 
 //PMO-798 - FLEXHOSE load all search XREF pages 
-export const getAllXREFsByHullSystemTypeLeadTradeForSearch = (state: RootState, numberOfPages: number, hullSerial: string, systemType: string, leadTrade? : string) => {
+export const getAllXREFsByHullSystemTypeLeadTradeForSearch = (state: RootState, numberOfPages: number, hullSerial: string, systemType: string, leadTrade? : string, nextJob?: string) => {
     const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
 
     for (let i = 1; i <= numberOfPages; ++i) {
-        const xrefsList = selectHullOrSystemTypeOrLeadTradeSearchRequest(state, i.toString(), "100", hullSerial, systemType, leadTrade);
+        const xrefsList = selectHullOrSystemTypeOrLeadTradeSearchRequest(state, i.toString(), "100", hullSerial, systemType, leadTrade, nextJob);
 
         // export const selectHullOrSystemTypeOrLeadTradeSearchRequest = (state: RootState, hullSerial: string, systemType: string, leadTrade?: string) => {
         // let isLoadingFlag = true;

@@ -1,14 +1,14 @@
 import { AlertDialogProps, HeadCell, OriginTable, Row } from "@d604/origin-ui";
 import { Favorite, FavoriteBorder } from "@mui/icons-material";
 import { Checkbox, Skeleton, Typography } from "@mui/material";
-import React, { useState } from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../components/header/PageHeader";
-import { Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE } from "../constants/Strings";
+import {Labels, PROCESS_TYPES, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../constants/Strings";
 import { ROUTES } from "../constants/Urls";
 import useQuery from "../custom-hooks/useQuery";
-import { SystemTypeAndLeadTradeSearchResult } from "../model/ers/ErsSearch";
+import {SystemTypeAndLeadTradeSearchResult, SystemTypeAndLeadTradeSearchResults} from "../model/ers/ErsSearch";
 import {
     searchXREFsByHullOrSystemTypeOrLeadTrade,
     // searchErsBySystemTypeAndLeadTrade,
@@ -16,10 +16,17 @@ import {
     updateFavoriteErslist,
     updateRecentErslist
 } from "../redux/actions";
-import { getAllXREFsByHullSystemTypeLeadTrade, selectHullOrSystemTypeOrLeadTradeSearchRequest, selectPreferences } from "../redux/selectors";
-import { RootState } from "../redux/store";
+import {
+    getAllXREFsByHullSystemTypeLeadTrade,
+    getAllXREFsByHullSystemTypeLeadTradeForSearch,
+    selectHullOrSystemTypeOrLeadTradeSearchRequest,
+    selectPreferences
+} from "../redux/selectors";
+import store, { RootState } from "../redux/store";
 import { ErsRecordIcon } from "../svg/ErsRecordIcon";
 import ersDataAdapterSystemType from "../utils/ersDataAdapterSystemType";
+import {SequenceErsDetails, SequenceErsInfo} from "../model";
+import {SequenceWeldProcedure} from "../model/ers/Ers";
 
 // xref: string,
 // sequence: string,
@@ -30,39 +37,51 @@ import ersDataAdapterSystemType from "../utils/ersDataAdapterSystemType";
 // workorder: string,
 
 const COLUMN_ITEMS: HeadCell[] = [
-    // {id: 'actions', label: 'Favorite', variant: "action"},
+    // commented out favorites for now, was not working. Rowclick overrides favorite button click
+    // and just brings you directly to the xref
+    //{ id: 'actions', label: 'Favorite', variant: "action"},
+    { id: 'xref', label: 'XREF', variant: "data" },
     { id: 'ship', label: 'Ship', variant: "data" },
     { id: 'sys', label: 'System Type', variant: "data" },
     { id: 'lt', label: 'Lead Trade', variant: "data" },
     { id: 'workorder', label: 'Work Order', variant: "data" },
-    { id: 'xref', label: 'Xref', variant: "data" },
     { id: 'sequence', label: 'Sequence', variant: "data" },
-    { id: 'nextjob', label: 'NextJob', variant: "data" },
+    { id: 'nextjob', label: 'Next Job', variant: "data" },
     { id: 'drawing', label: 'Drawing', variant: "data" },
     { id: 'joint', label: 'Joint', variant: "data" },
     { id: 'part1', label: 'Part1', variant: "data" },
     { id: 'part2', label: 'Part2', variant: "data" },
+    {id: 'swssStatus', label: 'SWSS Status', variant: "data"},
+    {id: 'cpjStatus', label: 'CPJ Status', variant: "data"}
 ]
 
-export default function SearchResultsPage2() {
+//This class was created as part of PMO-798 flex hose. We initially wanted to expand the search functionality but turns out that will be done in the OWL application
+//Leaving this code here for now since we put a lot of time into it and we may need it again at some point in the future. For now this class is not called anywhere in the code
+export default function SysTypeSearchResultsPage() {
 
     const query = useQuery();
     const dispatch = useDispatch();
     const nav = useNavigate();
     const [isOpen, setIsOpen] = useState<boolean>(false);
     const [columns, setColumns] = useState(COLUMN_ITEMS);
+    const [isLoading, setIsLoading] = useState<boolean>(false)
     // const [searchCounter, setSearchCounter] = useState(0);
     const searchCounter = React.useRef<number>();
 
 
-    const hullSerial = query.get('hullSerial') || '', systemType = query.get('systemType') || '', leadTrade = query.get('leadTrade') || '';
+    const hullSerial = query.get('hullSerial') || '', systemType = query.get('systemType') || '', leadTrade = query.get('leadTrade') || '', nextJob = query.get('nextJob') || '';
 
     // const ersRecords = useSelector((state: RootState) => selectHullOrSystemTypeOrLeadTradeSearchRequest(state, "1", "100", hullSerial, systemType, leadTrade));
     // const ersRecordsData = ersRecords?.data?.xrefDataList || [];
+    //debugger
+    const ersRecordsAll = useSelector((state: RootState) => getAllXREFsByHullSystemTypeLeadTradeForSearch(state, 10, hullSerial, systemType, leadTrade, nextJob));
+    //console.log("NEW TESTTT")
+    //console.log(store.getState())
+    //debugger
 
-    const ersRecordsAll = useSelector((state: RootState) => getAllXREFsByHullSystemTypeLeadTrade(state, 4, hullSerial, systemType));
 
-    // const isLoading = !!ersRecordsAll?.isFetching && !ersRecords?.data;
+    //const isLoading = !!ersRecordsAll?.isFetching && !ersRecords?.data;
+
     // const ersRecordsQuantity = ersRecordsData.length;
 
     // const ersRecordsAll = useSelector((state: RootState)=> getAllXREFsByHullSystemTypeLeadTrade(state, 4, hullSerial, systemType, leadTrade));
@@ -73,12 +92,31 @@ export default function SearchResultsPage2() {
     const preferencesData = useSelector((state: RootState) => selectPreferences(state))?.data;
     const favoriteERS = preferencesData?.favoritesErs || [];
 
+    //had not quite gotten the isLoading working when we decided to remove this search, commenting out for now
+    // const hasAllDataLoaded = useEffect(()=>{
+    //      let allDataLoaded = false
+    //
+    //     // ersRecordsAll.forEach((result: SystemTypeAndLeadTradeSearchResults) => {
+    //     //     allDataLoaded = result.isLoading === false;
+    //     // });
+    //
+    //      // loop through each set of results and make sure none of them are tagged as isLoading === true. If they are, break out of the for loop
+    //     for (let result of ersRecordsAll) {
+    //         allDataLoaded = result.isLoading === false
+    //         if (!allDataLoaded) break;
+    //     }
+    //
+    //
+    //     setIsLoading(allDataLoaded);
+    // }, [ersRecordsAll]);
+
+
+
+
+
     function getSearchRecords() {
 
-        // console.log(ersRecordsAll);
         const allFoundSearchRecords: any[] = []
-
-        console.log("THE LT: " + leadTrade);
 
         ersRecordsAll?.forEach((y: any) => {
 
@@ -86,20 +124,9 @@ export default function SearchResultsPage2() {
 
         })
 
-        if (leadTrade) {
+        searchCounter.current = allFoundSearchRecords.length
 
-            const leadTradeFiltered = allFoundSearchRecords.filter((rec: any) => rec?.lt === leadTrade)
-
-            searchCounter.current = leadTradeFiltered.length
-
-            return leadTradeFiltered
-        }
-        else {
-            searchCounter.current = allFoundSearchRecords.length
-
-            return allFoundSearchRecords
-        }
-        // return ersRecordsData
+        return allFoundSearchRecords
     }
 
     function handleCloseAlertDialog() {
@@ -148,7 +175,7 @@ export default function SearchResultsPage2() {
         variant: "error"
     };
 
-    React.useEffect(() => {
+    //React.useEffect(() => {
         // if(!!hullSerial && !!systemType){
         //     if(!ersRecords?.data){
         //         dispatch(searchXREFsByHullOrSystemTypeOrLeadTrade({cancelTokenSource:null}, "1", "100", hullSerial, systemType, leadTrade)) //STAGE example
@@ -158,7 +185,7 @@ export default function SearchResultsPage2() {
         //     dispatch(setAlertDialogProps(alertDialogProps));
         // }
 
-    }, [hullSerial, systemType]);
+    //}, [hullSerial, systemType]);
 
     // React.useEffect(()=>{
     //     if(ersRecords?.data && (!ersRecords?.data.xrefDataList)){
@@ -179,8 +206,7 @@ export default function SearchResultsPage2() {
     return (
         <React.Fragment>
             <PageHeader title={Labels.SEARCH_RESULTS_TITLE} />
-            {false ? <Skeleton
-                // {isLoading?<Skeleton
+            {isLoading ? <Skeleton
                 style={{ height: 'calc(100vh - 20rem)', width: '100%' }}
                 variant="rounded"
                 animation={"wave"}

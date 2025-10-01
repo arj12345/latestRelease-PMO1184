@@ -286,12 +286,12 @@ export const loadLeadInstallRequirementsForAllSequences = (userOptions: Options,
 };
 
 //PMO-798 - FLEXHOSE
-export const loadAllSearchPages = (userOptions: Options, hull: string, systemType: string, setPagesLoaded: any, totalPages: number) => {
+export const loadAllSearchPages = (userOptions: Options, hull: string, systemType: string, setPagesLoaded: any, totalPages: number, leadTrade?: string, nextJob?: string) => {
   return async (dispatch: DispatchType) => {
 
     for (let i = 1; i <= totalPages; ++i) {
       const iString = i.toString();
-      dispatch(searchXREFsByHullandSystemType(userOptions, iString, "100", hull, systemType)).then((response: any) => {
+      dispatch(searchXREFsByHullOrSystemTypeOrLeadTrade(userOptions, iString, "100", hull, systemType, leadTrade, nextJob)).then((response: any) => {
         const tPages: string = response.totalPages;
         if (tPages === iString) {
           setPagesLoaded(true);

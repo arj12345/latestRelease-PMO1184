@@ -74,7 +74,7 @@ export const GET_ERS_SEARCH_HULL_OR_JOINT = (hull:string, joint:string) => {
 };
 
 //PMO-798 - FLEXHOSE
-export const GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE = (page: string, rowsPerPage: string, hull:string,  systemType:string, leadTrade?:string,) => {
+export const GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE = (page: string, rowsPerPage: string, hull:string,  systemType:string, leadTrade?:string, nextJob?:string) => {
     let query = `${EBDTW_EJB_BASE}/rest/ersso/search/xrefs`;
     let firstParam = true;
 
@@ -82,9 +82,12 @@ export const GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE = (page: string, row
 
     appendQueryParamToUrl(queryObject, 'page', page);
     appendQueryParamToUrl(queryObject, 'rowsPerPage', rowsPerPage);
-    appendQueryParamToUrl(queryObject, 'hullSerial', hull);
     appendQueryParamToUrl(queryObject, 'systemType', systemType);
+
+    // if hull is wildcard we do not want to add the query parameter so that we can search on all hulls
+    if(hull != "*"){appendQueryParamToUrl(queryObject, 'hullSerial', hull);}
     if(leadTrade){appendQueryParamToUrl(queryObject, 'leadTrade', leadTrade)}
+    if(nextJob){appendQueryParamToUrl(queryObject, 'nextJobERS', nextJob)}
 
     return queryObject.query;
 

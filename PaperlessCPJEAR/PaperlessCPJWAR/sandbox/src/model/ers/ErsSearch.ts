@@ -67,6 +67,8 @@ export interface SystemTypeAndLeadTradeSearchResult {
     lt: string,
     part1: string,
     part2: string,
+    status: string,
+    cpj_status: string
 }
 
 export interface SystemTypeAndLeadTradeSearchResults {

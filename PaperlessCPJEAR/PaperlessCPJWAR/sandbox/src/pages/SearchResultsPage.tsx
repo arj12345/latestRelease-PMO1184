@@ -23,7 +23,7 @@ import ersDataAdapter from "../utils/ersDataAdapter";
 
 const COLUMN_ITEMS: HeadCell[] =  [
     {id: 'actions', label: 'Favorite', variant: "action"},
-    {id: 'xref', label: 'Xref', variant: "data"},
+    {id: 'xref', label: 'XREF', variant: "data"},
     {id: 'hull', label: 'Hull Serial', variant: "data", },
     {id: 'jointNum', label: 'Joint Number', variant: "data"},
     {id: 'drawing', label: 'Drawing', variant: "data"},

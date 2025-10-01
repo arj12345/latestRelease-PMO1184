@@ -265,7 +265,7 @@ export default function ersReducer(state = defaultState, action: ActionArgs): ID
     const techSheetRevKey = `${action?.techSheet}_${action?.rev}`;
     const techSheetThicknessKey = `${action?.techSheet}_${action?.thickness2}`;
     const hullDypnKey =  `${action?.hull}_${action?.dypn}`;
-    const hullsystemTypeLeadTradeKey = `${action?.page}_${action?.rowsPerPage}_${action?.hull}_${action?.systemType}_${action?.leadTrade}`;
+    const hullsystemTypeLeadTradeKey = `${action?.page}_${action?.rowsPerPage}_${action?.hull}_${action?.systemType}_${action?.leadTrade}_${action?.nextJob}`;
     const hullsystemTypeKey = `${action?.page}_${action?.rowsPerPage}_${action?.hull}_${action?.systemType}`;
 
     let newState: IDefaultState;

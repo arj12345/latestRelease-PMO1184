@@ -13,9 +13,9 @@ import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffOutlinedIcon from '@mui/icons-material/WifiOffOutlined';
 import useOnlineStatus from "../../custom-hooks/useOnlineStatus";
 import {useNavigate, useParams} from "react-router-dom";
-import AdvancedSearchDialog from "../dialogs/AdvancedSearchDialog";
 import {ErsDetails} from "../../model";
 import getProcessType from "../../utils/ers";
+import AdvancedSearchDialog from "../dialogs/AdvancedSearchDialog";
 
 const OnlineIcon = styled(WifiIcon)(({theme}) => ({
     color:theme.palette.success.main
@@ -64,6 +64,7 @@ export const Appbar = ((props: AppbarProps) => {
 
     return (
         <>
+            {/*<AdvancedSearchDialogWithSwitch isOpen={isOpen} setIsOpen={setIsOpen}/>*/}
             <AdvancedSearchDialog isOpen={isOpen} setIsOpen={setIsOpen}/>
             {alertDialogProps.open &&  <AlertDialog {...alertDialogProps}/>}
             <OriginAppBar

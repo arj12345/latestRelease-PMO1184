@@ -300,3 +300,19 @@ export const loadAllSearchPages = (userOptions: Options, hull: string, systemTyp
     }
   }
 };
+
+//PMO-798 - FLEXHOSE - Tech Review Report 
+export const loadAllPagesForFlexHoseReport = (userOptions: Options, hull: string, systemType: string, setPagesLoaded: any, totalPages: number) => {
+  return async (dispatch: DispatchType) => {
+
+    for (let i = 1; i <= totalPages; ++i) {
+      const iString = i.toString();
+      dispatch(searchXREFsByHullandSystemType(userOptions, iString, "100", hull, systemType)).then((response: any) => {
+        const tPages: string = response.totalPages;
+        if (tPages === iString) {
+          setPagesLoaded(true);
+        }
+      }).catch()
+    }
+  }
+};

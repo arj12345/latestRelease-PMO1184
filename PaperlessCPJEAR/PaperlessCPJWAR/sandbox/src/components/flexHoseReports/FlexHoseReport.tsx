@@ -6,7 +6,7 @@ import { DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, PROCESS_TYPES }
 import {
   ErsDetails
 } from "../../model";
-import { getXREFsSignData, loadAllSearchPages, searchXREFsByHullandSystemType, setAlertDialogProps } from "../../redux/actions";
+import { getXREFsSignData, loadAllPagesForFlexHoseReport, searchXREFsByHullandSystemType, setAlertDialogProps } from "../../redux/actions";
 import { Options } from "../../redux/common";
 import {
   getAllXREFsByHullSystemTypeLeadTrade,
@@ -21,6 +21,7 @@ import { saveAs } from 'file-saver'; // Or include it via a script tag
 import { EBDTW_EJB_BASE } from "../../constants/Urls";
 import { SystemTypeAndLeadTradeSearchResults } from "../../model/ers/ErsSearch";
 import { isFlexHose } from "../../utils/processTypeChecks";
+import { sortFlexHoseReportFunction } from "./flexhoseUtils";
 
 
 interface FlexHoseReportProps {
@@ -56,11 +57,49 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     let allDataLoaded = !(paperlessSignatures?.isFetching.valueOf() ?? true) &&
       !(installSignatures?.isFetching.valueOf() ?? true)
     flexHoseSearchResults.forEach((searchResult: SystemTypeAndLeadTradeSearchResults) => {
-      allDataLoaded = allDataLoaded && (searchResult.isLoading === false || !searchResult.isLoading);
+      allDataLoaded = allDataLoaded && (searchResult.isLoading === false);
+      // allDataLoaded = allDataLoaded && (searchResult.isLoading === false || !searchResult.isLoading);
     });
 
     return allDataLoaded;
   }, [flexHoseSearchResults, paperlessSignatures, installSignatures]);
+
+
+  function getArrayMergedAndSorted(flexHoseSearchResults: SystemTypeAndLeadTradeSearchResults[]) {
+
+    const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
+
+    let mergedArray: any[] = []
+    let totalResults = "";
+    let totalPages = "";
+    let isLoading = false
+
+    flexHoseSearchResults.map((record: any) => {
+      const dataList = record?.xrefDataList || [];
+
+      mergedArray = [...mergedArray, ...dataList]
+
+      totalResults = record.totalResults.toString() || "";
+      totalPages = record.totalPages.toString() || "";
+      isLoading = record.isFetching
+
+    })
+
+    //Sort the mergedArray here
+    mergedArray.sort(sortFlexHoseReportFunction);
+    // mergedArray.sort((a, b) => a.sec_id.localeCompare(b.sec_id));
+    // mergedArray.sort((a, b) => a.lt.localeCompare(b.lt));
+
+    const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
+      totalResults: totalResults,
+      totalPages: totalPages,
+      xrefDataList: mergedArray,
+      isLoading: isLoading
+    }
+    allXREFsByHullSystemType.push(oneRecordSet);
+
+    return allXREFsByHullSystemType;
+  }
 
   function getCurrentTimestampYYMMDDHHMM() {
     const now = new Date();
@@ -288,7 +327,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     };
 
     worksheet.getCell(`S${startIndex}`).fill = {  //Install QTR/YR from Install XREF only
-      type: 'pattern',   
+      type: 'pattern',
       pattern: 'solid',
       fgColor: { argb: 'FFE5CC00' } // orange background
     };
@@ -627,10 +666,10 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
         try {
           await dispatch(searchXREFsByHullandSystemType(options, "1", "100", hullSerial, "F")).then(({ totalPages }) => {
             setNumberOfPagesByHull(totalPages)
-            dispatch(loadAllSearchPages(options, hullSerial, "F", setPagesLoaded, totalPages)).catch(Error)
+            dispatch(loadAllPagesForFlexHoseReport(options, hullSerial, "F", setPagesLoaded, totalPages)).catch(Error)
           })
         }
-        catch (error: any) {}
+        catch (error: any) { }
       })();
 
       dispatch(getXREFsSignData(options, PROCESS_TYPES.FLEXHOSE, hullSerial))
@@ -643,7 +682,10 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
   useEffect(() => {
     if (flexReport && pagesLoaded && shouldGenerateReport && hasAllFlexHoseDataLoaded()) {
-      executeFlexHoseReport(flexHoseSearchResults, paperlessSignatures, installSignatures);
+
+      const testMergedAndSorted = getArrayMergedAndSorted(flexHoseSearchResults);
+
+      executeFlexHoseReport(testMergedAndSorted, paperlessSignatures, installSignatures);
     }
   }, [flexReport, pagesLoaded, shouldGenerateReport, hasAllFlexHoseDataLoaded]);
 

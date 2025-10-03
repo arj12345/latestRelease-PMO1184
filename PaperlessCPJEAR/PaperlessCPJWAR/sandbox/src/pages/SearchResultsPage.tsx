@@ -61,7 +61,7 @@ export default function SearchResultsPage() {
     function displayFavoriteCell(ers: HullOrJointResult): JSX.Element{
         const isFavorited = favoriteERS.findIndex(fav=> fav.xref === ers.xref) !== -1;
         return <Checkbox checked={isFavorited}
-            onClick={() => onFavoriteClick(ers.xref)}
+            onClick={(e) => onFavoriteClick(ers.xref, e)}
             icon={
             <FavoriteBorder/>}
             color={"error"}
@@ -119,7 +119,9 @@ export default function SearchResultsPage() {
         nav(`/Mobile_ERS/${xref}`);
     }
 
-    function onFavoriteClick(xref: string){
+    function onFavoriteClick(xref: string, event: React.MouseEvent<HTMLButtonElement>){
+        // added in the event.stopPropagation to stop the onRowClick from overwriting the favorite button click
+        event.stopPropagation()
         dispatch(updateFavoriteErslist({cancelTokenSource:null}, xref));
     }
 

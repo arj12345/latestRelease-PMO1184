@@ -1,6 +1,6 @@
 import React, {useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
-import {selectHullAndJointSearchRequest} from "../../redux/selectors";
+import {selectHullOrJointSearchRequest} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
 import {
     Button,
@@ -23,7 +23,6 @@ import {useNavigate} from "react-router-dom";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
 import {ROUTES} from "../../constants/Urls";
-import {HullAndJointSearchResultsState} from "../../model/ers/ErsSearch";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../../constants/Strings";
 
@@ -68,9 +67,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
     const [hullError, setHullError] = useState<boolean>(false);
     const [jointError, setJointError] = useState<boolean>(false);
     const cancelTokenSource = axios.CancelToken.source();
-    const jointHullSearchRequest = useSelector<RootState, HullAndJointSearchResultsState | undefined>(
-        (state: RootState) => selectHullAndJointSearchRequest(state, hull, joint)
-    );
+    const ersRecords = useSelector((state: RootState)=> selectHullOrJointSearchRequest(state, hull, joint));
+    const isLoading = !!ersRecords?.isFetching && !ersRecords?.data;
 
     useEffect(() => {
         return () => {
@@ -264,8 +262,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                     <Button onClick={handleClose}>
                         Cancel
                     </Button>
-                    <Button disabled={jointHullSearchRequest?.isFetching || !joint || !hull} onClick={handleSearch}>
-                        Search {jointHullSearchRequest?.isFetching? <CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:""}
+                    <Button disabled={isLoading || !joint || !hull} onClick={handleSearch}>
+                        Search {isLoading ? <CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:""}
                     </Button>
                 </div>
             </Actions>

@@ -1235,28 +1235,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     dispatch(postExecuteHybridSign({ cancelTokenSource: null, forceRefresh: true }, payload))
         .then(async (data) => {
           const newRouting = data;
-          const status = convertRoutingNameToDesktop(newRouting, processType);
           let isPostCpjRoutingExecuted = false;
 
-
           if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {
-            if (!(signatureType === 'Kick' && currentRouting === P1_FILE_RT_FILM_PACKS)) {
-              if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
-                await dispatch(
-                    postCpjRouting(
-                        { forceRefresh: true, cancelTokenSource: null },
-                        {
-                          xref: xref,
-                          seq: ersDetails.sequence,
-                          cpj_status: "",
-                          // next_job: "NOWLDINSP",
-                          next_job: newRouting === "COMPLETE" ? "COMPLM" : newRouting,
-                        },
-                        processType
-                    )
-                );
-              }
-            }
+
+            executeFlexHoseDXCSign(newRouting);
+
+
           }
 
           dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
@@ -1289,9 +1274,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           }
           dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
 
-          if(signatureType !== "Partial"){
-            executeFlexHoseDXCSign();
-          }
+
 
           // handleClose();
           // handleCloseAlertDialog();
@@ -1321,7 +1304,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   }
 
   //PMO-798 - FLEXHOSE
-  function executeFlexHoseDXCSign() {
+  function executeFlexHoseDXCSign(newRouting: string) {
 
     const flexHoseOQEFields = getFlexHoseDXCOQElist();
 
@@ -1332,7 +1315,24 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           oqeFieldList: {oqeField: flexHoseOQEFields}
         })
     )
-        .then((data) => {
+        .then(async (data) => {
+          const status = convertRoutingNameToDesktop(newRouting, processType);
+          if (!(ersInfo.cpjStatus === status && ersInfo.nextJob === status)) {
+            await dispatch(
+                postCpjRouting(
+                    { forceRefresh: true, cancelTokenSource: null },
+                    {
+                      xref: xref,
+                      seq: ersDetails.sequence,
+                      cpj_status: "",
+                      // next_job: "NOWLDINSP",
+                      next_job: newRouting === "COMPLETE" ? "COMPLM" : newRouting,
+                    },
+                    processType
+                )
+            );
+          }
+
           dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
           dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails?.sequence)).catch(Error);
 

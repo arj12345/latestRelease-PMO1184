@@ -111,7 +111,7 @@ public class ExecuteHybridSignTransaction extends Transaction {
         // CPJ Paperless Routings.  Should only be done on very first hybrid sign.
         if ((processType.equals(FLEXHOSE_BUILD) || processType.equals(FLEXHOSE_INSTALL)) && routingType.equals("NONWELD") && stopLightStatus.equals("FLEXHOSE_INIT")) {
             insertHybridOverallDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(),
-                    processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
+                    processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()), routingType);
 
             insertHybridOverallSeqDataTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), routingSignatureJpa.getUsername(),
                     processType, jointNumber, hull, nextRouting, new Timestamp(new Date().getTime()));
@@ -406,26 +406,41 @@ public class ExecuteHybridSignTransaction extends Transaction {
     }
 
     private void insertHybridOverallDataTable(String xref, String sequence, String username, String processType,
-                                              String jointNumber, String hull, String nextRouting, Timestamp dateTime) {
+                                              String jointNumber, String hull, String nextRouting, Timestamp dateTime, String routingType) {
 
         OverallData odRecord = new OverallData();
 
         // Set the XREF to be the input paramerter from service
         odRecord.setXrefId(xref);
         odRecord.setCurrentXrefSeq(sequence);
-        odRecord.setStatus("O");
+        //odRecord.setStatus("O");
         odRecord.setJointNo(jointNumber);
         odRecord.setHull(hull);
         odRecord.setProcessType(processType);
         odRecord.setLastModifiedUser(username);
 
-        // If we were able to obtain a valid record back from State Transition Table
-        // then set it, else we will
-        // leave it to the json body/payload to assign the current routing.
-        if (!nextRouting.isEmpty()) {
-            odRecord.setCurrentRouting(nextRouting);
+        // If we get COMPLETE back from the state transition table, that means we have
+        // signed off on the final route step for this process type, in that case
+        // we want to set the routing to stay at the final route step for this process type, but have the status set to
+        // signed
+        if (determineIfXrefComplete(nextRouting)) {
+        	odRecord.setStatus("S");
+        	odRecord.setCurrentRouting(routingType);
         }
-
+        // If we do not get COMPLETE back from the state transition table, then we are
+        // moving on to our next routing step
+        // in that case we will set the current routing to the one we will be
+        // transitioning to, and set the status to open
+        else {
+        	odRecord.setStatus("O");
+            // If we were able to obtain a valid record back from State Transition Table
+            // then set it, else we will
+            // leave it to the json body/payload to assign the current routing.
+            if (!nextRouting.isEmpty()) {
+                odRecord.setCurrentRouting(nextRouting);
+            }
+        }
+        
         // Comments table has a timestamp field that always needs to be set to now time
         // right before persisting to DB.
         // Handle this within the java webservice.
@@ -930,8 +945,8 @@ public class ExecuteHybridSignTransaction extends Transaction {
         overallDataJpa.setProcessType(processType);
 
         // If we get COMPLETE back from the state transition table, that means we have
-        // signed off on FINAL NDT, in that case
-        // we want to set the routing to stay at FINAL NDT, but have the status set to
+        // signed off on the final route step for this process type, in that case
+        // we want to set the routing to stay at the final route step for this process type, but have the status set to
         // signed
         if (determineIfXrefComplete(nextRouting)) {
             overallDataJpa.setStatus("S");

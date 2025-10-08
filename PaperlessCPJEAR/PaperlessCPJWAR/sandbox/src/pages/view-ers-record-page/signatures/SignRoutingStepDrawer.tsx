@@ -1326,7 +1326,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                       seq: ersDetails.sequence,
                       cpj_status: "",
                       // next_job: "NOWLDINSP",
-                      next_job: newRouting === "COMPLETE" ? "COMPLM" : newRouting,
+                      next_job: newRouting === "COMPLETE" ? "COMPLM" : status,
                     },
                     processType
                 )

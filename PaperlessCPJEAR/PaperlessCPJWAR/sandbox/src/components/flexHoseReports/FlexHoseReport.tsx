@@ -65,55 +65,6 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     return allDataLoaded;
   }, [flexHoseSearchResults, paperlessSignatures, installSignatures]);
 
-
-  // function getArrayMergedAndSorted(flexHoseSearchResults: SystemTypeAndLeadTradeSearchResults[]) {
-
-  //   const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
-
-  //   let mergedArray: any[] = []
-  //   let totalResults = "";
-  //   let totalPages = "";
-  //   let isLoading = false
-
-  //   flexHoseSearchResults.map((record: any) => {
-  //     const dataList = record?.xrefDataList || [];
-
-  //     mergedArray = [...mergedArray, ...dataList]
-
-  //     totalResults = record.totalResults.toString() || "";
-  //     totalPages = record.totalPages.toString() || "";
-  //     isLoading = record.isFetching
-
-  //   })
-
-  //   //Sort the mergedArray here
-  //   mergedArray.sort(sortFlexHoseReportFunction);
-
-  //   const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
-  //     totalResults: totalResults,
-  //     totalPages: totalPages,
-  //     xrefDataList: mergedArray,
-  //     isLoading: isLoading
-  //   }
-  //   allXREFsByHullSystemType.push(oneRecordSet);
-
-  //   return allXREFsByHullSystemType;
-  // }
-
-  // function getCurrentTimestampYYMMDDHHMM() {
-  //   const now = new Date();
-
-  //   const fullYear = now.getFullYear();
-  //   const year = String(now.getFullYear()).substring(2, 4);
-  //   const month = String(now.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed, so add 1
-  //   const day = String(now.getDate()).padStart(2, '0');
-  //   const hours = String(now.getHours()).padStart(2, '0');
-  //   const minutes = String(now.getMinutes()).padStart(2, '0');
-  //   const seconds = String(now.getSeconds()).padStart(2, '0');
-
-  //   return `${year}${month}${day}${hours}${minutes}`;
-  // }
-
   function getBuildReviewSign(xref: string, paperlessSignatures: any) {
 
     let targetRecord = zeroSigns;
@@ -682,10 +633,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
   useEffect(() => {
     if (flexReport && pagesLoaded && shouldGenerateReport && hasAllFlexHoseDataLoaded()) {
-
-      const testMergedAndSorted = getArrayMergedAndSorted(flexHoseSearchResults);
-
-      executeFlexHoseReport(testMergedAndSorted, paperlessSignatures, installSignatures);
+      executeFlexHoseReport(getArrayMergedAndSorted(flexHoseSearchResults), paperlessSignatures, installSignatures);
     }
   }, [flexReport, pagesLoaded, shouldGenerateReport, hasAllFlexHoseDataLoaded]);
 

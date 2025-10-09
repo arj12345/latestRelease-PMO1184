@@ -4,6 +4,7 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
 
   const ITEM_NO = "ITEM"  //Special keyword for VA sorting logic
   const DASH_H = "-H"  //Special keyword for OR sorting logic
+  const DASH = "-"  //Special keyword for Edge cases sorting logic.  e.g. H3301 ITEM C100- 9 vs H3301 ITEM C97-100
 
   let itemNo1 = a?.sec_id
   let itemNo2 = b?.sec_id
@@ -36,10 +37,11 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     if (isNaN(endItemNo1)) {
       vaItemNumberEdge1Flag = true
       const firstCharRemoved = endItemNo1.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
-      endItemNo1 = String(firstCharRemoved).padStart(10, '0');
+      const [before, after] = firstCharRemoved.split(DASH);
+      endItemNo1 = String(before).padStart(20, '0');
     }
     else {
-      endItemNo1 = String(endItemNo1).padStart(10, '0');
+      endItemNo1 = String(endItemNo1).padStart(20, '0');
     }
   }
 
@@ -52,10 +54,11 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     if (isNaN(endItemNo2)) {
       vaItemNumberEdge2Flag = true
       const firstCharRemoved = endItemNo2.slice(1)
-      endItemNo2 = String(firstCharRemoved).padStart(10, '0');
+      const [before, after] = firstCharRemoved.split(DASH);
+      endItemNo2 = String(before).padStart(20, '0');
     }
     else {
-      endItemNo2 = String(endItemNo2).padStart(10, '0');
+      endItemNo2 = String(endItemNo2).padStart(20, '0');
     }
   }
 
@@ -68,10 +71,11 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     if (isNaN(endItemNo1)) {
       orDashHEdge1Flag = true
       const firstCharRemoved = endItemNo1.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
-      endItemNo1 = String(firstCharRemoved).padStart(10, '0');
+      const [before, after] = firstCharRemoved.split(DASH);
+      endItemNo1 = String(before).padStart(20, '0');
     }
     else {
-      endItemNo1 = String(endItemNo1).padStart(10, '0'); // Result: "005"
+      endItemNo1 = String(endItemNo1).padStart(20, '0'); // Result: "005"
     }
   }
 
@@ -83,10 +87,11 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     if (isNaN(endItemNo2)) {
       orDashHEdge2Flag = true
       const firstCharRemoved = endItemNo2.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
-      endItemNo1 = String(firstCharRemoved).padStart(10, '0');
+      const [before, after] = firstCharRemoved.split(DASH);
+      endItemNo1 = String(before).padStart(20, '0');
     }
     else {
-      endItemNo2 = String(endItemNo2).padStart(4, '0'); // Result: "005"
+      endItemNo2 = String(endItemNo2).padStart(20, '0'); // Result: "005"
     }
   }
 

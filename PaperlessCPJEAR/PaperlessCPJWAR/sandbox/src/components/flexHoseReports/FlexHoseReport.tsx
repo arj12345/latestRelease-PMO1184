@@ -21,7 +21,7 @@ import { saveAs } from 'file-saver'; // Or include it via a script tag
 import { EBDTW_EJB_BASE } from "../../constants/Urls";
 import { SystemTypeAndLeadTradeSearchResults } from "../../model/ers/ErsSearch";
 import { isFlexHose } from "../../utils/processTypeChecks";
-import { sortFlexHoseReportFunction } from "./flexhoseUtils";
+import { getArrayMergedAndSorted, getCurrentTimestampYYMMDDHHMM, sortFlexHoseReportFunction } from "./flexhoseUtils";
 
 
 interface FlexHoseReportProps {
@@ -48,6 +48,8 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
   const paperlessSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, PROCESS_TYPES.FLEXHOSE, hullSerial));
   const installSignatures = useSelector((state: RootState) => selectXREFsSignDataRequest(state, PROCESS_TYPES.FLEXHOSEI, hullSerial));
 
+  const zeroSigns = "Zero Paperless Signatures Found."
+
   //Columbia hullCode BJ.  should have about 700 Build + 700 Install XREFs.  3000 total XREFs including bad ones?
 
   const ExcelJS = require('exceljs');
@@ -58,66 +60,63 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       !(installSignatures?.isFetching.valueOf() ?? true)
     flexHoseSearchResults.forEach((searchResult: SystemTypeAndLeadTradeSearchResults) => {
       allDataLoaded = allDataLoaded && (searchResult.isLoading === false);
-      // allDataLoaded = allDataLoaded && (searchResult.isLoading === false || !searchResult.isLoading);
     });
 
     return allDataLoaded;
   }, [flexHoseSearchResults, paperlessSignatures, installSignatures]);
 
 
-  function getArrayMergedAndSorted(flexHoseSearchResults: SystemTypeAndLeadTradeSearchResults[]) {
+  // function getArrayMergedAndSorted(flexHoseSearchResults: SystemTypeAndLeadTradeSearchResults[]) {
 
-    const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
+  //   const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
 
-    let mergedArray: any[] = []
-    let totalResults = "";
-    let totalPages = "";
-    let isLoading = false
+  //   let mergedArray: any[] = []
+  //   let totalResults = "";
+  //   let totalPages = "";
+  //   let isLoading = false
 
-    flexHoseSearchResults.map((record: any) => {
-      const dataList = record?.xrefDataList || [];
+  //   flexHoseSearchResults.map((record: any) => {
+  //     const dataList = record?.xrefDataList || [];
 
-      mergedArray = [...mergedArray, ...dataList]
+  //     mergedArray = [...mergedArray, ...dataList]
 
-      totalResults = record.totalResults.toString() || "";
-      totalPages = record.totalPages.toString() || "";
-      isLoading = record.isFetching
+  //     totalResults = record.totalResults.toString() || "";
+  //     totalPages = record.totalPages.toString() || "";
+  //     isLoading = record.isFetching
 
-    })
+  //   })
 
-    //Sort the mergedArray here
-    mergedArray.sort(sortFlexHoseReportFunction);
-    // mergedArray.sort((a, b) => a.sec_id.localeCompare(b.sec_id));
-    // mergedArray.sort((a, b) => a.lt.localeCompare(b.lt));
+  //   //Sort the mergedArray here
+  //   mergedArray.sort(sortFlexHoseReportFunction);
 
-    const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
-      totalResults: totalResults,
-      totalPages: totalPages,
-      xrefDataList: mergedArray,
-      isLoading: isLoading
-    }
-    allXREFsByHullSystemType.push(oneRecordSet);
+  //   const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
+  //     totalResults: totalResults,
+  //     totalPages: totalPages,
+  //     xrefDataList: mergedArray,
+  //     isLoading: isLoading
+  //   }
+  //   allXREFsByHullSystemType.push(oneRecordSet);
 
-    return allXREFsByHullSystemType;
-  }
+  //   return allXREFsByHullSystemType;
+  // }
 
-  function getCurrentTimestampYYMMDDHHMM() {
-    const now = new Date();
+  // function getCurrentTimestampYYMMDDHHMM() {
+  //   const now = new Date();
 
-    const fullYear = now.getFullYear();
-    const year = String(now.getFullYear()).substring(2, 4);
-    const month = String(now.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed, so add 1
-    const day = String(now.getDate()).padStart(2, '0');
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const seconds = String(now.getSeconds()).padStart(2, '0');
+  //   const fullYear = now.getFullYear();
+  //   const year = String(now.getFullYear()).substring(2, 4);
+  //   const month = String(now.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed, so add 1
+  //   const day = String(now.getDate()).padStart(2, '0');
+  //   const hours = String(now.getHours()).padStart(2, '0');
+  //   const minutes = String(now.getMinutes()).padStart(2, '0');
+  //   const seconds = String(now.getSeconds()).padStart(2, '0');
 
-    return `${year}${month}${day}${hours}${minutes}`;
-  }
+  //   return `${year}${month}${day}${hours}${minutes}`;
+  // }
 
   function getBuildReviewSign(xref: string, paperlessSignatures: any) {
 
-    let targetRecord = "Zero Paperless Signatures Found.";
+    let targetRecord = zeroSigns;
     for (let i = 0; i < paperlessSignatures?.length; i++) {
       const srec = paperlessSignatures[i].signature;
 
@@ -131,7 +130,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
   function getPaperlessXREFSignature(xref: string, paperlessSignatures: any) {
 
-    let targetRecord = "Zero Paperless Signatures Found.";
+    let targetRecord = zeroSigns;
     let nonWeldInspectionRecord;
     let nonWeldRecord;
     for (let i = 0; i < paperlessSignatures?.length; i++) {
@@ -210,7 +209,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       fabValue = ""
     }
 
-    if (paperLessRecord === "Zero Paperless Signatures Found.") {
+    if (paperLessRecord === zeroSigns) {
       criticality = ""
     }
     else {
@@ -246,36 +245,37 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       reducedPressureNote = oqesCollection.filter((oqe: any) => oqe?.name === "REDUCED_PRESSURE_NOTE")[0]?.value
     }
 
-    if (!paperLessInstallRecord || paperLessInstallRecord === "Zero Paperless Signatures Found.") {
+    if (!paperLessInstallRecord || paperLessInstallRecord === zeroSigns) {
       //No Paperless Install Signature found
     }
     else {
+
       inspNotesAndRemarks = paperLessRecord?.signature?.comments ? paperLessRecord?.signature?.comments : ""
 
       extraNotes = extraNotes + ` Mobile sign has started. ` + inspNotesAndRemarks
 
       const oqesCollection = paperLessInstallRecord?.oqesCollection
 
+      vendorHose = oqesCollection.filter((oqe: any) => oqe?.name === "VENDOR_HOSE")[0]?.value
       installQTRValue = oqesCollection.filter((oqe: any) => oqe?.name === "INSTALL_DATE_QTR")[0]?.value
       installYRValue = oqesCollection.filter((oqe: any) => oqe?.name === "INSTALL_DATE_YR")[0]?.value
 
-      L1Value = oqesCollection.filter((oqe: any) => oqe?.name === "FL1")[0]?.value
-      L2Value = oqesCollection.filter((oqe: any) => oqe?.name === "FL2")[0]?.value
-      inspHydroQTR = oqesCollection.filter((oqe: any) => oqe?.name === "INSPECT_HYDRO-QTR")[0]?.value
-      inspHydroQTR = inspHydroQTR ? inspHydroQTR : "";
-      inspHydroYear = oqesCollection.filter((oqe: any) => oqe?.name === "INSPECT_HYDRO-YR")[0]?.value
-      inspHydroYear = inspHydroYear ? inspHydroYear : "";
-      lablePlateInstallQTR = oqesCollection.filter((oqe: any) => oqe?.name === "LABEL_PLATE_INSTALL-QTR")[0]?.value
-      lablePlateInstallQTR = lablePlateInstallQTR ? lablePlateInstallQTR : "";
-      lablePlateInstallYear = oqesCollection.filter((oqe: any) => oqe?.name === "LABEL_PLATE_INSTALL-YR")[0]?.value
-      lablePlateInstallYear = lablePlateInstallYear ? lablePlateInstallYear : "";
-      mfrL1DateQTR = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L1")[0]?.value
-      mfrL1DateYear = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L1")[0]?.value
-      mfrL2DateQTR = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L2")[0]?.value
-      mfrL2DateYear = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L2")[0]?.value
-
-      vendorHose = oqesCollection.filter((oqe: any) => oqe?.name === "VENDOR_HOSE")[0]?.value
-
+      if (paperLessRecord === zeroSigns) {
+        L1Value = oqesCollection.filter((oqe: any) => oqe?.name === "FL1")[0]?.value
+        L2Value = oqesCollection.filter((oqe: any) => oqe?.name === "FL2")[0]?.value
+        inspHydroQTR = oqesCollection.filter((oqe: any) => oqe?.name === "INSPECT_HYDRO-QTR")[0]?.value
+        inspHydroQTR = inspHydroQTR ? inspHydroQTR : "";
+        inspHydroYear = oqesCollection.filter((oqe: any) => oqe?.name === "INSPECT_HYDRO-YR")[0]?.value
+        inspHydroYear = inspHydroYear ? inspHydroYear : "";
+        lablePlateInstallQTR = oqesCollection.filter((oqe: any) => oqe?.name === "LABEL_PLATE_INSTALL-QTR")[0]?.value
+        lablePlateInstallQTR = lablePlateInstallQTR ? lablePlateInstallQTR : "";
+        lablePlateInstallYear = oqesCollection.filter((oqe: any) => oqe?.name === "LABEL_PLATE_INSTALL-YR")[0]?.value
+        lablePlateInstallYear = lablePlateInstallYear ? lablePlateInstallYear : "";
+        mfrL1DateQTR = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L1")[0]?.value
+        mfrL1DateYear = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L1")[0]?.value
+        mfrL2DateQTR = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_QTR-L2")[0]?.value
+        mfrL2DateYear = oqesCollection.filter((oqe: any) => oqe?.name === "MFR_DATE_YR-L2")[0]?.value
+      }
     }
 
     const hyroTestValue = `${inspHydroQTR}Q${inspHydroYear}`

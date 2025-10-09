@@ -1,4 +1,10 @@
+import { SystemTypeAndLeadTradeSearchResults } from "../../model/ers/ErsSearch";
+
 export function sortFlexHoseReportFunction(a: any, b: any) {
+
+  const ITEM_NO = "ITEM"  //Special keyword for VA sorting logic
+  const DASH_H = "-H"  //Special keyword for OR sorting logic
+
   let itemNo1 = a?.sec_id
   let itemNo2 = b?.sec_id
 
@@ -13,60 +19,106 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
   let beginItemNo2
   let endItemNo2
 
-  let vaItemNumberFlag = false //For VA sorting, if a sec id contains ITEM number then it should have highest priority and move to the top of sort. 
+  let vaItemNumber1Flag = false //For VA sorting, if a sec id contains ITEM number then it should have highest priority and move to the top of sort. 
+  let vaItemNumberEdge1Flag = false //For VA sorting, if a sec id contains ITEM number and there is a missile tube letter after ITEM
+  let vaItemNumber2Flag = false //For VA sorting, if a sec id contains ITEM number then it should have highest priority and move to the top of sort. 
+  let vaItemNumberEdge2Flag = false //For VA sorting, if a sec id contains ITEM number and there is a missile tube letter after ITEM 
+  let orDashH1Flag = false //For OR sorting, if a sec id contains -H number then it should have second highest priority and move to the top of sort behind ITEM. 
+  let orDashHEdge1Flag = false
+  let orDashH2Flag = false //For OR sorting, if a sec id contains -H number then it should have second highest priority and move to the top of sort behind ITEM. 
+  let orDashHEdge2Flag = false
 
-  if (itemNo1?.includes("ITEM")) {
-
-    vaItemNumberFlag = true;
-
-    let [before, after] = itemNo1.split("ITEM");
+  if (itemNo1?.includes(ITEM_NO)) {
+    vaItemNumber1Flag = true;
+    let [before, after] = itemNo1.split(ITEM_NO);
     beginItemNo1 = before?.trim()
     endItemNo1 = after?.trim();
-    if (Number.isNaN(endItemNo1)) {
+    if (isNaN(endItemNo1)) {
+      vaItemNumberEdge1Flag = true
+      const firstCharRemoved = endItemNo1.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
+      endItemNo1 = String(firstCharRemoved).padStart(10, '0');
     }
     else {
-      endItemNo1 = String(endItemNo1).padStart(4, '0');
+      endItemNo1 = String(endItemNo1).padStart(10, '0');
     }
   }
 
-  if (itemNo2?.includes("ITEM")) {
-
-    vaItemNumberFlag = true;
-
-    let [before, after] = itemNo2.split("ITEM");
+  if (itemNo2?.includes(ITEM_NO)) {
+    vaItemNumber2Flag = true;
+    let [before, after] = itemNo2.split(ITEM_NO);
     beginItemNo2 = before?.trim()
     endItemNo2 = after?.trim();
 
-    if (Number.isNaN(endItemNo2)) {
+    if (isNaN(endItemNo2)) {
+      vaItemNumberEdge2Flag = true
+      const firstCharRemoved = endItemNo2.slice(1)
+      endItemNo2 = String(firstCharRemoved).padStart(10, '0');
     }
     else {
-      endItemNo2 = String(endItemNo2).padStart(4, '0');
+      endItemNo2 = String(endItemNo2).padStart(10, '0');
     }
   }
 
-  if (itemNo1?.includes("-H")) {
-    let [before, after] = itemNo1.split("-H");
+  if (itemNo1?.includes(DASH_H)) {
+    orDashH1Flag = true;
+    let [before, after] = itemNo1.split(DASH_H);
     beginItemNo1 = before?.trim()
 
     endItemNo1 = after?.trim();
-    if (Number.isNaN(endItemNo1)) {
+    if (isNaN(endItemNo1)) {
+      orDashHEdge1Flag = true
+      const firstCharRemoved = endItemNo1.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
+      endItemNo1 = String(firstCharRemoved).padStart(10, '0');
     }
     else {
-      endItemNo1 = String(endItemNo1).padStart(4, '0'); // Result: "005"
+      endItemNo1 = String(endItemNo1).padStart(10, '0'); // Result: "005"
     }
   }
 
-  if (itemNo2?.includes("-H")) {
-    let [before, after] = itemNo2.split("-H");
+  if (itemNo2?.includes(DASH_H)) {
+    orDashH2Flag = true;
+    let [before, after] = itemNo2.split(DASH_H);
     beginItemNo2 = before?.trim()
-
     endItemNo2 = after?.trim();
-
-    if (Number.isNaN(endItemNo2)) {
+    if (isNaN(endItemNo2)) {
+      orDashHEdge2Flag = true
+      const firstCharRemoved = endItemNo2.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
+      endItemNo1 = String(firstCharRemoved).padStart(10, '0');
     }
     else {
       endItemNo2 = String(endItemNo2).padStart(4, '0'); // Result: "005"
     }
+  }
+
+  if (vaItemNumber1Flag && orDashH2Flag) {
+    return -1;  //Move Item A before -H B
+  }
+  else if (vaItemNumber2Flag && orDashH1Flag) {
+    return 1; //Move Item B before -H A
+  }
+  else if (vaItemNumber1Flag && !vaItemNumberEdge1Flag && vaItemNumberEdge2Flag) {
+    return -1;  //Move Item A before edge case B
+  }
+  else if (vaItemNumber2Flag && !vaItemNumberEdge2Flag && vaItemNumberEdge1Flag) {
+    return 1;  //Move Item B before edge case A
+  }
+  else if (orDashH1Flag && !orDashHEdge1Flag && orDashHEdge2Flag) {
+    return -1;  //Move Item A before edge case B
+  }
+  else if (orDashH2Flag && !orDashHEdge2Flag && orDashHEdge1Flag) {
+    return 1;  //Move Item B before edge case A
+  }
+  else if (vaItemNumber1Flag && !vaItemNumber2Flag && !orDashH2Flag) {
+    return -1;  //Move Item A before -H B
+  }
+  else if (vaItemNumber2Flag && !vaItemNumber1Flag && !orDashH1Flag) {
+    return 1;  //Move Item A before -H B
+  }
+  else if (orDashH1Flag && !vaItemNumber2Flag && !orDashH2Flag) {
+    return -1;  //Move Item A before -H B
+  }
+  else if (orDashH2Flag && !vaItemNumber1Flag && !orDashH1Flag) {
+    return 1;  //Move Item A before -H B
   }
 
   //Check if split and beginItem number match then we can compare the padded item numbers next
@@ -75,41 +127,55 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     itemNo2 = endItemNo2
   }
 
-  if (vaItemNumberFlag && endItemNo1) {
-    itemNo1 = endItemNo1
-  }
-  if (vaItemNumberFlag && endItemNo2) {
-    itemNo2 = endItemNo2
-  }
-
-  // if (itemNo1 === "2" || itemNo2 === "2") {
-  //   debugger
-  // }
-
   return itemNo1.localeCompare(itemNo2)
-
-  // myArray.sort((a, b) => {
-  //   // Check if both are falsy or both have values
-  //   if (!a.myAttribute && !b.myAttribute) return 0;
-  //   // If a is falsy, move it to the bottom
-  //   if (!a.myAttribute) return 1;
-  //   // If b is falsy, move it to the bottom
-  //   if (!b.myAttribute) return -1;
-
-  //   // If both attributes have values, compare them alphabetically
-  //   if (a.myAttribute < b.myAttribute) return -1;
-  //   if (a.myAttribute > b.myAttribute) return 1;
-  //   return 0;
-  // });
+}
 
 
-  // const aInt = parseInt(a);
-  // const bInt = parseInt(b);
+export function getCurrentTimestampYYMMDDHHMM() {
+  const now = new Date();
 
-  // if (aInt === bInt) {
-  //   return 0
-  // } else {
-  //   return (aInt > bInt ? -1 : 1)
-  // }
+  const fullYear = now.getFullYear();
+  const year = String(now.getFullYear()).substring(2, 4);
+  const month = String(now.getMonth() + 1).padStart(2, '0'); // Month is 0-indexed, so add 1
+  const day = String(now.getDate()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+
+  return `${year}${month}${day}${hours}${minutes}`;
+}
+
+export function getArrayMergedAndSorted(flexHoseSearchResults: SystemTypeAndLeadTradeSearchResults[]) {
+
+  const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
+
+  let mergedArray: any[] = []
+  let totalResults = "";
+  let totalPages = "";
+  let isLoading = false
+
+  flexHoseSearchResults.map((record: any) => {
+    const dataList = record?.xrefDataList || [];
+
+    mergedArray = [...mergedArray, ...dataList]
+
+    totalResults = record.totalResults.toString() || "";
+    totalPages = record.totalPages.toString() || "";
+    isLoading = record.isFetching
+
+  })
+
+  //Sort the mergedArray here
+  mergedArray.sort(sortFlexHoseReportFunction);
+
+  const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
+    totalResults: totalResults,
+    totalPages: totalPages,
+    xrefDataList: mergedArray,
+    isLoading: isLoading
+  }
+  allXREFsByHullSystemType.push(oneRecordSet);
+
+  return allXREFsByHullSystemType;
 }
 

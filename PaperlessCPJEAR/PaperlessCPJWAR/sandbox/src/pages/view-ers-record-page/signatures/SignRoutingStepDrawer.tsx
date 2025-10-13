@@ -1235,44 +1235,17 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     dispatch(postExecuteHybridSign({ cancelTokenSource: null, forceRefresh: true }, payload))
         .then(async (data) => {
           const newRouting = data;
-          let isPostCpjRoutingExecuted = false;
-
-          if (!isPostCpjRoutingExecuted && (signatureType === 'Sign' || signatureType === 'Kick')) {
+          //let isPostCpjRoutingExecuted = false;
+          //!isPostCpjRoutingExecuted &&
+          if ((signatureType === 'Sign' || signatureType === 'Kick')) {
 
             executeFlexHoseDXCSign(newRouting);
 
 
+          } // if it is a partial sign we do not want to call the sign to desktop, we have already called the postExecuteHybridSign, so reload the xref
+          else {
+            await dispatchReloadServices(newRouting)
           }
-
-          dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
-          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence))
-
-
-          // if we have added an attachment oqe, dispatch attachment service
-          if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
-            dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
-          }
-
-          if(currentRouting === POLY_PRE){
-            dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          }
-
-          if(allLEADTypes(processType) || poly(processType)){
-            dispatch(getThicknessSummary({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          }
-
-          if(newRouting === PIP_TRADE_RTI_P1 || newRouting === CAULK_JS_RTI_C4 || newRouting === BURN_JS_RTI_B4){
-            await dispatch(getValidateMultipleSigns({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting, userInfo?.badge || ""))
-          }
-
-
-          if (isLayeredRouting(newRouting)) {
-            dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
-          }
-          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
 
 
 
@@ -1333,8 +1306,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             );
           }
 
-          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails?.sequence)).catch(Error);
+          await dispatchReloadServices(newRouting)
 
           handleClose();
           handleCloseAlertDialog();
@@ -1350,6 +1322,39 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           dispatch(setAlertDialogProps(alertDialogProps));
           console.log(error, 'error');
         });
+  }
+
+  //we started calling the list of dispatches to refresh the xref in multiple places, so consolidating to one function to clean up
+  async function dispatchReloadServices(newRouting: string) {
+    dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
+    dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
+    dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+    dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+    dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence))
+
+
+    // if we have added an attachment oqe, dispatch attachment service
+    if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
+      dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
+    }
+
+    if(currentRouting === POLY_PRE){
+      dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+    }
+
+    if(allLEADTypes(processType) || poly(processType)){
+      dispatch(getThicknessSummary({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
+    }
+
+    if(newRouting === PIP_TRADE_RTI_P1 || newRouting === CAULK_JS_RTI_C4 || newRouting === BURN_JS_RTI_B4){
+      await dispatch(getValidateMultipleSigns({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting, userInfo?.badge || ""))
+    }
+
+
+    if (isLayeredRouting(newRouting)) {
+      dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
+    }
+    dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
   }
 
   //PMO-798 - For Regular or Partial Signs we want to send the empty list, since OQE data will be stored in Mobile DB.  However for Standard Kick a Kick Code is requierd.  
@@ -2079,35 +2084,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             }
           }
 
-          dispatch(gatherAllProcessData({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType)).catch(Error)
-          dispatch(getERSDetails({ forceRefresh: true, cancelTokenSource: null }, xref)).catch(Error);
-          dispatch(getERSInfo({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          dispatch(getPendingSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence))
+          await dispatchReloadServices(newRouting)
 
-
-          // if we have added an attachment oqe, dispatch attachment service
-          if(signatureNonStructuralForm.some((oqe)=> oqe.displayType === "ATTACHMENT" && oqe.value && Object.keys(oqe.value).length>0)){
-            dispatch(getAttachments({ forceRefresh: true, cancelTokenSource: null }, xref, processType)).catch(Error)
-          }
-
-          if(currentRouting === POLY_PRE){
-            dispatch(getStopLightStatus({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          }
-
-          if(allLEADTypes(processType) || poly(processType)){
-            dispatch(getThicknessSummary({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence)).catch(Error);
-          }
-
-          if(newRouting === PIP_TRADE_RTI_P1 || newRouting === CAULK_JS_RTI_C4 || newRouting === BURN_JS_RTI_B4){
-            await dispatch(getValidateMultipleSigns({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting, userInfo?.badge || ""))
-          }
-
-
-          if (isLayeredRouting(newRouting)) {
-            dispatch(getCurrentLayer({ forceRefresh: true, cancelTokenSource: null }, xref, ersDetails.sequence, processType, newRouting)).catch(Error)
-          }
-          dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
           handleClose();
           handleCloseAlertDialog();
           const alertProps: AlertProps = {

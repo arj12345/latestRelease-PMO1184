@@ -1244,17 +1244,18 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
           } // if it is a partial sign we do not want to call the sign to desktop, we have already called the postExecuteHybridSign, so reload the xref
           else {
+            setIsSignOffLoading(false);
+
             await dispatchReloadServices(newRouting)
+
+            handleClose();
+            handleCloseAlertDialog();
+            const alertProps: AlertProps = {
+              severity: 'success',
+            };
+            dispatch(openAlertSnackbar('Signature submitted!', alertProps));
           }
 
-
-
-          // handleClose();
-          // handleCloseAlertDialog();
-          // const alertProps: AlertProps = {
-          //   severity: 'success',
-          // };
-          // dispatch(openAlertSnackbar('Signature submitted!', alertProps));
         })
         .catch((error) => {
           const errorMessage = error?.response?.data?.message;
@@ -1268,11 +1269,13 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             alertDialogProps.message = DEFAULT_ERROR_ALERT_MESSAGE;
           }
 
+          setIsSignOffLoading(false);
+
           dispatch(setAlertDialogProps(alertDialogProps));
           console.log(error, 'error');
         })
         .finally(()=>{
-          setIsSignOffLoading(false);
+          //setIsSignOffLoading(false); //moved this up into the .then and .catch because it wasnt working correctly here on flex hose hybrid sign scenario
         })
   }
 
@@ -1310,12 +1313,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
           handleClose();
           handleCloseAlertDialog();
+          setIsSignOffLoading(false);
           const alertProps: AlertProps = {
             severity: 'success',
           };
           dispatch(openAlertSnackbar('Signature submitted!', alertProps));
         })
         .catch((error) => {
+          setIsSignOffLoading(false);
           const message = error?.message;
           alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
           alertDialogProps.message = message ? message : DEFAULT_ERROR_ALERT_MESSAGE;

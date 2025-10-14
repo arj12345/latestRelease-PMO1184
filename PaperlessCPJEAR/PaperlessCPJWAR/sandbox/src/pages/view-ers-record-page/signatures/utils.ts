@@ -1597,6 +1597,9 @@ export function getProcessTypeNextJob(processType: string, sequence: string, isC
     if(processType === PROCESS_TYPES.POLY){
       return POLY_PRE
     }
+    if(processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI){
+      return NON_WELD
+    }
   }
   else{
     if(processType === PROCESS_TYPES.P1 && sequence === "01"){
@@ -1613,6 +1616,9 @@ export function getProcessTypeNextJob(processType: string, sequence: string, isC
     }
     if(processType === PROCESS_TYPES.POLY){
       return POLY_PRE
+    }
+    if(processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI){
+      return NON_WELD
     }
   }
 

@@ -35,7 +35,7 @@ import {
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
     Drawers, FINAL_CPJ_ROUTING,
-    INITIAL_CPJ_ROUTING, NQCE, P1_FILE_RT_FILM_PACKS, P1_RECORDS_REVIEW, PIP_TRADE_RTI_P1,
+    INITIAL_CPJ_ROUTING, NON_WELD, NQCE, P1_FILE_RT_FILM_PACKS, P1_RECORDS_REVIEW, PIP_TRADE_RTI_P1,
     PROCESS_TYPES
 } from "../../../../constants/Strings";
 import {
@@ -202,7 +202,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] = overridesState?.data;
 
-    const [nextRoutingDisplay, setNextRoutingDisplay] = useState(INITIAL_CPJ_ROUTING)
+    // if this is a flex hose xref we want to set this to NONWELD since we don't use NOT ISSUED for flex hose. For all other paperless route types set to not issued
+    const [nextRoutingDisplay, setNextRoutingDisplay] = useState((processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) ? NON_WELD : INITIAL_CPJ_ROUTING)
 
     const getNextSequenceAsString = (seq: string) => {
         const nextSequenceI = parseInt(seq) + 1;
@@ -216,7 +217,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const DEFAULT_CC_NEXTJOB: PostCpjRoutingParameters = {
         xref: ersDetails.xref,
         seq: nextSequence,
-        cpj_status: nextRoutingDisplay,
+        cpj_status: (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) ? "" : nextRoutingDisplay, // leave cpj status blank for flex hose
         next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true)
     };
 
@@ -343,7 +344,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 {
                     setNextRoutingDisplay(data)
                     setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: data, lastPrev: lastPrev?.signature?.routingType }));
-                    setNextJob((prev) => ({ ...prev, cpj_status: convertRoutingNameToDesktop(data, processType), next_job: convertRoutingNameToDesktop(data, processType) }))
+                    setNextJob((prev) => ({ ...prev, cpj_status: (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) ? "" : convertRoutingNameToDesktop(data, processType), next_job: convertRoutingNameToDesktop(data, processType) }))
 
                     setIsLoading(false)
                 }
@@ -352,9 +353,18 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
             });
         }
         else if (ersInfo && prevRoutingsCPJ.current.length === 0) {
-            setNextRoutingDisplay(INITIAL_CPJ_ROUTING);
-            setNextJob((prev) => ({ ...prev, cpj_status: INITIAL_CPJ_ROUTING, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
-            setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: INITIAL_CPJ_ROUTING, lastPrev: "" }));
+            if(processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI){
+                const flexHostNextJob = getProcessTypeNextJob(processType, ersDetails.sequence, true)
+                setNextRoutingDisplay(flexHostNextJob);
+                setNextJob((prev) => ({ ...prev, cpj_status: "", next_job: flexHostNextJob }))
+                setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: flexHostNextJob, lastPrev: "" }));
+            }
+            else{
+                setNextRoutingDisplay(INITIAL_CPJ_ROUTING);
+                setNextJob((prev) => ({ ...prev, cpj_status: INITIAL_CPJ_ROUTING, next_job: getProcessTypeNextJob(processType, ersDetails.sequence, true) }))
+                setCutChitCPJ((prev) => ({ ...prev, cutChitRouting: INITIAL_CPJ_ROUTING, lastPrev: "" }));
+            }
+
         }
     }, [stopLightStatus, ersInfo, processType, prevRoutingsCPJ.current.length]);
 
@@ -394,7 +404,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     function getCutChitReviewMessage(): JSX.Element {
         const mainMessage = (prevRoutingsCPJ.current.length > 0 || prevRoutingsDesktop.current.length > 0) ?
-            `This will deprogress the record to the next sequence (${nextRoutingDisplay}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence${isStructural ? '.' : ` with status ${INITIAL_CPJ_ROUTING}`}`;
+            `This will deprogress the record to the next sequence (${nextRoutingDisplay}) and Prev the following signatures.` : `This will deprogress the record to the next Sequence${isStructural ? '.' : ` with status ${(processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) ? NON_WELD : INITIAL_CPJ_ROUTING}`}`;
         const prevRoutings: any[] = [];
 
         if (prevRoutingsDesktop.current.length <= 0 && processType === "Other") {

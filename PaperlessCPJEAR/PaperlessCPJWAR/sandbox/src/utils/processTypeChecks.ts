@@ -50,6 +50,12 @@ export const paperlessProcessType = (processType : string) => {
     case PROCESS_TYPES.LEADL6:
       correctProcess = true;
       break;
+    case PROCESS_TYPES.FLEXHOSE:
+      correctProcess = true;
+      break;
+    case PROCESS_TYPES.FLEXHOSEI:
+      correctProcess = true;
+      break;
 
     default:
       break;

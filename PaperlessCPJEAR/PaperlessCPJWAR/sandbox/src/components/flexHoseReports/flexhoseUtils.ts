@@ -17,8 +17,10 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
 
   let beginItemNo1
   let endItemNo1
+  let endItemNo1SpecialLetter = "" //Edge Cases e.g. MHC-HH3 vs MCH-HC2
   let beginItemNo2
   let endItemNo2
+  let endItemNo2SpecialLetter = "" //Edge Cases e.g. MHC-HH3 vs MCH-HC2
 
   let vaItemNumber1Flag = false //For VA sorting, if a sec id contains ITEM number then it should have highest priority and move to the top of sort. 
   let vaItemNumberEdge1Flag = false //For VA sorting, if a sec id contains ITEM number and there is a missile tube letter after ITEM
@@ -36,6 +38,7 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     endItemNo1 = after?.trim();
     if (isNaN(endItemNo1)) {
       vaItemNumberEdge1Flag = true
+      endItemNo1SpecialLetter = endItemNo1.slice(0, 1); // Extracts the character at index 0 up to (but not including) index 1
       const firstCharRemoved = endItemNo1.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
       const [before, after] = firstCharRemoved.split(DASH);
       endItemNo1 = String(before).padStart(20, '0');
@@ -53,6 +56,7 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
 
     if (isNaN(endItemNo2)) {
       vaItemNumberEdge2Flag = true
+      endItemNo2SpecialLetter = endItemNo2.slice(0, 1); // Extracts the character at index 0 up to (but not including) index 1
       const firstCharRemoved = endItemNo2.slice(1)
       const [before, after] = firstCharRemoved.split(DASH);
       endItemNo2 = String(before).padStart(20, '0');
@@ -70,6 +74,7 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     endItemNo1 = after?.trim();
     if (isNaN(endItemNo1)) {
       orDashHEdge1Flag = true
+      endItemNo1SpecialLetter = endItemNo1.slice(0, 1); // Extracts the character at index 0 up to (but not including) index 1
       const firstCharRemoved = endItemNo1.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
       const [before, after] = firstCharRemoved.split(DASH);
       endItemNo1 = String(before).padStart(20, '0');
@@ -86,31 +91,32 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
     endItemNo2 = after?.trim();
     if (isNaN(endItemNo2)) {
       orDashHEdge2Flag = true
+      endItemNo2SpecialLetter = endItemNo2.slice(0, 1); // Extracts the character at index 0 up to (but not including) index 1
       const firstCharRemoved = endItemNo2.slice(1)  //Removes the first char from string.  e.g. C100 becomes 100
       const [before, after] = firstCharRemoved.split(DASH);
-      endItemNo1 = String(before).padStart(20, '0');
+      endItemNo2 = String(before).padStart(20, '0');
     }
     else {
       endItemNo2 = String(endItemNo2).padStart(20, '0'); // Result: "005"
     }
   }
 
-  if (vaItemNumber1Flag && orDashH2Flag) {
+  if (vaItemNumber1Flag && orDashH2Flag) {  //Moves all ITEM keys before -H keys
     return -1;  //Move Item A before -H B
   }
-  else if (vaItemNumber2Flag && orDashH1Flag) {
+  else if (vaItemNumber2Flag && orDashH1Flag) { //Moves all ITEM keys before -H keys
     return 1; //Move Item B before -H A
   }
-  else if (vaItemNumber1Flag && !vaItemNumberEdge1Flag && vaItemNumberEdge2Flag) {
+  else if (vaItemNumber1Flag && !vaItemNumberEdge1Flag && vaItemNumberEdge2Flag) { //Moves all ITEM keys before no keywords
     return -1;  //Move Item A before edge case B
   }
-  else if (vaItemNumber2Flag && !vaItemNumberEdge2Flag && vaItemNumberEdge1Flag) {
+  else if (vaItemNumber2Flag && !vaItemNumberEdge2Flag && vaItemNumberEdge1Flag) {  //Moves all ITEM keys before no keywords
     return 1;  //Move Item B before edge case A
   }
-  else if (orDashH1Flag && !orDashHEdge1Flag && orDashHEdge2Flag) {
+  else if (orDashH1Flag && !orDashHEdge1Flag && orDashHEdge2Flag) {  //Moves all ITEM keys before no keywords
     return -1;  //Move Item A before edge case B
   }
-  else if (orDashH2Flag && !orDashHEdge2Flag && orDashHEdge1Flag) {
+  else if (orDashH2Flag && !orDashHEdge2Flag && orDashHEdge1Flag) {  //Moves all ITEM keys before no keywords
     return 1;  //Move Item B before edge case A
   }
   else if (vaItemNumber1Flag && !vaItemNumber2Flag && !orDashH2Flag) {
@@ -125,6 +131,15 @@ export function sortFlexHoseReportFunction(a: any, b: any) {
   else if (orDashH2Flag && !vaItemNumber1Flag && !orDashH1Flag) {
     return 1;  //Move Item A before -H B
   }
+  //If both are edge cases for same keyword need to compare letter first before numbers, e.g. MHC-HH3 vs MCH-HC2
+  else if ((orDashHEdge1Flag && orDashHEdge2Flag) || (vaItemNumberEdge1Flag && vaItemNumberEdge2Flag)) {  
+    if (endItemNo1SpecialLetter === endItemNo2SpecialLetter && endItemNo1 && endItemNo2) {
+      return endItemNo1.localeCompare(endItemNo2)
+    } else {
+      return endItemNo1SpecialLetter.localeCompare(endItemNo2SpecialLetter)
+    }
+  }
+
 
   //Check if split and beginItem number match then we can compare the padded item numbers next
   if ((beginItemNo1 === beginItemNo2) && (endItemNo1 || endItemNo2)) {

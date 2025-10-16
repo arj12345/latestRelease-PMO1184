@@ -255,7 +255,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       inspNotesRemarks: inspNotesAndRemarks,
       reducedPressure: reducedPressureNote,
       buildXREFLeadTrade: buildXREFLeadTrade,
-      miscNotes: extraNotes
+      // miscNotes: extraNotes
     });
     worksheet.mergeCells(`A${startIndex}:A${endIndex}`);
     worksheet.getCell(`A${startIndex}`).alignment = { vertical: 'middle', horizontal: 'center' };
@@ -371,7 +371,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     //merge in 4 rows for values of below columns
     worksheet.mergeCells(`Y${startIndex}:Y${endIndex}`);  //Reduced Pressure Note
     worksheet.mergeCells(`Z${startIndex}:Z${endIndex}`);  //Lead Trade 
-    worksheet.mergeCells(`AA${startIndex}:AA${endIndex}`);  //debug data
+    // worksheet.mergeCells(`AA${startIndex}:AA${endIndex}`);  //debug data
   }
 
   async function createAndPopulateExcel(xrefDataList: SystemTypeAndLeadTradeSearchResults[], paperlessSignatures: any, installSignatures: any) {
@@ -380,7 +380,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
 
     // Define columns with headers and keys
     worksheet.columns = [
-      { header: '', key: 'itemNo', width: 30 },
+      { header: '', key: 'itemNo', width: 35 },
       { header: '', key: 'criticality', width: 5 },
       { header: '', key: 'hidden1', width: 0 },  //Column C
       { header: '', key: 'hidden2', width: 0 },
@@ -406,7 +406,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
       { header: '', key: 'xrefsColumn', width: 20 },
       { header: '', key: 'reducedPressure', width: 10 },
       { header: '', key: 'buildXREFLeadTrade', width: 10 },
-      { header: '', key: 'miscNotes', width: 40 },  //TODO Misc Notes to store data, hidden
+      // { header: '', key: 'miscNotes', width: 40 },  //TODO Misc Notes to store data, hidden
     ];
 
     worksheet.mergeCells('O1:S1');
@@ -529,10 +529,10 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     worksheet.getColumn("X").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("Y").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn("Z").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
-    worksheet.getColumn("AA").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
+    // worksheet.getColumn("AA").alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
 
     // worksheet.getColumn("C").hidden = true;  //TODO easily hide columns to move column C to column O?
-    worksheet.getColumn("AA").hidden = true;
+    // worksheet.getColumn("AA").hidden = true;
 
     // worksheet.getColumn(12).alignment = { wrapText: true, vertical: 'middle', horizontal: 'center' };
     worksheet.getColumn(23).fill = {

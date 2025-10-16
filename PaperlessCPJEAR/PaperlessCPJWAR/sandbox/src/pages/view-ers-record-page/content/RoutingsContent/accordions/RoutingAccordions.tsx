@@ -44,7 +44,7 @@ import {findPendingSigns, isGoodSign} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import TrafficOutlinedIcon from '@mui/icons-material/TrafficOutlined';
-import {isStructural} from "../../../../../utils/processTypeChecks";
+import {isFlexHose, isStructural} from "../../../../../utils/processTypeChecks";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -256,7 +256,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     }, [hideCompleted, filteredRoutings]);
 
 
-    const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
+    const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || isFlexHose(processType) || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
     const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && (!signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && isGoodSign(sig.signature) && sig.signature.pending !== "P")) || (isStructural(processType) && ((clickedRouting.status !== "S" && clickedRouting.status !== "P") || clickedRouting.routingType === "REVISED JT APPROVAL")))
     const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
 

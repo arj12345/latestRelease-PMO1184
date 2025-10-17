@@ -80,7 +80,7 @@ import {
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, P1_FILE_RT_FILM_PACKS, PIP_TRADE_RTI_P1,
+    Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, NON_WELD, P1_FILE_RT_FILM_PACKS, PIP_TRADE_RTI_P1,
     PROCESS_DROP_DOWN_VALUES,
     PROCESS_TYPES
 } from "../../../../../../../constants/Strings";
@@ -236,7 +236,7 @@ export function ReworkDrawer() {
             return false;
         }
         return true;
-    }, [isStructural, previousSeqErsDetails, selectedRouting, allRoutingSignatures]);
+    }, [isStructural, isFlexHose, previousSeqErsDetails, selectedRouting, allRoutingSignatures]);
     const routingName = formatRoutingName(routingType);
     const desktopRoutings = previousSeqErsDetails?.routings || [];
     const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
@@ -720,6 +720,78 @@ export function ReworkDrawer() {
         }
     }
 
+    //PMO-798 - Flexhose
+    function handleHybridSubmit() {
+        if (routings) {
+            const options: Options = {
+                cancelTokenSource: cancelTokenSource
+            };
+            const optionsB: Options = {
+                cancelTokenSource: cancelTokenSource,
+                forceRefresh: true
+            };
+            const [processCode] = process.split(" - ");
+            const [deficiencyCode] = deficiency.split(" - ");
+            const routingTypeIndex = routings.findIndex((routing: AccordionRouting) => {
+                return routing.routingType === routingType;
+            });
+
+            const routingsForPrev: CpjRouting[] = selectedPrevRoutings.map(routing => ({
+                operation: routing.operation,
+                status: "PREV"
+            }));
+            const cpjRoutings: CpjRouting[] = routings.filter((routing: AccordionRouting, index: number) => {
+                return routingTypeIndex <= index && (routing.status === "S" || routing.status === "P");
+            }).map((routing: AccordionRouting) => {
+
+                //TODO: possible bug here on DXC side.  deprogress service only accepts NON WELD vs NONWELD even though first routing initially does not have a space.
+                //      Therefore we need to convert NONWELD to NON WELD  before admin update rework can be successfully triggered
+
+                const dxcOperation = (routing.routingType === NON_WELD) ? "NON WELD" : routing.routingType
+                return {
+                    operation: dxcOperation,
+                    status: "KICK",
+                    reason_for_kick: "ARRK: " + reworkReason
+                }
+            });
+            const postBody: DeprogressParameters = {
+                xref: xrefId,
+                seq: xrefSeq,
+                event_code: "AU",
+                cause_code: processCode,
+                reason_code: deficiencyCode,
+                reason_and_cause: "",
+                change_reason: reworkReason,
+                routing: routingsForPrev.length > 0 ? routingsForPrev : cpjRoutings
+            };
+            dispatch(deprogress(options, postBody)).then((response: any) => {
+                const endOfPrevs = routingsForPrev.length - 1;
+                const lastPrevRouting = routingsForPrev.length > 0? routingsForPrev[endOfPrevs].operation :
+                                                                    "";
+                const lastPrevIndex = desktopRoutings.findIndex((dr) => dr.operation === lastPrevRouting);
+                const routing = routingsForPrev.length > 0 && lastPrevIndex > -1?
+                                                            desktopRoutings[lastPrevIndex + 1].operation :
+                                                            routingType;
+
+                handleCpjSubmit()
+
+            }).catch((error: any) => {
+                setIsReworkLoading(false)
+                const message = error?.message;
+
+                const alertDialogProps: AlertDialogProps = {
+                    open: true,
+                    onClose: handleCancelClick,
+                    variant: "error",
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: message ? message : DEFAULT_ERROR_ALERT_MESSAGE,
+                    action: 'Close'
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            });
+        }
+    }
+
     function handleStructuralSubmit() {
         if (routings) {
             const options: Options = {
@@ -801,9 +873,8 @@ export function ReworkDrawer() {
 
     function handleAlertDialogSubmitClick() {
         setIsReworkLoading(true)
-        if (isFlexHose(processType)) {
-            handleStructuralSubmit();
-            handleCpjSubmit();
+        if (isFlexHose(processType)) {  //PMO-798 - Flexhose
+            handleHybridSubmit()
         } else if (isStructural) {
             handleStructuralSubmit();
         } else {
@@ -895,7 +966,7 @@ export function ReworkDrawer() {
                             flex: 1
                         }}
                     >
-                        {canPrevAtAll ? 'Rework PREV' : 'Rework KICK'}
+                        {(canPrevAtAll && !isFlexHose(processType)) ? 'Rework PREV' : 'Rework KICK'}
                     </Typography>
                     {!lgDown &&
                     <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>

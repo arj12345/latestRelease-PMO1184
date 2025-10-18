@@ -74,7 +74,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import {
-    AdminActions, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
+    AdminActions, AUR_NON_WELD, AUR_QA_NQC_REVIEW_FLEX_HOSE, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
     DEFICIENCY_DROP_DOWN_VALUES,
@@ -82,7 +82,8 @@ import {
     DISCARD_CHANGES_TITLE,
     Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, NON_WELD, P1_FILE_RT_FILM_PACKS, PIP_TRADE_RTI_P1,
     PROCESS_DROP_DOWN_VALUES,
-    PROCESS_TYPES
+    PROCESS_TYPES,
+    QA_NQC_REVIEW_FLEX_HOSE
 } from "../../../../../../../constants/Strings";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
@@ -746,8 +747,15 @@ export function ReworkDrawer() {
 
                 //TODO: possible bug here on DXC side.  deprogress service only accepts NON WELD vs NONWELD even though first routing initially does not have a space.
                 //      Therefore we need to convert NONWELD to NON WELD  before admin update rework can be successfully triggered
+                let dxcOperation = routing.routingType
 
-                const dxcOperation = (routing.routingType === NON_WELD) ? "NON WELD" : routing.routingType
+                if(routing.routingType === NON_WELD){
+                    dxcOperation = AUR_NON_WELD
+                }
+                else if(routing.routingType === QA_NQC_REVIEW_FLEX_HOSE){
+                    dxcOperation = AUR_QA_NQC_REVIEW_FLEX_HOSE 
+                }
+
                 return {
                     operation: dxcOperation,
                     status: "KICK",

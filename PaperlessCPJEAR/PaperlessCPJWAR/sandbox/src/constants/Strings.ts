@@ -287,6 +287,10 @@ export const NQCE = "NQCE"  //Final POLY routing
 export const NON_WELD = "NONWELD"
 export const NON_WELD_INSPECTION = "NON WELD INSPECTION"
 export const QA_NQC_REVIEW_FLEX_HOSE = "QA NQC REVIEW"
+//FLEXHOSE Routings needed on DXC side for Admin Update Rework.  TODO: check with DXC why this is different than sign routing names?
+export const AUR_NON_WELD = "NON WELD"
+export const AUR_NON_WELD_INSPECTION = "NON WELD INSPECTION"
+export const AUR_QA_NQC_REVIEW_FLEX_HOSE = "QA/NQC REVIEW"
 
 //There should be only one POLY ERS routing when initialized through Mobile.  Important for Final Signoff of NQCE and mark ERS xref to SOLD.
 export const POLY_INITIAL_ERS_ROUTING = "MOBILE POLY"

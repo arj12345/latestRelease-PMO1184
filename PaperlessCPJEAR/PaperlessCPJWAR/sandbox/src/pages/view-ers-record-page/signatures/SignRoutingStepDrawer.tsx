@@ -346,6 +346,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
+  // disable partial sign button on all P1 routings except for records review, and on all flex hose and flex hose install routings
+  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI)) ? true : false
 
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
@@ -2423,7 +2425,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
             </Typography>
             <ToggleButtonGroupWrapped fullWidth color='primary' disabled={isLoading} value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
               <ToggleButton value='Sign'>SAT</ToggleButton>
-              <ToggleButton disabled={processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW} value='Partial'>
+              <ToggleButton disabled={isPartialDisabled} value='Partial'>
                 PARTIAL
               </ToggleButton>
               <ToggleButton value='Kick'>KICK</ToggleButton>

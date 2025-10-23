@@ -71,7 +71,7 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     for (let i = 0; i < paperlessSignatures?.length; i++) {
       const srec = paperlessSignatures[i].signature;
 
-      if (srec.xrefId === xref && srec.signType === "S" && srec.kicked !== "K" && srec.routingType === "QA NQC REVIEW") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
+      if (srec.xrefId === xref && (srec.signType === "S" || srec.signType === "P") && srec.kicked !== "K" && srec.routingType === "QA NQC REVIEW") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
         targetRecord = paperlessSignatures[i]
       }
     }
@@ -87,10 +87,10 @@ export function FlexHoseReport({ flexReport, ersDetails, isStructural, setFlexRe
     for (let i = 0; i < paperlessSignatures?.length; i++) {
       const srec = paperlessSignatures[i].signature;
 
-      if (srec.xrefId === xref && srec.signType === "S" && srec.kicked !== "K" && srec.routingType === "NON WELD INSPECTION") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
+      if (srec.xrefId === xref && (srec.signType === "S" || srec.signType === "P") && srec.kicked !== "K" && srec.routingType === "NON WELD INSPECTION") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
         nonWeldInspectionRecord = paperlessSignatures[i]
       }
-      else if (srec.xrefId === xref && srec.signType === "S" && srec.kicked !== "K" && srec.routingType === "NONWELD") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
+      else if (srec.xrefId === xref && (srec.signType === "S" || srec.signType === "P") && srec.kicked !== "K" && srec.routingType === "NONWELD") { //Check and filter on routingType and Sign and not kicked?  NON WELD INSPEC first then NON WELD?
         nonWeldRecord = paperlessSignatures[i]
       }
 

@@ -115,6 +115,13 @@ export function InformationContent(props: ContentProps) {
                 }
             }
         })();
+    }, [dispatch, showWorkOrderViews]);
+
+    useEffect(() => {
+        const options: Options = {
+            cancelTokenSource: cancelToken
+        };
+
         if ((poly(processType) || allLEADTypes(processType)) && !thicknessSummaryResponse) {
             dispatch(getThicknessSummary(options, xref, selectedSequence ?? sequence))
                 .catch(error => {
@@ -126,7 +133,7 @@ export function InformationContent(props: ContentProps) {
             //TODO handle error
 
         });
-    }, [cancelToken, dispatch, showWorkOrderViews, ersDetails, selectedSequence]);
+    }, [dispatch, ersDetails, selectedSequence]);
 
     function handleToggleShowWorkOrderViews() {
         setShowWorkOrderViews(!showWorkOrderViews);

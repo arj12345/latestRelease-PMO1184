@@ -50,6 +50,12 @@ export const paperlessProcessType = (processType : string) => {
     case PROCESS_TYPES.LEADL6:
       correctProcess = true;
       break;
+    case PROCESS_TYPES.FLEXHOSE:
+      correctProcess = true;
+      break;
+    case PROCESS_TYPES.FLEXHOSEI:
+      correctProcess = true;
+      break;
 
     default:
       break;
@@ -176,6 +182,24 @@ export const isStructural = (processType : string) => {
 
   switch (processType) {
     case PROCESS_TYPES.OTHER:
+      correctProcess = true;
+      break;
+    default:
+      break;
+  }
+
+  return correctProcess;
+}
+
+export const isFlexHose = (processType : string) => {
+
+  let correctProcess = false;
+
+  switch (processType) {
+    case PROCESS_TYPES.FLEXHOSE:
+      correctProcess = true;
+      break;
+    case PROCESS_TYPES.FLEXHOSEI:
       correctProcess = true;
       break;
     default:

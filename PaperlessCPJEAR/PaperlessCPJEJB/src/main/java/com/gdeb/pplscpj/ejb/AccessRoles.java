@@ -51,7 +51,11 @@ public class AccessRoles {
 	public final static String LEAD_ROASSIGN = "LEAD_ROAssign";
 	public final static String LEAD_LEADTRADE = "LEAD_LeadTrade";
 	public final static String LEAD_INSPNQCI = "LEAD_InspNQCI";
-	
+	public final static String FLEXHOSE_NONWELD = "EBEWPMechanicSign";  //PMO-798 - FLEXHOSE
+	public final static String FLEXHOSE_NONWELD_INSP = "EBERSNonWeldInsp"; //PMO-798 - FLEXHOSE
+	public final static String FLEXHOSE_REVIEW = "EBERSQAReview";
+
+
 
 	private static List<String> _allRoles = new ArrayList<String>();
 	

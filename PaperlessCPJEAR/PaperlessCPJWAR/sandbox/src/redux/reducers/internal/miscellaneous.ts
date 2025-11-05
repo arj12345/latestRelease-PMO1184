@@ -31,7 +31,8 @@ import {
     AttachmentBlobsState,
     KickAttachmentState,
     DeleteAttachmentState,
-    GetOqeForProcessTypeState
+    GetOqeForProcessTypeState,
+    GetXREFsSignDataState
 } from "../../../model/internal/Miscellaneous";
 import {
     ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
@@ -63,7 +64,9 @@ import {
     INSERT_ATTACHMENT_ACTION_TYPES,
     GET_ATTACHMENT_BLOBS_ACTION_TYPES,
     KICK_ATTACHMENT_ACTION_TYPES,
-    DELETE_ATTACHMENT_ACTION_TYPES, GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES
+    DELETE_ATTACHMENT_ACTION_TYPES, 
+    GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES, 
+    GET_XREFS_SIGN_DATA_ACTION_TYPES
 } from "../../actions";
 import { NET_STATUS } from "../../common";
 
@@ -189,6 +192,12 @@ interface GetOqeForProcessTypeByProcessTypeState {
     [key: string]: GetOqeForProcessTypeState
 }
 
+//PMO-798 - FLEXHOSE TODO update return state
+interface GetXREFsSignDataByProcessTypeHullState {
+    [key: string]: GetXREFsSignDataState 
+}
+
+
 interface IDefaultState {
     attachments: AttachmentsByXrefAndProcessTypeState,
     attachmentBlobs: AttachmentBlobsByXrefState,
@@ -221,7 +230,8 @@ interface IDefaultState {
     overrides: OverridesByXrefState,
     insertOverrides: InsertOverrideState,
     disableOverrides: DisableOverrideState,
-    getOqeForProcessTypeRequests: GetOqeForProcessTypeByProcessTypeState
+    getOqeForProcessTypeRequests: GetOqeForProcessTypeByProcessTypeState,
+    getXREFsSignDataRequests: GetXREFsSignDataByProcessTypeHullState  //PMO-798 - FLEXHOSE
 }
 
 const defaultState: IDefaultState = {
@@ -256,7 +266,8 @@ const defaultState: IDefaultState = {
     overrides:{},
     insertOverrides: {},
     disableOverrides: {},
-    getOqeForProcessTypeRequests: {}
+    getOqeForProcessTypeRequests: {},
+    getXREFsSignDataRequests: {}
 };
 
 export default function miscellaneousReducer(state: IDefaultState = defaultState, action: any) {
@@ -268,6 +279,7 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
     const xrefSeqWCLayerKey = `${action?.xref}_${action?.seq}_${action?.welderCount}_${action?.currentLayer}`;
     const xrefSeqLayerKey = `${action?.xref}_${action?.seq}_${action?.currentLayer}`;
     const processTypeRouting = `${action?.processType}_${action?.routing}`;
+    const processTypeHull = `${action?.processType}_${action?.hull}`;
 
     switch(action.type) {
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
@@ -486,6 +498,13 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return {...state, getOqeForProcessTypeRequests: {...state.getOqeForProcessTypeRequests, [action.processType]: {...DEFAULT_SUCCESS_PROPS(action)}}};
         case GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return {...state, getOqeForProcessTypeRequests: {...state.getOqeForProcessTypeRequests, [action.processType]: {...DEFAULT_FAILURE_PROPS(action)}}};
+
+        case GET_XREFS_SIGN_DATA_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return { ...state, getXREFsSignDataRequests: { ...state.getXREFsSignDataRequests, [processTypeHull]: { ...DEFAULT_REQUEST_PROPS(action) } } };
+        case GET_XREFS_SIGN_DATA_ACTION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return { ...state, getXREFsSignDataRequests: { ...state.getXREFsSignDataRequests, [processTypeHull]: { ...DEFAULT_SUCCESS_PROPS(action) } } };
+        case GET_XREFS_SIGN_DATA_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return { ...state, getXREFsSignDataRequests: { ...state.getXREFsSignDataRequests, [processTypeHull]: { ...DEFAULT_FAILURE_PROPS(action) } } };
 
         default:
             return state;

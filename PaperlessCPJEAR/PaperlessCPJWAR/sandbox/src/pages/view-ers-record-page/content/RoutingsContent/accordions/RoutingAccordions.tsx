@@ -44,7 +44,7 @@ import {findPendingSigns, isGoodSign} from "../../../signatures/utils";
 import {useParams} from "react-router-dom";
 import {ThemeProviderContext} from "@d604/origin-ui";
 import TrafficOutlinedIcon from '@mui/icons-material/TrafficOutlined';
-import {isStructural} from "../../../../../utils/processTypeChecks";
+import {isFlexHose, isStructural} from "../../../../../utils/processTypeChecks";
 
 const defaultRouting: AccordionRouting = {
     activated: "",
@@ -90,6 +90,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     // const ersDetailsResponse = useSelector((state: RootState) => selectErsDetails(state, xref || ''));
     // const ersDetails = ersDetailsResponse?.data as ErsDetails;
     const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
+    const processTypeFH = getProcessType(ersDetails)
     const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
     const overallData = overallDataResponse?.data as GatherAllData;
     const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref || ''));
@@ -255,11 +256,15 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
         return i
     }, [hideCompleted, filteredRoutings]);
 
-
-    const isReworkDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || correctiveSign || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
-    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || (!isStructural(processType) && (!signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && isGoodSign(sig.signature) && sig.signature.pending !== "P")) || (isStructural(processType) && ((clickedRouting.status !== "S" && clickedRouting.status !== "P") || clickedRouting.routingType === "REVISED JT APPROVAL")))
     const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
-
+    //PMO-798 - Flexhose added a disable check for Rework hybrid conditions, prevent any rework PREVs to be performed with FLEXHOSEs
+    //          Allow flexhose rework to done on COMPLM records
+    const isReworkDisabled = (routings?.some((x) => x.nextJob === 'COMPLM') && !isFlexHose(processType)) || (title.startsWith("Electronic Desktop") && isFlexHose(processType)) || correctiveSign 
+    || (isFlexHose(processType) && kickOrPrev === "PREV")
+    || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) 
+    || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))
+    const isEditorialDisabled = routings?.some((x) => x.nextJob === 'COMPLM') || isFlexHose(processType) || (!isStructural(processType) && (!signatures.some((sig) => (clickedRouting.routingType === sig.signature.routingType) && isGoodSign(sig.signature) && sig.signature.pending !== "P")) || (isStructural(processType) && ((clickedRouting.status !== "S" && clickedRouting.status !== "P") || clickedRouting.routingType === "REVISED JT APPROVAL")))
+    
 
 
     return <>

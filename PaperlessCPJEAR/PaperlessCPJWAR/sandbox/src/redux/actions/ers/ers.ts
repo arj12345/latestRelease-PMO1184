@@ -9,6 +9,7 @@ import {
   GET_ERS_DETAILS,
   GET_ERS_INFO,
   GET_ERS_SEARCH_HULL_OR_JOINT,
+  GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE,
   GET_ERS_SHIELDING_LEAD_REQ,
   GET_ERS_SHIELDING_POLY_REQ,
   GET_ERS_SHIELDING_RELATED,
@@ -29,7 +30,8 @@ import {
   GET_ERS_DETAILS_BULK,
   GET_CPJ_ASSIGNMENTS,
   DEPROGRESS,
-  GET_CPJ_TEMPERATURES, GET_MAKE_FROM_NN, POST_POLY_ROUTING, POST_LEAD_ROUTING
+  GET_CPJ_TEMPERATURES, GET_MAKE_FROM_NN, POST_POLY_ROUTING, POST_LEAD_ROUTING, 
+  // GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE
 } from '../../../constants/Urls';
 import {
   selectAddCommentToErsRequest,
@@ -59,7 +61,7 @@ import {
   selectUpdateWelderQualRequest,
   selectValidateCpjPqsRequest,
   selectCpjAssignments,
-  selectCpjTemperatures, selectGetMakeFromNNRequest,
+  selectCpjTemperatures, selectGetMakeFromNNRequest, selectHullOrSystemTypeOrLeadTradeSearchRequest, selectHullandSystemTypeSearchRequest,
 } from '../../selectors';
 import { ConvertShieldingParameters } from '../../../model';
 import { PostCpjSignOffParameters, PostOtherSignOffParameters, PostSignOffParameters } from '../../../model/ers/ErsSignoff';
@@ -244,6 +246,20 @@ export const searchErsByHullAndJoint = (userOptions: Options, hull: string, join
   };
 };
 
+// export const GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES = createActionTypes('GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES');
+// export const searchErsBySystemTypeAndLeadTrade = (userOptions: Options, systemType: string, leadTrade: string) => {
+//   return async (dispatch: DispatchType, getState: () => RootState) => {
+//     const options = userOptions;
+//     const cache = selectSystemTypeAndLeadTradeSearchRequest(getState(), systemType, leadTrade);
+//     const shouldExecute = shouldReload(cache, options);
+//     if (shouldExecute) {
+//       return dispatch(genericRequest(GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE_ACTION_TYPES, options, { method: 'get', url: GET_ERS_BY_SYSTEMTYPE_AND_LEADTRADE(systemType, leadTrade) }, { systemType, leadTrade }));
+//     } else {
+//       return selectCachedDataOnceResolved(cache);
+//     }
+//   };
+// };
+
 export const GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES = createActionTypes('GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES');
 export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint: string) => {
   return async (dispatch: DispatchType, getState: () => RootState) => {
@@ -252,6 +268,36 @@ export const searchErsByHullOrJoint = (userOptions: Options, hull: string, joint
     const shouldExecute = shouldReload(cache, options);
     if (shouldExecute) {
       return dispatch(genericRequest(GET_ERS_SEARCH_HULL_OR_JOINT_ACTION_TYPES, options, { method: 'get', url: GET_ERS_SEARCH_HULL_OR_JOINT(hull, joint) }, { hull, joint }));
+    } else {
+      return selectCachedDataOnceResolved(cache);
+    }
+  };
+};
+
+//PMO-798 - FLEXHOSE - with lead trade
+export const GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE = createActionTypes('GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE');
+export const searchXREFsByHullOrSystemTypeOrLeadTrade = (userOptions: Options, page: string, rowsPerPage: string, hull: string,  systemType: string, leadTrade?: string, nextJob?: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    const options = userOptions;
+    const cache = selectHullOrSystemTypeOrLeadTradeSearchRequest(getState(),page, rowsPerPage, hull, systemType, leadTrade, nextJob);
+    const shouldExecute = shouldReload(cache, options);
+    if (shouldExecute) {
+      return dispatch(genericRequest(GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE_ACTION_TYPE, options, { method: 'get', url: GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE(page, rowsPerPage, hull, systemType, leadTrade, nextJob) }, {page, rowsPerPage, hull, systemType, leadTrade, nextJob}));
+    } else {
+      return selectCachedDataOnceResolved(cache);
+    }
+  };
+};
+
+//PMO-798 - FLEXHOSE - without lead trade
+export const GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE = createActionTypes('GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE');
+export const searchXREFsByHullandSystemType = (userOptions: Options, page: string, rowsPerPage: string, hull: string,  systemType: string) => {
+  return async (dispatch: DispatchType, getState: () => RootState) => {
+    const options = userOptions;
+    const cache = selectHullandSystemTypeSearchRequest(getState(),page, rowsPerPage, hull, systemType);
+    const shouldExecute = shouldReload(cache, options);
+    if (shouldExecute) {
+      return dispatch(genericRequest(GET_ERS_XREF_SEARCH_HULL_SYSTEMTYPE_ACTION_TYPE, options, { method: 'get', url: GET_ERS_XREF_SEARCH_HULL_LEAD_TRADE_SYSTEMTYPE(page, rowsPerPage, hull, systemType) }, {page, rowsPerPage, hull, systemType}));
     } else {
       return selectCachedDataOnceResolved(cache);
     }

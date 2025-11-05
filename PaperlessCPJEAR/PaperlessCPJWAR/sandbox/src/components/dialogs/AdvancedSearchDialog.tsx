@@ -1,6 +1,6 @@
 import React, {useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
-import {selectHullAndJointSearchRequest} from "../../redux/selectors";
+import {selectHullOrJointSearchRequest} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
 import {
     Button,
@@ -23,7 +23,6 @@ import {useNavigate} from "react-router-dom";
 import {Options} from "../../redux/common";
 import axios from "../../utils/axiosInstance";
 import {ROUTES} from "../../constants/Urls";
-import {HullAndJointSearchResultsState} from "../../model/ers/ErsSearch";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../../constants/Strings";
 
@@ -68,9 +67,8 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
     const [hullError, setHullError] = useState<boolean>(false);
     const [jointError, setJointError] = useState<boolean>(false);
     const cancelTokenSource = axios.CancelToken.source();
-    const jointHullSearchRequest = useSelector<RootState, HullAndJointSearchResultsState | undefined>(
-        (state: RootState) => selectHullAndJointSearchRequest(state, hull, joint)
-    );
+    const ersRecords = useSelector((state: RootState)=> selectHullOrJointSearchRequest(state, hull, joint));
+    const isLoading = !!ersRecords?.isFetching && !ersRecords?.data;
 
     useEffect(() => {
         return () => {
@@ -100,7 +98,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
             const options: Options = {
                 cancelTokenSource
             };
-            dispatch(searchErsByHullOrJoint(options, hull, joint)).then(({result}) => {            
+            dispatch(searchErsByHullOrJoint(options, hull, joint)).then(({result}) => {
                 if (result?.length === 0) {
                     const alertDialogProps: AlertDialogProps = {
                         title: SEARCH_ERROR_ALERT_TITLE,
@@ -162,9 +160,9 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
 
     const MobileScreenDialogHeader = () => {
         return (
-            <MobileHeaderPaper 
-                variant={"outlined"} 
-                square 
+            <MobileHeaderPaper
+                variant={"outlined"}
+                square
                 elevation={0}
             >
                 <MobileHeaderContainer>
@@ -176,7 +174,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                     </MobileHeaderTitle>
                     <MobileSearchButton variant={"text"} onClick={handleSearch}>
                         Search
-                    </MobileSearchButton>   
+                    </MobileSearchButton>
                 </MobileHeaderContainer>
             </MobileHeaderPaper>
         );
@@ -190,7 +188,7 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
     }
 
     return (
-        <Dialog 
+        <Dialog
             fullScreen={isMobile}
             open={isOpen}
             PaperProps={{
@@ -204,36 +202,36 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
             }
             <DialogContent>
                 {isMobile &&
-                    <Typography
-                        marginTop={"1.5rem"}
-                        variant={"caption"} 
-                        color={"textSecondary"}
-                    >
-                        * Indicates required field
-                    </Typography>
+                <Typography
+                    marginTop={"1.5rem"}
+                    variant={"caption"}
+                    color={"textSecondary"}
+                >
+                    * Indicates required field
+                </Typography>
                 }
-                <Grid 
+                <Grid
                     marginTop={isMobile? "1.5rem" : "0"}
-                    container 
-                    columnSpacing={2} 
+                    container
+                    columnSpacing={2}
                     rowGap={"1.5rem"}
                 >
                     {!isMobile &&
-                        <Grid item xs={12}>
-                            <DialogContentText>
+                    <Grid item xs={12}>
+                        <DialogContentText>
                             Tell us what you know about your record and we'll suggest XREFs that match your criteria.
-                            </DialogContentText>
-                        </Grid>
+                        </DialogContentText>
+                    </Grid>
                     }
                     <Grid item xs={6}>
-                        <TextField 
+                        <TextField
                             required
                             variant={"filled"}
                             error={hullError}
                             value={hull}
                             onChange={handleHullInputChange}
                             label={"Hull Serial"}
-                            helperText={hullError? getHullErrorText() : `Example: 000`} 
+                            helperText={hullError? getHullErrorText() : `Example: 000`}
                             fullWidth
                         />
                     </Grid>
@@ -241,35 +239,35 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                         <TextField
                             required
                             variant={"filled"}
-                            error={jointError} 
+                            error={jointError}
                             value={joint}
                             onChange={handleJointInputChange}
-                            label={"Joint"} 
-                            helperText={jointError? "This field is required" : "% for wildcard"} 
+                            label={"Joint"}
+                            helperText={jointError? "This field is required" : "% for wildcard"}
                             fullWidth
                         />
                     </Grid>
-                </Grid>    
+                </Grid>
             </DialogContent>
             {!isMobile &&
-                <Actions>
-                    <RequiredCaptionText 
-                        marginLeft={"1rem"} 
-                        variant={"caption"} 
-                        color={"textSecondary"}
-                    >
-                        * Indicates required field
-                    </RequiredCaptionText>
-                    <div>
-                        <Button onClick={handleClose}>
-                            Cancel
-                        </Button>
-                        <Button disabled={jointHullSearchRequest?.isFetching || !joint || !hull} onClick={handleSearch}>
-                            Search {jointHullSearchRequest?.isFetching? <CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:""}
-                        </Button>
-                    </div>   
-                </Actions>
-            } 
+            <Actions>
+                <RequiredCaptionText
+                    marginLeft={"1rem"}
+                    variant={"caption"}
+                    color={"textSecondary"}
+                >
+                    * Indicates required field
+                </RequiredCaptionText>
+                <div>
+                    <Button onClick={handleClose}>
+                        Cancel
+                    </Button>
+                    <Button disabled={isLoading || !joint || !hull} onClick={handleSearch}>
+                        Search {isLoading ? <CircularProgress sx={{marginLeft:'.25rem'}} size={25}/>:""}
+                    </Button>
+                </div>
+            </Actions>
+            }
         </Dialog>
     );
 }

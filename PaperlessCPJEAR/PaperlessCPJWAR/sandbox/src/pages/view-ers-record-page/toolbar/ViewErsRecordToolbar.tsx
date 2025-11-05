@@ -44,6 +44,7 @@ import {
     getERSInfo,
     getERSOverallData, getERSShieldingLeadReq, getERSShieldingPolyReq,
     getRequiredValidations,
+    searchXREFsByHullOrSystemTypeOrLeadTrade,
     setCutChitDrawerOpen,
     setIncomingDrawer,
     setSignDrawerOpen, updateCpjTestConsumable,
@@ -59,6 +60,7 @@ import {
     selectERSOverallSeqData,
     selectErsPolyInstallRequirements,
     selectErsRelatedShielding,
+    selectHullOrSystemTypeOrLeadTradeSearchRequest,
     selectMyInfo,
     selectNumberOfLayers,
     selectOverrides,
@@ -80,7 +82,7 @@ import getProcessType, {
     getRelatedXREFsUNSAT
 } from "../../../utils/ers";
 import {AppContext} from '../../../utils/LayoutWrapper';
-import {allCPJ, isStructural, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
+import {allCPJ, isFlexHose, isStructural, paperlessProcessType, poly, polyOrLead} from "../../../utils/processTypeChecks";
 import SignRoutingStepDrawer from "../signatures/SignRoutingStepDrawer";
 import {ConvertToDesktop} from "./adminActions/ConvertToDesktop";
 import {InitializeXREF} from "./adminActions/InitializeXREF";
@@ -99,6 +101,9 @@ import {
 } from "../signatures/validations/WeldProcedureChecks";
 import {getRelatedXREFAndSeqAtStatusLevel} from "../signatures/helpers";
 import {isN811InspectionRouting, isN834InspectionRouting} from "../../../utils/signatures";
+import { FlexHoseReport } from "../../../components/flexHoseReports/FlexHoseReport";
+import { SystemTypeAndLeadTradeSearchResultsState } from "../../../model/ers/ErsSearch";
+import FlexHoseDialog from "../../../components/flexHoseReports/FlexHoseDialog";
 
 const IconWrapper = styled(Icon)(({theme}) => ({
     color: theme.palette.text.secondary,
@@ -134,6 +139,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
     const [ellipseAnchorEl, setEllipseAnchorEl] = useState<HTMLButtonElement | null>(null);
     const [printReport, setPrintReport] = useState(false);
+    const [flexReport, setFlexReport] = useState(false);   //PMO-798 - Flex Hoses
     const [initializeXREF, setInitializeXREF] = useState(false);
     const [disableInitializeXREF, setDisableInitializeXREF] = useState(false);
     const [convertToDesktop, setConvertToDesktop] = useState(false);
@@ -191,9 +197,6 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const welderQualErrorsRequest = useSelector((state: RootState) => selectUpdateWelderQualRequest(state));
 
     const multipleSignersResponse = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref || '', selectedSequence || '', processType, currentRouting || "", userBadge));
-
-
-    // const [requiredValidations, setRequiredValidations] = useState()
 
     useEffect(() => {
         if(permissions && overrides && isBadgeMismatchCorrective){
@@ -398,13 +401,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 await dispatch(getERSInfo({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
                 await dispatch(getERSDetails({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
 
+                
                 if(poly(processType)){
                     await dispatch(getERSShieldingPolyReq({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
                 }
-
+                
                 if(allLEADTypes(processType)){
                     await dispatch(getERSShieldingLeadReq({cancelTokenSource: null}, ersDetails.xref.toUpperCase(), sequence));
                 }
+
                 setSelectedSequence(sequence);
             } catch (error) {
                 const title = 'Sequence failed to load!';
@@ -420,6 +425,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     function handlePrintReportClick() {
         handleEllipseClose();
         setPrintReport(true);
+    }
+
+    //PMO-798 - FLEXHOSEF
+    function handleFlexReportClick() {
+        handleEllipseClose();
+        setFlexReport(true);
     }
 
     function handleCutChitClick() {
@@ -633,6 +644,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     return (
         <>
             <PrintPDFReport printReport={printReport} ersDetails={ersDetails} isStructural={isStructural} setPrintReport={setPrintReport}/>
+            <FlexHoseDialog isOpen={flexReport} setIsOpen={setFlexReport}  ersDetails={ersDetails} isStructural={isStructural} />
             <CutChitDrawer ersDetails={ersDetails}/>
             <InitializeXREF initializeXREF={initializeXREF} ersDetails={ersDetails}
                             setInitializeXREF={setInitializeXREF}/>
@@ -729,6 +741,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
 
                         <MenuItem onClick={handlePrintReportClick}>Print Report</MenuItem>
+                        {isFlexHose(processType) && <MenuItem onClick={handleFlexReportClick}>Technical Review Report</MenuItem>}  
                     <Divider/>
 
                     {((isSuperUser || isAuthorizedForCutChit) || isStructural) &&

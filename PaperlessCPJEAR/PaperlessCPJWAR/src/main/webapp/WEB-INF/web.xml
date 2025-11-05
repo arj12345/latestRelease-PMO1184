@@ -86,6 +86,15 @@
 	<security-role>
 		<role-name>LEAD_InspNQCI</role-name>
 	</security-role>
+	<security-role>
+		<role-name>EBEWPMechanicSign</role-name>
+	</security-role>
+	<security-role>
+		<role-name>EBERSNonWeldInsp</role-name>
+	</security-role>
+	<security-role>
+		<role-name>EBERSQAReview</role-name>
+	</security-role>
 	
 	<filter>
 		<filter-name>UrlRewriteFilter</filter-name>
@@ -148,6 +157,9 @@
 			<role-name>LEAD_ROAssign</role-name>
 			<role-name>LEAD_LeadTrade</role-name>
 			<role-name>LEAD_InspNQCI</role-name>
+			<role-name>EBEWPMechanicSign</role-name>
+			<role-name>EBERSNonWeldInsp</role-name>
+			<role-name>EBERSQAReview</role-name>
 		</auth-constraint> 		
 
 		<user-data-constraint>

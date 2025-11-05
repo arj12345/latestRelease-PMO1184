@@ -74,15 +74,16 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import {
-    AdminActions, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
+    AdminActions, AUR_NON_WELD, AUR_QA_NQC_REVIEW_FLEX_HOSE, BURN_JS_RTI_B4, CAULK_JS_RTI_C4,
     DEFAULT_ERROR_ALERT_MESSAGE,
     DEFAULT_ERROR_ALERT_TITLE,
     DEFICIENCY_DROP_DOWN_VALUES,
     DISCARD_CHANGES_MESSAGE,
     DISCARD_CHANGES_TITLE,
-    Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, P1_FILE_RT_FILM_PACKS, PIP_TRADE_RTI_P1,
+    Drawers, FINAL_CPJ_ROUTING, INITIAL_CPJ_ROUTING, NON_WELD, P1_FILE_RT_FILM_PACKS, PIP_TRADE_RTI_P1,
     PROCESS_DROP_DOWN_VALUES,
-    PROCESS_TYPES
+    PROCESS_TYPES,
+    QA_NQC_REVIEW_FLEX_HOSE
 } from "../../../../../../../constants/Strings";
 import {REASON_INPUT_MAX_LENGTH} from "../../../../../../../constants/Numbers";
 import {AlertDialogProps} from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
@@ -111,6 +112,7 @@ import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFul
 import {D604DateFormat} from "../../../../../../../utils/DateFormatter";
 import {PostSignOffParameters} from "../../../../../../../model/ers/ErsSignoff";
 import CPJFinalSignoff from "../../../../../signatures/signoff/P2/CPJFinalSignOff";
+import { isFlexHose } from "../../../../../../../utils/processTypeChecks";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -235,7 +237,7 @@ export function ReworkDrawer() {
             return false;
         }
         return true;
-    }, [isStructural, previousSeqErsDetails, selectedRouting, allRoutingSignatures]);
+    }, [isStructural, isFlexHose, previousSeqErsDetails, selectedRouting, allRoutingSignatures]);
     const routingName = formatRoutingName(routingType);
     const desktopRoutings = previousSeqErsDetails?.routings || [];
     const [selectedPrevRoutings, setSelectedPrevRoutings] = useState<Routing[]>([]);
@@ -719,6 +721,85 @@ export function ReworkDrawer() {
         }
     }
 
+    //PMO-798 - Flexhose
+    function handleHybridSubmit() {
+        if (routings) {
+            const options: Options = {
+                cancelTokenSource: cancelTokenSource
+            };
+            const optionsB: Options = {
+                cancelTokenSource: cancelTokenSource,
+                forceRefresh: true
+            };
+            const [processCode] = process.split(" - ");
+            const [deficiencyCode] = deficiency.split(" - ");
+            const routingTypeIndex = routings.findIndex((routing: AccordionRouting) => {
+                return routing.routingType === routingType;
+            });
+
+            const routingsForPrev: CpjRouting[] = selectedPrevRoutings.map(routing => ({
+                operation: routing.operation,
+                status: "PREV"
+            }));
+            const cpjRoutings: CpjRouting[] = routings.filter((routing: AccordionRouting, index: number) => {
+                return routingTypeIndex <= index && (routing.status === "S" || routing.status === "P");
+            }).map((routing: AccordionRouting) => {
+
+                //TODO: possible bug here on DXC side.  deprogress service only accepts NON WELD vs NONWELD even though first routing initially does not have a space.
+                //      Therefore we need to convert NONWELD to NON WELD  before admin update rework can be successfully triggered
+                let dxcOperation = routing.routingType
+
+                if(routing.routingType === NON_WELD){
+                    dxcOperation = AUR_NON_WELD
+                }
+                else if(routing.routingType === QA_NQC_REVIEW_FLEX_HOSE){
+                    dxcOperation = AUR_QA_NQC_REVIEW_FLEX_HOSE 
+                }
+
+                return {
+                    operation: dxcOperation,
+                    status: "KICK",
+                    reason_for_kick: "ARRK: " + reworkReason
+                }
+            });
+            const postBody: DeprogressParameters = {
+                xref: xrefId,
+                seq: xrefSeq,
+                event_code: "AU",
+                cause_code: processCode,
+                reason_code: deficiencyCode,
+                reason_and_cause: "",
+                change_reason: reworkReason,
+                routing: routingsForPrev.length > 0 ? routingsForPrev : cpjRoutings
+            };
+            dispatch(deprogress(options, postBody)).then((response: any) => {
+                const endOfPrevs = routingsForPrev.length - 1;
+                const lastPrevRouting = routingsForPrev.length > 0? routingsForPrev[endOfPrevs].operation :
+                                                                    "";
+                const lastPrevIndex = desktopRoutings.findIndex((dr) => dr.operation === lastPrevRouting);
+                const routing = routingsForPrev.length > 0 && lastPrevIndex > -1?
+                                                            desktopRoutings[lastPrevIndex + 1].operation :
+                                                            routingType;
+
+                handleCpjSubmit()
+
+            }).catch((error: any) => {
+                setIsReworkLoading(false)
+                const message = error?.message;
+
+                const alertDialogProps: AlertDialogProps = {
+                    open: true,
+                    onClose: handleCancelClick,
+                    variant: "error",
+                    title: DEFAULT_ERROR_ALERT_TITLE,
+                    message: message ? message : DEFAULT_ERROR_ALERT_MESSAGE,
+                    action: 'Close'
+                };
+                dispatch(setAlertDialogProps(alertDialogProps));
+            });
+        }
+    }
+
     function handleStructuralSubmit() {
         if (routings) {
             const options: Options = {
@@ -800,7 +881,9 @@ export function ReworkDrawer() {
 
     function handleAlertDialogSubmitClick() {
         setIsReworkLoading(true)
-        if (isStructural) {
+        if (isFlexHose(processType)) {  //PMO-798 - Flexhose
+            handleHybridSubmit()
+        } else if (isStructural) {
             handleStructuralSubmit();
         } else {
             handleCpjSubmit();
@@ -891,7 +974,7 @@ export function ReworkDrawer() {
                             flex: 1
                         }}
                     >
-                        {canPrevAtAll ? 'Rework PREV' : 'Rework KICK'}
+                        {(canPrevAtAll && !isFlexHose(processType)) ? 'Rework PREV' : 'Rework KICK'}
                     </Typography>
                     {!lgDown &&
                     <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>

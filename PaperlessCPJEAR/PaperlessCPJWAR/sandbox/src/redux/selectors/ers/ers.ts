@@ -8,6 +8,7 @@ import {
 } from "../../../model";
 import { RootState } from "../../store";
 import {SequenceWeldProcedure, UpdateCpjTestConsumableState} from "../../../model/ers/Ers";
+import { SystemTypeAndLeadTradeSearchResult, SystemTypeAndLeadTradeSearchResults } from "../../../model/ers/ErsSearch";
 export const selectErsDetails = (state: RootState, xref: string, seq?: string) => {
     const key = seq? `${xref}_${seq}` : `${xref}`;
     return state.ers.ersDetails[key];
@@ -56,9 +57,25 @@ export const selectHullAndJointSearchRequest = (state: RootState, hull: string, 
     return state.ers.hullAndJointSearchRequests[key];
 };
 
+//Old SEGLEG Search Service
+// export const selectSystemTypeAndLeadTradeSearchRequest = (state: RootState, systemType: string, leadTrade: string) => {
+//     const key = `${systemType}_${leadTrade}`;
+//     return state.ers.systemTypeAndLeadTradeSearchRequests[key];
+// };
+
 export const selectHullOrJointSearchRequest = (state: RootState, hull: string, joint: string) => {
     const key = `${hull}_${joint}`;
     return state.ers.hullOrJointSearchRequests[key];
+};
+
+export const selectHullOrSystemTypeOrLeadTradeSearchRequest = (state: RootState, page: string, rowsPerPage: string, hullSerial: string, systemType: string, leadTrade?: string, nextJob?: string) => {
+    const key = `${page}_${rowsPerPage}_${hullSerial}_${systemType}_${leadTrade}_${nextJob}`;
+    return state.ers.hullOrSystemTypeOrLeadTradeSearchRequests[key];
+};
+
+export const selectHullandSystemTypeSearchRequest = (state: RootState, page: string, rowsPerPage: string, hullSerial: string, systemType: string) => {  
+    const key =  `${page}_${rowsPerPage}_${hullSerial}_${systemType}`;
+    return state.ers.hullOrSystemTypeOrLeadTradeSearchRequests[key];
 };
 
 export const selectPostLeadSignOffRequest = (state: RootState, xref: string) => {
@@ -249,4 +266,49 @@ export const selectAllSequencesLeadInstallRequirements = (state: RootState, xref
     }
 
     return allSequencesLeadInstallRequirements;
+};
+
+
+//PMO-798 - FLEXHOSE load all search XREF pages 
+export const getAllXREFsByHullSystemTypeLeadTrade = (state: RootState, numberOfPages: number, hullSerial: string, systemType: string) => {
+    const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
+    for (let i = 1; i <= numberOfPages; ++i) {
+        const xrefsList = selectHullandSystemTypeSearchRequest(state, i.toString(), "100", hullSerial, systemType);
+        
+        const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
+            totalResults: xrefsList?.data?.totalResults.toString() || "",
+            totalPages: xrefsList?.data?.totalPages.toString() || "",
+            xrefDataList: xrefsList?.data?.xrefDataList || [],
+            isLoading: xrefsList?.isFetching
+        };
+        allXREFsByHullSystemType.push(oneRecordSet);
+    }
+    return allXREFsByHullSystemType;
+};
+
+//PMO-798 - FLEXHOSE load all search XREF pages 
+export const getAllXREFsByHullSystemTypeLeadTradeForSearch = (state: RootState, numberOfPages: number, hullSerial: string, systemType: string, leadTrade? : string, nextJob?: string) => {
+    const allXREFsByHullSystemType: SystemTypeAndLeadTradeSearchResults[] = [];
+
+    for (let i = 1; i <= numberOfPages; ++i) {
+        const xrefsList = selectHullOrSystemTypeOrLeadTradeSearchRequest(state, i.toString(), "100", hullSerial, systemType, leadTrade, nextJob);
+
+        // export const selectHullOrSystemTypeOrLeadTradeSearchRequest = (state: RootState, hullSerial: string, systemType: string, leadTrade?: string) => {
+        // let isLoadingFlag = true;
+        // if(i.toString() === xrefsList?.data?.totalPages && xrefsList?.data?.totalPages.toString()  !== ""){
+        //     isLoadingFlag = false;
+        // }
+        // const oneRecordSet: SystemTypeAndLeadTradeSearchResult = 
+        //     xrefsList?.data?.xrefDataList || []
+
+        const oneRecordSet: SystemTypeAndLeadTradeSearchResults = {
+            totalResults: xrefsList?.data?.totalResults.toString() || "",
+            totalPages: xrefsList?.data?.totalPages.toString() || "",
+            xrefDataList: xrefsList?.data?.xrefDataList || [],
+            isLoading: xrefsList?.isFetching
+        };
+
+        allXREFsByHullSystemType.push(oneRecordSet);
+    }
+    return allXREFsByHullSystemType;
 };

@@ -25,6 +25,7 @@ import {
   determineRtViewerTransition, isGoodSign
 } from "../pages/view-ers-record-page/signatures/utils";
 import { AccordionRoutingSignature } from '../model/general/AccordionRouting';
+import { isFlexHose } from './processTypeChecks';
 
 export const isNewportNews = (leadTrade: string) => {
   const firstLeadTradeNumber = leadTrade && parseInt(leadTrade.charAt(0));
@@ -191,6 +192,9 @@ export default function getProcessType(ersDetails: ErsDetails) {
   const IC1 = ersDetails.Info.ic1?.trim();
   const IC2 = ersDetails.Info.ic2?.trim();
 
+  //PMO-798 - FLEXHOSE - Build XREF type is 904 (Possibly 972?) leadtrade and Install XREF is 321 or 243 (Stage?) leadtrade
+  const systemType = ersDetails.Info.systemType?.trim();
+  const nqcnon = ersDetails.Info.nqcnon?.trim();
   const leadTrade = ersDetails.Info.leadTrade?.trim();
 
   // P1 exclusion rules are if hull is Newport News then set to Other.  Opto rules do not apply to P1.  If P1 Nuclear defined by IC1 = 278 then
@@ -211,6 +215,12 @@ export default function getProcessType(ersDetails: ErsDetails) {
     IC1 && polyProcessType(IC1) && (jointType = PROCESS_TYPES.POLY);
 
     IC1 && leadProcessType(IC1) && (jointType = getLeadType(ersDetails.Info.secondaryId));
+  }
+  else if(systemType === "F" && nqcnon === "O"  && !(leadTrade === "243")){
+    jointType = PROCESS_TYPES.FLEXHOSE;
+  }
+  else if(systemType === "F" && nqcnon === "O"  && (leadTrade === "243")){  
+    jointType = PROCESS_TYPES.FLEXHOSEI;
   }
 
   // console.log(`%cProcess Type is ${jointType}`, 'color: #fff; background: #1e90ff; padding: 4px');
@@ -308,10 +318,21 @@ export function filterComments (ersDetails: ErsDetails, overallSeqData: ERSOvera
 }
 
 export function getCurrentRouting(processType: string, overallData: GatherAllData, ersDetails: ErsDetails) {
+
   if (processType !== PROCESS_TYPES.OTHER) {
     if (ersDetails.nextJob.startsWith(COMPLM)) return FINAL_CPJ_ROUTING;
     if (overallData?.overallData?.length) {
       return overallData?.overallData?.[0]?.currentRouting;
+    }
+    //PMO-798 - if processType is FLEXHOSE then try to use overallData Table routing name, else use the ERS nextjob routing name, hybrid mode
+    else if (isFlexHose(processType)){ 
+      if (overallData?.overallData?.length) {
+        return overallData?.overallData?.[0]?.currentRouting;
+      }
+      else{
+        // return "NON WELD"
+        return ersDetails?.nextJob 
+      }
     }
     else{
       return INITIAL_CPJ_ROUTING

@@ -100,7 +100,7 @@ import {
   STRUCT_APPLICABLE_PROCEDURE,
   STRUCT_PENETRANT_MANUFACTURER,
   STRUCT_PENETRANT_TYPE,
-  OTHER_VALUE,
+  OTHER_VALUE, NON_WELD, NON_WELD_INSPECTION, QA_NQC_REVIEW_FLEX_HOSE,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -1597,6 +1597,9 @@ export function getProcessTypeNextJob(processType: string, sequence: string, isC
     if(processType === PROCESS_TYPES.POLY){
       return POLY_PRE
     }
+    if(processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI){
+      return NON_WELD
+    }
   }
   else{
     if(processType === PROCESS_TYPES.P1 && sequence === "01"){
@@ -1613,6 +1616,9 @@ export function getProcessTypeNextJob(processType: string, sequence: string, isC
     }
     if(processType === PROCESS_TYPES.POLY){
       return POLY_PRE
+    }
+    if(processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI){
+      return NON_WELD
     }
   }
 
@@ -2162,6 +2168,19 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
           break;
         case P1_FILE_RT_FILM_PACKS:
           nineCharacterRoutingName = `FILE RT`;
+          break;
+      }
+      break;
+    case (PROCESS_TYPES.FLEXHOSE || PROCESS_TYPES.FLEXHOSEI):
+      switch (routingName) {
+        case NON_WELD:
+          nineCharacterRoutingName = `NONWELD`;
+          break;
+        case NON_WELD_INSPECTION:
+          nineCharacterRoutingName = `NOWLDINSP`;
+          break;
+        case QA_NQC_REVIEW_FLEX_HOSE:
+          nineCharacterRoutingName = `REVIEW`;
           break;
       }
       break;

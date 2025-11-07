@@ -948,7 +948,7 @@ public class AdminUpdateReworkTransaction extends Transaction {
 
 		RoutingSignature signature = signatureList.get(0);
 
-		signature.setKicked(signType);
+		signature.setKicked("K"); //TODO this was being set to P sometimes in the new UI. For now forcing to "K" but should review why that was happening in the first place 
 		signature.setModifiedTime(dateTime);
 		signature.setAdminSignType("Rework");
 

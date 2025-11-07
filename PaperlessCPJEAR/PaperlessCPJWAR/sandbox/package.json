@@ -1,0 +1,70 @@
+{
+  "name": "Mobile ERS",
+  "version": "3.9.38",
+  "buildDate": "October 31, 2025 8:11",
+  "author": "nla",
+  "private": true,
+  "homepage": "/Mobile_ERS",
+  "dependencies": {
+    "@d604/origin-ui": "^2.5.1-rc.4",
+    "@emotion/react": "^11.11.3",
+    "@emotion/styled": "^11.11.0",
+    "@mui/icons-material": "^5.15.3",
+    "@mui/material": "^5.15.3",
+    "@mui/x-date-pickers": "^5.0.20",
+    "@types/file-saver": "^2.0.7",
+    "@types/jest": "^27.5.2",
+    "@types/node": "^16.18.70",
+    "@types/react": "17.0.42",
+    "@types/react-dom": "17.0.14",
+    "axios": "^1.4.0",
+    "dayjs": "^1.11.10",
+    "exceljs": "^4.4.0",
+    "fast-xml-parser": "^3.21.1",
+    "file-saver": "^2.0.5",
+    "jspdf": "^2.5.1",
+    "jspdf-autotable": "^3.8.2",
+    "pdf-lib": "^1.17.1",
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-redux": "^7.2.4",
+    "react-router-dom": "^6.4.2",
+    "react-scripts": "5.0.1",
+    "redux": "^4.1.1",
+    "redux-thunk": "^2.4.0",
+    "sheetjs": "^2.0.0",
+    "typescript": "^4.9.5",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "buildSimple": "node updateBuildVersion.js && node updateBuildDate.js && react-scripts build && cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/",
+    "build": "rm -r ../../PaperlessCPJWAR/src/main/webapp/static && node updateBuildVersion.js && node updateBuildDate.js && react-scripts build && cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject",
+    "cleanWAR": "rm -r ../../PaperlessCPJWAR/src/main/webapp/static && ../../PaperlessCPJWAR/src/main/webapp/*.json",
+    "copyToWar": "cp -r ./build/* ../../PaperlessCPJWAR/src/main/webapp/"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "http-proxy-middleware": "^2.0.6"
+  }
+}

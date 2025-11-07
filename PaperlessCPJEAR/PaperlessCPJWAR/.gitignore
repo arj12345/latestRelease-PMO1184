@@ -1,2 +1,6 @@
 /build/
 /bin/
+/src/main/webapp/static/
+/src/main/webapp/static/js/*main*
+/.idea/
+

@@ -63,7 +63,9 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		RoutingSignatureJson signature = lastPrev.getSignature();
 		String processType = lastPrev.getProcessType();
 		String routingType = signature.getRoutingType();
-		String signType = signature.getSignType();	
+		String signType = "S"; //hardcoded to S since new app was passing in S P or K, in theory those are both "S" when it comes to state transition table
+		
+		
 		List<SignatureOQESJson> oqes = lastPrev.getOqes();
 		
 		// This is for a special case where the PLY PRE had been kicked, and is now preved through an admin update
@@ -178,9 +180,9 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		
 		
 		
-		// for POST TACK INSP if lead trade is 904, do not check the oqes for the condition. Set it to buddy check required
-		if(routingTypeHasCondition && !(routingType.equalsIgnoreCase("POST TACK INSP") && leadTrade !=null && leadTrade.equals("904"))) {
-			
+		
+		// for POST TACK INSP on P2, and TACK on P1, check to see if there is a value for buddy check
+		if(routingTypeHasCondition && (processType.equals("P2") && routingType.equalsIgnoreCase("POST TACK INSP") || (processType.equals("P1") && routingType.equalsIgnoreCase("TACK")))) {
 			for(SignatureOQESJson oqe : oqes) {
 				if(oqe.getName().equals(oqeName)) {
 					conditionValue = oqe.getValue();
@@ -191,6 +193,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
 		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
+			conditionName = "FINAL_LAYER_NO"; //default condition for weld int or final if the oqes are hidden
 			for(SignatureOQESJson oqe : oqes) {
 				// if there is an intermediate inspection oqe, we grab it here and break out of the loop
 				if(oqe.getName().equals("INT_INSPECTION")) { 
@@ -203,9 +206,6 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				if(oqe.getName().equals("FINAL_LAYER")) {  //FINAL_LAYER OQE found for this signature indicating final layer question was answered
 					if(oqe.getValue() != null && oqe.getValue().equals("YES")) {
 						conditionName = "FINAL_LAYER_YES";
-					}
-					else if(oqe.getValue() != null && oqe.getValue().equals("NO")) {
-						conditionName = "FINAL_LAYER_NO";
 					}
 				}
 				
@@ -285,8 +285,7 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
 				|| conditionName.equalsIgnoreCase("GREEN")
-				|| conditionName.equalsIgnoreCase("WB")
-				|| conditionName.equalsIgnoreCase("BUDDY_CHECK_REQUIRED")) {
+				|| conditionName.equalsIgnoreCase("WB")) {
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}

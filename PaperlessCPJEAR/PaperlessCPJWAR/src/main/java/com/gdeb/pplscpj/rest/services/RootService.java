@@ -4,6 +4,7 @@ import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
+import javax.ws.rs.DELETE;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
@@ -39,6 +40,7 @@ public class RootService {
     public static final String INIT_ROUTINGS_SUMMARY = "/initRoutingsSummary/{xref}/{sequence}/{processType}";
     public static final String INITIALIZE_JOINT = "/initializeJoint";
     public static final String EXECUTE_SIGN = "/executeSign";
+    public static final String EXECUTE_HYBRID_SIGN = "/executeHybridSign";
     public static final String GET_NEXT_STATE = "/getNextState/{processType}/{routingType}/{action}/{condition}";
 	public static final String GET_CURRENT_LAYER = "/getCurrentLayer/{xref}/{sequence}/{processType}/{currentRouting}";
     public static final String VERIFY_WELDER_COUNT = "/verifyWelderCountAndCheckForFinalSign/{xref}/{sequence}/{welderCount}/{currentLayer}";
@@ -81,7 +83,9 @@ public class RootService {
 	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
 	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
     public static final String GET_STATE_TRANSITION = "/getStateTransition/{processType}/{routingType}";
-
+    public static final String PREFERENCES = "/preferences";
+	public static final String USER_PROFILE = "/userProfile/{badge}";
+	public static final String GET_XREFS_SIGN_DATA = "/getXREFSSignData/{processType}/{hull}";  //PMO-798 - FLEXHOSE
 
 
 	@EJB
@@ -99,6 +103,28 @@ public class RootService {
 		} catch (NamingException e) {
 			e.printStackTrace();
 		}
+	}
+	
+	
+	@GET
+	@Path(PREFERENCES)
+	@Produces("application/json")
+	public Response getUserPreferences() {
+		return resource.getUserPreferences();
+	}
+	
+	@POST
+	@Path(PREFERENCES)
+	@Produces("application/json")
+	public Response saveUserPreferences(byte[] body) {
+		return resource.saveUserPreferences(body);
+	}
+	
+	@DELETE
+	@Path(PREFERENCES)
+	@Produces("application/json")
+	public Response deleteUserPreferences() {
+		return resource.deleteUserPreferences();
 	}
 	
 	@GET
@@ -251,7 +277,15 @@ public class RootService {
 		//logger.info("HIT EXECUTE SIGN IN THE WAR");
 		return resource.executeSign(body);
 	}
-	
+
+	@POST
+	@Path(EXECUTE_HYBRID_SIGN)
+	@Produces("application/json")
+	public Response executeHybridSign(byte[] body){
+		//logger.info("HIT EXECUTE HYBRID SIGN IN THE WAR");
+		return resource.executeHybridSign(body);
+	}
+
 	@GET
 	@Path(GET_NEXT_STATE)
 	@Produces("application/json")
@@ -551,6 +585,21 @@ public class RootService {
 	public Response getAttachmentBlobs(byte[] body){
 		
 		return resource.getAttachmentBlobs(body);
+	}
+
+	@GET
+	@Path(USER_PROFILE)
+	@Produces("application/json")
+	public Response getUserProfileByBadge(@PathParam("badge") String badge) {
+		return resource.getUserProfileByBadge(badge);
+	}
+
+	@GET
+	@Path(GET_XREFS_SIGN_DATA)
+	@Produces("application/json")
+	public Response getXREFsSignData(@PathParam("processType") String processType, @PathParam("hull") String hull){
+
+		return resource.getXREFsSignData(processType, hull);
 	}
 }
 

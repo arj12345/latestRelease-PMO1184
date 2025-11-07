@@ -53,7 +53,7 @@ public class GetSignaturesForCutChitTransaction extends Transaction {
                 long signatureId = rs.getId();
 
                 Query signatureOQESQuery = em
-                        .createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1");
+                        .createQuery("Select a from SignatureOQES a where a.id.signatureId = :arg1 order by a.id.counter1, a.id.counter2");
                 signatureOQESQuery.setParameter("arg1", signatureId);
 
                 List<SignatureOQES> signatureOQES = signatureOQESQuery.getResultList();

@@ -197,6 +197,15 @@ public class ExecuteSignTransaction extends Transaction {
 			updateRoutingsSummaryTable(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType,
 					routingType, nextRouting, routingSignatureJpa.getSignType());
 		}
+		
+		if(routingType.equals("PLY PRE") && stopLightStatus != null && !stopLightStatus.isEmpty()) {
+			// get the stoplight oqe
+			SignatureOQESJson stopLightStatusOqe = oqeCollections.stream().filter(oqe -> oqe.getName() != null && oqe.getName().equals("POLY_STOPLIGHT_STATUS")).findFirst().orElse(null);
+			if(stopLightStatusOqe!=null) {
+				String stopLightStatusOqeValue = stopLightStatusOqe.getValue();
+				activateOrDeactivateBasedOnStopLight(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType, stopLightStatusOqeValue);
+			}
+		}
 
 		// If this sign is a CPJ regular kick sign then a query is needed to get all the
 		// existing signatures or prevs for the routing that is being kicked
@@ -1170,7 +1179,11 @@ public class ExecuteSignTransaction extends Transaction {
 		// System.out.println("CONDITION IS " + condition);
 
 		if (nextRoutingList != null) {
-			nextRouting = nextRoutingList.get(0);
+			try {		
+				nextRouting = nextRoutingList.get(0);
+			}catch(Throwable e) {
+				throw new BadRequestException("Unable to find next routing/state in the state transition table");
+			}
 		} else {
 			throw new BadRequestException("Unable to find next routing/state in the state transition table");
 		}
@@ -1294,7 +1307,11 @@ public class ExecuteSignTransaction extends Transaction {
 			RoutingsSummary nextRouting;
 
 			if (nextRoutingList != null) {
-				nextRouting = nextRoutingList.get(0);
+				try {		
+					nextRouting = nextRoutingList.get(0);
+				}catch(Throwable e) {
+					throw new BadRequestException("Unable to find record for xref in routing summary table");
+				}
 			} else {
 				throw new BadRequestException("Unable to find record for xref in routing summary table");
 			}
@@ -1306,6 +1323,38 @@ public class ExecuteSignTransaction extends Transaction {
 
 			em.merge(nextRouting);
 		}
+
+	}
+	
+	private void activateOrDeactivateBasedOnStopLight(String xref, String sequence, String processType, String stopLightStatus) {
+
+		Query queryForPlyCheck = em.createQuery(
+				"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.processType = :arg3 and a.id.routingType = :arg4");
+
+		queryForPlyCheck.setParameter("arg1", xref);
+		queryForPlyCheck.setParameter("arg2", sequence);
+		queryForPlyCheck.setParameter("arg3", processType);
+		queryForPlyCheck.setParameter("arg4", "PLY CHECK");
+
+		List<RoutingsSummary> plyCheckRoutingList = queryForPlyCheck.getResultList();
+
+		RoutingsSummary plyCheckRouting;
+
+		if (plyCheckRoutingList != null) {
+			plyCheckRouting = plyCheckRoutingList.get(0);
+		} else {
+			throw new BadRequestException("Unable to find record for xref in routing summary table");
+		}
+
+		if(stopLightStatus.equals("GREEN")) {
+			plyCheckRouting.setActivated("N");
+		}
+		else if(stopLightStatus.equals("RED") || stopLightStatus.equals("YELLOW")) {
+			plyCheckRouting.setActivated("Y");
+		}
+
+
+		em.merge(plyCheckRouting);
 
 	}
 

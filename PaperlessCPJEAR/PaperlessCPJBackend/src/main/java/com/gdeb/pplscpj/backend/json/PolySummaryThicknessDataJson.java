@@ -47,18 +47,18 @@ public class PolySummaryThicknessDataJson {
 			overallT2 += layer.T2Number;
 			overallT3 += layer.T3Number;
 
-			if(layer.kind.contentEquals("PPC")) {
+			if(layer.kind != null && layer.kind.contentEquals("PPC")) {
 				PPCT1 += layer.T1Number;
 				PPCT2 += layer.T2Number;
 				PPCT3 += layer.T3Number;
 				
 			}
-			if(layer.type.contentEquals("HDPE")) {
+			if(layer.type != null && layer.type.contentEquals("HDPE")) {
 				HDPET1 += layer.T1Number;
 				HDPET2 += layer.T2Number;
 				HDPET3 += layer.T3Number;
 			}
-			else if(layer.type.contentEquals("BEAD")) {
+			else if(layer.type != null && layer.type.contentEquals("BEAD")) {
 				beadT1 += layer.T1Number;
 				beadT2 += layer.T2Number;
 				beadT3 += layer.T3Number;
@@ -92,16 +92,40 @@ public class PolySummaryThicknessDataJson {
 				String name = signatureOqe.getName();
 				switch(name) {
 					case "LAYER_THICKNESS1" :
-						this.T1 = signatureOqe.getValue().trim();
-						this.T1Number = convertStringToNumber(this.T1);
+						if(signatureOqe.getValue().trim() != null && !signatureOqe.getValue().trim().isEmpty()) {
+							this.T1 = signatureOqe.getValue().trim();
+							this.T1Number = convertStringToNumber(this.T1);
+							// new change to add padding to the number so that it looks consistent in the UI
+							this.T1 = new DecimalFormat("0.00000").format(this.T1Number);
+						}
+						else {
+							this.T1 = "0.00000";
+							this.T1Number = Float.parseFloat(this.T1);
+						}
 						break;
 					case "LAYER_THICKNESS2" :
-						this.T2 = signatureOqe.getValue().trim();
-						this.T2Number = convertStringToNumber(this.T2);
+						if(signatureOqe.getValue().trim() != null && !signatureOqe.getValue().trim().isEmpty()) {
+							this.T2 = signatureOqe.getValue().trim();
+							this.T2Number = convertStringToNumber(this.T2);
+							// new change to add padding to the number so that it looks consistent in the UI
+							this.T2 = new DecimalFormat("0.00000").format(this.T2Number);
+						}
+						else {
+							this.T2 = "0.00000";
+							this.T2Number = Float.parseFloat(this.T2);
+						}
 						break;
 					case "LAYER_THICKNESS3" :
-						this.T3 = signatureOqe.getValue().trim();
-						this.T3Number = convertStringToNumber(this.T3);
+						if(signatureOqe.getValue().trim() != null && !signatureOqe.getValue().trim().isEmpty()) {
+							this.T3 = signatureOqe.getValue().trim();
+							this.T3Number = convertStringToNumber(this.T3);
+							// new change to add padding to the number so that it looks consistent in the UI
+							this.T3 = new DecimalFormat("0.00000").format(this.T3Number);
+						}
+						else {
+							this.T3 = "0.00000";
+							this.T3Number = Float.parseFloat(this.T3);
+						}
 						break;
 					case "POLY_TYPE":
 						this.type = signatureOqe.getValue().trim();
@@ -115,6 +139,7 @@ public class PolySummaryThicknessDataJson {
 				}
 			}
 		}
+		
 		
 		public float convertStringToNumber(String string) {
 			float result = 0;

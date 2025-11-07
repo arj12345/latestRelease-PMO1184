@@ -1,0 +1,157 @@
+import React, {ChangeEvent} from 'react';
+import {RoutingTypeOqe} from '../../../../model';
+import {TextField, Typography} from '@mui/material';
+import {isOqeDisabledBasedOnOtherOqes, isOqeRequired, validateNumericEntry} from '../utils';
+import {isNumber} from '../../../../utils/Strings';
+import {ErrorType, LastEventTriggeredType, LastOQETriggeredType} from '../SignRoutingStepDrawer';
+import {getParentOQE} from './additionalRequirements';
+import Collapse from "@mui/material/Collapse";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+
+interface NumberOQEProps {
+  fieldObj: RoutingTypeOqe;
+  oqes: RoutingTypeOqe[];
+  onChange: (key: string, value: any) => void;
+  disableComponent: boolean;
+  oqeRequiredBool: boolean;
+  errors: ErrorType;
+  setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
+  id: string;
+  setCurrentWeldCountValue: (value: string) => void;
+  parentOQEsDefaults: Map<string, string>;
+  lastOQETriggered: React.MutableRefObject<LastOQETriggeredType | undefined>;
+  setParentOQEsDefaults: (map: Map<string, string>) => void;
+  defaultValues: Map<string, string>;
+  setDefaultValues: (map: Map<string, string>) => void;
+  previousOQEValue:string|undefined;
+  lastEventTriggered: React.MutableRefObject<LastEventTriggeredType | undefined>,
+  isValidating: boolean
+}
+
+export default function NumberOQE({
+                                    fieldObj,
+                                    oqes,
+                                    onChange,
+                                    disableComponent,
+                                    oqeRequiredBool,
+                                    errors,
+                                    setErrors,
+                                    setCurrentWeldCountValue,
+                                    id,
+                                    parentOQEsDefaults,
+                                    setParentOQEsDefaults,
+                                    lastOQETriggered,
+                                    defaultValues,
+                                    setDefaultValues,
+                                    previousOQEValue, lastEventTriggered, isValidating
+                                  }: NumberOQEProps) {
+  const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
+  const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
+  const error = errors[fieldObj.oqe]?.length <= 24 ? errors[fieldObj.oqe] : null;
+  const longError = errors[fieldObj.oqe]?.length > 24 ? errors[fieldObj.oqe] : null;
+  const isOQEConditional = getParentOQE(fieldObj.additionalRequirements) && isOqeRequired(fieldObj);
+  const additionalRequirementsObject = fieldObj.additionalRequirements? JSON.parse(fieldObj.additionalRequirements): null;
+  const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
+  const originalID = id.substring(0, id.lastIndexOf("_"))
+  const collectionCount = id.substring(id.lastIndexOf("_")+1, id.length)
+
+  React.useEffect(()=>{
+    if(!previousOQEValue) return;
+
+    if(fieldObj?.value === undefined){
+      onChange(fieldObj.oqe, previousOQEValue);
+      if (id === "WELDER_COUNT") {
+        setCurrentWeldCountValue(previousOQEValue);
+      }
+    }
+
+  },[previousOQEValue, fieldObj])
+
+  React.useEffect(()=>{
+    if(isDisabled && isOQEConditional && !!fieldObj.value){
+      onChange(fieldObj.oqe, defaultValues.get(id)||'');
+    }
+  },[isDisabled, isOQEConditional])
+
+  function handleInputChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+
+    const isValid = validateNumericEntry(e.target.value, additionalRequirementsObject, fieldObj.displayType2 || "");
+
+    if (id === 'WELDER_COUNT') {
+      setCurrentWeldCountValue(e.target.value);
+    }
+
+    isValid && onChange(fieldObj.oqe, e.target.value);
+
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
+  }
+
+  React.useEffect(() => {
+
+    if (defaultValues.has(id)) {
+      // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
+      onChange(fieldObj.oqe, defaultValues.get(id));
+
+      const map = new Map(defaultValues);
+      map.delete(id);
+      setDefaultValues(new Map(map));
+    }
+  }, [defaultValues.size]);
+
+  if (fieldObj.displayType2 === 'DECIMAL') {
+    //TODO
+    // if this is decimal do we need to return Textfiled with unique specification
+  }
+
+  function getHelperText() {
+    if (error) {
+      return error;
+    }
+
+    if (additionalRequirementsObject) {
+      const {maxCharsBeforeDecimal, maxCharsAfterDecimal} = additionalRequirementsObject;
+      if (maxCharsBeforeDecimal && maxCharsAfterDecimal) {
+        return `Max of ${maxCharsAfterDecimal} characters after the decimal`;
+      }
+    }
+
+    return isOQEConditional ? "Conditionally required" : helperText ? helperText : ' ';
+  }
+
+  return (
+      <>
+        <TextField
+            autoComplete='off'
+            helperText={getHelperText()}
+            error={!!error || !!longError}
+            fullWidth
+            variant='filled'
+            value={fieldObj.value || ''}
+            key={fieldObj.oqe}
+            //TODO make sure to grab disabled from additionalRequirements json string
+            disabled={isDisabled || isValidating}
+            inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
+            //maxRows={fieldObj.maxLength > 25 ? 2 : 1}
+            //multiline
+            onChange={handleInputChange}
+            required={isRequired}
+            label={fieldObj.oqeDisplayname}
+        />
+        <Collapse in={!!longError}>
+          <div style={{
+            display: 'flex',
+            marginTop: '.5rem',
+            marginBottom: '1.5rem',
+            alignItems: 'center',
+            textAlign: 'left',
+            gap: '.5rem'
+          }}>
+            <ErrorOutlineIcon color='error'/>
+            <Typography component={'div'} variant='caption'
+                        color={'textSecondary'}><i>{longError || ''}</i></Typography>
+          </div>
+        </Collapse>
+      </>
+  );
+
+}

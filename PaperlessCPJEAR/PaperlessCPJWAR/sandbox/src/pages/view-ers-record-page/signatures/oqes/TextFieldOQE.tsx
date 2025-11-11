@@ -1,7 +1,7 @@
 import React, {useContext} from 'react';
 import {RoutingTypeOqe} from '../../../../model';
 import dayjs, {Dayjs} from 'dayjs';
-import {TextField, Typography} from '@mui/material';
+import {Button, TextField, Typography} from '@mui/material';
 import {DesktopDatePicker, LocalizationProvider, MobileDatePicker} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
@@ -102,11 +102,12 @@ export default function TextFieldOQE({
   }, [oqeDefaultValue, defaultValues.size]);
 
 
-  React.useEffect(()=>{
-    if(fieldObj.displayType2 === 'DATE'&& fieldObj?.value === undefined){
-      handleDateChange(dayjs())
-    }
-  },[fieldObj])
+  // Commented this out so that the DATE field would not default to todays date, want to leave it blank so user has to input value
+  // React.useEffect(()=>{
+  //   if(fieldObj.displayType2 === 'DATE'&& fieldObj?.value === undefined){
+  //     handleDateChange(dayjs())
+  //   }
+  // },[fieldObj])
 
   React.useEffect(()=>{
     if(!previousOQEValue) return;
@@ -158,13 +159,15 @@ export default function TextFieldOQE({
               key={fieldObj.oqe}
               disabled={isDisabled || isValidating}
               label={fieldObj.oqeDisplayname}
-              inputFormat='MM/DD/YYYY'
-              value={fieldObj.value || dayjs()}
+              inputFormat='DD-MMM-YYYY'
+              value={fieldObj.value || null}
+              maxDate={dayjs()}
               onChange={handleDateChange}
               renderInput={(params) => (
                 <TextField
                   fullWidth
                   {...params}
+                  inputProps={{...params.inputProps, readOnly: true}}
                   autoComplete='off'
                   error={!!error}
                   helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
@@ -180,19 +183,21 @@ export default function TextFieldOQE({
               key={fieldObj.oqe}
               disabled={isDisabled || isValidating}
               label={fieldObj.oqeDisplayname}
-              inputFormat='MM/DD/YYYY'
-              value={fieldObj.value || dayjs()}
+              inputFormat='DD-MMM-YYYY'
+              value={fieldObj.value || null}
+              maxDate={dayjs()}
               onChange={handleDateChange}
               renderInput={(params) => (
-                <TextField
-                  fullWidth
-                  {...params}
-                  autoComplete='off'
-                  error={!!error}
-                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-                  variant='filled'
-                  required={isRequired}
-                />
+                  <TextField
+                      fullWidth
+                      {...params}
+                      inputProps={{...params.inputProps, readOnly: true}}
+                      autoComplete='off'
+                      error={!!error}
+                      helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
+                      variant='filled'
+                      required={isRequired}
+                  />
               )}
             />
           </LocalizationProvider>

@@ -223,6 +223,7 @@ import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadg
 import {getFillersName} from "../../../utils/signatures";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { AppContext } from '../../../utils/LayoutWrapper';
+import DateOQE from "./oqes/DateOQE";
 
 interface DrawerStyles {
   $width: string;
@@ -1000,6 +1001,34 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   fieldObj={field}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
+                  isValidating={isValidating}
+              />
+            </div>
+        );
+      }
+
+      if (field.displayType === NON_STRUCTURAL_OQE_TYPES.DATE) {
+        return (
+            <div key={field.oqe}>
+              {displayCollectionLayer}
+              <DateOQE
+                  previousOQEValue={previousOQEValue}
+                  setErrors={setErrors}
+                  errors={errors}
+                  fieldObj={field}
+                  disableComponent={disableComponent}
+                  oqeRequiredBool={oqeRequiredBool}
+                  oqes={signatureNonStructuralForm}
+                  onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
+                  parentOQEsValues={parentOQEsValues}
+                  setParentOQEsValues={setParentOQEsValues}
+                  parentOQEsWithJSON={parentOQEsWithJSON}
+                  defaultValues={defaultValues}
+                  setDefaultValues={setDefaultValues}
+                  parentOQEsDefaults={parentOQEsDefaults}
+                  setParentOQEsDefaults={setParentOQEsDefaults}
+                  lastOQETriggered={lastOQETriggered}
+                  id={uniqueOQEName}
                   isValidating={isValidating}
               />
             </div>

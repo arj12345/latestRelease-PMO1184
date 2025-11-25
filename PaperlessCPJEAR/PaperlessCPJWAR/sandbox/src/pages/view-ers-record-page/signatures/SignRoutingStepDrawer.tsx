@@ -93,7 +93,8 @@ import {
   P1_RECORDS_REVIEW, P1_ROOT_KICK_CORRECTED,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
+  P1_WELDROOT, P2_BASE_MAT_WELD_BUILD_UP,
+  P2_FINAL_LAYER_VT, P2_RECORDS_REVIEW, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
@@ -349,7 +350,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
   // disable partial sign button on all P1 routings except for records review, and on all flex hose and flex hose install routings
   const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI)) ? true : false
-
+  const isKickDisabled = (processType === PROCESS_TYPES.P2 && currentRouting === P2_BASE_MAT_WELD_BUILD_UP)
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
@@ -1882,7 +1883,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         xref,
         getUpdatedSequence(ersDetails.sequence),
         'Sign',
-        processType === PROCESS_TYPES.P1 ? 'Mobile P1 Records Review Signoff' : 'Mobile P2 Final NDT Signoff',
+        processType === PROCESS_TYPES.P1 ? 'Mobile P1 Records Review Signoff' : 'Mobile P2 Final Layer VT Signoff',
         isJointButtWeld,
         currentRouting,
         processType
@@ -1894,7 +1895,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         const payload = cpjFinalSignoff.getCpjPayload(signatures);
 
         await dispatch(postCpjSignOff({ forceRefresh: true, cancelTokenSource: null }, xref, payload));
-        if (newRouting === P1_FILE_RT_FILM_PACKS && currentRouting === P1_RECORDS_REVIEW) {
+        if ((newRouting === P1_FILE_RT_FILM_PACKS && currentRouting === P1_RECORDS_REVIEW) || (newRouting === P2_RECORDS_REVIEW && currentRouting === P2_FINAL_LAYER_VT)) {
+          const nextJob = convertRoutingNameToDesktop(newRouting, processType)
           await dispatch(
               postCpjRouting(
                   { forceRefresh: true, cancelTokenSource: null },
@@ -1902,7 +1904,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                     xref: xref,
                     seq: ersDetails.sequence,
                     cpj_status: 'SOLD',
-                    next_job: 'RTFILE',
+                    next_job: nextJob,
                   },
                   processType
               )
@@ -2074,8 +2076,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
           if (signatureType === 'Sign') {
             if (processType === PROCESS_TYPES.P2) {
-              if (currentRouting === 'FINAL NDT') {
-                await executeCPJFinalSignOff();
+              if (currentRouting === P2_FINAL_LAYER_VT || currentRouting === P2_RECORDS_REVIEW) {
+                await executeCPJFinalSignOff(newRouting);
                 isPostCpjRoutingExecuted = true;
               }
             }
@@ -2457,7 +2459,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               <ToggleButton disabled={isPartialDisabled} value='Partial'>
                 PARTIAL
               </ToggleButton>
-              <ToggleButton value='Kick'>KICK</ToggleButton>
+              <ToggleButton disabled={isKickDisabled} value='Kick'>KICK</ToggleButton>
               {processType === PROCESS_TYPES.P1 && currentRouting === P1_RECORDS_REVIEW ? <ToggleButton value='Audit'>AUDIT</ToggleButton> : undefined}
             </ToggleButtonGroupWrapped>
           </div>

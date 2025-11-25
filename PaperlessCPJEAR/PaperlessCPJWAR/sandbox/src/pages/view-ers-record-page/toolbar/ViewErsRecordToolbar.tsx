@@ -34,7 +34,7 @@ import {
     INITIAL_CPJ_ROUTING,
     JFP1,
     JFP2, P1_CONSUMABLE_INSERT,
-    P1_FILE_RT_FILM_PACKS, P2_FIT, P2_TACK, PROCESS_TYPES
+    P1_FILE_RT_FILM_PACKS, P2_FIT, P2_RECORDS_REVIEW, P2_TACK, PROCESS_TYPES
 } from "../../../constants/Strings";
 import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
@@ -498,8 +498,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 (welderQualErrorsRequest && welderQualErrorsRequest.isFetching) ||
                 currentRouting === INITIAL_CPJ_ROUTING ||
                 currentRouting === FINAL_CPJ_ROUTING ||
-                (cpjStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
-                (ersStatusTrimmed === 'SOLD' && currentRouting !== P1_FILE_RT_FILM_PACKS) ||
+                (cpjStatusTrimmed === 'SOLD' && (processType === PROCESS_TYPES.P1 && currentRouting !== P1_FILE_RT_FILM_PACKS) || (processType === PROCESS_TYPES.P2 && currentRouting !== P2_RECORDS_REVIEW)) || // for p1 even with status sold we need to be able to sign on file rt film packs
+                (ersStatusTrimmed === 'SOLD' && (processType === PROCESS_TYPES.P1 && currentRouting !== P1_FILE_RT_FILM_PACKS) || (processType === PROCESS_TYPES.P2 && currentRouting !== P2_RECORDS_REVIEW)) || // and for p2 we need to be able to sign on sold for records review
                 cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
                 nextJobTrimmed === JFP1 ||
                 nextJobTrimmed === JFP2 ||

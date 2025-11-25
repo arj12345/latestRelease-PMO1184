@@ -100,7 +100,14 @@ import {
   STRUCT_APPLICABLE_PROCEDURE,
   STRUCT_PENETRANT_MANUFACTURER,
   STRUCT_PENETRANT_TYPE,
-  OTHER_VALUE, NON_WELD, NON_WELD_INSPECTION, QA_NQC_REVIEW_FLEX_HOSE,
+  OTHER_VALUE,
+  NON_WELD,
+  NON_WELD_INSPECTION,
+  QA_NQC_REVIEW_FLEX_HOSE,
+  NOT_NEW_MATERIAL,
+  P1_WELDROOT,
+  P2_RECORDS_REVIEW,
+  P2_REFIT_BASE_MAT_5X_VT, P2_BASE_MAT_WELD_BUILD_UP, P2_ROOT_LAYER_5XVT, P2_FINAL_LAYER_VT, P2_WELD_ROOT_LAYER,
 } from '../../../constants/Strings';
 import { JSONArray, JSONObject } from './oqes/additionalRequirements';
 import {ERSOverallData, GatherAllData, Override, PolySummaryThicknessData} from '../../../model/internal/Miscellaneous';
@@ -1352,7 +1359,7 @@ export function generateNonStructuralOQEsPayload(
     if(processType === PROCESS_TYPES.P1 && currentRouting === P1_FIT && ersInfo.jointType === "WB"){
       specialCondition = "WB";
     }
-    if (currentRouting === P1_FINAL_LAYER_VT) {
+    if (processType === PROCESS_TYPES.P1 && currentRouting === P1_FINAL_LAYER_VT) {
       specialCondition = determineFinalVTTransition(allSignatures || [], allSeqSignatures, ersInfo, signatureNonStructuralForm);
     }
     if (currentRouting === P1_RT_VIEWER) {
@@ -1392,10 +1399,22 @@ export function generateNonStructuralOQEsPayload(
         specialCondition = "INTERIM_SIGN"
       }
     }
+    //PMO-1184 Drop 3 - Special condition on REFIT where if either material 1 OR material 2 have new material selected as NO. We hit this condition and go to REFIT BASE MATERIAL 5XVT instead of FIT (applies to P1 and P2)
+    //For P2 for now, may also need for P1 @TODO1184
+    if(processType === PROCESS_TYPES.P2 && currentRouting === P2_REFIT){
+      const newMaterialMemb1 = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'NEW_MATERIAL_MEMBER1');
+      const newMaterialMemb2 = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'NEW_MATERIAL_MEMBER2');
+      if ((newMaterialMemb1 && newMaterialMemb1.value == "NO") || (newMaterialMemb2 && newMaterialMemb2.value == "NO")) {
+        specialCondition = NOT_NEW_MATERIAL
+      }
+
+    }
   } else { // else if it is a kick
+    //PMO-1184 Drop 3 this check no longer applies to P2 because the kick will always go back to WELD ROOT
+    //May need to also change for P1 once we see that process map @TODO1184
     //If on ROOT NDT and one of selected kick reasons is under welded (20,21)  We need to force special condition state transition to WELD ROOT
     //This needs to be done here and not in same area as KICK_TO_GRADE_A because we need the cpjSignOQEData map to know what are the selected KICK Reasons.
-    if (currentRouting === P1_ROOT_NDT && checkForUnderWeldedKickReasons(signatureNonStructuralForm)) { // for P1 and P2
+    if (processType === PROCESS_TYPES.P1 && currentRouting === P1_ROOT_NDT && checkForUnderWeldedKickReasons(signatureNonStructuralForm)) { // for P1
       specialCondition = KICK_TO_WELD_ROOT;
     }
     // if WB we want to kick back to consumable insert from tack
@@ -1420,9 +1439,10 @@ export function generateNonStructuralOQEsPayload(
         specialCondition = "PANEL_EXCLUSION_YES"
       }
     }
-    if (processType === PROCESS_TYPES.P2 && currentRouting === P1_TACK && gradeARequired(allSignatures || [])) { //P1_TACK = "TACK" so this applies to either
-      specialCondition = "KICK_TO_GRADE_A"
-    }
+    // PMO1184 drop 3 - removed this logic from transitioning, TACK kicks will always go back to FIT now regardless if there is a valid grade a signature
+    // if (processType === PROCESS_TYPES.P2 && currentRouting === P2_TACK && gradeARequired(allSignatures || [])) {
+    //   specialCondition = "KICK_TO_GRADE_A"
+    // }
     if (currentRouting === WELDINT_OR_FINAL) {
       specialCondition = "DO_NOT_CLEAR"
     }
@@ -1632,7 +1652,7 @@ const gtaUsedOnAllSteps = (cpjSignatures: SignatureWithOQESAndFiller[]) => {
 
   const goodWeldProcessSignatures = cpjSignatures.filter(
     (s) =>
-      (s.signature.routingType === WELDINT_OR_FINAL || s.signature.routingType === 'TACK' || s.signature.routingType === 'WELD ROOT') && isGoodSign(s.signature)
+      (s.signature.routingType === WELDINT_OR_FINAL || s.signature.routingType === P1_TACK || s.signature.routingType === P1_WELDROOT) && isGoodSign(s.signature)
   );
 
   let sig;
@@ -1977,8 +1997,16 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
   switch (processType) {
     case PROCESS_TYPES.P2:
       switch (routingName) {
+        case P2_REFIT_BASE_MAT_5X_VT:
+          nineCharacterRoutingName = `REFIT BM 5X`;
+          break;
+        case P2_BASE_MAT_WELD_BUILD_UP:
+          nineCharacterRoutingName = `BM WELD B-UP`;
+          break;
+        case P2_ROOT_LAYER_5XVT:
+          nineCharacterRoutingName = `ROOT 5XVT`;
+          break;
         case BUDDYCHECK:
-          // console.log("BUDDY CHECK found")
           nineCharacterRoutingName = `BUDDY CHK`;
           break;
         case P2_PRETACK:
@@ -1995,6 +2023,15 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
           break;
         case WELDINT_OR_FINAL:
           nineCharacterRoutingName = `WELD I/F`;
+          break;
+        case P2_WELD_ROOT_LAYER:
+          nineCharacterRoutingName = `WELD ROOT`;
+          break;
+        case P2_FINAL_LAYER_VT:
+          nineCharacterRoutingName = `FINAL VT`;
+          break;
+        case P2_RECORDS_REVIEW:
+          nineCharacterRoutingName = `RECORDS`;
           break;
         default:
           // console.log("Default, no matches so return value passed in.")
@@ -2167,7 +2204,7 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
           nineCharacterRoutingName = `RECORDS`;
           break;
         case P1_FILE_RT_FILM_PACKS:
-          nineCharacterRoutingName = `FILE RT`;
+          nineCharacterRoutingName = `RTFILE`;
           break;
       }
       break;
@@ -2296,7 +2333,7 @@ export function checkForUnderWeldedKickReasons(oqeCollections: RoutingTypeOqe[])
       //At least one of the 2 user selected Kick Reasons was 20,21
       if (kickReasonCode === '20' || kickReasonCode === '21') {
         underWeldedKickReason = true;
-        console.log(`Under Welded Kick Reason was selected, go to WELD ROOT.  Reason code: ${kickReasonCode}`);
+        console.log(`Under Welded Kick Reason was selected, go to WELD ROOT LAYER.  Reason code: ${kickReasonCode}`);
       }
     });
   }

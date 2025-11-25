@@ -1,4 +1,4 @@
-import { ERS_FINAL_SOLD_DATE, OQE_COLLECTIONS, P2_FINAL_NDT, P2_FIT, P2_ROOT_NDT, P2_TACK } from '../../../../../constants/Strings';
+import { ERS_FINAL_SOLD_DATE, OQE_COLLECTIONS, P2_FINAL_LAYER_VT, P2_FIT, P2_ROOT_LAYER_5XVT, P2_TACK } from '../../../../../constants/Strings';
 import { SignatureWithOQESAndFiller } from '../../../../../model';
 import { convertToERSMainFrameFormat } from '../../cpjUtils';
 import FinalERSPackage from '../FinalErsPackage';
@@ -58,7 +58,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
   //Root NDT – For P2, write back “5X”.
   getRootNDT() {
-    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_ROOT_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_ROOT_LAYER_5XVT);
 
     return signature[0] ? '5X' : '';
   }
@@ -76,9 +76,9 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   // NDT Disposition – if Final NDT then use “A”.  But if prior to Cut Chit then “R” if current routing step is Final NDT.  For any other routing use blank.  Note, prior to Cut Chit, need to do a Partial Sign to ERS.  Note Cut Chit results in that other status field as being DEPROGRESSED
   getNDTDisp(currentRouting: string) {
     let ndtDisposition = '';
-    if (this.signOrPartial === 'Partial' && currentRouting === P2_FINAL_NDT) {
+    if (this.signOrPartial === 'Partial' && currentRouting === P2_FINAL_LAYER_VT) {
       ndtDisposition = 'R';
-    } else if (this.signOrPartial === 'Partial' && currentRouting !== P2_FINAL_NDT) {
+    } else if (this.signOrPartial === 'Partial' && currentRouting !== P2_FINAL_LAYER_VT) {
       ndtDisposition = '';
     } else {
       ndtDisposition = 'A';
@@ -90,7 +90,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   //For P2 this is defined as the signer of the FINAL NDT Routing
   //Final Inspection Badge – Find last routing signature badge for Final NDT.
   getFinalInspectionBadge() {
-    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_LAYER_VT);
 
     // console.log(signature[0] ? 'Final Inspector Badge: ' + signature[0].signature.badge : '');
 
@@ -98,7 +98,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   }
 
   getFinalIdOk() {
-    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_LAYER_VT);
 
     let finalIDOK = signature?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'ID_OK');
 
@@ -111,7 +111,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
 
   //NDT Disposition Date – Add new OQE to enter the date when NDT was performed.  Write back that date to ERS.   Final NDT.  (Entered 02/19/2021 but saved as 02/19/21 in Desktop.)
   getFinalNDTDispositionDate() {
-    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_LAYER_VT);
 
     let finalDispositionDate = signature?.[0]?.signature?.dateTime || '';
 
@@ -123,7 +123,7 @@ export default class FinalP2ERSPackage extends FinalERSPackage {
   }
 
   getSoldDate() {
-    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_NDT);
+    const signature = this.allCPJSignatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FINAL_LAYER_VT);
 
     // console.log(signature[0] ? 'Sold Date: ' + signature[0].signature.dateTime : 'Sold Date: ');
 

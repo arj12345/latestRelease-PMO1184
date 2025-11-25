@@ -12,7 +12,7 @@ import Collapse from "@mui/material/Collapse";
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import {ThemeProviderContext} from '@d604/origin-ui';
 
-interface TextFieldOQEProps {
+interface DateOQEProps {
   fieldObj: RoutingTypeOqe;
   oqes: RoutingTypeOqe[];
   parentOQEsValues: Map<string, string>;
@@ -33,7 +33,7 @@ interface TextFieldOQEProps {
   isValidating: boolean
 }
 
-export default function TextFieldOQE({
+export default function DateOQE({
   fieldObj,
   oqes,
   onChange,
@@ -52,7 +52,7 @@ export default function TextFieldOQE({
   setErrors,
   previousOQEValue,
   isValidating
-}: TextFieldOQEProps) {
+}: DateOQEProps) {
   const {isMobile} = useContext(ThemeProviderContext)
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
@@ -68,28 +68,12 @@ export default function TextFieldOQE({
   const today = dayjs()
   const tenYearsAgo = today.subtract(10, 'year')
 
-  function handleInputChange(value: string) {
-    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
-    onChange(fieldObj.oqe, value);
- 
-    if (parentOQEsWithJSON) {
-      if (parentOQEsWithJSON.current.size > 0) {
-        const keys = parentOQEsWithJSON.current.keys();
-        let i;
-        for (i of keys) {
-            if (i === id) {
-              //if the current oqe we are selecting is a parent OQE, update its value in the parentOQEsValues map
-              setParentOQEsValues(new Map(parentOQEsValues.set(id, value)));
-              setParentOQEsDefaults(new Map(parentOQEsDefaults.set(id, value)));
-            }
-        }
-      }
-    }
-  }
-
   function handleDateChange(newValue: Dayjs | null) {
     setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
-    onChange(fieldObj.oqe, newValue);
+
+    const formattedValue = newValue ? newValue.format("DD-MMM-YYYY").toUpperCase() : null
+
+    onChange(fieldObj.oqe, formattedValue);
   }
 
   React.useEffect(() => {
@@ -114,14 +98,8 @@ export default function TextFieldOQE({
   React.useEffect(()=>{
     if(!previousOQEValue) return;
 
-   
-    // console.log(previousOQEValue,'previousOQEValue')
-
-    if(fieldObj.displayType2 === 'DATE' && fieldObj?.value === undefined){
+    if(fieldObj?.value === undefined){
       handleDateChange(dayjs(previousOQEValue))
-    }
-    if(fieldObj.displayType2 !== 'DATE' && fieldObj?.value === undefined ){
-      handleInputChange(previousOQEValue);
     }
 
   },[previousOQEValue, fieldObj])
@@ -132,99 +110,59 @@ export default function TextFieldOQE({
       onChange(fieldObj.oqe, defaultValues.get(id)||'');
     }
   },[isDisabled, isOQEConditional])
-  // React.useEffect(() => {
-  //   collectionCount&&console.log(collectionCount)
-
-  //   let genericID = id;
-
-  //   if (collectionCount > 0) {
-  //     // const idSplit = id.split("_");
-  //     // genericID = idSplit&&idSplit[0].trim();
-
-  //     if (defaultValues.has(originalID)) {
-  //       setTextFieldValue(defaultValues.get(originalID))
-
-  //       const map = new Map(defaultValues)
-  //       map.delete(originalID)
-  //       setDefaultValues(new Map(map))
-
-  //     }
-  //   }
-  // }, [defaultValues.size]);
 
   return (
     <>
-      {fieldObj.displayType2 === 'DATE' ? (
-        isMobile ? (
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <MobileDatePicker
-              key={fieldObj.oqe}
-              disabled={isDisabled || isValidating}
-              label={fieldObj.oqeDisplayname}
-              inputFormat='DD-MMM-YYYY'
-              value={fieldObj.value || null}
-              maxDate={today}
-              minDate={tenYearsAgo}
-              onChange={handleDateChange}
-              renderInput={(params) => (
+      {isMobile ? (
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <MobileDatePicker
+            key={fieldObj.oqe}
+            disabled={isDisabled || isValidating}
+            label={fieldObj.oqeDisplayname}
+            inputFormat='DD-MMM-YYYY'
+            value={fieldObj.value || null}
+            maxDate={today}
+            minDate={tenYearsAgo}
+            onChange={handleDateChange}
+            renderInput={(params) => (
                 <TextField
-                  fullWidth
-                  {...params}
-                  inputProps={{...params.inputProps, readOnly: true}}
-                  autoComplete='off'
-                  error={!!error}
-                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-                  variant='filled'
-                  required={isRequired}
+                    fullWidth
+                    {...params}
+                    inputProps={{...params.inputProps, readOnly: true}}
+                    autoComplete='off'
+                    error={!!error}
+                    helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
+                    variant='filled'
+                    required={isRequired}
                 />
-              )}
-            />
-          </LocalizationProvider>
-        ) : (
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <DesktopDatePicker
-              key={fieldObj.oqe}
-              disabled={isDisabled || isValidating}
-              label={fieldObj.oqeDisplayname}
-              inputFormat='DD-MMM-YYYY'
-              value={fieldObj.value || null}
-              maxDate={today}
-              minDate={tenYearsAgo}
-              onChange={handleDateChange}
-              renderInput={(params) => (
-                  <TextField
-                      fullWidth
-                      {...params}
-                      inputProps={{...params.inputProps, readOnly: true}}
-                      autoComplete='off'
-                      error={!!error}
-                      helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-                      variant='filled'
-                      required={isRequired}
-                  />
-              )}
-            />
-          </LocalizationProvider>
-        )
-      ) : (
-        <TextField
-          autoComplete='off'
-          helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
-          error={!!error || !!longError}
-          variant='filled'
-          value={fieldObj.value || ''}
-          key={fieldObj.oqe}
-          //TODO make sure to grab disabled from additionalRequirements json string
-          disabled={isDisabled || isValidating}
-          inputProps={{ maxLength: fieldObj.maxLength}}
-          // inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
-          //maxRows={fieldObj.maxLength > 25 ? 2 : 1}
-          //multiline
-          fullWidth
-          onChange={(e)=>handleInputChange(e.target.value)}
-          required={isRequired}
-          label={fieldObj.oqeDisplayname}
+            )}
         />
+      </LocalizationProvider>
+      ) : (
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+        <DesktopDatePicker
+            key={fieldObj.oqe}
+            disabled={isDisabled || isValidating}
+            label={fieldObj.oqeDisplayname}
+            inputFormat='DD-MMM-YYYY'
+            value={fieldObj.value || null}
+            maxDate={today}
+            minDate={tenYearsAgo}
+            onChange={handleDateChange}
+            renderInput={(params) => (
+                <TextField
+                    fullWidth
+                    {...params}
+                    inputProps={{...params.inputProps, readOnly: true}}
+                    autoComplete='off'
+                    error={!!error}
+                    helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
+                    variant='filled'
+                    required={isRequired}
+                />
+            )}
+        />
+      </LocalizationProvider>
       )}
       <Collapse in={!!longError}>
         <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>

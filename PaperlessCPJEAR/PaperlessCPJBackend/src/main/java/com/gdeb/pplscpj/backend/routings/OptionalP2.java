@@ -5,9 +5,10 @@ import java.util.Arrays;
 public enum OptionalP2{
     GRADE_A("GRADE A"),
     BUDDY_CHECK("BUDDY CHECK"),
-    ROOT_UNSAT_CORRECTED("ROOT UNSAT CORRECTED"),
-    UNSAT_CORRECTED("UNSAT CORRECTED"),
-    ROOT_KICK_CORRECTED("ROOT KICK CORRECTED");
+    //ROOT_UNSAT_CORRECTED("ROOT UNSAT CORRECTED"), //pmo1184 drop 3 removed
+    //UNSAT_CORRECTED("UNSAT CORRECTED"), //pmo1184 drop 3 removed
+	REFIT_BASE_MATERIAL_5XVT("REFIT BASE MATERIAL 5XVT"), //pmo1184 drop 3 added routing for P2
+	BASE_MATERIAL_WELD_BUILDUP("BASE MATERIAL WELD BUILD-UP"); //pmo1184 drop 3 added routing for P2
 
     private final String routingName;
 

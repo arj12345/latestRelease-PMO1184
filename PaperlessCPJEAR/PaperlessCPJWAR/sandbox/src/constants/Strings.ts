@@ -229,18 +229,21 @@ export const P1_ROOT_KICK_CORRECTED_EVENT_CODE = "P1_ROOT_KICK_REWORK_NOT_QUAL";
 //P2 Joints currently contains one routing where SSP Work Activity PQS validation is needed.  FINAL NDT
 //13 P2 routings as defined in the CPJ Routings Table.  4 are optional, REFIT only occurs on sequence > 1
 export const P2_REFIT = "REFIT";
+export const P2_REFIT_BASE_MAT_5X_VT = "REFIT BASE MATERIAL 5XVT" //PMO1184 Drop 3 - added
+export const P2_BASE_MAT_WELD_BUILD_UP = "BASE MATERIAL WELD BUILD-UP" //PMO1184 Drop 3 - added
 export const P2_FIT = "FIT";
 export const P2_GRADE_A = "GRADE A";
-export const P2_PRETACK = "PRE-TACK INSP";
+export const P2_PRETACK = "PRE-TACK INSP"; //PMO1184 Drop 3 - removed
 export const P2_TACK = "TACK";
-export const P2_POSTTACK = "POST TACK INSP";
+export const P2_POSTTACK = "POST TACK INSP"; //PMO1184 Drop 3 - removed
 export const BUDDYCHECK = "BUDDY CHECK";
-export const P2_WELDROOT = "WELD ROOT";
-export const P2_ROOT_NDT = "ROOT NDT";  //Formerly ROOT 5X VT
-export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE INDICATIONS;
-export const WELDINT_OR_FINAL = "WELD INT OR FINAL";
-export const P2_FINAL_NDT = "FINAL NDT";
-export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED";
+export const P2_WELD_ROOT_LAYER = "WELD ROOT LAYER"; //PMO1184 Drop 3 - changed from WELD ROOT to WELD ROOT LAYER
+export const P2_ROOT_LAYER_5XVT = "ROOT LAYER 5XVT"; //PMO1184 Drop 3 - changed from ROOT NDT to ROOT LAYER 5XVT
+export const P2_ROOT_UNSAT_CORRECTED = "ROOT UNSAT CORRECTED"  //Formerly REMOVE INDICATIONS; //PMO1184 Drop 3 - removed
+export const WELDINT_OR_FINAL = "WELD INTERMEDIATE OR FINAL LAYER"; //PMO1184 Drop 3 - changed from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+export const P2_FINAL_LAYER_VT = "FINAL LAYER VT"; //PMO1184 Drop 3 - changed from FINAL NDT to FINAL LAYER VT
+export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED"; //PMO1184 Drop 3 - removed
+export const P2_RECORDS_REVIEW = "RECORDS REVIEW" //PMO1184 Drop 3 - added
 export const NORMAL_OQE = "NORMAL";
 
 //All LEAD Routings
@@ -302,6 +305,7 @@ export const KICK_TO_GRADE_A = "KICK_TO_GRADE_A";  //Special condition field for
 export const KICK_TO_WELD_ROOT = "KICK_TO_WELD_ROOT";  //Special condition field for P2 ROOT NDT routing only where if one of the selected kick reasons is 20, 21, or 22 then we transition to WELD ROOT.
 export const DO_NOT_CLEAR = "DO_NOT_CLEAR";        //Special condition field for P2 WELD INT OR FINAL routing where a kick signature is created but we leave the kicked signatures alone. Must match with value on executeSign service code.
 
+export const NOT_NEW_MATERIAL = "NOT_NEW_MATERIAL"; //PMO-1184 Drop 3 - Special condition on REFIT where if either material 1 OR material 2 have new material selected as NO. We hit this condition and go to REFIT BASE MATERIAL 5XVT instead of FIT (applies to P1 and P2)
 
 //P1 and P2 Special OQE checks
 export const FIT_SHIP_SHOP = "SHIP_SHOP";

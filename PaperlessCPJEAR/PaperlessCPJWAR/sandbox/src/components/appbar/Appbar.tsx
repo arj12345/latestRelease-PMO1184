@@ -7,7 +7,7 @@ import {styled} from "@mui/material";
 import {useSelector} from "react-redux";
 import {RootState} from "../../redux/store";
 import {selectAlertDialogProps, selectErsDetails, selectMyInfo, selectPermissions} from "../../redux/selectors";
-import {MapRoutes, ROUTES, SHIPYARD_SP_22_01_URL} from "../../constants/Urls";
+import {MapRoutes, ROUTES, SHIPYARD_SP_22_01_URL, WELD_ENGINEERING_WEBSITE, WELD_PROCEDURES_AND_TECHNIQUE_SHEETS, AD_GROUPS_AND_ROLES_ACCESS} from "../../constants/Urls";
 import {AppbarProps} from "./AppbarProps";
 import WifiIcon from '@mui/icons-material/Wifi';
 import WifiOffOutlinedIcon from '@mui/icons-material/WifiOffOutlined';
@@ -122,7 +122,21 @@ export const helpPopoverProps: HelpPopoverProps = (() => {
         {
             title: "Shipyard Standard Procedure 22.01",
             url: SHIPYARD_SP_22_01_URL
-        }
+        },
+        {
+            title: "Weld Engineering Website",
+            url: WELD_ENGINEERING_WEBSITE
+        },
+        {
+            title: "Weld Procedures and Technique Sheets",
+            url: WELD_PROCEDURES_AND_TECHNIQUE_SHEETS
+        },
+        {
+            title: "Active Directory Groups and Roles Access",
+            url: AD_GROUPS_AND_ROLES_ACCESS
+        },
+
+        
     ];
 
     return {

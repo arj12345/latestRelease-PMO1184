@@ -256,6 +256,10 @@ export const SHIPYARD_SP_22_01_URL = "https://ora.ebnet.gdeb.com/pls/APPL/!displ
                                      "application_id=10101202541506";
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\" +
                                          "Mobile ERS Web App Training Guide.pdf";
+export const WELD_ENGINEERING_WEBSITE = "https://www.ebnet.gdeb.com/homepages/departments/341/Welding_Engineering.html";
+export const WELD_PROCEDURES_AND_TECHNIQUE_SHEETS = "https://www.ebnet.gdeb.com/publications/weld/";
+export const AD_GROUPS_AND_ROLES_ACCESS = "https://sn.ebnet.gdeb.com/esc?id=sc_cat_item&sys_id=19d6c0e1fc37d910afc7febe60ac3a3c";
+                                         
 
 
 

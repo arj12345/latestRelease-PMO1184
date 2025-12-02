@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
@@ -20,10 +22,12 @@ import com.gdeb.pplscpj.backend.json.RoutingSignatureJson;
 import com.gdeb.pplscpj.backend.json.SignWithOqesRequestJson;
 import com.gdeb.pplscpj.backend.json.SignatureOQESJson;
 import com.gdeb.pplscpj.backend.json.SimpleResponse;
+import com.gdeb.pplscpj.backend.routings.OptionalP2;
 import com.gdeb.pplscpj.db.model.Attachment;
 import com.gdeb.pplscpj.db.model.OverallData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqData;
 import com.gdeb.pplscpj.db.model.OverallXrefSeqDataPK;
+import com.gdeb.pplscpj.db.model.Routing;
 import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.RoutingTypeOqe;
 import com.gdeb.pplscpj.db.model.RoutingsSummary;
@@ -217,7 +221,7 @@ public class ExecuteSignTransaction extends Transaction {
 		// DO_NOT_CLEAR condition flag.
 		//CGOLDM-2028 Updated to not mark INT KICK REWORK routing as kick.
 		if (signType.equals("K") && !condition.equals(DO_NOT_CLEAR) && !nextRouting.equals(INT_KICK_REWORK)) {
-			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
+			setSignaturesToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), processType, routingType, nextRouting);
 		} else if (condition.equals(DO_NOT_CLEAR)) {
 			setLastLayerSignatureToKick(routingSignatureJpa.getXrefId(), routingSignatureJpa.getXrefSeq(), nextRouting);
 		}
@@ -582,8 +586,9 @@ public class ExecuteSignTransaction extends Transaction {
 						System.out.println("A Admin Update Editorial Kick record was found.  Stop the play through.");
 						playThrough = false; // end the play through and while loop
 						break;
+						//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
-							&& !record.getRoutingType().equals("WELD INT OR FINAL")
+							&& !record.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")
 							&& !record.getRoutingType().equals(PLY_LAYER) && !record.getRoutingType().equals(PLY_CHECK)
 							&& !record.getRoutingType().equals("PIP TRADE RTI")
 							&& !record.getRoutingType().equals("BURN JS RTI")
@@ -610,8 +615,9 @@ public class ExecuteSignTransaction extends Transaction {
 								processType, record.getRoutingType(), nextRouting, "S");
 
 //					return nextRouting;
+						//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
 					} else if ((record.getSignType().equals("P") || record.getSignType().equals("S"))
-							&& record.getRoutingType().equals("WELD INT OR FINAL")) {
+							&& record.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
 						String finalLayerAnswer = "N";
 
 						long idLong = Long.parseLong(record.getId());
@@ -633,8 +639,9 @@ public class ExecuteSignTransaction extends Transaction {
 
 						// if this is the final sign for this layer
 						if (verify.equals("F")) {
+							//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
 							Query sigsForLayerQuery = em.createQuery(
-									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'WELD INT OR FINAL'");
+									"Select a.id from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.subRoute = :arg3 and a.kicked = null and a.signType != 'K' and a.routingType = 'WELD INTERMEDIATE OR FINAL LAYER'");
 
 							sigsForLayerQuery.setParameter("arg1", xrefId);
 							sigsForLayerQuery.setParameter("arg2", xrefSeq);
@@ -917,8 +924,9 @@ public class ExecuteSignTransaction extends Transaction {
 	}
 
 	private String verifyWelderCount(String xrefId, String xrefSeq, String currentLayer, String welderCount) {
+		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
 		Query query = em.createQuery(
-				"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+				"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INTERMEDIATE OR FINAL LAYER' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
 
 		query.setParameter("arg1", xrefId);
 		query.setParameter("arg2", xrefSeq);
@@ -1358,7 +1366,7 @@ public class ExecuteSignTransaction extends Transaction {
 
 	}
 
-	private void setSignaturesToKick(String xref, String sequence, String routingToBeKicked) {
+	private void setSignaturesToKick(String xref, String sequence, String processType, String currentRouting, String routingToBeKicked) {
 
 		Query q = em.createQuery(
 				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by  a.id desc");
@@ -1383,8 +1391,75 @@ public class ExecuteSignTransaction extends Transaction {
 			}
 		}
 
+		//PMO 1184 Drop 3 - CGOLDM-2731 - for P2 there are now scenarios where you can kick back multiple steps (ex. WELD INT OR FINAL back to FIT)
+		//in these cases we need to kick all route steps in between
+		if(processType.equals("P2")) {
+			checkForMultiKickScenario(xref, sequence, processType, currentRouting, routingToBeKicked);
+		}
+
+		
 	}
 
+	private void checkForMultiKickScenario(String xref, String sequence, String processType, String currentRouting, String routingToBeKicked) {
+		Query routingTableQuery = em.createQuery("Select a from Routing a where a.id.processType = :arg1 order by a.routingOrder, a.routingOrderSecondary ASC");
+
+		routingTableQuery.setParameter("arg1", processType);
+		
+		List<Routing> allRoutings = routingTableQuery.getResultList();
+		
+		// get the routing we are kicking to so we can determine what routing order it is, this will be our lower bound
+		Routing lowerBoundRouting = allRoutings.stream().filter(routing -> routing.getId().getRoutingType().equals(routingToBeKicked)).findFirst().orElse(null);
+
+		// get the current routing so we can determine what routing order it is, this will be our upper bound
+		Routing upperBoundRouting = allRoutings.stream().filter(routing -> routing.getId().getRoutingType().equals(currentRouting)).findFirst().orElse(null);
+
+		Integer lowerBound = lowerBoundRouting != null ? lowerBoundRouting.getRoutingOrder().intValue() : 0;
+		
+		Integer upperBound = upperBoundRouting != null ? upperBoundRouting.getRoutingOrder().intValue() : 0;
+		
+		//This is going to give us a list of all of our routings starting at the lowest index (the one we are kicking to) up to the highest index (the one we are kicking from)
+		List<Routing> allRoutingsToBeKicked = allRoutings.stream().filter(routing -> routing.getRoutingOrder().intValue()>=lowerBound && routing.getRoutingOrder().intValue()<=upperBound).collect(Collectors.toList());
+
+		// find good signatures for these routings and flag them as kicked
+		for(Routing routing : allRoutingsToBeKicked) {
+			String routingType = routing.getId().getRoutingType();
+			
+			Query existingSignsQuery = em.createQuery(
+					"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+			existingSignsQuery.setParameter("arg1", xref);
+			existingSignsQuery.setParameter("arg2", sequence);
+			existingSignsQuery.setParameter("arg3", routingType);
+			
+			List<RoutingSignature> signatureList = existingSignsQuery.getResultList();
+			
+			for(RoutingSignature signature : signatureList) {
+				signature.setKicked("K"); //TODO this was being set to P sometimes in the new UI. For now forcing to "K" but should review why that was happening in the first place 
+				signature.setModifiedTime(new Timestamp(new Date().getTime()));
+				em.merge(signature);
+			}
+			
+			// For each of these routing types get its routingsSummary row and set the status to O for open
+			Query queryForAllRoutings = em.createQuery(
+					"select a from RoutingsSummary a where a.id.xrefId = :arg1 and a.id.xrefSeq = :arg2 and a.id.routingType = :arg3");
+
+			queryForAllRoutings.setParameter("arg1", xref);
+			queryForAllRoutings.setParameter("arg2", sequence);
+			queryForAllRoutings.setParameter("arg3", routingType);
+			
+			List<RoutingsSummary> routingsSummaryList = queryForAllRoutings.getResultList();
+			
+			for(RoutingsSummary routingsSummary : routingsSummaryList) {
+				//if an optional routing like "GRADE A" was kicked, we now want to hide that from the routing summary area
+				if(processType.equals("P2") && OptionalP2.includes(routingsSummary.getId().getRoutingType())){
+					routingsSummary.setActivated("N");
+				}
+				routingsSummary.setStatus("K");
+				em.merge(routingsSummary);
+			}
+			
+		}
+	}
+	
 	// Method for Regular Kick scenario on WELD INTO OR FINAL P2 Routing.
 	// Get the list of all WELD I/F signatures in proper order and set the last one
 	// to be kicked. Update modified time of this kicked signature.

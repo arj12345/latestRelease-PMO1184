@@ -498,8 +498,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
                 (welderQualErrorsRequest && welderQualErrorsRequest.isFetching) ||
                 currentRouting === INITIAL_CPJ_ROUTING ||
                 currentRouting === FINAL_CPJ_ROUTING ||
-                (cpjStatusTrimmed === 'SOLD' && (processType === PROCESS_TYPES.P1 && currentRouting !== P1_FILE_RT_FILM_PACKS) || (processType === PROCESS_TYPES.P2 && currentRouting !== P2_RECORDS_REVIEW)) || // for p1 even with status sold we need to be able to sign on file rt film packs
-                (ersStatusTrimmed === 'SOLD' && (processType === PROCESS_TYPES.P1 && currentRouting !== P1_FILE_RT_FILM_PACKS) || (processType === PROCESS_TYPES.P2 && currentRouting !== P2_RECORDS_REVIEW)) || // and for p2 we need to be able to sign on sold for records review
+                (cpjStatusTrimmed === 'SOLD' && ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_FILE_RT_FILM_PACKS) || (processType === PROCESS_TYPES.P2 && currentRouting !== P2_RECORDS_REVIEW))) || // for p1 even with status sold we need to be able to sign on file rt film packs
+                (ersStatusTrimmed === 'SOLD' && ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_FILE_RT_FILM_PACKS) || (processType === PROCESS_TYPES.P2 && currentRouting !== P2_RECORDS_REVIEW))) || // and for p2 we need to be able to sign on sold for records review
                 cpjStatusTrimmed === INITIAL_CPJ_ROUTING ||
                 nextJobTrimmed === JFP1 ||
                 nextJobTrimmed === JFP2 ||

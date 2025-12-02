@@ -12,8 +12,8 @@ public class RoutingSignatureComparator implements Comparator<RoutingSignatureWi
 		int c;
 
 		c = sig1.getRoutingNumber().compareTo(sig2.getRoutingNumber());
-
-		if ((sig1.getRoutingType().equals("WELD INT OR FINAL") && sig2.getRoutingType().equals("WELD INT OR FINAL"))
+		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+		if ((sig1.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER") && sig2.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER"))
 				|| ((sig1.getRoutingType().equals("PLY LAYER") || (sig1.getRoutingType().equals("PLY CHECK")))
 						&& (sig2.getRoutingType().equals("PLY LAYER")
 								|| (sig2.getRoutingType().equals("PLY CHECK"))))) {

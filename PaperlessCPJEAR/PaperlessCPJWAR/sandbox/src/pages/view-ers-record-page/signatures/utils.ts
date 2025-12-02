@@ -1443,7 +1443,8 @@ export function generateNonStructuralOQEsPayload(
     // if (processType === PROCESS_TYPES.P2 && currentRouting === P2_TACK && gradeARequired(allSignatures || [])) {
     //   specialCondition = "KICK_TO_GRADE_A"
     // }
-    if (currentRouting === WELDINT_OR_FINAL) {
+    // PMO-1184 Drop 3 stopped passing in the DO_NOT_CLEAR for P2 on weld intermediate or final layer since we want to kick all the way back to fit
+    if (processType === PROCESS_TYPES.P1 && currentRouting === WELDINT_OR_FINAL) {
       specialCondition = "DO_NOT_CLEAR"
     }
 

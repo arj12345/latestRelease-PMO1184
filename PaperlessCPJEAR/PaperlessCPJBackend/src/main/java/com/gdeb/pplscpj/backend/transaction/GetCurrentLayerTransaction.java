@@ -13,10 +13,10 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class GetCurrentLayerTransaction extends Transaction {
+	//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+	private final String AUE_PENDING_KICKS_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INTERMEDIATE OR FINAL LAYER' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
 
-	private final String AUE_PENDING_KICKS_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and a.signType = 'K' and a.pending = 'P' and a.kicked is NULL order by a.id desc";
-
-	private final String SIGNATURES_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	private final String SIGNATURES_QUERY_P2 = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INTERMEDIATE OR FINAL LAYER' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY_P2 = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1 and (a.name = 'WELD_LAYER' or a.name = 'WELDER_COUNT')";
 	
 	private final String SIGNATURES_QUERY_PLY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and (a.routingType = 'PLY LAYER' or a.routingType = 'PLY CHECK') and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";

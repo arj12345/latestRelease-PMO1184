@@ -192,7 +192,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 		 //Special Scenario for WELD INT OR FINAL P2 Routing.  We Still need to get the Signature OQE records for the last good signature.
 		//  If one of the OQE records is FINAL_LAYER = YES then we go to FINAL NDT.  Else if there is no FINAL LAYER OQE record then the condition should 
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by the state transition table.
-		else if(routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
+		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+		else if(routingType.equalsIgnoreCase("WELD INTERMEDIATE OR FINAL LAYER")) {
 			conditionName = "FINAL_LAYER_NO"; //default condition for weld int or final if the oqes are hidden
 			for(SignatureOQESJson oqe : oqes) {
 				// if there is an intermediate inspection oqe, we grab it here and break out of the loop

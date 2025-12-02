@@ -259,7 +259,8 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 							// For ROOT NDT (P1) if our first sign said more ROOT NDT needed, but the second sign said NO this code was filtering both signs out of the list, skipping over ROOT NDT here to avoid this scenario
 							// This does not happen for a routing like WELD INT OR FINAL because the FINAL_LAYER oqe is not a true "CONDITION" in the ROUTING_TYPE_OQES table, we derive that condition in the front end code
 							// Also skipping over a root unsat corrected issue with P2 since it is a kick forward. If more welding required = NO we should not be filtering out WELD ROOT
-							if(!(processType.equals("P1") && signature.getRoutingType().equals("ROOT NDT")) && !(processType.equals("P2") && signature.getRoutingType().equals("ROOT UNSAT CORRECTED"))) {
+							//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
+							if(!(processType.equals("P1") && signature.getRoutingType().equals("ROOT LAYER 5XVT")) && !(processType.equals("P2") && signature.getRoutingType().equals("ROOT UNSAT CORRECTED"))) {
 								signaturesToRemove.add(sign);
 							}
 						}
@@ -455,10 +456,12 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 			// If the current routing = the previous, then we have not yet gotten to the last in a routing type group
 			if(routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber()) 
 					&& subRoutesMatch(routing, previousRouting)) {
-				if(!routing.getRoutingType().equals("WELD INT OR FINAL")) {
+				//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+				if(!routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
 					//special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
 					//P1 ROOT NDT also falls under this category
-					if((processType.equals("P1") && routing.getRoutingType().equals("ROOT NDT")) || routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { 
+					//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
+					if((processType.equals("P1") && routing.getRoutingType().equals("ROOT LAYER 5XVT")) || routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { 
 						if(routing.getChangeNumber().equals(previousRouting.getChangeNumber())){
 							previousRouting = routing;
 						}
@@ -471,10 +474,11 @@ public class GetSignaturesForAdminUpdateReworkTransaction extends Transaction{
 						previousRouting = routing;
 					}
 				}
-				else if(routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
+				//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+				else if(routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER") && routing.getChangeNumber().equals(previousRouting.getChangeNumber()) ) {
 					previousRouting = routing;
 				}
-				else if(routing.getRoutingType().equals("WELD INT OR FINAL")){
+				else if(routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")){
 					// Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
 					filteredList.add(previousRouting);
 					previousRouting = routing;

@@ -1368,36 +1368,36 @@ public class ExecuteSignTransaction extends Transaction {
 
 	private void setSignaturesToKick(String xref, String sequence, String processType, String currentRouting, String routingToBeKicked) {
 
-		Query q = em.createQuery(
-				"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by  a.id desc");
-
-		q.setParameter("arg1", xref);
-		q.setParameter("arg2", sequence);
-		q.setParameter("arg3", routingToBeKicked);
-
-		List<RoutingSignature> signaturesToBeKicked = q.getResultList();
-
-		if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK)
-				|| routingToBeKicked.equals("PIP TRADE RTI") || routingToBeKicked.equals("BURN JS RTI")
-				|| routingToBeKicked.equals("CAULK JS RTI")) { // CGOLD-1671
-			signaturesToBeKicked.get(0).setKicked("K"); // Valid Signatures already sorted in descending order. Only
-														// kick the most recent signature
-		} else {
-
-			for (RoutingSignature signature : signaturesToBeKicked) {
-				signature.setKicked("K");
-				signature.setModifiedTime(new Timestamp(new Date().getTime()));
-				em.merge(signature);
-			}
-		}
-
 		//PMO 1184 Drop 3 - CGOLDM-2731 - for P2 there are now scenarios where you can kick back multiple steps (ex. WELD INT OR FINAL back to FIT)
 		//in these cases we need to kick all route steps in between
+		//changed to call this everytime for P2, whether it is just 1 kick back, or multiple steps back
 		if(processType.equals("P2")) {
 			checkForMultiKickScenario(xref, sequence, processType, currentRouting, routingToBeKicked);
 		}
+		else {
+			Query q = em.createQuery(
+					"select a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and (a.kicked = null) order by  a.id desc");
 
-		
+			q.setParameter("arg1", xref);
+			q.setParameter("arg2", sequence);
+			q.setParameter("arg3", routingToBeKicked);
+
+			List<RoutingSignature> signaturesToBeKicked = q.getResultList();
+
+			if (routingToBeKicked.equals(PLY_LAYER) || routingToBeKicked.equals(PLY_CHECK)
+					|| routingToBeKicked.equals("PIP TRADE RTI") || routingToBeKicked.equals("BURN JS RTI")
+					|| routingToBeKicked.equals("CAULK JS RTI")) { // CGOLD-1671
+				signaturesToBeKicked.get(0).setKicked("K"); // Valid Signatures already sorted in descending order. Only
+															// kick the most recent signature
+			} else {
+
+				for (RoutingSignature signature : signaturesToBeKicked) {
+					signature.setKicked("K");
+					signature.setModifiedTime(new Timestamp(new Date().getTime()));
+					em.merge(signature);
+				}
+			}
+		}
 	}
 
 	private void checkForMultiKickScenario(String xref, String sequence, String processType, String currentRouting, String routingToBeKicked) {

@@ -321,7 +321,8 @@ public abstract class ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals("FINAL NDT") && (signType.equals("S") || signType.equals("P"))
+			//PMO-1184 DROP 3 FINAL NDT name changed to FINAL LAYER VT
+			if (signature.getRoutingType().equals("FINAL LAYER VT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				ersOQE = new CriticalChangeOqeFieldItemJson("Sold Date", "Sold Date", "T", "", "10", "26");

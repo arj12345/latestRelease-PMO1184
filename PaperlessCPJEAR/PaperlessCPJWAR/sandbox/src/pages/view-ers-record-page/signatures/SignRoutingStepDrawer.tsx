@@ -1763,7 +1763,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper, currentRouting, consInsData)
     }
 
-    if (currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
+    // Updated to make sure this does not check when kick is the sign type
+    if (signatureType !== 'Kick' && currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
       errorsAndWarnings.errors = true
       errorsAndWarnings.superUserStop = true
       setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));

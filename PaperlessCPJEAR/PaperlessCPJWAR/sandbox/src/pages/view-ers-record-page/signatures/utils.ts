@@ -1999,10 +1999,10 @@ export const convertRoutingNameToDesktop = (routingName: string, processType: st
     case PROCESS_TYPES.P2:
       switch (routingName) {
         case P2_REFIT_BASE_MAT_5X_VT:
-          nineCharacterRoutingName = `REFIT BM 5X`;
+          nineCharacterRoutingName = `REFITBM5X`;
           break;
         case P2_BASE_MAT_WELD_BUILD_UP:
-          nineCharacterRoutingName = `BM WELD B-UP`;
+          nineCharacterRoutingName = `BMWELDBUP`;
           break;
         case P2_ROOT_LAYER_5XVT:
           nineCharacterRoutingName = `ROOT 5XVT`;

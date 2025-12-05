@@ -34,7 +34,7 @@ import {
     INITIAL_CPJ_ROUTING,
     JFP1,
     JFP2, P1_CONSUMABLE_INSERT,
-    P1_FILE_RT_FILM_PACKS, P2_FIT, P2_RECORDS_REVIEW, P2_TACK, PROCESS_TYPES
+    P1_FILE_RT_FILM_PACKS, P2_FIT, P2_RECORDS_REVIEW, P2_REFIT, P2_TACK, PROCESS_TYPES
 } from "../../../constants/Strings";
 import {MapRoutes, ROUTES} from "../../../constants/Urls";
 import {PrintPDFReport} from "../../../pdfReports/PrintPDFReport";
@@ -325,7 +325,9 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
         (async () => {
-            if (userBadge) {
+            //updated this code to only call the cornerstone service when the VALIDATION_CHECKS column from the AUTHORIZATION table actually calls for it
+            //pass in blank for overrides because at this point we just want to hit the service, not check for if we should override yet
+            if (requiredValidations?.data && cornerStoneValidationRequired(requiredValidations?.data, userBadge, currentRouting,  [])) {
                 try {
                     dispatch(getCornerStoneExpired({cancelTokenSource: null}, userBadge));
                 } catch (error) {
@@ -334,7 +336,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             }
         })()
 
-    }, [userBadge, dispatch]);
+    }, [userBadge, currentRouting, dispatch, requiredValidations]);
 
     useEffect(() => {
 
@@ -343,35 +345,35 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
             if (cornerStoneValidationRequired(requiredValidations?.data, userBadge, currentRouting, overrides || [])) {
                 const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
-                if (expiredCornerStoneTrainings.length > 0) {
 
-                    //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
-                    let warningMessage = "It appears that some of your training needs attention.  ";
-                        if (isSuperUser) {
-                            setExpiredTraining(false);
-                            warningMessage = "It appears that some of your training needs attention. You, as a " +
-                            "super-user, may continue signing this record. ";
-                        } else {
-                        setExpiredTraining(false);  //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
-                        // setExpiredTraining(true);
+                // PMO-1184 Drop 3 CGOLDM-2727 we are now filtering these cornerstone expired courses down based on process type & routing type
+                // if we are on FIT or REFIT we need to check against specific courses E176042, E176043, E176044, and E166280
+                // if any of these are expired it is a hardstop error for the user
+                if((processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) && (currentRouting === P2_FIT || currentRouting === P2_REFIT)){ //FOR P2 as well as P1
+                    const expiredFitRefitCourses = expiredCornerStoneTrainings.filter(s => s.id.courseCode === "E176042" || s.id.courseCode === "E176043" || s.id.courseCode === "E176044" || s.id.courseCode === "E166280");
+
+                    if(expiredFitRefitCourses.length > 0){
+                        let errorMessage = "It appears that some of your training needs attention.  ";
+
+                        setExpiredTraining(true);
+
+                        const errorMessageComponent: JSX.Element = (
+                            <>
+                                {errorMessage}
+                                <ThemedLink
+                                    onClick={() => nav(MapRoutes.CORNERSTONE_TRAINING_REVIEW(ersDetails.xref))}
+                                    linkMessage={"Learn More"}
+                                    href={MapRoutes.CORNERSTONE_TRAINING_REVIEW(ersDetails.xref)}
+                                />
+                            </>
+                        );
+                            handleAddAlert({
+                                key: "Cornerstone",
+                                severity: "error",
+                                title: "Cornerstone Training Expired or Incomplete!",
+                                message: errorMessageComponent
+                            });
                     }
-
-                const warningMessageComponent: JSX.Element = (
-                    <>
-                        {warningMessage}
-                        <ThemedLink
-                            onClick={() => nav(MapRoutes.CORNERSTONE_TRAINING_REVIEW(ersDetails.xref))}
-                            linkMessage={"Learn More"}
-                            href={MapRoutes.CORNERSTONE_TRAINING_REVIEW(ersDetails.xref)}
-                        />
-                    </>
-                );
-                    handleAddAlert({
-                        key: "Cornerstone",
-                        severity: "warning",
-                        title: "Cornerstone Training Warning!",
-                        message: warningMessageComponent
-                    });
                 }
             }
         }

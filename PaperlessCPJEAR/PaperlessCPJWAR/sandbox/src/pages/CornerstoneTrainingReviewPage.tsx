@@ -1,14 +1,17 @@
 import React, {useEffect, useState} from "react";
 import {PageHeader} from "../components/header/PageHeader";
-import {CornerstoneTrainingStatuses, Labels} from "../constants/Strings";
+import {CornerstoneTrainingStatuses, Labels, PROCESS_TYPES} from "../constants/Strings";
 import {useDispatch, useSelector} from "react-redux";
 import {RootState} from "../redux/store";
-import {selectCornerStoneExpired, selectMyInfo} from "../redux/selectors";
-import {getCornerStoneExpired} from "../redux/actions";
+import {selectCornerStoneExpired, selectErsDetails, selectMyInfo} from "../redux/selectors";
+import {getCornerStoneExpired, getERSDetails} from "../redux/actions";
 import axios from "axios";
-import {Card, CardContent, Chip, Grid, styled, Typography, useTheme} from "@mui/material";
+import {Card, CardContent, Chip, Grid, Skeleton, styled, Typography, useTheme} from "@mui/material";
 import {ExpiredCornerStone} from "../model/internal/Validations";
 import EventIcon from '@mui/icons-material/Event';
+import getProcessType from "../utils/ers";
+import {ErsDetails} from "../model";
+import {useParams} from "react-router-dom";
 
 const ExpiredTrainingCard = styled(Card)(() => ({
     height: "100%",
@@ -34,17 +37,32 @@ export default function CornerstoneTrainingReviewPage() {
     const theme = useTheme();
     const dispatch = useDispatch();
     const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
+    const { xref = '' } = useParams();
     //const userBadge = "107885";  //Test badge with many expired courses
     const userBadge = userData?.badge || "";
+    const ersDetailsState = useSelector((state: RootState) => selectErsDetails(state, xref));
+    const ersDetails: ErsDetails | null = ersDetailsState?.data;
+    const processType = ersDetails ? getProcessType(ersDetails) : '';
     const expiredCornerStoneTrainingsRequest = useSelector(
         (state: RootState) => selectCornerStoneExpired(state, userBadge)
     );
     const expiredCornerstoneTrainings = expiredCornerStoneTrainingsRequest?.data;
+    const isLoading = ersDetailsState?.isFetching || expiredCornerStoneTrainingsRequest?.isFetching;
     const [cancelTokenSource] = useState(axios.CancelToken.source());
 
     useEffect(() => {
         return () => {
             cancelTokenSource.cancel();
+        }
+    }, []);
+
+    // put in this useEffect so if someone refreshes the page we still grab /ersso service so we can derive process type
+    useEffect(() => {
+        if(!ersDetails){
+            const options = {
+                cancelTokenSource: cancelTokenSource
+            };
+            dispatch(getERSDetails(options, xref));
         }
     }, []);
 
@@ -55,7 +73,7 @@ export default function CornerstoneTrainingReviewPage() {
             };
             dispatch(getCornerStoneExpired(options, userBadge));
         }
-    }, [cancelTokenSource, userBadge, expiredCornerStoneTrainingsRequest]);
+    }, [userBadge, expiredCornerStoneTrainingsRequest]);
 
     function getChipColor(status: string) {
         switch (status) {
@@ -72,11 +90,25 @@ export default function CornerstoneTrainingReviewPage() {
         }
     }
 
+    //PMO-1184 Drop 3 CGOLDM-2727 we are now filtering these cornerstone expired courses down based on process type
+    function filterTrainingsBasedOnProcessType(expiredCornerStoneTrainings: ExpiredCornerStone[] | null){
+        let filteredTrainings: ExpiredCornerStone[] | null  = []
+
+        if(processType===PROCESS_TYPES.P1 || processType ===PROCESS_TYPES.P2){
+            filteredTrainings = expiredCornerStoneTrainings?.filter(s => s.id.courseCode === "E176042" || s.id.courseCode === "E176043" || s.id.courseCode === "E176044" || s.id.courseCode === "E166280") || null;
+            return filteredTrainings
+        }
+
+        return expiredCornerStoneTrainings
+    }
+
     return (
         <>
+
             <PageHeader title={Labels.CORNERSTONE_TRAINING_REVIEW}/>
+            {!isLoading ? (
             <Grid container columnSpacing={2} rowSpacing={2}>
-                {expiredCornerstoneTrainings?.map((expiredCornerstoneTraining: ExpiredCornerStone) => {
+                {filterTrainingsBasedOnProcessType(expiredCornerstoneTrainings)?.map((expiredCornerstoneTraining: ExpiredCornerStone) => {
                     const {status, title, daysDue, id} = expiredCornerstoneTraining;
                     const {courseCode} = id;
 
@@ -121,6 +153,9 @@ export default function CornerstoneTrainingReviewPage() {
                     );
                 })}
             </Grid>
+                )
+                :
+                <Skeleton variant="rounded" animation={"wave"} style={{height: '70vh', marginTop: '2.5rem'}}/>}
         </>
     );
 }

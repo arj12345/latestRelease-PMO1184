@@ -1,5 +1,5 @@
 --------------------------------------------------------
---  File created - Tuesday-December-09-2025   
+--  File created - Friday-December-12-2025   
 --------------------------------------------------------
 --------------------------------------------------------
 --  DDL for Table ROUTING_TYPE_OQES
@@ -352,7 +352,12 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
   ]
 }','Weld Process','DROPDOWN_ENTRY','GTA, GTA  A, GTA  M, GTAHSM, GTAHWA, GTAP A, GTAP M, SAW  A, SAW  M, SMA','NONE',null,75);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','WELD INTERMEDIATE OR FINAL LAYER',9,'VERIFY_FILLER_COMPAT','N','Filler Compatible?','N',null,'Filler Compatible?','BOOLEAN',null,'NONE',null,null);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY PRE',10,'AVAILABLE_POLY_DEPTH3','N','For three thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches",T3="_inches")','N',null,'Enter Depth 3 if applicable (inches)','NUMBER',null,'NONE',null,20);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY PRE',10,'AVAILABLE_POLY_DEPTH3','N','For three thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches",T3="_inches")','N','{
+  "allowZero": false,
+  "maxCharsBeforeDecimal": 3,
+  "maxCharsAfterDecimal":5,
+  "allowNegative": false
+}','Enter Depth 3 if applicable (inches)','NUMBER',null,'NONE',null,20);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADL3','SHT LAND VT INSP',10,'NDT_USED','Y','NDT Used','N','{
   "collectionParent": "SHT_LAND_VT_COLLECTION"
 }','NDT Used','DROPDOWN','VT','NONE',null,100);
@@ -544,7 +549,12 @@ When valves are received with the internals removed, enter ?internals removed.? 
 For Inconel 625 pipe-to-fitting joints that have been counterbored and require radiography, measure each counterbored item and enter the minimum measured thickness. Vibroetch the minimum measured thickness on the pipe or fitting that was counterbored.
 NOTE For HII-NNS tie-in weld joints, see Policy section 2.R.','N',null,'Actual Dimension of Socket Ref Line (if not equal to 1/2)','TEXTFIELD',null,'NONE',null,75);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('P1','WELD ROOT LAYER',8,'CONS_INS_COMPATIBLE','N','If joint type is WB, ask if Consumable Insert is compatible','N',null,'Is Consumable Insert Compatible?','BOOLEAN',null,'NONE',null,5);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY PRE',8,'AVAILABLE_POLY_DEPTH1','Y','For one thickness, Enter Depth: ("_ inches")','N',null,'Enter Depth 1 (inches)','NUMBER',null,'NONE',null,20);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY PRE',8,'AVAILABLE_POLY_DEPTH1','Y','For one thickness, Enter Depth: ("_ inches")','N','{
+  "allowZero": false,
+  "maxCharsBeforeDecimal": 3,
+  "maxCharsAfterDecimal":5,
+  "allowNegative": false
+}','Enter Depth 1 (inches)','NUMBER',null,'NONE',null,20);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','PIP VT INSP',8,'ID_STAMP','Y','ID Stamp','N','{
 "allowNo": false
 ,
@@ -615,7 +625,12 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 ,
   "parentOQE": "VENDOR_HOSE"
 }','LABEL PLATE INSTALL-YR','TEXTFIELD',null,'NONE','1',2);
-Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY PRE',9,'AVAILABLE_POLY_DEPTH2','N','For two thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches")','N',null,'Enter Depth 2 if applicable (inches)','NUMBER',null,'NONE',null,20);
+Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY PRE',9,'AVAILABLE_POLY_DEPTH2','N','For two thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches")','N','{
+  "allowZero": false,
+  "maxCharsBeforeDecimal": 3,
+  "maxCharsAfterDecimal":5,
+  "allowNegative": false
+}','Enter Depth 2 if applicable (inches)','NUMBER',null,'NONE',null,20);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADP1','PIP VT INSP',9,'SURFACE_VISUAL','Y','Surface Visual','N','{
 "allowNo": false
 ,
@@ -972,7 +987,6 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
   "defaultValue": ""
 }','List Panel IDs','TEXTFIELD',null,'NONE',null,50);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',4,'LAYER_THICKNESS1','Y','For one thickness, Enter Depth: ("_ inches")','N','{
-  "allowZero": false,
   "maxCharsBeforeDecimal": 3,
   "maxCharsAfterDecimal":5,
   "allowNegative": false
@@ -1187,7 +1201,6 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
   "parentOQE": "VENDOR_HOSE"
 }','MFR DATE QTR-L2','DROPDOWN','1,2,3,4,NA','NONE','1',2);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',5,'LAYER_THICKNESS2','N','For two thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches")','N','{
-  "allowZero": false,
   "maxCharsBeforeDecimal": 3,
   "maxCharsAfterDecimal":5,
   "allowNegative": false
@@ -1285,7 +1298,6 @@ Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,O
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','CAULK JS NQI FA',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('LEADC4','ROASSIGN',103,'KICKREASON3','N','Kick Reason Three','N',null,'Kick Reason 3','DROPDOWN','01 - Incorrect Drawing Number, 02 - Incorrect Drawing/EN/ER Revision, 03 - Form Not Legible, 04 - Overwrites, 05 - Pen and Ink Changes, 06 - Other (Specify), 07 - Cleaning Required, 20 - Not Welded, 21 - Weld Incomplete, 22 - Weld Size Not Per Drawing, 23 - Slag, 24 - Spatter, 25 - Undercut, 26 - Contour Grind, 27 - Toe-To-Toe Violation, 28 - Buttering, 29 - Porosity, 30 - Reentrant Angle, 31 - Arc Strikes, 32 - Separation, 33 - Gouges, 34 - Unacceptable NDT Indications, 35 - Paint on Weld, 36 - Incorrect Land, 37 - Incorrect Root Opening, 38 - Out of Flush, 39 - Incorrect Taper, 40 - MT Defect Report Initiated, 41 - ET Indication - MT Required','NONE',null,105);
 Insert into PPLSCPJ.ROUTING_TYPE_OQES (PROCESS_TYPE,ROUTING_TYPE,OQE_ORDER,OQE,OQE_REQUIRED,OQE_DETAILS,OQE_VALIDATION_REQUIRED,ADDITIONAL_REQUIREMENTS,OQE_DISPLAYNAME,DISPLAY_TYPE,DROPDOWN_LIST,CONDITION,DISPLAY_TYPE2,MAX_LENGTH) values ('POLY','PLY LAYER',6,'LAYER_THICKNESS3','N','For three thicknesses only, Enter Depth: (T1="_ inches",T2="_ inches",T3="_inches")','N','{
-  "allowZero": false,
   "maxCharsBeforeDecimal": 3,
   "maxCharsAfterDecimal":5,
   "allowNegative": false

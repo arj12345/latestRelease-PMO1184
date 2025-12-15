@@ -251,10 +251,8 @@ export const ROUTES = {
     CORNERSTONE_TRAINING_REVIEW: `${process.env.PUBLIC_URL}/:xref/cornerstone-training-review`
 };
 
-// export const SHIPYARD_SP_22_01_URL = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_" +
-//                                      "081816.pdf?form_id=10003426885338&access_id=11290426920850&" +
-//                                      "application_id=10101202541506";
-export const SHIPYARD_SP_22_01_URL =  "https://ora.ebnet.gdeb.com/pls/APPL/!display.form?form_id=10003426885338&access_id=11290910006644&application_id=10101202541506";
+
+export const SHIPYARD_SP_22_01_URL =  "https://ora.ebnet.gdeb.com:4443/pls/APPL/!display.form?form_id=10003426885338&access_id=112902156213642&application_id=10101202541506&list_id=100074642113090";
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\" +
                                          "Mobile ERS Web App Training Guide.pdf";
 export const WELD_ENGINEERING_WEBSITE = "https://www.ebnet.gdeb.com/homepages/departments/341/Welding_Engineering.html";

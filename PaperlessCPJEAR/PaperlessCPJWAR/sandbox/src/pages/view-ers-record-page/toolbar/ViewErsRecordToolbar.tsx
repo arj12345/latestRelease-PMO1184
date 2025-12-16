@@ -165,8 +165,8 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     const editorialDrawerOpen = useSelector((state: RootState) => selectEditorialDrawerOpenState(state));
     const cutChitDrawerOpen = useSelector((state: RootState) => selectCutChitDrawerOpenState(state));
     const signDrawerOpen = useSelector((state: RootState) => selectSignDrawerState(state));
-    const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
     const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting));
+    const cornerStoneExpired = useSelector((state: RootState) => selectCornerStoneExpired(state, userBadge));
     const [expiredTraining, setExpiredTraining] = useState(false);
     const [pqsTraining, setPqsTraining] = useState(false);
     const [weldProceduresNotQualified, setWeldProceduresNotQualified] = useState(false);
@@ -340,7 +340,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
     useEffect(() => {
 
-        if (requiredValidations?.data && cornerStoneExpired?.data && overridesState?.data) {
+        if (requiredValidations?.data && cornerStoneExpired?.data && overrides) {
 
 
             if (cornerStoneValidationRequired(requiredValidations?.data, userBadge, currentRouting, overrides || [])) {
@@ -492,8 +492,12 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
         }
         else{
             if (
+                // first thing we check on: if we have not yet grabbed our required validations, keep the button disabled, this gets around the issue where
+                // we saw the sign button being enabled before it needed to be disabled, giving the user a second or 2 window to bypass and click it
+                (!requiredValidations || (requiredValidations && requiredValidations.isFetching)) ||
                 isBadgeMismatchCorrective ||
                 expiredTraining || pqsTraining || weldProceduresNotQualified ||
+                (overridesState && overridesState.isFetching) ||
                 (pqsErrorsRequest && pqsErrorsRequest.isFetching) ||
                 (pqsErrorsRequestWithPosition && pqsErrorsRequestWithPosition.isFetching) ||
                 (cornerStoneExpired && cornerStoneExpired.isFetching) ||
@@ -509,9 +513,10 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
             ) {
                 return false;
             }
+
             return true;
         }
-    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresNotQualified, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest])
+    }, [ersInfo, currentRouting, expiredTraining, pqsTraining, weldProceduresNotQualified, isBadgeMismatchCorrective, cornerStoneExpired, pqsErrorsRequest, processType, welderQualErrorsRequest, overridesState, requiredValidations])
 
     const SequenceMenuItems = () => {
         const SequenceMenuItemContent = (sequence: string) => (
@@ -579,6 +584,7 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
     };
 
     const isSignButtonDisabled = () => {
+
         if(!isCurrentSequence || !canUserSignRecord){
             return true
         }

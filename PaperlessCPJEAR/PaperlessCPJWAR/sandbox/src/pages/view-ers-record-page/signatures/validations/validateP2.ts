@@ -68,12 +68,6 @@ export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures:
     requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings,
     userInfo: User) => {
 
-    if (currentRouting === P2_FIT) {
-        fitDrawingRevCheck(ersDetails, signatureType, oqe, setErrors, setWarnings, isSuper, errorsAndWarnings)
-    }
-    if (currentRouting === P2_PRETACK) {
-        plugSerialNumberCheck(ersDetails, signatures, signatureType, oqe, setErrors, setWarnings, isSuper, errorsAndWarnings)
-    }
     if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
         fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
     }
@@ -434,6 +428,7 @@ export const refitChecks = (signatureNonStructuralForm: RoutingTypeOqe[],  setEr
 
 }
 
+//PMO1184 - Drop 3 this check is no longer needed since there is no longer a plug serial number oqe on FIT
 const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWithOQESAndFiller[], signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
     if (signatureType === 'Sign' && (oqe.oqe === "PLUG_REMOVED" || oqe.oqe === 'PLUG_SERIAL_NUMBER')) {
@@ -473,6 +468,7 @@ const plugSerialNumberCheck = (ersDetails: ErsDetails, signatures: SignatureWith
     }
 };
 
+//PMO1184 - Drop 3 this check is no longer needed since there is no longer a drawing rev oqe on FIT
 const fitDrawingRevCheck = (ersDetails: ErsDetails, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, errorsAndWarnings: ErrorsAndWarnings) => {
 
     if (signatureType === 'Sign' && oqe.oqe === 'DRAWING_REV') {

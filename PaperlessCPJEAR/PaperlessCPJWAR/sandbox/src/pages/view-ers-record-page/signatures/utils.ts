@@ -326,6 +326,41 @@ export function getStructuralSpecialConditions(currentRouting: string, oqe: OqeF
   }
 }
 
+export function checkForMQSIdOQE(selectedSeqSignatures: SignatureWithOQESAndFiller[], mqsNumber: number){
+  //PMO-1184 Drop 3 we are adding a mqs id 1 and id 2 field to the information tab. It is populated
+  //Based on user entry on DYPN 1234XYZ MQS ID/MIC/material traceability number (for MQS ID 1) and
+  //DYPN 6789ABC MQS ID/MIC/material traceability number (for MQS ID 2). If nothing is found we return ''
+
+  const goodFitSign = selectedSeqSignatures.find(s => (isGoodSign(s.signature) && s.signature.routingType==="FIT")) || null
+
+  if(goodFitSign){
+    const oqes = goodFitSign.oqesCollection
+    //DYPN 1234XYZ MQS ID/MIC/material traceability number (for MQS ID 1)
+    if(mqsNumber == 1){
+      const mqsOQE = oqes.find(o => (o.name === "MQS_1234_XYZ")) || null
+      //Check to see that we found the oqe, and that the oqe has a value even when trimmed
+      //by default our values in the oqe table are just a blank space if the user didnt enter anything
+      //if thats the case we dont want it to return the ' ' value
+      if(mqsOQE && mqsOQE.value.trim()){
+        return mqsOQE.value
+      }
+
+    }
+    //DYPN 6789ABC MQS ID/MIC/material traceability number (for MQS ID 2)
+    if(mqsNumber == 2){
+      const mqsOQE = oqes.find(o => (o.name === "MQS_6789_ABC")) || null
+      //Check to see that we found the oqe, and that the oqe has a value even when trimmed
+      //by default our values in the oqe table are just a blank space if the user didnt enter anything
+      //if thats the case we dont want it to return the ' ' value
+      if(mqsOQE && mqsOQE.value.trim()){
+        return mqsOQE.value
+      }
+    }
+  }
+
+  return ''
+}
+
 export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo){
   //for 1234_XYZ we will be checking against mat level 1
   if(oqe.oqe === "MQS_1234_XYZ"){

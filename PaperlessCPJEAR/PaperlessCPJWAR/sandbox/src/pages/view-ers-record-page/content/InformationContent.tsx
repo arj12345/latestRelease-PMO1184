@@ -4,9 +4,11 @@ import React, {useContext, useEffect, useState} from "react";
 import axios from "axios";
 import {Options} from "../../../redux/common";
 import {loadPmiViews} from "../../../redux/actions/super-thunks";
-import {ErsInfoState, ModelView, PmiViewsState, View, ViewKey} from "../../../model";
+import {ErsInfoState, ModelView, PmiViewsState, SignatureWithOQESAndFiller, View, ViewKey} from "../../../model";
 import {DispatchType, RootState} from "../../../redux/store";
 import {
+    selectAttachments,
+    selectCPJSignatures,
     selectErsInfo,
     selectErsLeadInstallRequirements,
     selectErsPolyInstallRequirements,
@@ -44,6 +46,8 @@ import useStorage from "../../../custom-hooks/useStorage";
 import {AppContext} from "../../../utils/LayoutWrapper";
 import { poly } from "../../../utils/processTypeChecks";
 import RelatedXrefsContent from "../card/list/RelatedXrefsContent";
+import {AttachmentMetaData} from "../../../model/internal/Miscellaneous";
+import {checkForMQSIdOQE} from "../signatures/utils";
 
 const ErsInfoCard = styled(Card)(({theme}) => ({
     padding: "1.5rem",
@@ -94,6 +98,9 @@ export function InformationContent(props: ContentProps) {
     const leadBayReqData = leadBayReqsResponse?.data
 
     const thicknessSummaryResponse = useSelector((state: RootState) => selectSummaryThicknessData(state, xref, selectedSequence ?? sequence));
+
+    const cpjSignatures: SignatureWithOQESAndFiller[] | null = useSelector((state: RootState) => selectCPJSignatures(state, xref))?.data || []
+    const selectedSequenceSignatures = cpjSignatures.filter((sig) => sig?.signature?.xrefSeq === selectedSequence)
 
     useEffect(() => {
         const options: Options = {
@@ -276,12 +283,14 @@ export function InformationContent(props: ContentProps) {
                                 <ErsInfoCard elevation={0}>
                                     <Grid container rowSpacing={1} justifyContent={"space-between"}>
                                         {generateInformationCardRow("Part 1", ersInfo?.part1)}
+                                        {generateInformationCardRow("MQS ID 1", checkForMQSIdOQE(selectedSequenceSignatures, 1))}
                                         {generateInformationCardRow("Thickness 1/Pipe Size", ersInfo?.thickness1)}
                                         {generateInformationCardRow("Material Type 1", ersInfo?.matlType1)}
                                         {generateInformationCardRow("UF Material Type 1", ersInfo?.ufMatlType1)}
                                         {generateInformationCardRow("Material Level 1", ersInfo?.matlLevel1)}
                                         {generateInformationCardRow("APPL 1", ersInfo?.appl1)}
                                         {generateInformationCardRow("Part 2", ersInfo?.part2)}
+                                        {generateInformationCardRow("MQS ID 2", checkForMQSIdOQE(selectedSequenceSignatures, 2))}
                                         {generateInformationCardRow("Thickness 2/Wall Dmt", ersInfo?.thickness2)}
                                         {generateInformationCardRow("Material Type 2", ersInfo?.matlType2)}
                                         {generateInformationCardRow("UF Material Type 2", ersInfo?.ufMatlType2)}

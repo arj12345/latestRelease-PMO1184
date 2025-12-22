@@ -326,6 +326,47 @@ export function getStructuralSpecialConditions(currentRouting: string, oqe: OqeF
   }
 }
 
+export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo){
+  //for 1234_XYZ we will be checking against mat level 1
+  if(oqe.oqe === "MQS_1234_XYZ"){
+    // This field always appears in this routing but is only required when the following occurs
+    // DYPN “Material Level 1” field equals “1”;
+    if(ersInfo.matlLevel1 == "1"){
+      return true
+    } // DYPN “Material Level 1” field equals “N” and “SUBSAFE” field equals “H”.
+    else if(ersInfo.matlLevel1 == "N"){
+      if(ersInfo.subSafe == "H"){
+        return true
+      }
+      // DYPN “Material Level 1” field equals “N”, “SUBSAFE” field does not equal “H”, and “Submarine Material Certification”
+      // field equals “1” in the “Shipyard Specific” tab of the CPC Item Details screen for the DYPN EB part number
+      else{
+        //TODO1184 CPC service is not yet implemented so we will need to add this later on
+      }
+    }
+  }
+  //for 6789_ABC we will be checking against mat level 2
+  else if(oqe.oqe === "MQS_6789_ABC"){
+    // This field always appears in this routing but is only required when the following occurs
+    // DYPN “Material Level 2” field equals “1”;
+    if(ersInfo.matlLevel2 == "1"){
+      return true
+    } // DYPN “Material Level 2” field equals “N” and “SUBSAFE” field equals “H”.
+    else if(ersInfo.matlLevel2 == "N"){
+      if(ersInfo.subSafe == "H"){
+        return true
+      }
+          // DYPN “Material Level 2” field equals “N”, “SUBSAFE” field does not equal “H”, and “Submarine Material Certification”
+      // field equals “1” in the “Shipyard Specific” tab of the CPC Item Details screen for the DYPN EB part number
+      else{
+        //TODO1184 CPC service is not yet implemented so we will need to add this later on
+      }
+    }
+  }
+
+  return false
+}
+
 export function isOqeRequired(oqe: RoutingTypeOqe) {
   return oqe.oqeRequired?.toUpperCase() === 'Y';
 }

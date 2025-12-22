@@ -1,10 +1,10 @@
 import React, {useContext} from 'react';
-import {RoutingTypeOqe} from '../../../../model';
+import {ErsInfo, RoutingTypeOqe} from '../../../../model';
 import dayjs, {Dayjs} from 'dayjs';
 import {Button, TextField, Typography} from '@mui/material';
 import {DesktopDatePicker, LocalizationProvider, MobileDatePicker} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
-import {isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
+import {isMQSOqeRequired, isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
 import {getParentOQE, JSONObject} from './additionalRequirements';
 import {ErrorType, LastOQETriggeredType} from '../SignRoutingStepDrawer';
 import usePrevious from '../../../../custom-hooks/usePrevious';
@@ -31,6 +31,7 @@ interface TextFieldOQEProps {
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousOQEValue:string|undefined;
   isValidating: boolean
+  ersInfo: ErsInfo
 }
 
 export default function TextFieldOQE({
@@ -51,10 +52,12 @@ export default function TextFieldOQE({
   errors,
   setErrors,
   previousOQEValue,
-  isValidating
+  isValidating,
+  ersInfo
 }: TextFieldOQEProps) {
   const {isMobile} = useContext(ThemeProviderContext)
-  const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
+  //PMO-1184 Drop 3 DYPN [1234XYZ] and DYPN [6789ABC] have special scenarios where they are required
+  const isRequired = disableComponent ? false : (fieldObj.oqe === "MQS_1234_XYZ" || fieldObj.oqe === "MQS_6789_ABC") ? isMQSOqeRequired(fieldObj, ersInfo) : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;

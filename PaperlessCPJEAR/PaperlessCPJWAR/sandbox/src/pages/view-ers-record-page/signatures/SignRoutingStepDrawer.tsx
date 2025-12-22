@@ -809,6 +809,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   lastOQETriggered={lastOQETriggered}
                   id={uniqueOQEName}
                   isValidating={isValidating}
+                  ersInfo={ersInfo}
               />
             </div>
         );

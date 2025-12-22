@@ -439,12 +439,12 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
 
       const wallThickness = ersInfo.thickness2;
 
-      if (!wallThickness || parseFloat(wallThickness) === 0 || wallThickness === '') {
+      if ((!wallThickness || parseFloat(wallThickness) === 0 || wallThickness === '') && ersInfo.jointType === 'WB') {
         hideMe = false;
       } else {
         //console.log(`FIT - ACTUAL_WALL_THICK oqe has been hidden/disabled`);
       }
-    } else if (oqe.oqe === 'ACTUAL_DIMENSION' && ersInfo.jointType !== 'WS') {
+    } else if ((oqe.oqe === 'ACTUAL_DIMENSION' || oqe.oqe === 'T_DIMENSION') && ersInfo.jointType !== 'WS') {
       hideMe = true;
       //console.log(`FIT - ACTUAL_DIMENSION oqe has been hidden/disabled`);
     }
@@ -532,6 +532,12 @@ export function verifyValidOQE(
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
   if (signatureType === 'Kick') {
+    //PMO-1184 drop 3 for P1 and P2 we now want to see work performed data on kick signs
+    if(processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2){
+      if(oqe.oqe==="WORK_PERFORMED_DATE"){
+        return true;
+      }
+    }
     if (validKickOQE(oqe) && !oqeIsChildOfCollection(oqe)) {
       //console.log(signatureType, 'signatureType');
       return true;

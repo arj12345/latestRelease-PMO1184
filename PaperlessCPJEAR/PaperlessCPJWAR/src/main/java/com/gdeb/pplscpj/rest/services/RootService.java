@@ -87,6 +87,8 @@ public class RootService {
 	public static final String USER_PROFILE = "/userProfile/{badge}";
 	public static final String GET_XREFS_SIGN_DATA = "/getXREFSSignData/{processType}/{hull}";  //PMO-798 - FLEXHOSE
 
+	public static final String GET_ERROR_CODE = "/getErrorCode/{error_id}";
+
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -601,5 +603,14 @@ public class RootService {
 
 		return resource.getXREFsSignData(processType, hull);
 	}
+
+	@GET
+	@Path(GET_ERROR_CODE)
+	@Produces("application/json")
+	public Response getErrorCode(@PathParam("error_id") String error_id){
+
+		return resource.getErrorCode(error_id);
+	}
+
 }
 

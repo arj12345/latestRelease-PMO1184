@@ -632,6 +632,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		return executeTransaction(transaction);
 	}
 
+	@Override
+	public Response getErrorCode(String error_id) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getErrorCode");
+		GetErrorCodeTransaction transaction = new GetErrorCodeTransaction(em, sc, error_id);
+
+		return executeTransaction(transaction);
+	}
+
 	// --------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

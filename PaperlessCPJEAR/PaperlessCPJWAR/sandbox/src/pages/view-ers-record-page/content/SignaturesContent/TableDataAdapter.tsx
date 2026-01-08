@@ -69,7 +69,8 @@ function displayChip(signType: string, isDrawer: boolean) {
 
 const signTypeLabel = (sig: RoutingSignature, isDark: boolean) => {
 
-    if (sig.kicked === "K" && (sig.signType === "S" || sig.signType === "P")) {
+    //PMO-1184 Drop 3 Updated to not look for specifically just S or P signs, since for P1+P2 we now treat partials for WELD I/F similar to regular signs, they are now kickable. This should break anything else because that is the only time we ever flag partials as kicked
+    if (sig.kicked === "K") {
         const adminSignType = sig.adminSignType === "Editorial" ? "(AUE) " : sig.adminSignType === "Rework" ? "(AUR) " : ""
         return <Typography variant={"caption"} color={isDark ? 'error.light' : 'error.main'}>{`Kicked ${adminSignType}on ${D604DateFormat(sig.dateTime ?? "")} by `}<UserFullNameAndBadge badge={sig.badge} /></Typography>
     }

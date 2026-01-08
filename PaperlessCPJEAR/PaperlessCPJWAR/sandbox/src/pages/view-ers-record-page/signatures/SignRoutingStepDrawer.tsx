@@ -1628,9 +1628,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       }
 
       if (cpjP2(processType)) {
-        validateP2(ersDetails, ersInfo, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, requiredValidations.data, signatureNonStructuralForm, errorsAndWarnings, userInfo)
+        validateP2(ersDetails, ersInfo, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, requiredValidations.data, signatureNonStructuralForm, errorsAndWarnings, userInfo, currentLayerData)
       } else if (cpjP1NN(processType)) {
-        validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings, signatureNonStructuralForm)
+        validateP1(ersDetails, ersInfo, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, overrides, userInfo, errorsAndWarnings, signatureNonStructuralForm, currentLayerData, signatures)
       } else if (poly(processType)) {
         validatePOLY(ersDetails, signatures, currentRouting, signatureType, oqe, setErrors, setWarnings, isSuper, polyBayReqData, errorsAndWarnings, thicknessSummaryData, signatureNonStructuralForm)
       } else if (allLEADTypes(processType)) {
@@ -1762,13 +1762,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     if(isJointButtWeld){
       validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper, currentRouting, consInsData)
-    }
-
-    // Updated to make sure this does not check when kick is the sign type
-    if (signatureType !== 'Kick' && currentRouting === WELDINT_OR_FINAL && !doesWelderCountMatch(signatures, currentLayerData, currentWeldCountValue)) {
-      errorsAndWarnings.errors = true
-      errorsAndWarnings.superUserStop = true
-      setErrors((prev) => ({ ...prev, ['WELDER_COUNT']: 'The welder count entered does not match up to the other signatures for this layer.' }));
     }
 
     if(currentRouting === P2_REFIT){ //P1 and P2
@@ -2374,7 +2367,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   function getSignDrawerTitle(){
     let title = currentRouting
 
-    if(isLayeredRouting(currentRouting)){
+    //TODO1184 - may need to add int layer insp and int kick corrected to the check when we work on P1
+    //PMO-1184 Drop 3 removing weld int or final layer count from the UI
+    if(isLayeredRouting(currentRouting) && currentRouting !== WELDINT_OR_FINAL){
       title+= ` • Layer ${currentLayerData || ''}`
     }
 

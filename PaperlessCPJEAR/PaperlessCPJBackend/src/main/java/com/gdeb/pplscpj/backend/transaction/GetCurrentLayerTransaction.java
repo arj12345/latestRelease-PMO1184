@@ -89,7 +89,7 @@ public class GetCurrentLayerTransaction extends Transaction {
 		if (resultListPendingKicks.size() > 0) {
 			layer = computePendingKicksLayer(resultListPendingKicks);
 		} else if (resultList.size() > 0) {
-			layer = computeLayerP2(resultList);
+			layer = getLastWeldIntFinalLayer(resultList);
 		}
 		
 		return layer;
@@ -213,133 +213,184 @@ public class GetCurrentLayerTransaction extends Transaction {
 	// match with the corrective sign layer number
 	// that will be needed.
 	private String computePendingKicksLayer(List<RoutingSignature> resultListPendingKicks) {
-		String lowestLayer = "1000";
+		//This function is very similar to getLastWeldIntFinalLayer except we are getting the min instead of the max for the weld layer #. And we are checking on pending kick signs instead of regular sat signs or prevs
+		//PMO-1184 Drop 3 this logic is being updated since we no longer will have a welder count OQE
+		//Each layer will a have a final "S" sign that will signify a transition to a new layer
+		//there can also be partial signatures on a layer but those will not transition you to the next
+		
+		//For example the signs could look like:
+		//partial sign (is this final layer oqe = no) - LAYER 1
+		//partial sign (is this final layer oqe = no) - LAYER 1
+		//sat sign (is this final layer oqe = no) - LAYER 1 -> this sign signifies layer 1 is complete and we can move onto layer to since final layer oqe was no and there was a sat sign
+		//partial sign (is this final layer oqe = yes) - LAYER 2
+		//sat sign (is this final layer oqe = yes) - LAYER 2 -> this sign signifies layer 2 is complete and we would move on to the next routing (ex. FINAL LAYER VT) since final layer oqe was yes and there was a sat sign
+		
+		//With this simplified logic all we will need to do is get the highest subRoute field from our sat WELD INTERMEDIATE OR FINAL signatures, and the layer count will be that + 1
+		
+		//A clean way to get the max subroute from our list of valid Sign or Prev signatures for Weld Intermediate or Final
+		//takes the resultlist and instead of looping through we use stream.map()
+		//RoutingSignature::getSubRoute means we will be getting just the subRoute value off these objects, not comparing the entire thing
+		//.max will find us the largest BigDecimal value in the stream using the compareTo() BigDecimal function
+		//else it will set to 0 if no objects exist
+		BigDecimal lowestLayerNum = resultListPendingKicks.stream().map(RoutingSignature::getSubRoute).min(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+		
+		Integer lowestLayer = lowestLayerNum.intValue();
 
-		// for each signature record, we need to query the oqe table to get its
-		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
-		for (RoutingSignature result : resultListPendingKicks) {
-			long signatureId = result.getId();
-			
-			System.out.println("Signature ID of Pending Kick " + signatureId);
-			
-			Query query = em.createQuery(OQE_QUERY_P2);
-			query.setParameter("arg1", signatureId);
-			List<SignatureOQES> resultListOqe = query.getResultList();
-			String layer = "";
-
-			for (SignatureOQES oqe : resultListOqe) {
-				if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
-					layer = oqe.getValue();
-					System.out.println("Name " + oqe.getName() + " Layer " + layer);
-
-				}
-			}
-
-				// Since the table is ordered descending, we are looping through the most recent
-				// signs first
-				// which means the layer from the most recent sign will usually be our highest
-				// layer. However,
-				// kicks and admin updates could potential mean our most recent sign isnt the
-				// highest layer,
-				// for this reason, we will check each time to make sure we are truly checking
-				// the highest layer
-				if (layer != null && Integer.parseInt(layer) < Integer.parseInt(lowestLayer)) {
-					lowestLayer = layer;
-				}
-
-			}
-
-		return lowestLayer;
+		return lowestLayer.toString();
+		
+		
+//		String lowestLayer = "1000";
+//
+//		// for each signature record, we need to query the oqe table to get its
+//		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
+//		for (RoutingSignature result : resultListPendingKicks) {
+//			long signatureId = result.getId();
+//			
+//			System.out.println("Signature ID of Pending Kick " + signatureId);
+//			
+//			Query query = em.createQuery(OQE_QUERY_P2);
+//			query.setParameter("arg1", signatureId);
+//			List<SignatureOQES> resultListOqe = query.getResultList();
+//			String layer = "";
+//
+//			for (SignatureOQES oqe : resultListOqe) {
+//				if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
+//					layer = oqe.getValue();
+//					System.out.println("Name " + oqe.getName() + " Layer " + layer);
+//
+//				}
+//			}
+//
+//				// Since the table is ordered descending, we are looping through the most recent
+//				// signs first
+//				// which means the layer from the most recent sign will usually be our highest
+//				// layer. However,
+//				// kicks and admin updates could potential mean our most recent sign isnt the
+//				// highest layer,
+//				// for this reason, we will check each time to make sure we are truly checking
+//				// the highest layer
+//				if (layer != null && Integer.parseInt(layer) < Integer.parseInt(lowestLayer)) {
+//					lowestLayer = layer;
+//				}
+//
+//			}
+//
+//		return lowestLayer;
 	}
 
-	private String computeLayerP2(List<RoutingSignature> resultList) {
-		String highestLayer = "0";
-		String targetWelderCount = "";
-		Integer signsForCurrentLayer = 0;
-		boolean layerComplete = false;
+	private String getLastWeldIntFinalLayer(List<RoutingSignature> resultList) {
+		
+		//PMO-1184 Drop 3 this logic is being updated since we no longer will have a welder count OQE
+		//Each layer will a have a final "S" sign that will signify a transition to a new layer
+		//there can also be partial signatures on a layer but those will not transition you to the next
+		
+		//For example the signs could look like:
+		//partial sign (is this final layer oqe = no) - LAYER 1
+		//partial sign (is this final layer oqe = no) - LAYER 1
+		//sat sign (is this final layer oqe = no) - LAYER 1 -> this sign signifies layer 1 is complete and we can move onto layer to since final layer oqe was no and there was a sat sign
+		//partial sign (is this final layer oqe = yes) - LAYER 2
+		//sat sign (is this final layer oqe = yes) - LAYER 2 -> this sign signifies layer 2 is complete and we would move on to the next routing (ex. FINAL LAYER VT) since final layer oqe was yes and there was a sat sign
+		
+		//With this simplified logic all we will need to do is get the highest subRoute field from our sat WELD INTERMEDIATE OR FINAL signatures, and the layer count will be that + 1
+		
+		//A clean way to get the max subroute from our list of valid Sign or Prev signatures for Weld Intermediate or Final
+		//takes the resultlist and instead of looping through we use stream.map()
+		//RoutingSignature::getSubRoute means we will be getting just the subRoute value off these objects, not comparing the entire thing
+		//.max will find us the largest BigDecimal value in the stream using the compareTo() BigDecimal function
+		//else it will set to 0 if no objects exist
+		BigDecimal highestLayerNum = resultList.stream().map(RoutingSignature::getSubRoute).max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+		
+		Integer nextLayer = highestLayerNum.intValue() + 1;
 
-		// for each signature record, we need to query the oqe table to get its
-		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
-		for (RoutingSignature result : resultList) {
-			long signatureId = result.getId();
-			Query query = em.createQuery(OQE_QUERY_P2);
-			query.setParameter("arg1", signatureId);
-			List<SignatureOQES> resultListOqe = query.getResultList();
-			String weldCount = "";
-			String layer = "";
-
-			for (SignatureOQES oqe : resultListOqe) {
-				if (oqe.getName() != null && oqe.getName().trim().equals("WELDER_COUNT")) {
-					weldCount = oqe.getValue();
-				} else if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
-					layer = oqe.getValue();
-				}
-			}
-
-			// Since the table is ordered descending, we are looping through the most recent
-			// signs first
-			// which means the layer from the most recent sign will usually be our highest
-			// layer. However,
-			// kicks and admin updates could potential mean our most recent sign isnt the
-			// highest layer,
-			// for this reason, we will check each time to make sure we are truly checking
-			// the highest layer
-			if (layer != null && Integer.parseInt(layer) > Integer.parseInt(highestLayer)) {
-				highestLayer = layer;
-				targetWelderCount = weldCount;
-				signsForCurrentLayer = 1;
-			} else if (highestLayer.equals(layer)) {
-				signsForCurrentLayer++;
-			}
-
-		}
-
-		if (Integer.parseInt(targetWelderCount) == signsForCurrentLayer) {
-			layerComplete = true;
-		}
-
-		if (layerComplete == true) {
-			Integer nextLayer = Integer.parseInt(highestLayer) + 1;
-
-			return nextLayer.toString();
-		} else {
-			return highestLayer;
-		}
+		return nextLayer.toString();
+		
+//		String highestLayer = "0";
+//		String targetWelderCount = "";
+//		Integer signsForCurrentLayer = 0;
+//		boolean layerComplete = false;
+//
+//		// for each signature record, we need to query the oqe table to get its
+//		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
+//		for (RoutingSignature result : resultList) {
+//			long signatureId = result.getId();
+//			Query query = em.createQuery(OQE_QUERY_P2);
+//			query.setParameter("arg1", signatureId);
+//			List<SignatureOQES> resultListOqe = query.getResultList();
+//			String weldCount = "";
+//			String layer = "";
+//
+//			for (SignatureOQES oqe : resultListOqe) {
+//				if (oqe.getName() != null && oqe.getName().trim().equals("WELDER_COUNT")) {
+//					weldCount = oqe.getValue();
+//				} else if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
+//					layer = oqe.getValue();
+//				}
+//			}
+//
+//			// Since the table is ordered descending, we are looping through the most recent
+//			// signs first
+//			// which means the layer from the most recent sign will usually be our highest
+//			// layer. However,
+//			// kicks and admin updates could potential mean our most recent sign isnt the
+//			// highest layer,
+//			// for this reason, we will check each time to make sure we are truly checking
+//			// the highest layer
+//			if (layer != null && Integer.parseInt(layer) > Integer.parseInt(highestLayer)) {
+//				highestLayer = layer;
+//				targetWelderCount = weldCount;
+//				signsForCurrentLayer = 1;
+//			} else if (highestLayer.equals(layer)) {
+//				signsForCurrentLayer++;
+//			}
+//
+//		}
+//
+//		if (Integer.parseInt(targetWelderCount) == signsForCurrentLayer) {
+//			layerComplete = true;
+//		}
+//
+//		if (layerComplete == true) {
+//			Integer nextLayer = Integer.parseInt(highestLayer) + 1;
+//
+//			return nextLayer.toString();
+//		} else {
+//			return highestLayer;
+//		}
 	}
 	
 	// CGOLDM-2028 Updated for P1 NN.  These 2 routings for P1 are grouped with Weld Int or Final and layer logic needs to be different.  
-	private String getLastWeldIntFinalLayer(List<RoutingSignature> resultList) {
-		String highestLayer = "0";
-
-		// for each signature record, we need to query the oqe table to get its
-		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
-		for (RoutingSignature result : resultList) {
-			long signatureId = result.getId();
-			Query query = em.createQuery(OQE_QUERY_P2);
-			query.setParameter("arg1", signatureId);
-			List<SignatureOQES> resultListOqe = query.getResultList();
-			String layer = "";
-
-			for (SignatureOQES oqe : resultListOqe) {
-				if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
-					layer = oqe.getValue();
-				}
-			}
-
-			// Since the table is ordered descending, we are looping through the most recent
-			// signs first
-			// which means the layer from the most recent sign will usually be our highest
-			// layer. However,
-			// kicks and admin updates could potential mean our most recent sign isnt the
-			// highest layer,
-			// for this reason, we will check each time to make sure we are truly checking
-			// the highest layer
-			if (layer != null && Integer.parseInt(layer) > Integer.parseInt(highestLayer)) {
-				highestLayer = layer;
-			}
-		}
-		return highestLayer;
-	}
+//	private String getLastWeldIntFinalLayer(List<RoutingSignature> resultList) {
+//		String highestLayer = "0";
+//
+//		// for each signature record, we need to query the oqe table to get its
+//		// corresponding WELD_LAYER and WELDER_COUNT oqes (based on signatureId)
+//		for (RoutingSignature result : resultList) {
+//			long signatureId = result.getId();
+//			Query query = em.createQuery(OQE_QUERY_P2);
+//			query.setParameter("arg1", signatureId);
+//			List<SignatureOQES> resultListOqe = query.getResultList();
+//			String layer = "";
+//
+//			for (SignatureOQES oqe : resultListOqe) {
+//				if (oqe.getName() != null && oqe.getName().trim().equals("WELD_LAYER")) {
+//					layer = oqe.getValue();
+//				}
+//			}
+//
+//			// Since the table is ordered descending, we are looping through the most recent
+//			// signs first
+//			// which means the layer from the most recent sign will usually be our highest
+//			// layer. However,
+//			// kicks and admin updates could potential mean our most recent sign isnt the
+//			// highest layer,
+//			// for this reason, we will check each time to make sure we are truly checking
+//			// the highest layer
+//			if (layer != null && Integer.parseInt(layer) > Integer.parseInt(highestLayer)) {
+//				highestLayer = layer;
+//			}
+//		}
+//		return highestLayer;
+//	}
 
 	private SimpleResponse createResponse(String results) {
 		return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));

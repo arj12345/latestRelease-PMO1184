@@ -552,7 +552,7 @@ export function verifyValidOQE(
       validSignOQE(oqe) &&
       !hideBasedOnFinalDispAndOqes(oqe, currentRouting, cpjSignatures, rtKickCorrectedOqeValues) &&
       !hideBasedOnMatLevel(oqe, currentRouting, ersInfo.matlLevel1, ersInfo.matlLevel2) &&
-      !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, ersInfo.intermediate) &&
+      //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, ersInfo.intermediate) && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !hideBuddyCheckOQE(oqe, cpjSignatures) &&
       !hideOQEs(oqe, ersInfo) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
@@ -564,7 +564,7 @@ export function verifyValidOQE(
   if (processType === PROCESS_TYPES.P2) {
     if (
       signatureType !== 'Kick' &&
-      !hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') &&
+      //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !oqe.oqe.startsWith(KICK_IDENTIFIER) &&
       !hideOQEs(oqe, ersInfo) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)

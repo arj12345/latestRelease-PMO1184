@@ -50,6 +50,7 @@ import {useParams} from "react-router-dom";
 import AdjustIcon from '@mui/icons-material/Adjust';
 import {isStructural} from "../../../../../../utils/processTypeChecks";
 import {ThemeProviderContext} from "@d604/origin-ui";
+import {isGoodSign} from "../../../../signatures/utils";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -346,6 +347,27 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
         }
     }
 
+    const determineLayerType = (signatures:AccordionRoutingSignature[], layer: number) => {
+        const currentLayerValidSigns = signatures.filter((s) => s.subRoute === layer)
+
+        //For these signs, the FINAL_LAYER question should match up consistently across the layer
+        //ex sign one has FINAL_LAYER = NO and is a partial, sign two has FINAL_LAYER = NO and is SAT.
+        //if the user tried signing one with NO and other with YES they would have gotten an error
+        //therefore, in this section of code we can just grab the first in the list and check that OQE, since they
+        //should all be the same
+
+        const firstSign = currentLayerValidSigns.at(0);
+
+        const finalLayerOqe = firstSign?.oqesCollection.find((oqe) => oqe.name === "FINAL_LAYER")
+
+        if(finalLayerOqe && finalLayerOqe.value==="YES"){
+            return "Final"
+        }
+        else{
+            return "Intermediate"
+        }
+    }
+
     const layeredSignaturesElement = ((signatures: AccordionRoutingSignature[]) => (
         <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
             {/*For every layer, print title of layer*/}
@@ -355,7 +377,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     <Typography style={{display: 'flex', alignItems: 'center', gap: '.5rem'}} variant={'subtitle2'}
                                 color={'text.disabled'}>
                         <LayersOutlined/>
-                        {`Layer ` + layer}
+                        {determineLayerType(signatures, layer) + ` Layer`}
                     </Typography>}
                     {/*Underneath generate the signatures that match that layer*/}
                     {signatures.map((signature, index: number) => signature?.subRoute === layer ?
@@ -465,7 +487,7 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                     <div style={{display: 'flex', flexDirection: 'column', marginLeft: '1rem'}}>
                         <Typography variant={isExpanded ? 'h5' : 'subtitle2'}>
                             {`${routing.routingType} ${routing.currentRouting === "Y" ? "(Current Routing)" : ""}`}
-                            {routing.routingType === POLY_CHECK ? plyCheckLayer && " • Layer " + plyCheckLayer : currentLayer && " • Layer " + currentLayer}
+                            {routing.routingType === POLY_CHECK ? plyCheckLayer && " • Layer " + plyCheckLayer : ''} {/*PMO-1184 Drop 3 Removed Layer count from WELD I/F in the UI*/}
                         </Typography>
                         <Typography variant={"caption"} color={'text.secondary'}>
                             {routing.signatures.length ?

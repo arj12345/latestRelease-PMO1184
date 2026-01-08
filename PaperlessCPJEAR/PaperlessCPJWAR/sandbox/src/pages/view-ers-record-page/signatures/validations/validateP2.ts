@@ -66,7 +66,7 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
 export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures: SignatureWithOQESAndFiller[], currentRouting: string, signatureType: string,
     oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean,
     requiredValidations: RequiredValidations[], signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings,
-    userInfo: User) => {
+    userInfo: User, currentLayer: string) => {
 
     if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
         fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
@@ -74,7 +74,25 @@ export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures:
     if(currentRouting === P2_FINAL_LAYER_VT){
         finalIdAccessibleCheck(oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
     }
+    //PMO-1184 Drop 3 For weld int or final we now need to check to see that the FINAL_LAYER oqe question is consistently answered for every sign on a layer
+    if(currentRouting === WELDINT_OR_FINAL && oqe.oqe === "FINAL_LAYER"){
+        checkForFinalLayerConsistency(oqe, signatures, currentLayer, errorsAndWarnings, setErrors)
+    }
 
+}
+
+export const checkForFinalLayerConsistency = (oqe: RoutingTypeOqe, signatures: SignatureWithOQESAndFiller[], currentLayer: string, errorsAndWarnings: ErrorsAndWarnings, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>) => {
+    // This will retrieve and previous signs from this layer that are valid and not kicked. That now includes partials for WELD I/F
+    const previousSignsForLayer = signatures.filter((s) => s.signature.subRoute === parseInt(currentLayer) && isGoodSign(s.signature))
+
+    for(let signature of previousSignsForLayer){
+        const finalLayerOqe = signature.oqesCollection.find((o) => o.name === "FINAL_LAYER")
+
+        if(finalLayerOqe?.value !== oqe.value){
+            errorsAndWarnings.errors = true;
+            setErrors((prev) => ({ ...prev, ["FINAL_LAYER"]: `Previous users on this layer did not have the same answer. Answers must be consistent throughout a layer` }));
+        }
+    }
 }
 
 export const finalIdAccessibleCheck = (oqe: RoutingTypeOqe, errorsAndWarnings: ErrorsAndWarnings, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {

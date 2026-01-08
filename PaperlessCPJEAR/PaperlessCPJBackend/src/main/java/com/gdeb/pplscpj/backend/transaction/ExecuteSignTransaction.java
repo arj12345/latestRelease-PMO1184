@@ -1371,7 +1371,7 @@ public class ExecuteSignTransaction extends Transaction {
 		//PMO 1184 Drop 3 - CGOLDM-2731 - for P2 there are now scenarios where you can kick back multiple steps (ex. WELD INT OR FINAL back to FIT)
 		//in these cases we need to kick all route steps in between
 		//changed to call this everytime for P2, whether it is just 1 kick back, or multiple steps back
-		if(processType.equals("P2")) {
+		if(processType.equals("P2") || processType.equals("P1")) {
 			checkForMultiKickScenario(xref, sequence, processType, currentRouting, routingToBeKicked);
 		}
 		else {
@@ -1424,8 +1424,19 @@ public class ExecuteSignTransaction extends Transaction {
 		for(Routing routing : allRoutingsToBeKicked) {
 			String routingType = routing.getId().getRoutingType();
 			
-			Query existingSignsQuery = em.createQuery(
-					"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+			Query existingSignsQuery;
+			
+			//PMO-1184 Drop 3 we changed the way we handle weld int or final. Partials are now treated more like real valid signatures. So when kicking weld i/f we need to kick those as well
+			if(routing.getId().getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+				existingSignsQuery = em.createQuery(
+						"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P' or a.signType = 'Z') and a.kicked is NULL order by a.id desc");
+			}
+			else {
+				existingSignsQuery = em.createQuery(
+						"SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+				
+			}
+			
 			existingSignsQuery.setParameter("arg1", xref);
 			existingSignsQuery.setParameter("arg2", sequence);
 			existingSignsQuery.setParameter("arg3", routingType);

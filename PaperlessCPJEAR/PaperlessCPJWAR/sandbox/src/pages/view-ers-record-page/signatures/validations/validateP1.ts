@@ -6,7 +6,7 @@ import {
     P1_WELDROOT,
     WELDINT_OR_FINAL
 } from "../../../../constants/Strings";
-import {ErsDetails, ErsInfo, RoutingTypeOqe, User} from "../../../../model";
+import {ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User} from "../../../../model";
 import {ErrorsAndWarnings, ErrorType, WarningType} from "../SignRoutingStepDrawer";
 import { pqsDynamicOQEValidationRequired, validateAllPQSQualifications } from "./PQSChecks";
 import { SignDrawerValidationProps } from "./SignDrawerValidationProps";
@@ -22,7 +22,7 @@ import {micValidationRequired, validateMicsP1, validateMicsP2} from "./MicChecks
 import {checkForWeldEngOverride} from "../../../../utils/overrides";
 import {Override} from "../../../../model/internal/Miscellaneous";
 import {UserInfo} from "os";
-import {fillerMaterialChecks} from "./validateP2";
+import {checkForFinalLayerConsistency, fillerMaterialChecks} from "./validateP2";
 
 export const validateP1Services = async (signValidationProps: SignDrawerValidationProps) => {
 
@@ -59,7 +59,7 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
 
 }
 
-export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, overrides: Override[], userInfo: User, errorsAndWarnings: ErrorsAndWarnings, signatureNonStructuralForm: RoutingTypeOqe[]) => {
+export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRouting: string, signatureType: string, oqe: RoutingTypeOqe, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean, overrides: Override[], userInfo: User, errorsAndWarnings: ErrorsAndWarnings, signatureNonStructuralForm: RoutingTypeOqe[], currentLayer: string, signatures: SignatureWithOQESAndFiller[]) => {
 
     if (currentRouting === P1_FIT) {
         fitErrors(ersDetails, signatureType, oqe, setErrors, setWarnings, isSuper, errorsAndWarnings);
@@ -82,6 +82,11 @@ export const validateP1 = (ersDetails: ErsDetails, ersInfo: ErsInfo, currentRout
 
     if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
         fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
+    }
+
+    //PMO-1184 Drop 3 For weld int or final we now need to check to see that the FINAL_LAYER oqe question is consistently answered for every sign on a layer
+    if(currentRouting === WELDINT_OR_FINAL && oqe.oqe === "FINAL_LAYER"){
+        checkForFinalLayerConsistency(oqe, signatures, currentLayer, errorsAndWarnings, setErrors)
     }
 
 }

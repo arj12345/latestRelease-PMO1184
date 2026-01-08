@@ -118,6 +118,7 @@ import {poly} from "../../../utils/processTypeChecks";
 import convertStringToNumber from "./validations/validatePOLY";
 import {isNumber} from "../../../utils/Strings";
 import { AlertDialogProps } from '@d604/origin-ui';
+import {AccordionRoutingSignature} from "../../../model/general/AccordionRouting";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -1280,6 +1281,7 @@ const generateThicknessSummaryOQE = (name: string, label: string, value: string,
   };
 }
 
+//PMO-1184 Drop 3 welder count oqe has been removed so this function will not be used anywhere
 export const doesWelderCountMatch = (signatures: SignatureWithOQESAndFiller[], currentLayer: string, welderCount: string) => {
   let weldCount = '';
 
@@ -1694,8 +1696,15 @@ const setTransitionBasedOnFinalDisp = (cpjSignatures: SignatureWithOQESAndFiller
   }
 };
 
-export function isGoodSign (signature: RoutingSignature){
-  return ((signature.signType === 'P' || signature.signType === 'S') && signature.kicked !== 'K')
+export function isGoodSign (signature: RoutingSignature | AccordionRoutingSignature){
+  //PMO-1184 Drop 3 Needed to expand to a new function to see if it is a good sign for weld int or final.
+  //This now will include partials for WELD I/F
+  if(signature.routingType===WELDINT_OR_FINAL){
+    return ((signature.signType === 'P' || signature.signType === 'S' || signature.signType === 'Z') && signature.kicked !== 'K')
+  }
+  else{
+    return ((signature.signType === 'P' || signature.signType === 'S') && signature.kicked !== 'K')
+  }
 }
 
 export function getProcessTypeNextJob(processType: string, sequence: string, isCutChit?: boolean){

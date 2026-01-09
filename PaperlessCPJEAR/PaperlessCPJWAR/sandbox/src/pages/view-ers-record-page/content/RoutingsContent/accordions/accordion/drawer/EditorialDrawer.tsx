@@ -85,6 +85,7 @@ import {getDrawerVariant} from "../../../../../../../utils/drawers";
 import {getCurrentRouting} from "../../../../../../../utils/ers";
 import {UserFullNameAndBadge} from "../../../../../../../components/user/UserFullNameAndBadge";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
+import {determineLayerType, determineLayerTypeOneSignature, isGoodSign} from "../../../../../signatures/utils";
 
 const DrawerBody = styled("div")(() => ({
     display: "flex",
@@ -180,11 +181,12 @@ export function EditorialDrawer() {
 
     const [isEditorialLoading,setIsEditorialLoading] = useState<boolean>(false)
 
-    const layeredSignatures = signatures.filter((sig) =>
-                                            (sig.signType === 'S' || sig.signType === 'P') && sig.kicked === ''
-                                        )
+    // Gets the layered signatures and sorts them so that they are grouped by subroute (Layer 1, layer 2, etc) and within each group ordered by the time they were signed
+    // used id instead of timestamp here because everytime a new signature is added to the signatures table it has a higher id than the last, therefore we can use that to sort instead of timestamp
+    // higher ids mean newer signatures
+    const layeredSignatures = signatures.filter((sig) => isGoodSign(sig))
                                         .sort((a,b) =>
-                                                            (a.subRoute ?? 0) < (b.subRoute ?? 0)? -1 : 1
+                                                            (a.subRoute ?? 0) - (b.subRoute ?? 0) || (a.id ?? 0) - (b.id ?? 0)
                                         );
     const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
     const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0) || isEditorialLoading;
@@ -657,14 +659,14 @@ export function EditorialDrawer() {
                                                 variant={"subtitle1"}
                                               
                                             >
-                                                {isMultipleBadgeRouting ? `${signature.routingType}` : `Layer ${subRoute}`}
+                                                {isMultipleBadgeRouting ? `${signature.routingType}` : signature.routingType === WELDINT_OR_FINAL ? `${determineLayerTypeOneSignature(signature)} Layer` :`Layer ${subRoute}`}
                                             </Typography>
                                             <Typography
                                                 variant={"caption"}
                                                 color={'textSecondary'}
                                                
                                             >
-                                                Signed <b>{D604DateFormat(dateTime)}</b> by <b><UserFullNameAndBadge badge={badge}/></b>
+                                                {signature.signType === 'Z' ? 'Partial' : ''} Signed <b>{D604DateFormat(dateTime)}</b> by <b><UserFullNameAndBadge badge={badge}/></b>
                                             </Typography>
 
 

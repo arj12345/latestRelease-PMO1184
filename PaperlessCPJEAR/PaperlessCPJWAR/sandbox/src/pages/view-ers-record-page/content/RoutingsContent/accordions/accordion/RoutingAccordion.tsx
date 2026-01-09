@@ -50,7 +50,7 @@ import {useParams} from "react-router-dom";
 import AdjustIcon from '@mui/icons-material/Adjust';
 import {isStructural} from "../../../../../../utils/processTypeChecks";
 import {ThemeProviderContext} from "@d604/origin-ui";
-import {isGoodSign} from "../../../../signatures/utils";
+import {determineLayerType, isGoodSign} from "../../../../signatures/utils";
 
 
 export function RoutingAccordion(props: RoutingAccordionProps) {
@@ -344,27 +344,6 @@ export function RoutingAccordion(props: RoutingAccordionProps) {
                 return false;
             default:
                 return true;
-        }
-    }
-
-    const determineLayerType = (signatures:AccordionRoutingSignature[], layer: number) => {
-        const currentLayerValidSigns = signatures.filter((s) => s.subRoute === layer)
-
-        //For these signs, the FINAL_LAYER question should match up consistently across the layer
-        //ex sign one has FINAL_LAYER = NO and is a partial, sign two has FINAL_LAYER = NO and is SAT.
-        //if the user tried signing one with NO and other with YES they would have gotten an error
-        //therefore, in this section of code we can just grab the first in the list and check that OQE, since they
-        //should all be the same
-
-        const firstSign = currentLayerValidSigns.at(0);
-
-        const finalLayerOqe = firstSign?.oqesCollection.find((oqe) => oqe.name === "FINAL_LAYER")
-
-        if(finalLayerOqe && finalLayerOqe.value==="YES"){
-            return "Final"
-        }
-        else{
-            return "Intermediate"
         }
     }
 

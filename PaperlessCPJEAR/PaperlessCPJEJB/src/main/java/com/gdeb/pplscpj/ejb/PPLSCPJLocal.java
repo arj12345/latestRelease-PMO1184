@@ -145,4 +145,6 @@ public interface PPLSCPJLocal {
 	//PMO-798 - FLEXHOSE
 	Response getXREFsSignData(String processType, String hull);
 
+	Response getErrorCode(String error_id);
+
 }

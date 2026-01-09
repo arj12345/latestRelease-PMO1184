@@ -2,7 +2,7 @@ import {useDispatch, useSelector} from "react-redux";
 import {selectMyInfo, selectPreferences} from "../../../redux/selectors";
 import {ErrorScreen, SplashScreen} from "@d604/origin-ui";
 import {DispatchType, RootState} from "../../../redux/store";
-import {getPreferences, initializeProperties, requestMyInfo} from "../../../redux/actions";
+import {getPreferences, initializeProperties, requestMyInfo, getAllErrorCodes} from "../../../redux/actions";
 import {useContext, useEffect, useState} from "react";
 import {SplashScreenLogo} from "../../../svg/SplashScreenLogo";
 import {UserProviderProps} from "./UserProviderProps";
@@ -34,6 +34,7 @@ export default function UserProvider(props: UserProviderProps) {
 
     useEffect(() => {
         dispatch(requestMyInfo({cancelTokenSource: null})).catch(Error);
+        dispatch(getAllErrorCodes({cancelTokenSource: null})).catch(Error);
         dispatch(getPreferences({cancelTokenSource: null})).catch((err) => {
 
             const title = 'Preferences Failed to Load!'

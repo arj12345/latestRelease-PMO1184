@@ -1,5 +1,5 @@
 import {useDispatch, useSelector} from "react-redux";
-import {selectMyInfo, selectPreferences} from "../../../redux/selectors";
+import {selectMyInfo, selectPreferences, selectAllErrorCodes} from "../../../redux/selectors";
 import {ErrorScreen, SplashScreen} from "@d604/origin-ui";
 import {DispatchType, RootState} from "../../../redux/store";
 import {getPreferences, initializeProperties, requestMyInfo, getAllErrorCodes} from "../../../redux/actions";
@@ -14,6 +14,7 @@ export default function UserProvider(props: UserProviderProps) {
     const myInfo = useSelector((state: RootState) => selectMyInfo(state));
     const preferences = useSelector((state: RootState) => selectPreferences(state));
     //const myRoles = useSelector((state: RootState) => selectMyRoles(state));
+    const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
 
     const [initialRender, setInitialRender] = useState(true);
     const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timer | undefined>(undefined);
@@ -34,7 +35,9 @@ export default function UserProvider(props: UserProviderProps) {
 
     useEffect(() => {
         dispatch(requestMyInfo({cancelTokenSource: null})).catch(Error);
-        dispatch(getAllErrorCodes({cancelTokenSource: null})).catch(Error);
+        dispatch(getAllErrorCodes({cancelTokenSource: null}))
+        .then(() => console.log("Error codes fetched!"))
+        .catch(Error);
         dispatch(getPreferences({cancelTokenSource: null})).catch((err) => {
 
             const title = 'Preferences Failed to Load!'
@@ -48,6 +51,13 @@ export default function UserProvider(props: UserProviderProps) {
         });
         dispatch(initializeProperties({cancelTokenSource:null})).catch(Error);
     }, [dispatch])
+
+    useEffect(() => {
+        if (allErrorCodes){
+            console.log('All Error Codes:', allErrorCodes);
+        }
+
+    }, [allErrorCodes]);
 
     return (
         <>

@@ -632,10 +632,20 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		return executeTransaction(transaction);
 	}
 
+	// PMO-1184 - CPJ Drop 3
 	@Override
-	public Response getErrorCode(String error_id) {
+	public Response getErrorCode(String code) {
 		logger.info(sc.getCallerPrincipal().getName() + " called " + "getErrorCode");
-		GetErrorCodeTransaction transaction = new GetErrorCodeTransaction(em, sc, error_id);
+		GetErrorCodeTransaction transaction = new GetErrorCodeTransaction(em, sc, code);
+
+		return executeTransaction(transaction);
+	}
+
+	// PMO-1184 - CPJ Drop 3
+	@Override
+	public Response getAllErrorCodes() {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAllErrorCodes");
+		GetAllErrorCodesTransaction transaction = new GetAllErrorCodesTransaction(em, sc);
 
 		return executeTransaction(transaction);
 	}

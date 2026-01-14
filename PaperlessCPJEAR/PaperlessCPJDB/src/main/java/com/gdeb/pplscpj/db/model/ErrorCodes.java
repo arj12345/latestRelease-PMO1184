@@ -4,10 +4,9 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
 
-
 /**
- * The persistent class for the USEFUL_INFO database table.
- * 
+ * The persistent class for the ERROR_CODES database table.
+ *
  */
 @Entity
 @Table(name="ERROR_CODES", schema="PPLSCPJ")
@@ -18,18 +17,18 @@ public class ErrorCodes implements Serializable {
 	@Id
 	@Column(name="ERROR_ID")
 	private long errorId;
-
 	private String code;
 	private String type;
+	private String category;
 	private String description;
+	@Column(name="PROCESS_TYPE")
+	private String processType;
+	private String priority;
 	private String status;
-
-
-
 	@Temporal(TemporalType.DATE)
 	@Column(name="\"CREATED_DATE\"")
 	private Date createdDate;
-
+	private String notes;
 
 	public ErrorCodes() {
 	}
@@ -38,11 +37,11 @@ public class ErrorCodes implements Serializable {
 		return serialVersionUID;
 	}
 
-	public long getError_id() {
+	public long getErrorId() {
 		return errorId;
 	}
 
-	public void setError_id(long errorId) {
+	public void setErrorId(long errorId) {
 		this.errorId = errorId;
 	}
 
@@ -62,12 +61,36 @@ public class ErrorCodes implements Serializable {
 		this.type = type;
 	}
 
+	public String getCategory() {
+		return category;
+	}
+
+	public void setCategory(String category) {
+		this.category = category;
+	}
+
 	public String getDescription() {
 		return description;
 	}
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getProcessType() {
+		return processType;
+	}
+
+	public void setProcessType(String processType) {
+		this.processType = processType;
+	}
+
+	public String getPriority() {
+		return priority;
+	}
+
+	public void setPriority(String priority) {
+		this.priority = priority;
 	}
 
 	public String getStatus() {
@@ -84,5 +107,13 @@ public class ErrorCodes implements Serializable {
 
 	public void setCreatedDate(Date createdDate) {
 		this.createdDate = createdDate;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
 	}
 }

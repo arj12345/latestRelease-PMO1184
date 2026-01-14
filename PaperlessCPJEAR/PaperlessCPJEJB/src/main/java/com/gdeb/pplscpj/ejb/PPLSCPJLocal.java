@@ -147,4 +147,6 @@ public interface PPLSCPJLocal {
 
 	Response getErrorCode(String error_id);
 
+	Response getLogsByErrorCode(String errorCode);
+
 }

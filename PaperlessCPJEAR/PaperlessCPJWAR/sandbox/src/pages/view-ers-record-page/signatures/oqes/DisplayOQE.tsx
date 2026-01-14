@@ -78,7 +78,7 @@ export default function DisplayOQE({ fieldObj, defaultValues, previousOQEValue, 
       disabled
       fullWidth
       required={isRequired}
-      inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
+      inputProps={{ maxLength: fieldObj.maxLength }}
       maxRows={fieldObj.maxLength > 25 ? 2 : 1}
       multiline
       label={fieldObj.oqeDisplayname}

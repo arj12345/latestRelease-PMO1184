@@ -213,7 +213,7 @@ export function ReworkDrawer() {
             return [];
         }
         return reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller) => {
-            return (reworkSignature.signature.xrefSeq === previousSeq ||
+            return ((reworkSignature.signature.xrefSeq === previousSeq && reworkSignature.signature.signType !== "Z") || //PMO-1184 Drop 3 Partials were getting pulled up from previous sequence to be preved, needed to filter them out
                     (reworkSignature.signature.signType === "K" && reworkSignature.signature.adminSignType === "Rework" && reworkSignature.signature.xrefSeq === xrefSeq));
         });
     }, [reworkSignatures]);
@@ -540,7 +540,7 @@ export function ReworkDrawer() {
             });
             const signaturesToKick: SignWithOQESRequestParams[] = reworkSignatures.filter((reworkSignature: SignatureWithOQESAndFiller, index: number) => {
                 return routingTypeIndex <= index &&
-                    reworkSignature.signature.xrefSeq === xrefSeq &&
+                    reworkSignature.signature.xrefSeq === xrefSeq && reworkSignature.signature.signType !== 'Z' && //We were creating kick signs that were prevable from partials, needed to filter them out
                     reworkSignature.signature.signType !== "K" &&
                     !reworkSignature.signature.kicked;
             }).map((reworkSignature: SignatureWithOQESAndFiller) => {

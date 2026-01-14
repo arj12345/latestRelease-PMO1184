@@ -179,7 +179,6 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                               inputProps={{
                                 ...params.inputProps,
                                 maxLength: maxLength,
-                                style: { textTransform: 'uppercase' }
                               }}
                               label={DEFAULT_FILLERS_COLLECTION_LABELS.FillerMic}
                           />
@@ -190,7 +189,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                       variant='filled'
                       value={oqe.FillerMic || ''}
                       disabled={isDisabled || isValidating}
-                      inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
+                      inputProps={{ maxLength: maxLength }}
                       //maxRows={maxLength > 25 ? 2 : 1}
                       error={!!error || !!longError}
                       helperText={error || ' '}
@@ -213,7 +212,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 fullWidth
                 value={oqe.FillerMatType || ''}
                 disabled={isDisabled || isValidating}
-                inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
+                inputProps={{ maxLength: maxLength }}
                 //maxRows={maxLength > 25 ? 2 : 1}
                 error={!!errorType || !!longErrorType}
                 helperText={errorType || ' '}
@@ -234,7 +233,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                 fullWidth
                 value={oqe.FillerMatSize || ''}
                 disabled={isDisabled || isValidating}
-                inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
+                inputProps={{ maxLength: maxLength }}
                 //maxRows={maxLength > 25 ? 2 : 1}
                 error={!!errorSize || !!longErrorSize}
                 helperText={errorSize || ' '}
@@ -257,7 +256,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
                   variant='filled'
                   value={oqe.FillerRmrNum || ''}
                   disabled={isDisabled || isValidating}
-                  inputProps={{ maxLength: maxLength, style: { textTransform: 'uppercase' } }}
+                  inputProps={{ maxLength: maxLength }}
                   //maxRows={maxLength > 25 ? 2 : 1}
                   //multiline
                   onChange={(e) => handleInputChange(key, 'FillerRmrNum', e.target.value)}

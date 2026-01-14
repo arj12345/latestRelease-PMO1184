@@ -130,7 +130,7 @@ export default function NumberOQE({
             key={fieldObj.oqe}
             //TODO make sure to grab disabled from additionalRequirements json string
             disabled={isDisabled || isValidating}
-            inputProps={{ maxLength: fieldObj.maxLength, style: { textTransform: 'uppercase' } }}
+            inputProps={{ maxLength: fieldObj.maxLength }}
             //maxRows={fieldObj.maxLength > 25 ? 2 : 1}
             //multiline
             onChange={handleInputChange}

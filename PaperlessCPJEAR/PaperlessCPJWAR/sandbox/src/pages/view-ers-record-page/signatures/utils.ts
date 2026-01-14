@@ -1098,7 +1098,7 @@ function generateOqesCollectionsForPayload(
                 collectionName: OQE_COLLECTIONS.FILLERS_COLLECTION,
                 displayName: displayName,
                 name: name,
-                value: fillerValue || ' ',
+                value: fillerValue.toUpperCase() || ' ',
                 oqeType: '',
               };
               fillerCounter++;
@@ -1144,7 +1144,7 @@ function generateOqesCollectionsForPayload(
         collectionName: currentRouting,
         displayName: oqe.oqeDisplayname,
         name: oqe.oqe,
-        value: value ? value : ' ',
+        value: value ? value.toUpperCase() : ' ',
         oqeType: 'NORMAL',
       };
       index++;
@@ -1205,7 +1205,7 @@ function generateOqesCollectionsForPayload(
         collectionName: collectionName,
         displayName: oqe.oqeDisplayname,
         name: oqe.oqe,
-        value: oqe.value,
+        value: oqe.value ? oqe.value.toUpperCase() : ' ',
         oqeType: 'CHILD',
       };
       index++;
@@ -1214,23 +1214,24 @@ function generateOqesCollectionsForPayload(
     }
   });
 
-  if (currentRouting === WELDINT_OR_FINAL) {
-    payloadObj[index] = {
-      id: {
-        signatureId: 0,
-        counter1: nonCollectionIndex + 1,
-        xrefSeq: ersDetails.sequence,
-        xrefId: ersDetails.xref,
-      },
-      collectionName: currentRouting,
-      displayName: `Weld Layer ${currentLayer}`,
-      name: 'WELD_LAYER',
-      value: currentLayer ? currentLayer : '1',
-      oqeType: NORMAL_OQE,
-    };
-    index++;
-    nonCollectionIndex++;
-  }
+  //PMO-1184 Drop 3 I do not think we need to be storing th weld layer # as an oqe anymore since we arent tracking the layer numbers
+  // if (currentRouting === WELDINT_OR_FINAL) {
+  //   payloadObj[index] = {
+  //     id: {
+  //       signatureId: 0,
+  //       counter1: nonCollectionIndex + 1,
+  //       xrefSeq: ersDetails.sequence,
+  //       xrefId: ersDetails.xref,
+  //     },
+  //     collectionName: currentRouting,
+  //     displayName: `Weld Layer ${currentLayer}`,
+  //     name: 'WELD_LAYER',
+  //     value: currentLayer ? currentLayer : '1',
+  //     oqeType: NORMAL_OQE,
+  //   };
+  //   index++;
+  //   nonCollectionIndex++;
+  // }
 
   // if nqci or nqce we need to write thickness summary data as oqe
   if((currentRouting === NQCI ||  currentRouting === NQCE) && thicknessSummary){
@@ -1538,6 +1539,7 @@ export function generateNonStructuralOQEsPayload(
     //   specialCondition = "KICK_TO_GRADE_A"
     // }
     // PMO-1184 Drop 3 stopped passing in the DO_NOT_CLEAR for P2 on weld intermediate or final layer since we want to kick all the way back to fit
+    //TODO1184
     if (processType === PROCESS_TYPES.P1 && currentRouting === WELDINT_OR_FINAL) {
       specialCondition = "DO_NOT_CLEAR"
     }
@@ -1582,7 +1584,7 @@ export function generateNonStructuralOQEsPayload(
       }
     }
   });
-
+  
   let payload: SignWithOQESRequestParams = {
     processType: processTypeT || '',
     condition: specialCondition || '', //P2 might need to add extra logic for other process types
@@ -2503,6 +2505,33 @@ export function isCommentRequiredBasedOnOtherKick(oqes: RoutingTypeOqe[]) {
 
 export function isCommentRequiredBasedOnOtherKickOqe(currentOqe:RoutingTypeOqe) {
   return !!(currentOqe.oqe.startsWith(KICK_IDENTIFIER) && (currentOqe.value as string | undefined)?.toUpperCase().includes('OTHER'));
+}
+
+export function deriveSignTypeCorrective (currentRouting: string, signatures: SignatureWithOQESAndFiller[], correctiveSign: boolean) {
+  if(correctiveSign){
+    // get the latest pending kick, that will be the signature we are pulling oqes from for the sign drawer
+    const pendingKickSignatures = signatures.filter((s) => s.signature.routingType === currentRouting && s.signature.pending === 'P')
+
+    // we did not do any sorting here, when we get previous oqes in another function we are just getting the
+    // sign at index 0. so we are relying on the sorting from the web service that gets the signatures
+    const pendingSign = pendingKickSignatures.at(0)
+
+    const changeNum = pendingSign?.signature.changeNumber
+    // get the latest sign with the same change number as the pending kick, and determine what type of sign it is "S,P,or Z"
+    const signaturesWithSameChangeNumber = signatures.filter((s) => s.signature.changeNumber === changeNum && s.signature.kicked === 'K')
+
+    // puts the latest sign at the top of the list
+    signaturesWithSameChangeNumber.sort((a, b) => b.signature.id - a.signature.id)
+
+    // from that sign we want to grab the sign type
+
+    const latestSign = signaturesWithSameChangeNumber.at(0)
+
+    return latestSign?.signature.signType
+  }
+  else{
+    return ''
+  }
 }
 
 export function updateDropdownOptionsBasedOnConditions(additionalReqsObj: any, specialConditions: SpecialConditionsP1Type, parentOQEsValues: Map<string, string>, fieldObj: RoutingTypeOqe, originalList:string[]) {

@@ -1054,8 +1054,9 @@ public class ExecuteSignTransaction extends Transaction {
 	}
 
 	private BigDecimal getChangeNumberFromPendingKick(RoutingSignature routingSignatureJpa) {
+		// Updated to have the same sorting as our GetSignaturesForXrefTransaction. The fact that these were not ordered the same before caused issues when having multipl editorial kicks on a routing (ex. WELD INT I/F)
 		Query queryId = em.createQuery(
-				"select a.changeNumber from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.signType = 'K' and a.pending = 'P'");
+				"select a.changeNumber from RoutingSignature a where a.xrefId = :arg1 and a.routingType = :arg2 and a.signType = 'K' and a.pending = 'P' order by a.subRoute, a.changeNumber, a.dateTime");
 
 		queryId.setParameter("arg1", routingSignatureJpa.getXrefId());
 		queryId.setParameter("arg2", routingSignatureJpa.getRoutingType());

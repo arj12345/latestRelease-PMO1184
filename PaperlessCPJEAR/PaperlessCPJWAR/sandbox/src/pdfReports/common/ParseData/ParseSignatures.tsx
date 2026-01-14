@@ -1,6 +1,6 @@
 import { NORMAL_OQE, WELDINT_OR_FINAL } from "../../../constants/Strings";
 import { D604DateFormat } from "../../../utils/DateFormatter";
-import {SignatureWithOQESAndFiller} from "../../../model";
+import {SignaturesOQES, SignatureWithOQESAndFiller} from "../../../model";
 
 function getWeldLayer(oqes: string | any[]) {
     let layer = 0;
@@ -12,6 +12,22 @@ function getWeldLayer(oqes: string | any[]) {
         }
     }
     return layer
+}
+
+function getIntOrFinalLayer(oqes: SignaturesOQES[]) {
+
+    const finalLayerOqe = oqes.find((o) => o.name === "FINAL_LAYER")
+
+    if(finalLayerOqe?.value){
+        if(finalLayerOqe.value === "YES"){
+            return "Final"
+        }
+        if(finalLayerOqe.value === "NO"){
+            return "Intermediate"
+        }
+    }
+
+    return ""
 }
 
 const getFillerCollectionCounts = (allPreviousFillers: any[]) => {
@@ -38,7 +54,7 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
             let routingType = rawSignatures.routingType;
             if (routingType === WELDINT_OR_FINAL) {
                 //get the weld layer and append it to the end of the routing type
-                const layer = " - Layer " + getWeldLayer(oqesCollection);
+                const layer = " - " + getIntOrFinalLayer(oqesCollection) + " Layer ";
                 routingType += layer
             }
             else if (routingType === "PLY LAYER" || routingType === "PLY CHECK") {

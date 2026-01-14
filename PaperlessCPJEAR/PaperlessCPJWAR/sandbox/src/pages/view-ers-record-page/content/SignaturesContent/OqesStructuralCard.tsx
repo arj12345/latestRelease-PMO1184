@@ -168,7 +168,7 @@ export function OqesStructuralCard(props: OqesStructuralCardProps) {
                                             {oqe.labelName}
                                         </BodyKeyText>
                                         <BodyValueText>
-                                            {oqe.value === "NA" ? "N/A" : oqe.value === "NO" ? "No" : oqe.value === "YES" ? "Yes" : oqe.value === " " ? "--" : oqe.value}
+                                            {oqe.value === "NA" ? "N/A" : oqe.value === " " ? "--" : oqe.value}
                                         </BodyValueText>
                                     </KeyValueContainer> : <></>
                             ))}

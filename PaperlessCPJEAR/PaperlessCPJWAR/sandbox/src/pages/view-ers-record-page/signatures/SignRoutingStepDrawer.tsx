@@ -180,7 +180,7 @@ import {
   isSpecialStructuralScenarios as getSpecialStructuralScenarios,
   isSuperUser,
   SpecialConditionsP1Type,
-  getStructuralSpecialConditions,
+  getStructuralSpecialConditions, deriveSignTypeCorrective,
 } from './utils';
 import {
   enablePtOqe,
@@ -307,7 +307,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const [warnings, setWarnings] = React.useState<WarningType>({});
   const [isSignOffLoading, setIsSignOffLoading] = React.useState(false);
 
-  const [signatureType, setSignatureType] = React.useState<SignType>('Sign');
+
   const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostOtherSignOffParameters>({
     signoffOption: 'Sign',
     oqeFieldList: {
@@ -348,9 +348,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
-  // disable partial sign button on all P1 routings except for records review, and on all flex hose and flex hose install routings
-  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI)) ? true : false
-  const isKickDisabled = (processType === PROCESS_TYPES.P2 && currentRouting === P2_BASE_MAT_WELD_BUILD_UP)
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
@@ -417,7 +414,16 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const relatedXrefs: RelatedXref[] | undefined = relatedXrefsReponse?.data?.relatedXref
   const level4Related = relatedXrefs?.filter((related) => related.level === "4") || []
   const numberOfLayers = useSelector((state: RootState) => selectNumberOfLayers(state))
+  // disable partial sign button on all P1 routings except for records review, and on all flex hose and flex hose install routings
+  const correctiveSignType = deriveSignTypeCorrective(currentRouting, signatures, correctiveSign);
+  //debugger
+  const isSatDisabled =  (correctiveSign && (correctiveSignType !== "S" && correctiveSignType !== "P"))
+  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI)) ||  (correctiveSign && correctiveSignType !== "Z") ? true : false
+  const isKickDisabled = (processType === PROCESS_TYPES.P2 && currentRouting === P2_BASE_MAT_WELD_BUILD_UP) || correctiveSign
 
+  //If we are on a corrective sign and the sign that was kicked was a partial, default to partial, else always default to SAT sign
+  const initialSignTypeSelection = correctiveSignType === 'Z' ? 'Partial' : 'Sign'
+  const [signatureType, setSignatureType] = React.useState<SignType>(initialSignTypeSelection);
 
   const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data as User;
   const pendingSignaturesResponse = useSelector((state: RootState) => selectPendingSignatures(state, xref, ersDetails.sequence));
@@ -481,6 +487,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           isJointButtWeld,
           processType,
           isCommentRequired,
+          correctiveSign,
           polyFirstLayer,
           leadInstallRequirements,
           disableCollections,
@@ -1060,7 +1067,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                 //multiline={true}
                 //maxRows={2}
                 helperText={`${signatureStructuralForm?.comment?.length || 0}/44`}
-                inputProps={{ maxLength: 44, style: { textTransform: 'uppercase' } }}
+                inputProps={{ maxLength: 44, style: { textTransform: 'uppercase' }}}
                 required={true}
                 onChange={(e) => setSignatureStructuralForm({ ...signatureStructuralForm, comment: e.target.value })}
                 value={signatureStructuralForm?.comment || ''}
@@ -2452,7 +2459,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
               * Indicates required fields
             </Typography>
             <ToggleButtonGroupWrapped fullWidth color='primary' disabled={isLoading} value={signatureType} exclusive size='small' onChange={handleSignTypeChange}>
-              <ToggleButton value='Sign'>SAT</ToggleButton>
+              <ToggleButton disabled={isSatDisabled} value='Sign'>SAT</ToggleButton>
               <ToggleButton disabled={isPartialDisabled} value='Partial'>
                 PARTIAL
               </ToggleButton>
@@ -2481,8 +2488,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                             multiline={true}
                             maxRows={2}
                             helperText={commentHelperText}
-                            inputProps={{ maxLength: 44, style: { textTransform: 'uppercase' } }}
-                            required={signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired}
+                            inputProps={{ maxLength: 44 }}
+                            required={signatureType === 'Partial' || signatureType === 'Audit' || correctiveSign || isCommentRequired} //PMO1184 - Drop 3 corrective signs now require comment on all sign types
                             onChange={(e) => setNonStructuralComment(e.target.value)}
                             value={nonStructuralComment || ''}
                         />
@@ -2609,6 +2616,7 @@ function isNonStructuralSubmitDisabled(
     isJointButtWeld: boolean,
     processType: string,
     isCommentRequired: boolean,
+    correctiveSign: boolean,
     polyFirstLayer?: string,
     leadInstallReqObj?: LeadInstallRequirements,
     disableCollections?: boolean,
@@ -2617,7 +2625,7 @@ function isNonStructuralSubmitDisabled(
     isSuper?: boolean,
     multipleSignersData?: ValidateMultipleSignersResponse | null
 ) {
-  if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired) && !nonStructuralComment) return true;
+  if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired || (signatureType === 'Sign' && correctiveSign)) && !nonStructuralComment) return true;
 
   if (signatureType === 'Kick') {
     if(currentRouting !== P1_RT_VIEWER){

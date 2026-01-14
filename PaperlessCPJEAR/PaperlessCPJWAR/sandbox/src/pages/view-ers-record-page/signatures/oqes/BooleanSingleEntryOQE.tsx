@@ -68,7 +68,7 @@ export default function BooleanSingleEntryOQE({ fieldObj, oqes, onChange, errors
           key={fieldObj.oqe}
           error={!!error || !!longError}
           disabled={isDisabled || isValidating}
-          inputProps={{ maxLength: fieldObj.maxLength || DEFAULT_OQE_LENGTH, style: { textTransform: 'uppercase' } }}
+          inputProps={{ maxLength: fieldObj.maxLength || DEFAULT_OQE_LENGTH}}
           maxRows={(fieldObj.maxLength || DEFAULT_OQE_LENGTH) > 25 ? 2 : 1}
           multiline
           onChange={handleChange}

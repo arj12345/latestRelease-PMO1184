@@ -35,9 +35,7 @@ export default function UserProvider(props: UserProviderProps) {
 
     useEffect(() => {
         dispatch(requestMyInfo({cancelTokenSource: null})).catch(Error);
-        dispatch(getAllErrorCodes({cancelTokenSource: null}))
-        .then(() => console.log("Error codes fetched!"))
-        .catch(Error);
+        dispatch(getAllErrorCodes({cancelTokenSource: null})).catch(Error);
         dispatch(getPreferences({cancelTokenSource: null})).catch((err) => {
 
             const title = 'Preferences Failed to Load!'

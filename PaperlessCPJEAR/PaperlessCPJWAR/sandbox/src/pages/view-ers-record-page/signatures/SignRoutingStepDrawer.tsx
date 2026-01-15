@@ -38,6 +38,7 @@ import {
   User, ValidateMultipleSignersResponse
 } from '../../../model';
 import {
+  selectAllErrorCodes,
   selectCpjAssignments,
   selectCPJSignatures,
   selectCurrentLayer,
@@ -223,6 +224,7 @@ import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadg
 import {getFillersName} from "../../../utils/signatures";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { AppContext } from '../../../utils/LayoutWrapper';
+import { getErrorByCode, setErrorByCode } from '../../../redux/selectors/errorCodes/errorCodeUtil';
 
 interface DrawerStyles {
   $width: string;
@@ -354,6 +356,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
+
+  const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
+
 
   useEffect(() => {
     setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe?.value?.[0] || {} )?.every((x) => x !== 'NO')) ||
@@ -2104,8 +2109,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           const errorMessage = error?.response?.data?.message;
           // if 403 or 409 display message from server
           if(error?.response?.status === 403 || error?.response?.status === 409){
-            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-            alertDialogProps.message = errorMessage;
+
+            setErrorByCode(dispatch, alertDialogProps, allErrorCodes, "MCPJP2004")
+            // const errorCode = getErrorByCode(allErrorCodes, "MCPJP2004")
+            // alertDialogProps.title = `Error Code MCPJP2004`;
+            // alertDialogProps.message = errorCode?.description;
           }
           else{
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;

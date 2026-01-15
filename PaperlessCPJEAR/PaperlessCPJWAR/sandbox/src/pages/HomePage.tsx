@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {DispatchType, RootState} from "../redux/store";
-import {selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
+import {selectAllErrorCodes, selectErsDetailsBulk, selectMyInfo, selectPreferences} from "../redux/selectors";
 import {PageHeader} from "../components/header/PageHeader";
 import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE, StorageKeys} from "../constants/Strings";
 import useStorage from "../custom-hooks/useStorage";
@@ -22,17 +22,19 @@ import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import {
     getERSDetails,
     getERSDetailsBulk,
+    getErrorCode,
     setAlertDialogProps,
     updateFavoriteErslist,
     updateRecentErslist
 } from "../redux/actions";
 import axios from "axios";
-import {ErsDetails, ErsPreference} from "../model";
+import {ErrorCode, ErsDetails, ErsPreference} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import {containSameElements} from "../utils/lists";
 import getProcessType from "../utils/ers";
 import useQuery from "../custom-hooks/useQuery";
 import {MapRoutes} from "../constants/Urls";
+import {setErrorByCode } from "../redux/selectors/errorCodes/errorCodeUtil";
 
 
 export default function HomePage() {
@@ -62,6 +64,7 @@ export default function HomePage() {
     const previousRecentErs = usePrevious<ErsPreference[]>(recentERS || []);
     const previousFavoriteERS = usePrevious<ErsPreference[]>(favoriteERS || []);
 
+    const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
 
     const recentErsState = useSelector((state: RootState) => selectErsDetailsBulk(state, recentERS.map(ers => ers.xref)));
     const favoriteErsState = useSelector((state: RootState) => selectErsDetailsBulk(state, favoriteERS.map(ers => ers.xref)));
@@ -127,12 +130,11 @@ export default function HomePage() {
             nav(xrefInputValue);
         } catch (error) {
             const alertDialogProps: AlertDialogProps = {
-                title: SEARCH_ERROR_ALERT_TITLE,
-                message: SEARCH_ERROR_ALERT_MESSAGE,
                 open: true,
                 onClose: handleCloseAlertDialog,
                 variant: "error"
             };
+            setErrorByCode(dispatch, alertDialogProps, allErrorCodes, "XREF001")
             dispatch(setAlertDialogProps(alertDialogProps));
 
         } finally {

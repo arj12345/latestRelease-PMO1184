@@ -154,4 +154,6 @@ public interface PPLSCPJLocal {
 
 	Response getLogsByErrorCode(String errorCode);
 
+	Response insertLog(byte[] body);
+
 }

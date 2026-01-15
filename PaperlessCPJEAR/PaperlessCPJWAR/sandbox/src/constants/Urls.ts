@@ -205,6 +205,8 @@ export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/ge
 export const GET_XREFS_SIGN_DATA = (processType: string, hull: string) => `${MOBILE_ERS_BASE}/getXREFSSignData/${processType}/${hull}`;  //PMO-798 - FLEXHOSE
 export const GET_ERROR_CODE = (errorId: string) => `${MOBILE_ERS_BASE}/getErrorCode/${errorId}`;
 export const GET_ALL_ERROR_CODES = `${MOBILE_ERS_BASE}/getAllErrorCodes`;
+export const GET_LOGS_BY_ERROR_CODE = (errorCode: string) => `${MOBILE_ERS_BASE}/getLogsByErrorCode/${errorCode}`;
+export const INSERT_LOG = `${MOBILE_ERS_BASE}/insertLog`;
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{

@@ -21,7 +21,7 @@ const COLUMN_ITEMS: (x?: boolean) => HeadCell[] = ((isResponsive?: boolean) => [
     { id: 'signee', label: 'Signee', variant: "data", width: "8rem" },
     { id: 'routing', label: 'Routing', variant: "data", width: "8rem" },
     { id: 'type', label: 'Type', variant: "data", width: "8rem" },
-    { id: 'date', label: 'Date', variant: "data", width: "8rem" },
+    { id: 'date', label: 'Date', variant: "data", width: "8rem", order: "asc" },
     { id: 'comment', label: 'Comment', variant: "data", width: "8rem" },
 ])
 

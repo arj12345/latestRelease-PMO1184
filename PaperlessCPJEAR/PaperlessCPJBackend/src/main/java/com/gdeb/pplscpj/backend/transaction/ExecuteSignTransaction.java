@@ -7,7 +7,6 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import javax.ejb.SessionContext;
 import javax.persistence.EntityManager;
@@ -1373,7 +1372,11 @@ public class ExecuteSignTransaction extends Transaction {
 		//in these cases we need to kick all route steps in between
 		//changed to call this everytime for P2, whether it is just 1 kick back, or multiple steps back
 		if(processType.equals("P2") || processType.equals("P1")) {
-			checkForMultiKickScenario(xref, sequence, processType, currentRouting, routingToBeKicked);
+			if(routingToBeKicked != null && routingToBeKicked.equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+				kickLastLayerWeldIF(xref, sequence, processType, currentRouting, routingToBeKicked);
+			}else {
+				checkForMultiKickScenario(xref, sequence, processType, currentRouting, routingToBeKicked);
+			}
 		}
 		else {
 			Query q = em.createQuery(
@@ -1401,6 +1404,41 @@ public class ExecuteSignTransaction extends Transaction {
 		}
 	}
 
+	//PMO-1184 Drop 3 we are changing the way we handle kicks when weld i/f is the routing to be kicked to. In that case, we just want to kick the last layer signatures and open the routing
+	private void kickLastLayerWeldIF(String xref, String sequence, String processType, String currentRouting, String routingToBeKicked) {
+		
+		Query existingSignsQuery;
+		
+		//Get all of the existing weld i/f signs that are not flagged as kicked. this includes partials
+		existingSignsQuery = em.createQuery("SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = :arg3 and (a.signType = 'S' or a.signType = 'P' or a.signType = 'Z') and a.kicked is NULL order by a.id desc");
+
+		existingSignsQuery.setParameter("arg1", xref);
+		existingSignsQuery.setParameter("arg2", sequence);
+		existingSignsQuery.setParameter("arg3", routingToBeKicked);
+		
+		List<RoutingSignature> signatureList = existingSignsQuery.getResultList();
+		
+		//We then want to get the highest subroute so that we can get all signatures with that subroute and kick those only
+		BigDecimal maxSubroute = null;
+		
+		for(RoutingSignature signature : signatureList) {
+			if(signature.getSubRoute() != null) {
+				if(maxSubroute == null ||  signature.getSubRoute().compareTo(maxSubroute) > 0) {
+					maxSubroute = signature.getSubRoute();
+				}
+			}
+		}
+		
+		for(RoutingSignature signature : signatureList) {
+			if(signature.getSubRoute().equals(maxSubroute)) {
+				signature.setKicked("K"); //TODO this was being set to P sometimes in the new UI. For now forcing to "K" but should review why that was happening in the first place 
+				signature.setModifiedTime(new Timestamp(new Date().getTime()));
+				em.merge(signature);
+			}
+		}
+	}
+		
+	
 	private void checkForMultiKickScenario(String xref, String sequence, String processType, String currentRouting, String routingToBeKicked) {
 		Query routingTableQuery = em.createQuery("Select a from Routing a where a.id.processType = :arg1 order by a.routingOrder, a.routingOrderSecondary ASC");
 

@@ -1,12 +1,13 @@
 import {useDispatch, useSelector} from "react-redux";
-import {selectMyInfo, selectPreferences, selectAllErrorCodes} from "../../../redux/selectors";
+import {selectMyInfo, selectPreferences, selectAllErrorCodes, selectLogsByErrorCode} from "../../../redux/selectors";
 import {ErrorScreen, SplashScreen} from "@d604/origin-ui";
 import {DispatchType, RootState} from "../../../redux/store";
-import {getPreferences, initializeProperties, requestMyInfo, getAllErrorCodes} from "../../../redux/actions";
+import {getPreferences, initializeProperties, requestMyInfo, getAllErrorCodes, insertLog, getLogsByErrorCode} from "../../../redux/actions";
 import {useContext, useEffect, useState} from "react";
 import {SplashScreenLogo} from "../../../svg/SplashScreenLogo";
 import {UserProviderProps} from "./UserProviderProps";
 import {AppContext} from "../../../utils/LayoutWrapper";
+import {Log} from "../../../model";
 
 export default function UserProvider(props: UserProviderProps) {
     const dispatch: DispatchType = useDispatch();
@@ -56,6 +57,47 @@ export default function UserProvider(props: UserProviderProps) {
         }
 
     }, [allErrorCodes]);
+
+   
+    const handleInsertLog = (errorCode: string, description: string, priority?: string) => {
+        const logEntry: Log = {
+            errorCode: errorCode,
+            description: description,
+            priority: priority || "MEDIUM",
+            type: "INFO",
+            username:  "unknown",
+            badge: myInfo?.data?.badge || "unknown"
+        };
+
+        dispatch(insertLog(
+            {
+                cancelTokenSource: null,
+                onSuccess: () => {
+                    console.log(`Log inserted successfully for error code: ${errorCode}`);
+                },
+                onError: () => {
+                    console.error(`Failed to insert log for error code ${errorCode}:`, error);
+                }
+            },
+            logEntry
+        ));
+    };
+
+    useEffect(() => {
+        if (allErrorCodes && allErrorCodes.length > 0) {
+            // Insert a log for the first error code
+            const firstErrorCode = allErrorCodes[0];
+            handleInsertLog(
+                firstErrorCode.code,
+                `Error codes loaded successfully. Total codes: ${allErrorCodes.length}. Loaded at ${new Date().toISOString()}`,
+                "LOW"
+            );
+
+
+        }
+    }, [allErrorCodes]);
+
+
 
     return (
         <>

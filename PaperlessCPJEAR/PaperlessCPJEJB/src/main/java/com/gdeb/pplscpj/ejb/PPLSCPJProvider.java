@@ -660,6 +660,17 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		return executeTransaction(transaction);
 	}
 
+	@Override
+	public Response insertLog(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called insertLog");
+
+		InsertLogTransaction transaction = new InsertLogTransaction(em, sc, body);
+
+		return executeTransaction(transaction);
+	}
+
+
+
 
 	// --------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

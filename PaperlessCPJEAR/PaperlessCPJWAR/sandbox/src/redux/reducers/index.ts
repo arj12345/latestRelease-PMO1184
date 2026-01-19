@@ -15,6 +15,7 @@ import uiReducer from './ui/';
 import {drawersReducer} from "./drawers";
 import validationsReducer from './validations';
 import errorCodesReducer from './errorCodes';
+import logsReducer from './logs';
 
 export default combineReducers({
     myInfo,
@@ -31,7 +32,8 @@ export default combineReducers({
     uiReducer,
     drawersReducer,
     validationsReducer,
-    errorCodesReducer
+    errorCodesReducer,
+    logsReducer
 });
 
 

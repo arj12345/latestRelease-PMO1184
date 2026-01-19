@@ -5,8 +5,12 @@ export interface ErrorCode {
     code: string;
     type: string;
     description: string;
-    status: string;
     createdDate: string;
+    status: string;
+    category: string;
+    processType: string;
+    priority: string;
+    notes: string;
 }
 
 export interface ErrorCodeState extends ReduxCache {

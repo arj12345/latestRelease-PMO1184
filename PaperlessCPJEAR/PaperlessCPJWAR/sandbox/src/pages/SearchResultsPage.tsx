@@ -6,7 +6,7 @@ import {Labels, SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../c
 import useQuery from "../custom-hooks/useQuery";
 import {useDispatch, useSelector} from "react-redux";
 import {RootState} from "../redux/store";
-import {selectAllErrorCodes, selectHullOrJointSearchRequest, selectPreferences} from "../redux/selectors";
+import {selectHullOrJointSearchRequest, selectPreferences} from "../redux/selectors";
 import {
     searchErsByHullOrJoint,
     setAlertDialogProps,
@@ -19,7 +19,6 @@ import {HullOrJointResult} from "../model/ers/ErsSearch";
 import {Favorite, FavoriteBorder} from "@mui/icons-material";
 import {ErsRecordIcon} from "../svg/ErsRecordIcon";
 import ersDataAdapter from "../utils/ersDataAdapter";
-import { setErrorByCode } from "../redux/selectors/errorCodes/errorCodeUtil";
 
 
 const COLUMN_ITEMS: HeadCell[] =  [
@@ -50,7 +49,6 @@ export default function SearchResultsPage() {
     const preferencesData = useSelector((state:RootState) => selectPreferences(state))?.data;
     const favoriteERS = preferencesData?.favoritesErs || [];
 
-    const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
 
     function handleCloseAlertDialog() {
         const alertDialogProps: AlertDialogProps = {
@@ -111,8 +109,6 @@ export default function SearchResultsPage() {
 
     React.useEffect(()=>{
         if(ersRecords?.data && (!ersRecords?.data.result)){
-            setErrorByCode(dispatch, alertDialogProps, allErrorCodes, "XREF002")
-
             dispatch(setAlertDialogProps(alertDialogProps));
         }
 

@@ -2,6 +2,7 @@ package com.gdeb.pplscpj.db.model;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.sql.Timestamp;
 import java.util.Date;
 
 @Entity
@@ -15,9 +16,8 @@ public class Logs implements Serializable {
     @Column(name = "LOG_ID")
     private long logId;
 
-    @Temporal(TemporalType.DATE)
     @Column(name = "LOG_TIME")
-    private Date logTime;
+    private Timestamp logTime;
 
     @Column(name = "XREF_ID")
     private String xrefId;
@@ -50,11 +50,11 @@ public class Logs implements Serializable {
         this.logId = logId;
     }
 
-    public Date getLogTime() {
+    public Timestamp getLogTime() {
         return logTime;
     }
 
-    public void setLogTime(Date logTime) {
+    public void setLogTime(Timestamp logTime) {
         this.logTime = logTime;
     }
 

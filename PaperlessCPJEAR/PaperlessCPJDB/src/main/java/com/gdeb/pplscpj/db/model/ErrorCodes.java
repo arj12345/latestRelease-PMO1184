@@ -2,6 +2,7 @@ package com.gdeb.pplscpj.db.model;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.sql.Timestamp;
 import java.util.Date;
 
 /**
@@ -25,9 +26,8 @@ public class ErrorCodes implements Serializable {
 	private String processType;
 	private String priority;
 	private String status;
-	@Temporal(TemporalType.DATE)
-	@Column(name="\"CREATED_DATE\"")
-	private Date createdDate;
+	@Column(name="CREATED_DATE")
+	private Timestamp createdDate;
 	private String notes;
 
 	public ErrorCodes() {
@@ -101,11 +101,11 @@ public class ErrorCodes implements Serializable {
 		this.status = status;
 	}
 
-	public Date getCreatedDate() {
+	public Timestamp getCreatedDate() {
 		return createdDate;
 	}
 
-	public void setCreatedDate(Date createdDate) {
+	public void setCreatedDate(Timestamp createdDate) {
 		this.createdDate = createdDate;
 	}
 

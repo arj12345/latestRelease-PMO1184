@@ -31,7 +31,7 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   ErsDetails,
   ErsInfo,
-  LeadInstallRequirements, PolyInstallRequirements,
+  LeadInstallRequirements, Log, PolyInstallRequirements,
   RelatedXref, Routing,
   RoutingTypeOqe,
   SignatureWithOQESAndFiller,
@@ -224,7 +224,7 @@ import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadg
 import {getFillersName} from "../../../utils/signatures";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { AppContext } from '../../../utils/LayoutWrapper';
-import { getErrorByCode, setErrorByCode } from '../../../redux/selectors/errorCodes/errorCodeUtil';
+import { getErrorByCode, processErrorByCodeAndLog } from '../../../redux/selectors/errorCodes/errorCodeUtil';
 
 interface DrawerStyles {
   $width: string;
@@ -2108,12 +2108,19 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         .catch((error) => {
           const errorMessage = error?.response?.data?.message;
           // if 403 or 409 display message from server
-          if(error?.response?.status === 403 || error?.response?.status === 409){
+          if (error?.response?.status === 403 || error?.response?.status === 409) {
 
-            setErrorByCode(dispatch, alertDialogProps, allErrorCodes, "MCPJP2004")
-            // const errorCode = getErrorByCode(allErrorCodes, "MCPJP2004")
-            // alertDialogProps.title = `Error Code MCPJP2004`;
-            // alertDialogProps.message = errorCode?.description;
+            const logEntry: Log = {
+              xrefId: xref,
+              xrefSeq: ersDetails?.sequence,
+              processType: processType,
+              username: userInfo?.givenname,
+              badge: userInfo?.badge,
+              comments: `Attempted Sign on: ${currentRouting}`,
+              errorCode: ``
+            }
+
+            processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "MCPJP2004", logEntry)
           }
           else{
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;

@@ -33,7 +33,7 @@ import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined}
 import BorderColorOutlinedIcon from '@mui/icons-material/BorderColorOutlined';
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails, RelatedXref, SignatureWithOQESAndFiller} from "../../model";
+import {ErsDetails, Log, RelatedXref, SignatureWithOQESAndFiller} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
@@ -72,7 +72,7 @@ import {buddyCheckSameBadge, getNumberOfStations, isGoodSign, isSuperUser} from 
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
 import { SignaturesContent } from "./content/SignaturesContent/SignatureContent";
 import {isN811InspectionRouting, isN834InspectionRouting} from "../../utils/signatures";
-import { getErrorByCode, setErrorByCode } from "../../redux/selectors/errorCodes/errorCodeUtil";
+import { getErrorByCode, processErrorByCodeAndLog } from "../../redux/selectors/errorCodes/errorCodeUtil";
 
 
 interface TabPanelProps {
@@ -453,7 +453,14 @@ export default function ViewErsRecordPage() {
                         onClose: handleCloseAlertDialog,
                         variant: "error",
                     };
-                    setErrorByCode(dispatch, alertDialogProps, allErrorCodes, "XREF001")
+
+                    const logEntry: Log  = {
+                        username: userInfo?.givenname,
+                        badge: userInfo?.badge,
+                        comments: `Invalid Toolbar Entry: ${xref}`,
+                        errorCode: ``
+                    }
+                    processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "XREF001", logEntry)
 
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }

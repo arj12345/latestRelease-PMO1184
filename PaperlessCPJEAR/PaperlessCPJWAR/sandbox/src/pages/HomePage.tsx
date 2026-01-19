@@ -28,13 +28,14 @@ import {
     updateRecentErslist
 } from "../redux/actions";
 import axios from "axios";
-import {ErrorCode, ErsDetails, ErsPreference} from "../model";
+import {ErrorCode, ErsDetails, ErsPreference, Log} from "../model";
 import usePrevious from "../custom-hooks/usePrevious";
 import {containSameElements} from "../utils/lists";
 import getProcessType from "../utils/ers";
 import useQuery from "../custom-hooks/useQuery";
 import {MapRoutes} from "../constants/Urls";
-import {setErrorByCode } from "../redux/selectors/errorCodes/errorCodeUtil";
+import {processErrorByCodeAndLog } from "../redux/selectors/errorCodes/errorCodeUtil";
+import myInfo from "../redux/reducers/myInfo";
 
 
 export default function HomePage() {
@@ -134,7 +135,15 @@ export default function HomePage() {
                 onClose: handleCloseAlertDialog,
                 variant: "error"
             };
-            setErrorByCode(dispatch, alertDialogProps, allErrorCodes, "XREF001")
+
+            const logEntry: Log  = {
+                username: userData?.givenname,
+                badge: userData?.badge,
+                comments: `Invalid HomePage Entry: ${xrefInputValue.toUpperCase()}`,
+                errorCode: ``
+            }
+
+            processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "XREF001", logEntry)
             dispatch(setAlertDialogProps(alertDialogProps));
 
         } finally {

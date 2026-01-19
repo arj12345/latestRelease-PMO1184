@@ -5,6 +5,7 @@ import com.gdeb.pplscpj.db.model.ErrorCodes;
 import javax.persistence.Column;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import java.sql.Timestamp;
 import java.util.Date;
 
 public class ErrorCodesJson {
@@ -16,7 +17,7 @@ public class ErrorCodesJson {
 	private String processType;
 	private String priority;
 	private String status;
-	private Date createdDate;
+	private Timestamp createdDate;
 	private String notes;
 
 	public ErrorCodesJson(ErrorCodes jpa) {
@@ -96,11 +97,11 @@ public class ErrorCodesJson {
 		this.status = status;
 	}
 
-	public Date getCreatedDate() {
+	public Timestamp getCreatedDate() {
 		return createdDate;
 	}
 
-	public void setCreatedDate(Date createdDate) {
+	public void setCreatedDate(Timestamp createdDate) {
 		this.createdDate = createdDate;
 	}
 

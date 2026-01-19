@@ -1,5 +1,6 @@
 package com.gdeb.pplscpj.backend.transaction;
 
+import java.sql.Timestamp;
 import java.util.Date;
 import java.util.List;
 
@@ -58,7 +59,7 @@ public class InsertLogTransaction extends Transaction {
         long newLogId = (maxId != null) ? maxId + 1 : 1;
         record.setLogId(newLogId);
 
-        record.setLogTime(new Date());
+        record.setLogTime(new Timestamp(new Date().getTime()));
 
         System.out.println("Log Record before persist: " + record.toString());
     }

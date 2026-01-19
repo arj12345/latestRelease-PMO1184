@@ -1,19 +1,23 @@
 import { AlertDialogProps } from "@d604/origin-ui";
-import { ErrorCode } from "../../../model";
-import { addCommentToErsCpj } from "../../actions";
+import { ErrorCode, Log } from "../../../model";
+import { insertLog } from "../../actions";
 import { DispatchType } from "../../store";
-import { useDispatch } from "react-redux";
 
-
-// export const setErrorByCode = (alertDialogProps: AlertDialogProps, allErrorCodes: ErrorCode[], code: string) => {
-export function setErrorByCode(dispatch: DispatchType, alertDialogProps: AlertDialogProps, allErrorCodes: ErrorCode[], code: string){
+export function processErrorByCodeAndLog(dispatch: DispatchType, alertDialogProps: AlertDialogProps, allErrorCodes: ErrorCode[], code: string, logEntry: Log) {
 
     const errorCode = getErrorByCode(allErrorCodes, code)
 
     alertDialogProps.title = `Error Code ${code}`;
     alertDialogProps.message = errorCode?.description;
 
-    addErrorCodeToTable(dispatch)
+    if (errorCode?.priority === "LOG") {
+        logEntry.errorCode = errorCode?.code
+        logEntry.description = errorCode?.description
+        logEntry.priority = errorCode?.priority
+        logEntry.type = errorCode?.type
+
+        handleInsertLog(dispatch, errorCode, logEntry)
+    }
 }
 
 export const getErrorByCode = (allErrorCodes: ErrorCode[], code: string) => {
@@ -28,21 +32,19 @@ export const getErrorCodeDescription = (allErrorCodes: ErrorCode[], code: string
     return errorCode ? errorCode?.description : "Error code was not found."
 }
 
-function addErrorCodeToTable(dispatch: DispatchType){
-
-     dispatch(addCommentToErsCpj({ cancelTokenSource: null, forceRefresh: true },
+const handleInsertLog = (dispatch: DispatchType, errorCode: ErrorCode, logEntry: Log) => {
+    dispatch(insertLog(
         {
-            id: {
-                xrefId: "TESTNLA",
-                xrefSeq: "000",
+            cancelTokenSource: null,
+            onSuccess: () => {
+                console.log(`Log inserted successfully for error code: ${errorCode}`);
             },
-            badge:  "136911",
-            comments: "TEST INSERT SERVICE",
-            department: "604",
-            username: "NLA",
-        })).then()
-        // then(await dispatch(gatherAllProcessData({ cancelTokenSource: null, forceRefresh: true },
-        //     xref,
-        //     sequence,
-        //     processType)));
-}
+            onError: () => {
+                console.error(`Failed to insert log for error code ${errorCode}:`);
+            }
+        },
+        logEntry
+    )).catch((Error) => {
+        //Catch unknown errors.  e.g.  400 response due to too many chars in Desription that goes over the char limits of DB.  value too large for column.
+    });
+};

@@ -15,7 +15,7 @@ public class Logs implements Serializable {
     @Column(name = "LOG_ID")
     private long logId;
 
-    @Temporal(TemporalType.DATE)
+    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "LOG_TIME")
     private Date logTime;
 

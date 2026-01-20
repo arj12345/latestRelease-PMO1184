@@ -426,6 +426,27 @@ export const hideBuddyCheckOQE = (oqe: RoutingTypeOqe, cpjSignatures: SignatureW
   return hide;
 };
 
+//PMO-1184 Drop 3 CGOLDM-2749 The oqe to enter the removed plug serial number should only show up if plug_installed oqe from fit was answered "YES"
+export const hideCleanlinessPlugGradeA = (oqe: RoutingTypeOqe, cpjSignatures: SignatureWithOQESAndFiller[]) =>{
+  let hideMe = false;
+  if(oqe.oqe === 'REM_PLUG_SERIAL_NUMBER'){
+    try {
+      const fitSignature = cpjSignatures.filter((s) => s.signature.routingType === P1_FIT && isGoodSign(s.signature));
+
+      const plugOqe = fitSignature[0] && fitSignature[0].oqesCollection.filter((f) => f.name === 'PLUG_INSTALLED');
+      const oqeValue = plugOqe && plugOqe[0].value;
+
+      if (oqeValue === 'NO') {
+        hideMe = true;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  return hideMe
+}
+
 //"Actual Wall Thickness" field (as referred to in item 93, should only be visible if the 'Thickness 2/Wall Dmt' = 0 OR Blank
 //                label="Thickness 2/ Wall Dmt"
 //                {infoCPJDetails.thickness2}
@@ -555,6 +576,7 @@ export function verifyValidOQE(
       //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, ersInfo.intermediate) && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !hideBuddyCheckOQE(oqe, cpjSignatures) &&
       !hideOQEs(oqe, ersInfo) &&
+      !hideCleanlinessPlugGradeA(oqe, cpjSignatures) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
     ) {
       return true;
@@ -567,6 +589,7 @@ export function verifyValidOQE(
       //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !oqe.oqe.startsWith(KICK_IDENTIFIER) &&
       !hideOQEs(oqe, ersInfo) &&
+      !hideCleanlinessPlugGradeA(oqe, cpjSignatures) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
     ) {
       return true;

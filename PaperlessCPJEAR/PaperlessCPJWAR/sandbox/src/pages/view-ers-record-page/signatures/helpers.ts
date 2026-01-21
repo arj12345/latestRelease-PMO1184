@@ -9,8 +9,8 @@ import {
   NQCI,
   P1_FIT,
   P1_RT_KICK_CORRECTED,
-  P1_RT_VIEWER,
-  P2_FIT,
+  P1_RT_VIEWER, P1_TACK,
+  P2_FIT, P2_TACK,
   PIP_TRADE_RTI_P1,
   PROCESS_TYPES,
   RT,
@@ -415,7 +415,8 @@ export const hideBuddyCheckOQE = (oqe: RoutingTypeOqe, cpjSignatures: SignatureW
       const shipOrShopRecord = fitSignature[0] && fitSignature[0].oqesCollection.filter((f) => f.name === 'SHIP_SHOP');
       const shipOrShopValue = shipOrShopRecord && shipOrShopRecord[0].value;
 
-      if (locationValue !== 'QP' || shipOrShopValue !== 'SHOP JOINT') {
+      //PMO-1184 Drop 3 this was changed to only check on QP and not SHOP JOINT
+      if (locationValue !== 'QP') { // || shipOrShopValue !== 'SHOP JOINT'
         hide = true;
       }
     } catch (e) {
@@ -470,7 +471,14 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
       //console.log(`FIT - ACTUAL_DIMENSION oqe has been hidden/disabled`);
     }
   }
-
+  //PMO-1184 Drop 3 pre heat 2 and temp 2 only appear and are required when the “JI material type 1” and “JI material type 2” do not equal each other indicating a bimetallic weld.
+  if((oqe.processType === PROCESS_TYPES.P1 || oqe.processType === PROCESS_TYPES.P2) && (oqe.routingType === P1_TACK || oqe.routingType === WELDINT_OR_FINAL)){
+    if (oqe.oqe === 'PRE_HEAT_2' || oqe.oqe === 'INTERPASS_2') {
+      if(ersInfo.matlType1 && ersInfo.matlType2 && (ersInfo.matlType1 == ersInfo.matlType2)){
+        hideMe = true;
+      }
+    }
+  }
   return hideMe;
 };
 
@@ -589,6 +597,7 @@ export function verifyValidOQE(
       //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !oqe.oqe.startsWith(KICK_IDENTIFIER) &&
       !hideOQEs(oqe, ersInfo) &&
+      !hideBuddyCheckOQE(oqe, cpjSignatures) &&
       !hideCleanlinessPlugGradeA(oqe, cpjSignatures) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
     ) {

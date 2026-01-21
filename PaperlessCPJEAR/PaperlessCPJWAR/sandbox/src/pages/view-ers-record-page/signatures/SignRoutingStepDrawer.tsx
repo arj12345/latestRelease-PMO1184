@@ -162,7 +162,6 @@ import {
 } from './oqes/additionalRequirements';
 import {
   checkForCorrectiveSignAdditionalReqs, checkForFinalSignoffError,
-  checkIfTempOqeRequired,
   checkOnLengthAndRounding,
   convertRoutingNameToDesktop,
   disableBasedOnAdditionalReqs,
@@ -780,14 +779,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
       // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
       const previousFillers = (field.oqe === "FILLERS_COLLECTION" && routingPendingSign?.length > 0) ? getFillersCollection(routingPendingSign, processType) : {};
 
-      let isTempOqeRequired = false;
-
-      if (field.oqe === 'PRE_HEAT_2' || field.oqe === 'INTERPASS_2') {
-        isTempOqeRequired = checkIfTempOqeRequired(ersInfo.ufMatlType1, ersInfo.ufMatlType2);
-      }
-
       const disableComponent: boolean = isOQEDisabled(disableOQEChecks);
-      const oqeRequiredString: string = disableComponent ? 'N' : isTempOqeRequired ? 'Y' : field.oqeRequired;
+      const oqeRequiredString: string = disableComponent ? 'N' : field.oqeRequired;
       const oqeRequiredBool: boolean = oqeRequiredString === 'Y';
 
       const displayCollectionLayer = getCollectionLayer(field, list, collectionTitleTracker);

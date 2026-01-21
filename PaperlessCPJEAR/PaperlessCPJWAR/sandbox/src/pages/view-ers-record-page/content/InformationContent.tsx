@@ -285,14 +285,14 @@ export function InformationContent(props: ContentProps) {
                                         {generateInformationCardRow("Part 1", ersInfo?.part1)}
                                         {generateInformationCardRow("MQS ID 1", checkForMQSIdOQE(selectedSequenceSignatures, 1))}
                                         {generateInformationCardRow("Thickness 1/Pipe Size", ersInfo?.thickness1)}
-                                        {generateInformationCardRow("Material Type 1", ersInfo?.matlType1)}
+                                        {/*{generateInformationCardRow("Material Type 1", ersInfo?.matlType1)}*/}
                                         {generateInformationCardRow("UF Material Type 1", ersInfo?.ufMatlType1)}
                                         {generateInformationCardRow("Material Level 1", ersInfo?.matlLevel1)}
                                         {generateInformationCardRow("APPL 1", ersInfo?.appl1)}
                                         {generateInformationCardRow("Part 2", ersInfo?.part2)}
                                         {generateInformationCardRow("MQS ID 2", checkForMQSIdOQE(selectedSequenceSignatures, 2))}
                                         {generateInformationCardRow("Thickness 2/Wall Dmt", ersInfo?.thickness2)}
-                                        {generateInformationCardRow("Material Type 2", ersInfo?.matlType2)}
+                                        {/*{generateInformationCardRow("Material Type 2", ersInfo?.matlType2)}*/}
                                         {generateInformationCardRow("UF Material Type 2", ersInfo?.ufMatlType2)}
                                         {generateInformationCardRow("Material Level 2", ersInfo?.matlLevel2)}
                                         {generateInformationCardRow("APPL 2", ersInfo?.appl2)}

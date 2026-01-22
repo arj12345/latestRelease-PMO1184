@@ -344,13 +344,15 @@ export function ViewErsRecordToolbar(props: ViewErsRecordToolbarProps) {
 
 
             if (cornerStoneValidationRequired(requiredValidations?.data, userBadge, currentRouting, overrides || [])) {
-                const expiredCornerStoneTrainings: ExpiredCornerStone[] = cornerStoneExpired.data;
+                // Added the isArray check because when the service fails it returns a string. in that case we default to an empty array
+                const expiredCornerStoneTrainings: ExpiredCornerStone[] = Array.isArray(cornerStoneExpired.data) ? cornerStoneExpired.data : [];
 
                 // PMO-1184 Drop 3 CGOLDM-2727 we are now filtering these cornerstone expired courses down based on process type & routing type
                 // if we are on FIT or REFIT we need to check against specific courses E176042, E176043, E176044, and E166280
                 // if any of these are expired it is a hardstop error for the user
                 if((processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) && (currentRouting === P2_FIT || currentRouting === P2_REFIT)){ //FOR P2 as well as P1
-                    const expiredFitRefitCourses = expiredCornerStoneTrainings ? expiredCornerStoneTrainings.filter(s => s.id.courseCode === "E176042" || s.id.courseCode === "E176043" || s.id.courseCode === "E176044" || s.id.courseCode === "E166280") : [];
+
+                    const expiredFitRefitCourses = expiredCornerStoneTrainings.filter(s => s.id.courseCode === "E176042" || s.id.courseCode === "E176043" || s.id.courseCode === "E176044" || s.id.courseCode === "E166280");
 
                     if(expiredFitRefitCourses.length > 0){
                         let errorMessage = "It appears that some of your training needs attention.  ";

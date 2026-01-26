@@ -10,7 +10,7 @@ import {
   P1_FIT,
   P1_RT_KICK_CORRECTED,
   P1_RT_VIEWER, P1_TACK,
-  P2_FIT, P2_TACK,
+  P2_FIT, P2_ROOT_LAYER_5XVT, P2_TACK, P2_WELD_ROOT_LAYER,
   PIP_TRADE_RTI_P1,
   PROCESS_TYPES,
   RT,
@@ -472,7 +472,7 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
     }
   }
   //PMO-1184 Drop 3 pre heat 2 and temp 2 only appear and are required when the “JI material type 1” and “JI material type 2” do not equal each other indicating a bimetallic weld.
-  if((oqe.processType === PROCESS_TYPES.P1 || oqe.processType === PROCESS_TYPES.P2) && (oqe.routingType === P1_TACK || oqe.routingType === WELDINT_OR_FINAL)){
+  if((oqe.processType === PROCESS_TYPES.P1 || oqe.processType === PROCESS_TYPES.P2) && (oqe.routingType === P2_TACK || oqe.routingType === WELDINT_OR_FINAL || oqe.routingType === P2_WELD_ROOT_LAYER)){
     if (oqe.oqe === 'PRE_HEAT_2' || oqe.oqe === 'INTERPASS_2') {
       if(ersInfo.matlType1 && ersInfo.matlType2 && (ersInfo.matlType1 == ersInfo.matlType2)){
         hideMe = true;
@@ -561,12 +561,6 @@ export function verifyValidOQE(
 ): boolean {
   const hideOQEsList: string[] = getHideOqeList(processType, isJointButtWeld, currentRouting, polyFirstLayer, leadInstallReqObj);
   if (signatureType === 'Kick') {
-    //PMO-1184 drop 3 for P1 and P2 we now want to see work performed data on kick signs
-    if(processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2){
-      if(oqe.oqe==="WORK_PERFORMED_DATE"){
-        return true;
-      }
-    }
     if (validKickOQE(oqe) && !oqeIsChildOfCollection(oqe)) {
       //console.log(signatureType, 'signatureType');
       return true;

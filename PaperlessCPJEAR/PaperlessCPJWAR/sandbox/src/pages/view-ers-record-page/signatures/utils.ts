@@ -1114,18 +1114,9 @@ function generateOqesCollectionsForPayload(
     if ((signatureType === 'Partial' || signatureType === 'Sign') && oqe.oqe.startsWith(KICK_IDENTIFIER)) return;
 
     if (signatureType === 'Kick'){
-      //PMO-1184 drop 3 for P1 and P2 we now want to see work performed data on kick signs
-      if(processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2){
-        if(oqe.oqe!=="WORK_PERFORMED_DATE"){
-          if(!validKickOQE(oqe)){
-            return;
-          }
-        }
-      }
-      else{
-        if(!validKickOQE(oqe)){
-          return;
-        }
+
+      if(!validKickOQE(oqe)){
+        return;
       }
 
     }

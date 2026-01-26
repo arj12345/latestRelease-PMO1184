@@ -669,8 +669,15 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		return executeTransaction(transaction);
 	}
 
+	@Override
+	public Response getVPartDetailByCatalogNumber(String catalogNumber) {
+		logger.info(sc.getCallerPrincipal().getName() + " called getVPartDetailByCatalogNumber");
 
+		GetVPartDetailByCatalogNumberTransaction transaction =
+				new GetVPartDetailByCatalogNumberTransaction(em, sc, catalogNumber);
 
+		return executeTransaction(transaction);
+	}
 
 	// --------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

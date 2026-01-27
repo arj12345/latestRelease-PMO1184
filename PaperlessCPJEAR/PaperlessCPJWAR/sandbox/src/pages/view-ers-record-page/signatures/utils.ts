@@ -329,16 +329,16 @@ export function getStructuralSpecialConditions(currentRouting: string, oqe: OqeF
 
 export function checkForMQSIdOQE(selectedSeqSignatures: SignatureWithOQESAndFiller[], mqsNumber: number){
   //PMO-1184 Drop 3 we are adding a mqs id 1 and id 2 field to the information tab. It is populated
-  //Based on user entry on DYPN 1234XYZ MQS ID/MIC/material traceability number (for MQS ID 1) and
-  //DYPN 6789ABC MQS ID/MIC/material traceability number (for MQS ID 2). If nothing is found we return ''
+  //Based on user entry on Part 1 MQS ID/MIC (for MQS ID 1) and
+  //Part 2 MQS ID/MIC (for MQS ID 2). If nothing is found we return ''
 
   const goodFitSign = selectedSeqSignatures.find(s => (isGoodSign(s.signature) && s.signature.routingType==="FIT")) || null
 
   if(goodFitSign){
     const oqes = goodFitSign.oqesCollection
-    //DYPN 1234XYZ MQS ID/MIC/material traceability number (for MQS ID 1)
+    //MQS ID/MIC/material traceability number (for MQS ID 1)
     if(mqsNumber == 1){
-      const mqsOQE = oqes.find(o => (o.name === "MQS_1234_XYZ")) || null
+      const mqsOQE = oqes.find(o => (o.name === "PART_1_MQS")) || null
       //Check to see that we found the oqe, and that the oqe has a value even when trimmed
       //by default our values in the oqe table are just a blank space if the user didnt enter anything
       //if thats the case we dont want it to return the ' ' value
@@ -347,9 +347,9 @@ export function checkForMQSIdOQE(selectedSeqSignatures: SignatureWithOQESAndFill
       }
 
     }
-    //DYPN 6789ABC MQS ID/MIC/material traceability number (for MQS ID 2)
+    //MQS ID/MIC/material traceability number (for MQS ID 2)
     if(mqsNumber == 2){
-      const mqsOQE = oqes.find(o => (o.name === "MQS_6789_ABC")) || null
+      const mqsOQE = oqes.find(o => (o.name === "PART_2_MQS")) || null
       //Check to see that we found the oqe, and that the oqe has a value even when trimmed
       //by default our values in the oqe table are just a blank space if the user didnt enter anything
       //if thats the case we dont want it to return the ' ' value
@@ -362,16 +362,16 @@ export function checkForMQSIdOQE(selectedSeqSignatures: SignatureWithOQESAndFill
   return ''
 }
 
-export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo){
-  //for 1234_XYZ we will be checking against mat level 1
-  if(oqe.oqe === "MQS_1234_XYZ"){
+export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefined){
+  //for Part 1 MQS ID/MIC we will be checking against mat level 1
+  if(oqe.oqe === "PART_1_MQS"){
     // This field always appears in this routing but is only required when the following occurs
     // DYPN “Material Level 1” field equals “1”;
-    if(ersInfo.matlLevel1 == "1"){
+    if(ersInfo?.matlLevel1 == "1"){
       return true
     } // DYPN “Material Level 1” field equals “N” and “SUBSAFE” field equals “H”.
-    else if(ersInfo.matlLevel1 == "N"){
-      if(ersInfo.subSafe == "H"){
+    else if(ersInfo?.matlLevel1 == "N"){
+      if(ersInfo?.subSafe == "H"){
         return true
       }
       // DYPN “Material Level 1” field equals “N”, “SUBSAFE” field does not equal “H”, and “Submarine Material Certification”
@@ -381,15 +381,15 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo){
       }
     }
   }
-  //for 6789_ABC we will be checking against mat level 2
-  else if(oqe.oqe === "MQS_6789_ABC"){
+  //for Part 2 MQS ID/MIC we will be checking against mat level 2
+  else if(oqe.oqe === "PART_2_MQS"){
     // This field always appears in this routing but is only required when the following occurs
     // DYPN “Material Level 2” field equals “1”;
-    if(ersInfo.matlLevel2 == "1"){
+    if(ersInfo?.matlLevel2 == "1"){
       return true
     } // DYPN “Material Level 2” field equals “N” and “SUBSAFE” field equals “H”.
-    else if(ersInfo.matlLevel2 == "N"){
-      if(ersInfo.subSafe == "H"){
+    else if(ersInfo?.matlLevel2 == "N"){
+      if(ersInfo?.subSafe == "H"){
         return true
       }
           // DYPN “Material Level 2” field equals “N”, “SUBSAFE” field does not equal “H”, and “Submarine Material Certification”
@@ -403,8 +403,14 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo){
   return false
 }
 
-export function isOqeRequired(oqe: RoutingTypeOqe) {
-  return oqe.oqeRequired?.toUpperCase() === 'Y';
+//PMO-1184 Drop 3 expanding this function to handle special cases
+export function isOqeRequired(oqe: RoutingTypeOqe, ersInfo?: ErsInfo) {
+  if(oqe.oqe === "PART_1_MQS" || oqe.oqe === "PART_2_MQS"){
+    return isMQSOqeRequired(oqe, ersInfo)
+  }
+  else{
+    return oqe.oqeRequired?.toUpperCase() === 'Y';
+  }
 }
 
 export function generateCollectionLabel(oqeName: string) {

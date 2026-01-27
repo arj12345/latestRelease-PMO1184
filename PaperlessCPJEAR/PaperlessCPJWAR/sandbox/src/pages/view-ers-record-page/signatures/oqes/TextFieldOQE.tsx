@@ -56,8 +56,8 @@ export default function TextFieldOQE({
   ersInfo
 }: TextFieldOQEProps) {
   const {isMobile} = useContext(ThemeProviderContext)
-  //PMO-1184 Drop 3 DYPN MQS ID [1234XYZ] and DYPN MQS ID [6789ABC] have special scenarios where they are required
-  const isRequired = disableComponent ? false : (fieldObj.oqe === "MQS_1234_XYZ" || fieldObj.oqe === "MQS_6789_ABC") ? isMQSOqeRequired(fieldObj, ersInfo) : isOqeRequired(fieldObj);
+  //PMO-1184 Drop 3 Part 1 MQS ID/MIC and Part 2 MQS ID/MIC have special scenarios where they are required
+  const isRequired = disableComponent ? false : isOqeRequired(fieldObj, ersInfo);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const error = errors[fieldObj.oqe]?.length<=24 ? errors[fieldObj.oqe] : null;
   const longError = errors[fieldObj.oqe]?.length>24 ? errors[fieldObj.oqe] : null;

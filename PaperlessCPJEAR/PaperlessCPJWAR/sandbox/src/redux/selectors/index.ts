@@ -14,3 +14,4 @@ export * from './drawers';
 export * from './validations';
 export * from './errorCodes/errorCodes';
 export * from './logs/logs';
+export * from './vPartDetail/vPartDetail';

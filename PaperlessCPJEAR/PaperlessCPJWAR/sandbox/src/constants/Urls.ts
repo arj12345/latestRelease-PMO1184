@@ -207,6 +207,8 @@ export const GET_ERROR_CODE = (errorId: string) => `${MOBILE_ERS_BASE}/getErrorC
 export const GET_ALL_ERROR_CODES = `${MOBILE_ERS_BASE}/getAllErrorCodes`;
 export const GET_LOGS_BY_ERROR_CODE = (errorCode: string) => `${MOBILE_ERS_BASE}/getLogsByErrorCode/${errorCode}`;
 export const INSERT_LOG = `${MOBILE_ERS_BASE}/insertLog`;
+export const GET_VPART_DETAIL_BY_CATALOG_NUMBER = (catalogNumber: string) => `${MOBILE_ERS_BASE}/getVPartDetailByCatalogNumber/${catalogNumber}`;
+
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{

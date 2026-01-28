@@ -25,7 +25,7 @@ import axios from "../../utils/axiosInstance";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {DEFAULT_ERROR_ALERT_MESSAGE, DEFAULT_ERROR_ALERT_TITLE, P1_FIT, P1_RT_KICK_CORRECTED, PROCESS_TYPES} from "../../constants/Strings";
 import {GatherAllData, Override} from "../../model/internal/Miscellaneous";
-import {getOverrideTypesForProcessAndRoutingType} from "../../utils/ers";
+import {getOverrideTypesForProcessType} from "../../utils/ers";
 import {isNumber} from "../../utils/Strings";
 
 const MobileHeaderContainer = styled("div")({
@@ -122,13 +122,12 @@ export default function AddOverridesDialog({isOpen, setIsOpen, processType, gath
 
     useEffect(() => {
         gatherAllRoutings();
-        //updated to change dynamically based on routing type that was selected
-        setOverrideTypeList(getOverrideTypesForProcessAndRoutingType(processType, routingType));
+        setOverrideTypeList(getOverrideTypesForProcessType(processType));
 
         return () => {
             cancelTokenSource.cancel();
         }
-    }, [routingType]);
+    }, []);
 
 
     function handleCloseAlertDialog() {

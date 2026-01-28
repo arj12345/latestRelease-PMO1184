@@ -173,8 +173,8 @@ public class P1Payload extends ERSPayload {
 			String routingType = signature.getRoutingType();
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
-			//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
-			if (signature.getRoutingType().equals("ROOT LAYER 5XVT") && (signType.equals("S") || signType.equals("P"))
+
+			if (signature.getRoutingType().equals("ROOT NDT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				List<SignatureOQES> oqes = signature.getOQEs(em);
@@ -226,8 +226,8 @@ public class P1Payload extends ERSPayload {
 			String routingType = signature.getRoutingType();
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
-			//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
-			if (signature.getRoutingType().equals("ROOT LAYER 5XVT") && (signType.equals("S") || signType.equals("P"))
+
+			if (signature.getRoutingType().equals("ROOT NDT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				ersOQE = new CriticalChangeOqeFieldItemJson("Final VT NDT", "Final VT NDT", "T", "VT", "2", "19");

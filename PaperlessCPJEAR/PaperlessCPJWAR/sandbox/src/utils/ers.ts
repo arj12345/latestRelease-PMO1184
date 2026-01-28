@@ -12,7 +12,7 @@ import {
   COMPLM,
   FINAL_CPJ_ROUTING,
   INITIAL_CPJ_ROUTING,
-  P1_FILE_RT_FILM_PACKS, P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, P2_FIT, P2_REFIT, POLY_CHECK, POLY_LAYER,
+  P1_FILE_RT_FILM_PACKS, P1_INT_KICK_CORRECTED, P1_INT_LAYER_INSPECTION, POLY_CHECK, POLY_LAYER,
   PROCESS_TYPES,
   RTFILE, WELDINT_OR_FINAL
 } from '../constants/Strings';
@@ -229,7 +229,7 @@ export default function getProcessType(ersDetails: ErsDetails) {
   return jointType;
 }
 
-export const getOverrideTypesForProcessAndRoutingType = (processType: string, routingType: string) => {
+export const getOverrideTypesForProcessType = (processType: string) => {
   //Override types. Name is what's displayed in the UI. Value must match
   //value appended to OVERRIDE in the corresponding permission ACTION value.
   //E.g. the Cornerstone override permission's ACTION value is OVERRIDE_CORNERSTONE,
@@ -237,6 +237,11 @@ export const getOverrideTypesForProcessAndRoutingType = (processType: string, ro
 
   //Universal override types.
   const overrideTypes = [
+    //6/24/24  J.Taylor and Brandon M request and confirmed to make all cornerstone expired training just a warning and still allow for signs
+    // {
+    //   name: 'CORNERSTONE',
+    //   value: 'CORNERSTONE',
+    // },
     {
       name: 'EDITORIAL',
       value: 'EDITORIAL',
@@ -277,14 +282,6 @@ export const getOverrideTypesForProcessAndRoutingType = (processType: string, ro
     //     value: "SUPERVISOR"
     //   }
     // );
-  }
-  // route specific overrides
-  // PMO-1184 Drop 3 CGOLDM-2727 cornerstone checks only apply to refit and fit for p1 and p2
-  if(routingType === P2_FIT || routingType === P2_REFIT){ //for P1 and P2
-    overrideTypes.push({
-      name: 'CORNERSTONE',
-      value: 'CORNERSTONE',
-    });
   }
 
   return overrideTypes;

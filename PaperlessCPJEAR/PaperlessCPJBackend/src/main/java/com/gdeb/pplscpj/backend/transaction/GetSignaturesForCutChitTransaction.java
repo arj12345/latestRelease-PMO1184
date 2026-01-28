@@ -107,12 +107,10 @@ public class GetSignaturesForCutChitTransaction extends Transaction {
             // If the current routing = the previous, then we have not yet gotten to the last in a routing type group
             if (routing.getRoutingType().equals(previousRouting.getRoutingType()) //&& routing.getChangeNumber().equals(previousRouting.getChangeNumber())
                     && subRoutesMatch(routing, previousRouting)) {
-        		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
-                if (!routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+                if (!routing.getRoutingType().equals("WELD INT OR FINAL")) {
 					//special case for PIP TRADE RTI to check on change number since it is the only case (so far) that has multiple signs of the same routing name with no subroutes
 					//P1 ROOT NDT also falls under this category
-					//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
-                	if ((processType.equals("P1") && routing.getRoutingType().equals("ROOT LAYER 5XVT")) || routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { 
+                    if ((processType.equals("P1") && routing.getRoutingType().equals("ROOT NDT")) || routing.getRoutingType().equals("PIP TRADE RTI") || routing.getRoutingType().equals("BURN JS RTI") || routing.getRoutingType().equals("CAULK JS RTI")) { 
                         if (routing.getChangeNumber().equals(previousRouting.getChangeNumber())) {
                             previousRouting = routing;
                         } else {
@@ -122,10 +120,9 @@ public class GetSignaturesForCutChitTransaction extends Transaction {
                     } else {
                         previousRouting = routing;
                     }
-            		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
-                } else if (routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER") && routing.getChangeNumber().equals(previousRouting.getChangeNumber())) {
+                } else if (routing.getRoutingType().equals("WELD INT OR FINAL") && routing.getChangeNumber().equals(previousRouting.getChangeNumber())) {
                     previousRouting = routing;
-                } else if (routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+                } else if (routing.getRoutingType().equals("WELD INT OR FINAL")) {
                     // Else, it is a new routing type, meaning we got to the last of a routing type and we want to add that to the filtered list
                     filteredList.add(previousRouting);
                     previousRouting = routing;

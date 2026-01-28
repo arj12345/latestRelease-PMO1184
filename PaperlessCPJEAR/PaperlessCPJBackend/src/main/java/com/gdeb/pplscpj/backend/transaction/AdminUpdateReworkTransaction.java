@@ -292,8 +292,8 @@ public class AdminUpdateReworkTransaction extends Transaction {
 		if (foundOpen) {
 			RoutingSignatureJson openSignature = openRouting.getRoutingSignatureRecord();
 			nextRouting = openSignature.getRoutingType();
-			//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
-			if (nextRouting != null && nextRouting.equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+
+			if (nextRouting != null && nextRouting.equals("WELD INT OR FINAL")) {
 				updateFinalLayerOQE(openSignatureId);
 			}
 
@@ -645,13 +645,12 @@ public class AdminUpdateReworkTransaction extends Transaction {
 			if (routing.getRoutingType().equals(previousRouting.getRoutingType())// &&
 																					// routing.getChangeNumber().equals(previousRouting.getChangeNumber())
 					&& subRoutesMatch(routing, previousRouting)) {
-				//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
-				if (!routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+				if (!routing.getRoutingType().equals("WELD INT OR FINAL")) {
 					previousRouting = routing;
-				} else if (routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")
+				} else if (routing.getRoutingType().equals("WELD INT OR FINAL")
 						&& routing.getChangeNumber().equals(previousRouting.getChangeNumber())) {
 					previousRouting = routing;
-				} else if (routing.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")) {
+				} else if (routing.getRoutingType().equals("WELD INT OR FINAL")) {
 					// Else, it is a new routing type, meaning we got to the last of a routing type
 					// and we want to add that to the filtered list
 					filteredList.add(previousRouting);
@@ -741,8 +740,7 @@ public class AdminUpdateReworkTransaction extends Transaction {
 		// if there is no FINAL LAYER OQE record then the condition should
 		// be set to FINAL_LAYER_NO in order to stay in the same routing as defined by
 		// the state transition table.
-		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
-		else if (routingType.equalsIgnoreCase("WELD INTERMEDIATE OR FINAL LAYER")) {
+		else if (routingType.equalsIgnoreCase("WELD INT OR FINAL")) {
 			Query oqeQuery = em.createQuery("SELECT a from SignatureOQES a where  a.id.signatureId = :arg1");
 			oqeQuery.setParameter("arg1", id);
 

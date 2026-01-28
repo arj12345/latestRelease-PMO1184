@@ -11,8 +11,8 @@ import com.gdeb.pplscpj.db.model.RoutingSignature;
 import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 public class P2Payload extends ERSPayload {
-	//PMO-1184 DROP 3 FINAL NDT name changed to FINAL LAYER VT
-	final String FINAL_LAYER_VT = "FINAL LAYER VT";
+	
+	final String FINAL_NDT = "FINAL NDT";
 
 	public P2Payload(EntityManager em, List<RoutingSignature> signatureRecords, String jointType, String currentNextJobRouting, String signType) {
 		super(em, signatureRecords, jointType, currentNextJobRouting, signType);
@@ -134,8 +134,8 @@ public class P2Payload extends ERSPayload {
 			String routingType = signature.getRoutingType();
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
-			//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
-			if (signature.getRoutingType().equals("ROOT LAYER 5XVT") && (signType.equals("S") || signType.equals("P"))
+
+			if (signature.getRoutingType().equals("ROOT NDT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				ersOQE = new CriticalChangeOqeFieldItemJson("Root NDT", "Root NDT", "T", "5X", "2", "17");
@@ -157,10 +157,10 @@ public class P2Payload extends ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals(FINAL_LAYER_VT) && (signType.equals("S") || signType.equals("P"))
+			if (signature.getRoutingType().equals(FINAL_NDT) && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
-				ersOQE = new CriticalChangeOqeFieldItemJson("FINAL NDT", "FINAL NDT", "T", "VT", "2", "18");
+				ersOQE = new CriticalChangeOqeFieldItemJson(FINAL_NDT, FINAL_NDT, "T", "VT", "2", "18");
 			}
 		}
 
@@ -178,8 +178,8 @@ public class P2Payload extends ERSPayload {
 			String routingType = signature.getRoutingType();
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
-			//PMO-1184 Drop 3 Changed named from ROOT NDT to ROOT LAYER 5XVT
-			if (signature.getRoutingType().equals("ROOT LAYER 5XVT") && (signType.equals("S") || signType.equals("P"))
+
+			if (signature.getRoutingType().equals("ROOT NDT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				ersOQE = new CriticalChangeOqeFieldItemJson("Final VT NDT", "Final VT NDT", "T", "VT", "2", "19");
@@ -199,7 +199,7 @@ public class P2Payload extends ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals(FINAL_LAYER_VT) && (signType.equals("S") || signType.equals("P"))
+			if (signature.getRoutingType().equals(FINAL_NDT) && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 				List<SignatureOQES> oqes = signature.getOQEs(em);
 
@@ -240,7 +240,7 @@ public class P2Payload extends ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals(FINAL_LAYER_VT) && (signType.equals("S") || signType.equals("P"))
+			if (signature.getRoutingType().equals(FINAL_NDT) && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				ersOQE = new CriticalChangeOqeFieldItemJson("Final Insp Badge", "Final Insp Badge", "T",
@@ -261,12 +261,12 @@ public class P2Payload extends ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals(FINAL_LAYER_VT) && (signType.equals("S") || signType.equals("P"))
+			if (signature.getRoutingType().equals(FINAL_NDT) && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
-				if (this.signType.equals("Partial") && this.currentNextJobRouting.equals(FINAL_LAYER_VT)) {
+				if (this.signType.equals("Partial") && this.currentNextJobRouting.equals(FINAL_NDT)) {
 					ersOQE = new CriticalChangeOqeFieldItemJson("NDT Disp", "NDT Disp", "T", "R", "1", "21");
-				} else if (this.signType.equals("Partial") && !this.currentNextJobRouting.equals(FINAL_LAYER_VT)) {
+				} else if (this.signType.equals("Partial") && !this.currentNextJobRouting.equals(FINAL_NDT)) {
 					ersOQE = new CriticalChangeOqeFieldItemJson("NDT Disp", "NDT Disp", "T", "", "1", "21");
 				} else if (this.signType.equals("Sign")) {
 					ersOQE = new CriticalChangeOqeFieldItemJson("NDT Disp", "NDT Disp", "A", "", "1", "21");
@@ -287,7 +287,7 @@ public class P2Payload extends ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals(FINAL_LAYER_VT) && (signType.equals("S") || signType.equals("P"))
+			if (signature.getRoutingType().equals(FINAL_NDT) && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 				List<SignatureOQES> oqes = signature.getOQEs(em);
 

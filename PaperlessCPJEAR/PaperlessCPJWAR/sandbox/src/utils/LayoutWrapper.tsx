@@ -154,7 +154,7 @@ export default function LayoutWrapper(): JSX.Element {
                 </Main>
                 <OriginFooterBar
                     homePath={ROUTES.HOME}
-                    helpPopoverProps={helpPopoverProps(null)}
+                    helpPopoverProps={helpPopoverProps}
                 />
             </AppContext.Provider>
         </div>

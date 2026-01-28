@@ -1,7 +1,7 @@
 import React, {useContext} from 'react';
 import {ErsInfo, RoutingTypeOqe} from '../../../../model';
 import dayjs, {Dayjs} from 'dayjs';
-import {Button, TextField, Typography} from '@mui/material';
+import {TextField, Typography} from '@mui/material';
 import {DesktopDatePicker, LocalizationProvider, MobileDatePicker} from '@mui/x-date-pickers';
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs';
 import {isMQSOqeRequired, isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
@@ -88,6 +88,11 @@ export default function TextFieldOQE({
     }
   }
 
+  function handleDateChange(newValue: Dayjs | null) {
+    setErrors((prev) => ({ ...prev, [fieldObj.oqe]: '' }));
+    onChange(fieldObj.oqe, newValue);
+  }
+
   React.useEffect(() => {
       if (typeof oqeDefaultValue === 'string' && prevPreviousOQEValue === previousOQEValue) {
       // console.log(`Setting default values for ${id} Value: ${defaultValues.get(id)} `);
@@ -99,11 +104,23 @@ export default function TextFieldOQE({
     }
   }, [oqeDefaultValue, defaultValues.size]);
 
+
+  React.useEffect(()=>{
+    if(fieldObj.displayType2 === 'DATE'&& fieldObj?.value === undefined){
+      handleDateChange(dayjs())
+    }
+  },[fieldObj])
+
   React.useEffect(()=>{
     if(!previousOQEValue) return;
 
+   
     // console.log(previousOQEValue,'previousOQEValue')
-    if(fieldObj?.value === undefined ){
+
+    if(fieldObj.displayType2 === 'DATE' && fieldObj?.value === undefined){
+      handleDateChange(dayjs(previousOQEValue))
+    }
+    if(fieldObj.displayType2 !== 'DATE' && fieldObj?.value === undefined ){
       handleInputChange(previousOQEValue);
     }
 
@@ -137,6 +154,53 @@ export default function TextFieldOQE({
 
   return (
     <>
+      {fieldObj.displayType2 === 'DATE' ? (
+        isMobile ? (
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <MobileDatePicker
+              key={fieldObj.oqe}
+              disabled={isDisabled || isValidating}
+              label={fieldObj.oqeDisplayname}
+              inputFormat='MM/DD/YYYY'
+              value={fieldObj.value || dayjs()}
+              onChange={handleDateChange}
+              renderInput={(params) => (
+                <TextField
+                  fullWidth
+                  {...params}
+                  autoComplete='off'
+                  error={!!error}
+                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
+                  variant='filled'
+                  required={isRequired}
+                />
+              )}
+            />
+          </LocalizationProvider>
+        ) : (
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <DesktopDatePicker
+              key={fieldObj.oqe}
+              disabled={isDisabled || isValidating}
+              label={fieldObj.oqeDisplayname}
+              inputFormat='MM/DD/YYYY'
+              value={fieldObj.value || dayjs()}
+              onChange={handleDateChange}
+              renderInput={(params) => (
+                <TextField
+                  fullWidth
+                  {...params}
+                  autoComplete='off'
+                  error={!!error}
+                  helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
+                  variant='filled'
+                  required={isRequired}
+                />
+              )}
+            />
+          </LocalizationProvider>
+        )
+      ) : (
         <TextField
           autoComplete='off'
           helperText={error ? error : isOQEConditional ? 'Conditionally required' : helperText ? helperText : ' '}
@@ -154,6 +218,7 @@ export default function TextFieldOQE({
           required={isRequired}
           label={fieldObj.oqeDisplayname}
         />
+      )}
       <Collapse in={!!longError}>
         <div style={{display:'flex', marginTop:'.5rem', marginBottom:'1.5rem', alignItems:'center', textAlign:'left', gap:'.5rem'}}>
           <ErrorOutlineIcon color='error' />

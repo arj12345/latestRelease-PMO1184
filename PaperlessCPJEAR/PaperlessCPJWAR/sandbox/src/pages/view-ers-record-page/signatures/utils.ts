@@ -1581,7 +1581,7 @@ export function generateNonStructuralOQEsPayload(
       }
     }
   });
-  
+
   let payload: SignWithOQESRequestParams = {
     processType: processTypeT || '',
     condition: specialCondition || '', //P2 might need to add extra logic for other process types

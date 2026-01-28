@@ -87,6 +87,10 @@ public class RootService {
 	public static final String USER_PROFILE = "/userProfile/{badge}";
 	public static final String GET_XREFS_SIGN_DATA = "/getXREFSSignData/{processType}/{hull}";  //PMO-798 - FLEXHOSE
 
+	public static final String GET_ERROR_CODE = "/getErrorCode/{code}";  //PMO-1184
+	public static final String GET_ALL_ERROR_CODES = "/getAllErrorCodes";  //PMO-1184
+	public static final String GET_LOGS_BY_ERROR_CODE = "/getLogsByErrorCode/{errorCode}";
+	public static final String INSERT_LOG = "/insertLog";
 
 	@EJB
 	PPLSCPJLocal resource;
@@ -601,5 +605,35 @@ public class RootService {
 
 		return resource.getXREFsSignData(processType, hull);
 	}
+
+	@GET
+	@Path(GET_ERROR_CODE)
+	@Produces("application/json")
+	public Response getErrorCode(@PathParam("code") String code){
+		return resource.getErrorCode(code);
+	}
+
+	@GET
+	@Path(GET_ALL_ERROR_CODES)
+	@Produces("application/json")
+	public Response getAllErrorCodes(){
+		return resource.getAllErrorCodes();
+	}
+
+	@GET
+	@Path(GET_LOGS_BY_ERROR_CODE)
+	@Produces("application/json")
+	public Response getLogsByErrorCode(@PathParam("errorCode") String errorCode){
+		return resource.getLogsByErrorCode(errorCode);
+	}
+
+	@POST
+	@Path(INSERT_LOG)
+	@Produces("application/json")
+	public Response insertLog(byte[] body){
+		return resource.insertLog(body);
+	}
+
+
 }
 

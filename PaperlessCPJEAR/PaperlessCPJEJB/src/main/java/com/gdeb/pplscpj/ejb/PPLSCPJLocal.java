@@ -145,4 +145,15 @@ public interface PPLSCPJLocal {
 	//PMO-798 - FLEXHOSE
 	Response getXREFsSignData(String processType, String hull);
 
+	// PMO-1184 - CPJ Drop 3
+	Response getErrorCode(String code);
+
+	// PMO-1184 - CPJ Drop 3
+	Response getAllErrorCodes();
+
+
+	Response getLogsByErrorCode(String errorCode);
+
+	Response insertLog(byte[] body);
+
 }

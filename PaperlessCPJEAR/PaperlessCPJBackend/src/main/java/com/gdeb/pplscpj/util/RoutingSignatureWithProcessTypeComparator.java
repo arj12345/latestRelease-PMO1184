@@ -15,8 +15,8 @@ public class RoutingSignatureWithProcessTypeComparator implements Comparator<Sig
 		RoutingSignatureJson signature2 = sig2.getSignature();
 		
 		c = sig1.getRoutingNumber().compareTo(sig2.getRoutingNumber());
-		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
-		if ((signature1.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER") && signature2.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER"))
+
+		if ((signature1.getRoutingType().equals("WELD INT OR FINAL") && signature2.getRoutingType().equals("WELD INT OR FINAL"))
 				|| ((signature1.getRoutingType().equals("PLY LAYER") || (signature1.getRoutingType().equals("PLY CHECK")))
 						&& (signature2.getRoutingType().equals("PLY LAYER")
 								|| (signature2.getRoutingType().equals("PLY CHECK"))))) {

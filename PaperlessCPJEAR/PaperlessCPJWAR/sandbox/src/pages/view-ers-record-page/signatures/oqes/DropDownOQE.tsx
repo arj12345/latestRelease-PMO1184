@@ -10,7 +10,7 @@ import {
   CONDITION_TYPE_APPEND,
   CONDITION_TYPE_FILTER,
   CONDITION_TYPE_REPLACE,
-  LIST_ITEM_DELIMITER, P2_ROOT_LAYER_5XVT,
+  LIST_ITEM_DELIMITER, P2_ROOT_NDT,
   PROCESS_TYPES
 } from '../../../../constants/Strings';
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
@@ -88,8 +88,7 @@ export default function DropDownOQE({
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
   const prevPreviousOQEValue = usePrevious(previousOQEValue);
   const helperText = fieldObj?.additionalRequirements ? JSON.parse(fieldObj?.additionalRequirements)?.helperText : null
-  //PMO 1184 drop 3 - Removed for P2 since root layer 5xvt always kicks to weld root layer. May also need to change for p1 once we get to that process map. @TODO1184
-  const kickInfoMessage = processType === PROCESS_TYPES.P1 && (fieldObj?.value === "20 - Not Welded" || fieldObj?.value === "21 - Weld Incomplete") && currentRouting === P2_ROOT_LAYER_5XVT ? "Under Welded Kick Reason selected. Next Routing will be WELD ROOT LAYER" : null;
+  const kickInfoMessage = (fieldObj?.value === "20 - Not Welded" || fieldObj?.value === "21 - Weld Incomplete") && currentRouting === P2_ROOT_NDT ? "Under Welded Kick Reason selected. Next Routing will be WELD ROOT" : null;
 
 
   const additionalReqsObj = fieldObj.additionalRequirements ? JSON.parse(fieldObj.additionalRequirements) : null;

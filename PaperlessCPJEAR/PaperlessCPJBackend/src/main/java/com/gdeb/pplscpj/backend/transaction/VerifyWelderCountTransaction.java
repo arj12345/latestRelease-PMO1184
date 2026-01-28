@@ -13,8 +13,8 @@ import com.gdeb.pplscpj.db.model.SignatureOQES;
 
 
 public class VerifyWelderCountTransaction extends Transaction{
-
-	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
+	//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+	private final String SIGNATURES_QUERY = "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INTERMEDIATE OR FINAL LAYER' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc";
 	private final String OQE_QUERY = "SELECT a from SignatureOQES a where  a.id.signatureId = :arg1 and (a.name = 'WELD_LAYER' or a.name = 'WELDER_COUNT')";
 	private String output;
 	private String xrefId;

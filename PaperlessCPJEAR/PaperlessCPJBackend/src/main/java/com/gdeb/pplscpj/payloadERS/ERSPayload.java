@@ -86,10 +86,12 @@ public abstract class ERSPayload {
 			if (signature.getRoutingType().equals("TACK") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 				listWithDuplicates.add(signature.getBadge());
-			} else if (signature.getRoutingType().equals("WELD ROOT") && (signType.equals("S") || signType.equals("P"))
+				//PMO-1184 Drop 3 Changed named from WELD ROOT to WELD ROOT LAYER
+			} else if (signature.getRoutingType().equals("WELD ROOT LAYER") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 				listWithDuplicates.add(signature.getBadge());
-			} else if (signature.getRoutingType().equals("WELD INT OR FINAL")
+				//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+			} else if (signature.getRoutingType().equals("WELD INTERMEDIATE OR FINAL LAYER")
 					&& (signType.equals("S") || signType.equals("P")) && kickFlag == null) {
 				listWithDuplicates.add(signature.getBadge());
 			}
@@ -319,7 +321,8 @@ public abstract class ERSPayload {
 			String signType = signature.getSignType();
 			String kickFlag = signature.getKicked();
 
-			if (signature.getRoutingType().equals("FINAL NDT") && (signType.equals("S") || signType.equals("P"))
+			//PMO-1184 DROP 3 FINAL NDT name changed to FINAL LAYER VT
+			if (signature.getRoutingType().equals("FINAL LAYER VT") && (signType.equals("S") || signType.equals("P"))
 					&& kickFlag == null) {
 
 				ersOQE = new CriticalChangeOqeFieldItemJson("Sold Date", "Sold Date", "T", "", "10", "26");

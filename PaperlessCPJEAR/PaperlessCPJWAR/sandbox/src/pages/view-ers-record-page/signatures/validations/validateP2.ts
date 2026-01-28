@@ -1,11 +1,11 @@
 import {
     P2_TACK,
-    P2_WELDROOT,
+    P2_WELD_ROOT_LAYER,
     P2_FIT,
     P2_PRETACK,
     WELDINT_OR_FINAL,
     P2_REFIT,
-    P2_FINAL_NDT
+    P2_FINAL_LAYER_VT
 } from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
@@ -71,7 +71,7 @@ export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures:
     if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
         fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
     }
-    if(currentRouting === P2_FINAL_NDT){
+    if(currentRouting === P2_FINAL_LAYER_VT){
         finalIdAccessibleCheck(oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
     }
     //PMO-1184 Drop 3 For weld int or final we now need to check to see that the FINAL_LAYER oqe question is consistently answered for every sign on a layer

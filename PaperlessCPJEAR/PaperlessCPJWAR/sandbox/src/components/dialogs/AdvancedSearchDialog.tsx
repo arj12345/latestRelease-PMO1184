@@ -1,6 +1,6 @@
 import React, {useContext, useEffect, useState} from "react";
 import {useDispatch, useSelector} from "react-redux";
-import {selectAllErrorCodes, selectHullOrJointSearchRequest, selectMyInfo} from "../../redux/selectors";
+import {selectHullOrJointSearchRequest} from "../../redux/selectors";
 import {DispatchType, RootState} from "../../redux/store";
 import {
     Button,
@@ -25,8 +25,6 @@ import axios from "../../utils/axiosInstance";
 import {ROUTES} from "../../constants/Urls";
 import {AlertDialogProps, ThemeProviderContext} from "@d604/origin-ui";
 import {SEARCH_ERROR_ALERT_MESSAGE, SEARCH_ERROR_ALERT_TITLE} from "../../constants/Strings";
-import { processErrorByCodeAndLog } from "../../redux/selectors/errorCodes/errorCodeUtil";
-import { Log } from "../../model";
 
 const MobileHeaderContainer = styled("div")({
     padding: ".5rem .5rem .5rem 1rem",
@@ -72,9 +70,6 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
     const ersRecords = useSelector((state: RootState)=> selectHullOrJointSearchRequest(state, hull, joint));
     const isLoading = !!ersRecords?.isFetching && !ersRecords?.data;
 
-    const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
-    const userData = useSelector((state: RootState) => selectMyInfo(state)).data;
-
     useEffect(() => {
         return () => {
             cancelTokenSource.cancel();
@@ -113,7 +108,6 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                         variant: "error",
                         action: 'Close'
                     };
-
                     dispatch(setAlertDialogProps(alertDialogProps));
                 } else {
                     nav({
@@ -130,16 +124,6 @@ export default function AdvancedSearchDialog({isOpen, setIsOpen}: AdvancedSearch
                     variant: "error",
                     action: 'Close'
                 };
-
-                const logEntry: Log  = {
-                    username: userData?.givenname,
-                    badge: userData?.badge,
-                    comments: `No ERS records found for joint: ${joint} hull: ${hull}`,
-                    errorCode: ``
-                }
-    
-                processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "XREF002", logEntry )
-
                 dispatch(setAlertDialogProps(alertDialogProps));
             }).finally(() => {
                 setJoint("");

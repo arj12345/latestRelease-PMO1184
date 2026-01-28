@@ -203,10 +203,7 @@ export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/check
 export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfile/${badge}`;
 export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`;
 export const GET_XREFS_SIGN_DATA = (processType: string, hull: string) => `${MOBILE_ERS_BASE}/getXREFSSignData/${processType}/${hull}`;  //PMO-798 - FLEXHOSE
-export const GET_ERROR_CODE = (errorId: string) => `${MOBILE_ERS_BASE}/getErrorCode/${errorId}`;
-export const GET_ALL_ERROR_CODES = `${MOBILE_ERS_BASE}/getAllErrorCodes`;
-export const GET_LOGS_BY_ERROR_CODE = (errorCode: string) => `${MOBILE_ERS_BASE}/getLogsByErrorCode/${errorCode}`;
-export const INSERT_LOG = `${MOBILE_ERS_BASE}/insertLog`;
+
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{
@@ -254,11 +251,16 @@ export const ROUTES = {
     CORNERSTONE_TRAINING_REVIEW: `${process.env.PUBLIC_URL}/:xref/cornerstone-training-review`
 };
 
-export const SHIPYARD_SP_22_01_URL = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form/SSP_22.01_RevR.Draft.8_eb_" +
-                                     "081816.pdf?form_id=10003426885338&access_id=11290426920850&" +
-                                     "application_id=10101202541506";
+
+export const SHIPYARD_SP_22_01_URL =  "https://ora.ebnet.gdeb.com:4443/pls/APPL/!display.form?form_id=10003426885338&access_id=112902156213642&application_id=10101202541506&list_id=100074642113090";
 export const MOBILE_ERS_TRAINING_GUIDE = "X:\\Eng.604\\Production_Apps\\Electronic_Desktop_Help\\" +
                                          "Mobile ERS Web App Training Guide.pdf";
+export const WELD_ENGINEERING_WEBSITE = "https://www.ebnet.gdeb.com/homepages/departments/341/Welding_Engineering.html";
+export const WELD_PROCEDURES_AND_TECHNIQUE_SHEETS = "https://www.ebnet.gdeb.com/publications/weld/";
+export const AD_GROUPS_AND_ROLES_ACCESS = "https://sn.ebnet.gdeb.com/esc?id=sc_cat_item&sys_id=19d6c0e1fc37d910afc7febe60ac3a3c";
+export const FABRICATION_OF_WELDED_PIPING = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form?form_id=10003426885338&access_id=11290426918697&application_id=10101202541506";
+export const ISSUE_AND_CONTROL_OF_CONSUMABLE_INSERT_RINGS = "https://ora.ebnet.gdeb.com/pls/APPL/!display.form?form_id=10003426885338&access_id=11290910006644&application_id=10101202541506";
+
 
 
 

@@ -31,14 +31,13 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   ErsDetails,
   ErsInfo,
-  LeadInstallRequirements, Log, PolyInstallRequirements,
+  LeadInstallRequirements, PolyInstallRequirements,
   RelatedXref, Routing,
   RoutingTypeOqe,
   SignatureWithOQESAndFiller,
   User, ValidateMultipleSignersResponse
 } from '../../../model';
 import {
-  selectAllErrorCodes,
   selectCpjAssignments,
   selectCPJSignatures,
   selectCurrentLayer,
@@ -94,7 +93,8 @@ import {
   P1_RECORDS_REVIEW, P1_ROOT_KICK_CORRECTED,
   P1_RT_VIEWER,
   P1_TACK,
-  P1_WELDROOT, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
+  P1_WELDROOT, P2_BASE_MAT_WELD_BUILD_UP,
+  P2_FINAL_LAYER_VT, P2_RECORDS_REVIEW, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
   PROCESS_TYPES, SHEET_FAB_VT_INSP_F1, SHT_LAND_VT_INSP_L3,
@@ -223,7 +223,7 @@ import {UserFullNameAndBadge} from "../../../components/user/UserFullNameAndBadg
 import {getFillersName} from "../../../utils/signatures";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { AppContext } from '../../../utils/LayoutWrapper';
-import { getErrorByCode, processErrorByCodeAndLog } from '../../../redux/selectors/errorCodes/errorCodeUtil';
+import DateOQE from "./oqes/DateOQE";
 
 interface DrawerStyles {
   $width: string;
@@ -352,9 +352,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
-
-  const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
-
 
   useEffect(() => {
     setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe?.value?.[0] || {} )?.every((x) => x !== 'NO')) ||
@@ -2132,19 +2129,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         .catch((error) => {
           const errorMessage = error?.response?.data?.message;
           // if 403 or 409 display message from server
-          if (error?.response?.status === 403 || error?.response?.status === 409) {
-
-            const logEntry: Log = {
-              xrefId: xref,
-              xrefSeq: ersDetails?.sequence,
-              processType: processType,
-              username: userInfo?.givenname,
-              badge: userInfo?.badge,
-              comments: `Attempted Sign on: ${currentRouting}`,
-              errorCode: ``
-            }
-
-            processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "MCPJP2004", logEntry)
+          if(error?.response?.status === 403 || error?.response?.status === 409){
+            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
+            alertDialogProps.message = errorMessage;
           }
           else{
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;

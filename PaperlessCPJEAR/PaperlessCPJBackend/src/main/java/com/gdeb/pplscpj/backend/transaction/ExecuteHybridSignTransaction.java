@@ -713,8 +713,9 @@ public class ExecuteHybridSignTransaction extends Transaction {
     }
 
     private String verifyWelderCount(String xrefId, String xrefSeq, String currentLayer, String welderCount) {
-        Query query = em.createQuery(
-                "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INT OR FINAL' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
+		//PMO-1184 Drop 3 Changed named from WELD INT OR FINAL to WELD INTERMEDIATE OR FINAL LAYER
+    	Query query = em.createQuery(
+                "SELECT a from RoutingSignature a where a.xrefId = :arg1 and a.xrefSeq = :arg2 and a.routingType = 'WELD INTERMEDIATE OR FINAL LAYER' and (a.signType = 'S' or a.signType = 'P') and a.kicked is NULL order by a.id desc");
 
         query.setParameter("arg1", xrefId);
         query.setParameter("arg2", xrefSeq);

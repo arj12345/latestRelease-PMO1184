@@ -9,8 +9,8 @@ import {
   NQCI,
   P1_FIT,
   P1_RT_KICK_CORRECTED,
-  P1_RT_VIEWER, P1_TACK,
-  P2_FIT, P2_ROOT_LAYER_5XVT, P2_TACK, P2_WELD_ROOT_LAYER,
+  P1_RT_VIEWER, P2_FINAL_LAYER_VT,
+  P2_FIT, P2_TACK, P2_WELD_ROOT_LAYER,
   PIP_TRADE_RTI_P1,
   PROCESS_TYPES,
   RT,
@@ -451,7 +451,7 @@ export const hideCleanlinessPlugGradeA = (oqe: RoutingTypeOqe, cpjSignatures: Si
 //"Actual Wall Thickness" field (as referred to in item 93, should only be visible if the 'Thickness 2/Wall Dmt' = 0 OR Blank
 //                label="Thickness 2/ Wall Dmt"
 //                {infoCPJDetails.thickness2}
-export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
+export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo, cpjSignatures?: SignatureWithOQESAndFiller[]) => {
   let hideMe = false;
 
   if ((oqe.processType === PROCESS_TYPES.P1 || oqe.processType === PROCESS_TYPES.P2) && (oqe.routingType === P1_FIT || oqe.routingType === P2_FIT)) {
@@ -479,8 +479,30 @@ export const hideOQEs = (oqe: RoutingTypeOqe, ersInfo: ErsInfo) => {
       }
     }
   }
+  if((oqe.processType === PROCESS_TYPES.P1 || oqe.processType === PROCESS_TYPES.P2) && (oqe.routingType === P2_FINAL_LAYER_VT)) {
+    if(oqe.oqe === "VALVE_INTERNALS_REINSTALLED"){
+      hideMe = checkFitForValveInternals(cpjSignatures)
+    }
+  }
   return hideMe;
 };
+
+function checkFitForValveInternals(cpjSignatures: SignatureWithOQESAndFiller[] | undefined){
+  let hideMe = false
+
+  if(cpjSignatures){
+    const fitSignature = cpjSignatures.filter((s) => s.signature.routingType === P1_FIT && isGoodSign(s.signature));
+
+    const valveInternalsOqe = fitSignature[0] && fitSignature[0].oqesCollection.filter((f) => f.name === 'VALVE_INTERNALS_REMOVED');
+    const oqeValue = valveInternalsOqe && valveInternalsOqe[0].value;
+
+    if (oqeValue === 'NO' || oqeValue === "N/A") {
+      hideMe = true;
+    }
+  }
+
+  return hideMe
+}
 
 function determineOqesToHideFromType(polyFirstLayer: string, currentRouting: string) {
   if (currentRouting === NQCI) {
@@ -577,7 +599,7 @@ export function verifyValidOQE(
       !hideBasedOnMatLevel(oqe, currentRouting, ersInfo.matlLevel1, ersInfo.matlLevel2) &&
       //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, ersInfo.intermediate) && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !hideBuddyCheckOQE(oqe, cpjSignatures) &&
-      !hideOQEs(oqe, ersInfo) &&
+      !hideOQEs(oqe, ersInfo, cpjSignatures) &&
       !hideCleanlinessPlugGradeA(oqe, cpjSignatures) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
     ) {
@@ -588,9 +610,10 @@ export function verifyValidOQE(
   if (processType === PROCESS_TYPES.P2) {
     if (
       signatureType !== 'Kick' &&
+      validSignOQE(oqe) &&
       //!hideFinalLayer(oqe, currentRouting, cpjSignatures, currentLayer, currentWeldCountValue, '') && //PMO-1184 Drop 3 we will now always be showing the final layer question
       !oqe.oqe.startsWith(KICK_IDENTIFIER) &&
-      !hideOQEs(oqe, ersInfo) &&
+      !hideOQEs(oqe, ersInfo, cpjSignatures) &&
       !hideBuddyCheckOQE(oqe, cpjSignatures) &&
       !hideCleanlinessPlugGradeA(oqe, cpjSignatures) &&
       ((!isJointButtWeld && !hideOQEsList.includes(oqe.oqe)) || isJointButtWeld)
@@ -600,11 +623,11 @@ export function verifyValidOQE(
   }
 
   if (processType === PROCESS_TYPES.POLY) {
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !isToHideForNQCEorNQCI(cpjSignatures, currentRouting, oqe);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo, cpjSignatures) && !hideOQEsList.includes(oqe.oqe) && !isToHideForNQCEorNQCI(cpjSignatures, currentRouting, oqe);
   }
 
   if(allLEADTypes(processType)){
-    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo) && !hideOQEsList.includes(oqe.oqe) && !hideSpecialLeadCase(relatedXrefs || [], oqe) && !hideForRTISuper(oqe, currentRouting, userBadge || "", isSuper, multipleSignersData);
+    return signatureType !== 'Kick' && !oqe.oqe.startsWith(KICK_IDENTIFIER) && !hideOQEs(oqe, ersInfo, cpjSignatures) && !hideOQEsList.includes(oqe.oqe) && !hideSpecialLeadCase(relatedXrefs || [], oqe) && !hideForRTISuper(oqe, currentRouting, userBadge || "", isSuper, multipleSignersData);
   }
 
   //PMO-798 - Flexhose 

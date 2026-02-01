@@ -632,6 +632,53 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		return executeTransaction(transaction);
 	}
 
+	// PMO-1184 - CPJ Drop 3
+	@Override
+	public Response getErrorCode(String code) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getErrorCode");
+		GetErrorCodeTransaction transaction = new GetErrorCodeTransaction(em, sc, code);
+
+		return executeTransaction(transaction);
+	}
+
+	// PMO-1184 - CPJ Drop 3
+	@Override
+	public Response getAllErrorCodes() {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getAllErrorCodes");
+		GetAllErrorCodesTransaction transaction = new GetAllErrorCodesTransaction(em, sc);
+
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response getLogsByErrorCode(String errorCode) {
+		logger.info(sc.getCallerPrincipal().getName() + " called getLogsByErrorCode");
+
+		GetLogsByErrorCodeTransaction transaction =
+				new GetLogsByErrorCodeTransaction(em, sc, errorCode);
+
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response insertLog(byte[] body) {
+		logger.info(sc.getCallerPrincipal().getName() + " called insertLog");
+
+		InsertLogTransaction transaction = new InsertLogTransaction(em, sc, body);
+
+		return executeTransaction(transaction);
+	}
+
+	@Override
+	public Response getVPartDetailByCatalogNumber(String catalogNumber) {
+		logger.info(sc.getCallerPrincipal().getName() + " called getVPartDetailByCatalogNumber");
+
+		GetVPartDetailByCatalogNumberTransaction transaction =
+				new GetVPartDetailByCatalogNumberTransaction(em, sc, catalogNumber);
+
+		return executeTransaction(transaction);
+	}
+
 	// --------------------------------------------------------------------------------------------
 	private String getGenericFailure() {
 		return Chason.toString(new SimpleResponse(false, GENERIC_FAILURE).generateJson());

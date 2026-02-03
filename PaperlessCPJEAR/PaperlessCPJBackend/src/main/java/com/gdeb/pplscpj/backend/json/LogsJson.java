@@ -2,13 +2,12 @@ package com.gdeb.pplscpj.backend.json;
 
 import com.gdeb.pplscpj.db.model.Logs;
 
-import java.sql.Timestamp;
 import java.util.Date;
 
 public class LogsJson {
 
     private long logId;
-    private Timestamp logTime;
+    private Date logTime;
     private String xrefId;
     private String xrefSeq;
     private String processType;
@@ -40,7 +39,7 @@ public class LogsJson {
     public long getLogId() {
         return logId;
     }
-    public Timestamp getLogTime() {
+    public Date getLogTime() {
         return logTime;
     }
     public String getXrefId() {

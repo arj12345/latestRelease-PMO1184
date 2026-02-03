@@ -1,5 +1,5 @@
 import React from 'react';
-import {LeadInstallRequirements, RoutingTypeOqe} from '../../../../model';
+import {LeadInstallRequirements, RoutingTypeOqe, WeldProc} from '../../../../model';
 import { Autocomplete, TextField, Typography } from '@mui/material';
 import { SpecialConditionsP1Type, isCommentRequiredBasedOnOtherKick, isCommentRequiredBasedOnOtherKickOqe, isOqeDisabledBasedOnOtherOqes, isOqeRequired, updateDropdownOptionsBasedOnConditions } from '../utils';
 import { JSONArray, JSONObject, getParentOQE } from './additionalRequirements';
@@ -50,6 +50,7 @@ interface DropDownOQEProps {
   leadInstallReqObj?: LeadInstallRequirements,
   isValidating: boolean,
   currentRouting: string
+  weldProcs?:  WeldProc[] | null
 }
 
 export default function DropDownOQE({
@@ -82,7 +83,8 @@ export default function DropDownOQE({
   processType,
   leadInstallReqObj,
   isValidating,
-    currentRouting
+    currentRouting,
+    weldProcs
 }: DropDownOQEProps) {
   const isRequired = disableComponent ? false : isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe) || disableComponent, [oqes, disableComponent]);
@@ -252,6 +254,26 @@ export default function DropDownOQE({
       else{
         optionsList = fieldObj.dropdownList.replace(',IV', '')
       }
+
+    }
+
+    //PMO-1184 Drop 3 We need the tech sheet used oqe to populate based on what tech sheets have been selected.
+    // We will loop through the weld procedures and grab any that were selected "S" or "M"
+    if(id === 'TECH_SHEET_USED'){
+      const listOfSelectedTechSheets = []
+
+      if(weldProcs){
+        for(let proc of weldProcs){
+          if(proc.wp_selected === "S" || proc.wp_selected === "M"){
+            const techSheet = proc.wp_tech_sht?.trim()
+            const rev = proc.wp_revision?.trim()
+
+            const combinedString = `${techSheet} - Rev ${rev}`
+            listOfSelectedTechSheets.push(combinedString)
+          }
+        }
+      }
+      optionsList = listOfSelectedTechSheets.join(",")
 
     }
 

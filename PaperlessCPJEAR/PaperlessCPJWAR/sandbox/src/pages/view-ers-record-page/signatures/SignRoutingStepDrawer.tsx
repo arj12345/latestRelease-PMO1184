@@ -906,6 +906,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   processType={processType}
                   isValidating={isValidating}
                   currentRouting={currentRouting}
+                  weldProcs={ersDetails?.weldProcs}
               />
             </div>
         );

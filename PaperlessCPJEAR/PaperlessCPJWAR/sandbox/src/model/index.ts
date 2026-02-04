@@ -21,3 +21,6 @@ export * from './pmi/Pmi';
 export * from './user/preferences';
 export * from './user/permissions';
 export * from './pdf/Pdf';
+export * from './errorCodes/errorCodes';
+export * from './logs/logs';
+export * from './vPartDetail/vPartDetail';

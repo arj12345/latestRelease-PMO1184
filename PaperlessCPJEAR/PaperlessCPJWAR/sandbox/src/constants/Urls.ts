@@ -204,6 +204,11 @@ export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfi
 export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`;
 export const GET_XREFS_SIGN_DATA = (processType: string, hull: string) => `${MOBILE_ERS_BASE}/getXREFSSignData/${processType}/${hull}`;  //PMO-798 - FLEXHOSE
 
+export const GET_ERROR_CODE = (errorId: string) => `${MOBILE_ERS_BASE}/getErrorCode/${errorId}`;
+export const GET_ALL_ERROR_CODES = `${MOBILE_ERS_BASE}/getAllErrorCodes`;
+export const GET_LOGS_BY_ERROR_CODE = (errorCode: string) => `${MOBILE_ERS_BASE}/getLogsByErrorCode/${errorCode}`;
+export const INSERT_LOG = `${MOBILE_ERS_BASE}/insertLog`;
+export const GET_VPART_DETAIL_BY_CATALOG_NUMBER = (catalogNumber: string) => `${MOBILE_ERS_BASE}/getVPartDetailByCatalogNumber/${catalogNumber}`;
 
 //PMI
 export const GET_PMI_VIEWS = (xref:string, woSpecific: boolean)=>{

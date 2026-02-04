@@ -33,12 +33,13 @@ import {AttachFileOutlined, ContentPasteOutlined, InfoOutlined, ListAltOutlined}
 import BorderColorOutlinedIcon from '@mui/icons-material/BorderColorOutlined';
 import {ErsRecordDetailsCard} from "./card/ErsRecordDetailsCard";
 import {ViewErsRecordToolbar} from "./toolbar/ViewErsRecordToolbar";
-import {ErsDetails, RelatedXref, SignatureWithOQESAndFiller} from "../../model";
+import {ErsDetails, Log, RelatedXref, SignatureWithOQESAndFiller} from "../../model";
 import {ViewErsRecordSkeleton} from "./skeleton/ViewErsRecordSkeleton";
 import {DispatchType, RootState} from "../../redux/store";
 import {useDispatch, useSelector} from "react-redux";
 import {loadAllErsRelatedData, updateRecentErslist} from "../../redux/actions/super-thunks";
 import {
+    selectAllErrorCodes,
     selectCPJSignatures,
     selectErsDetails,
     selectErsInfo,
@@ -71,6 +72,7 @@ import {buddyCheckSameBadge, getNumberOfStations, isGoodSign, isSuperUser} from 
 import {ValidateCpjPqsParameters} from "../../model/ers/Ers";
 import { SignaturesContent } from "./content/SignaturesContent/SignatureContent";
 import {isN811InspectionRouting, isN834InspectionRouting} from "../../utils/signatures";
+import { getErrorByCode, processErrorByCodeAndLog } from "../../redux/selectors/errorCodes/errorCodeUtil";
 
 
 interface TabPanelProps {
@@ -182,6 +184,8 @@ export default function ViewErsRecordPage() {
     const multipleSignersResponse = useSelector((state: RootState) => selectValidateMultipleSignersRequest(state, xref || '', selectedSequence || '', processType, currentRouting || "", userInfo?.badge || ""));
 
     const permissionsData = useSelector((state: RootState) => selectPermissions(state, processType || ''))?.data;
+
+    const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
 
     const isSuper = (permissionsData && isSuperUser(permissionsData)) || false
 
@@ -441,15 +445,23 @@ export default function ViewErsRecordPage() {
                     await dispatch(updateRecentErslist({cancelTokenSource: null}, xref.toUpperCase())).catch(Error);
 
                 } catch (error) {
+
                     const alertDialogProps: AlertDialogProps = {
-                        title: SEARCH_ERROR_ALERT_TITLE,
-                        message: SEARCH_ERROR_ALERT_MESSAGE,
                         action: "Take me home",
                         onAction: () => nav(ROUTES.HOME),
                         open: true,
                         onClose: handleCloseAlertDialog,
                         variant: "error",
                     };
+
+                    const logEntry: Log  = {
+                        username: userInfo?.givenname,
+                        badge: userInfo?.badge,
+                        comments: `Invalid Toolbar Entry: ${xref}`,
+                        errorCode: ``
+                    }
+                    processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "XREF001", logEntry)
+
                     dispatch(setAlertDialogProps(alertDialogProps));
                 }
             }

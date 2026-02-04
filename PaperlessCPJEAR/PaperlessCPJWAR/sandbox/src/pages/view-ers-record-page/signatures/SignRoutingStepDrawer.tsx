@@ -31,13 +31,14 @@ import {useDispatch, useSelector} from 'react-redux';
 import {
   ErsDetails,
   ErsInfo,
-  LeadInstallRequirements, PolyInstallRequirements,
+  LeadInstallRequirements, Log, PolyInstallRequirements,
   RelatedXref, Routing,
   RoutingTypeOqe,
   SignatureWithOQESAndFiller,
   User, ValidateMultipleSignersResponse
 } from '../../../model';
 import {
+  selectAllErrorCodes,
   selectCpjAssignments,
   selectCPJSignatures,
   selectCurrentLayer,
@@ -224,6 +225,7 @@ import {getFillersName} from "../../../utils/signatures";
 import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { AppContext } from '../../../utils/LayoutWrapper';
 import DateOQE from "./oqes/DateOQE";
+import { processErrorByCodeAndLog } from '../../../redux/selectors/errorCodes/errorCodeUtil';
 
 interface DrawerStyles {
   $width: string;
@@ -352,6 +354,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
 
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
+
+  const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
+
 
   useEffect(() => {
     setIsFormDirty(!!signatureNonStructuralForm.find((oqe) => !!oqe?.value && oqe.value !== 'NO' && Object.values(oqe?.value?.[0] || {} )?.every((x) => x !== 'NO')) ||
@@ -2130,9 +2135,19 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         .catch((error) => {
           const errorMessage = error?.response?.data?.message;
           // if 403 or 409 display message from server
-          if(error?.response?.status === 403 || error?.response?.status === 409){
-            alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;
-            alertDialogProps.message = errorMessage;
+          if (error?.response?.status === 403 || error?.response?.status === 409) {
+
+            const logEntry: Log = {
+              xrefId: xref,
+              xrefSeq: ersDetails?.sequence,
+              processType: processType,
+              username: userInfo?.givenname,
+              badge: userInfo?.badge,
+              comments: `Attempted Sign on: ${currentRouting}`,
+              errorCode: ``
+            }
+
+            processErrorByCodeAndLog(dispatch, alertDialogProps, allErrorCodes, "MCPJP2003", logEntry)
           }
           else{
             alertDialogProps.title = DEFAULT_ERROR_ALERT_TITLE;

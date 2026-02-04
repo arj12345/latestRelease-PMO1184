@@ -14,15 +14,11 @@ export default function UserProvider(props: UserProviderProps) {
     const {handleAddAlert} = useContext(AppContext)
     const myInfo = useSelector((state: RootState) => selectMyInfo(state));
     const preferences = useSelector((state: RootState) => selectPreferences(state));
-    //const myRoles = useSelector((state: RootState) => selectMyRoles(state));
-    const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
 
     const [initialRender, setInitialRender] = useState(true);
     const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timer | undefined>(undefined);
 
-    //const isLoading = myInfo.isFetching || preferences.isFetching || myRoles.isFetching;
     const isLoading = myInfo.isFetching || preferences.isFetching;
-    //const error = myInfo.error || preferences.error || myRoles.error
     const error = myInfo.error;
 
     useEffect(() => {
@@ -50,53 +46,6 @@ export default function UserProvider(props: UserProviderProps) {
         });
         dispatch(initializeProperties({cancelTokenSource:null})).catch(Error);
     }, [dispatch])
-
-    useEffect(() => {
-        if (allErrorCodes){
-            console.log('All Error Codes:', allErrorCodes);
-        }
-
-    }, [allErrorCodes]);
-
-   
-    const handleInsertLog = (errorCode: string, description: string, priority?: string) => {
-        const logEntry: Log = {
-            errorCode: errorCode,
-            description: description,
-            priority: priority || "MEDIUM",
-            type: "INFO",
-            username:  "unknown",
-            badge: myInfo?.data?.badge || "unknown"
-        };
-
-        dispatch(insertLog(
-            {
-                cancelTokenSource: null,
-                onSuccess: () => {
-                    console.log(`Log inserted successfully for error code: ${errorCode}`);
-                },
-                onError: () => {
-                    console.error(`Failed to insert log for error code ${errorCode}:`, error);
-                }
-            },
-            logEntry
-        ));
-    };
-
-    useEffect(() => {
-        if (allErrorCodes && allErrorCodes.length > 0) {
-            // Insert a log for the first error code
-            const firstErrorCode = allErrorCodes[0];
-            handleInsertLog(
-                firstErrorCode.code,
-                `Error codes loaded successfully. Total codes: ${allErrorCodes.length}. Loaded at ${new Date().toISOString()}`,
-                "LOW"
-            );
-
-
-        }
-    }, [allErrorCodes]);
-
 
 
     return (

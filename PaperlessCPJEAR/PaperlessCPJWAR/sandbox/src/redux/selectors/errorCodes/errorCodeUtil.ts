@@ -10,7 +10,7 @@ export function processErrorByCodeAndLog(dispatch: DispatchType, alertDialogProp
     alertDialogProps.title = `Error Code ${code}`;
     alertDialogProps.message = errorCode?.description;
 
-    if (errorCode?.priority === "LOG") {
+    if (errorCode?.status === "LOG") {
         logEntry.errorCode = errorCode?.code
         logEntry.description = errorCode?.description
         logEntry.priority = errorCode?.priority

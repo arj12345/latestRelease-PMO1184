@@ -124,15 +124,18 @@ public class Routings {
 
 				if (OptionalP2.includes(routing)) {
 
-					if (routing.equals(OptionalP2.BUDDY_CHECK.getRoutingName()) && leadTrade != null
-							&& leadTrade.toString().contains("904")) {
-						// Must use contains since jsonelement includes double quotes in string.
-						System.out.println(routing + " 904 LT case, leave activated.");
-
-					} else {
-						System.out.println("Deactivating " + routing);
-						record.setActivated("N");
-					}
+					
+					System.out.println("Deactivating " + routing);
+					record.setActivated("N");
+					
+					//PMO-1184 Drop 3 we are now having the user decide if buddy check is required or not
+					//based on oqe. we do not want to automatically activate it at LT904 anymore
+//					if (routing.equals(OptionalP2.BUDDY_CHECK.getRoutingName()) && leadTrade != null
+//							&& leadTrade.toString().contains("904")) {
+//						// Must use contains since jsonelement includes double quotes in string.
+//						System.out.println(routing + " 904 LT case, leave activated.");
+//
+//					}
 				}
 
 			} else if (this.processType.equals("P1")) {

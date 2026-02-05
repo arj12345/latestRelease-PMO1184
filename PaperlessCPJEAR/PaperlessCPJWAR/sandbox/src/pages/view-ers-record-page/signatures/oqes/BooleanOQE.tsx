@@ -18,7 +18,6 @@ interface BooleanOQEProps {
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
   disableComponent: boolean;
-  oqeRequiredString: string;
   defaultValues: Map<string, string>;
   id: string;
   setDefaultValues: (map: Map<string, string>) => void;
@@ -43,7 +42,6 @@ export default function BooleanOQE({
   oqes,
   onChange,
   disableComponent,
-  oqeRequiredString,
   defaultValues = new Map(),
   setDisableCollections,
   parentOQEsValues,

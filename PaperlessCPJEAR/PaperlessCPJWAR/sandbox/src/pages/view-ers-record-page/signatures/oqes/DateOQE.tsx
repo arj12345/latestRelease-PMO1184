@@ -26,7 +26,6 @@ interface DateOQEProps {
   onChange: (key: string, value: any) => void;
   id: string;
   disableComponent: boolean;
-  oqeRequiredBool: boolean;
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   previousOQEValue:string|undefined;
@@ -47,7 +46,6 @@ export default function DateOQE({
   lastOQETriggered,
   id,
   disableComponent,
-  oqeRequiredBool,
   errors,
   setErrors,
   previousOQEValue,

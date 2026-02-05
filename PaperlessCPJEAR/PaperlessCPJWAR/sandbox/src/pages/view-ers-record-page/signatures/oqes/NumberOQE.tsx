@@ -13,7 +13,6 @@ interface NumberOQEProps {
   oqes: RoutingTypeOqe[];
   onChange: (key: string, value: any) => void;
   disableComponent: boolean;
-  oqeRequiredBool: boolean;
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   id: string;
@@ -33,7 +32,6 @@ export default function NumberOQE({
                                     oqes,
                                     onChange,
                                     disableComponent,
-                                    oqeRequiredBool,
                                     errors,
                                     setErrors,
                                     setCurrentWeldCountValue,

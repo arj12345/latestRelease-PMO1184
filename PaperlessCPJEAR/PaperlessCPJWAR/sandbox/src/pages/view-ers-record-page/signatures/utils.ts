@@ -119,6 +119,8 @@ import convertStringToNumber from "./validations/validatePOLY";
 import {isNumber} from "../../../utils/Strings";
 import { AlertDialogProps } from '@d604/origin-ui';
 import {AccordionRoutingSignature} from "../../../model/general/AccordionRouting";
+import {WeldProc} from "../../../model/ers/ersDetails";
+import {CardComment} from "../../../model/general/CardComment";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
@@ -412,6 +414,8 @@ export function isOqeRequired(oqe: RoutingTypeOqe, ersInfo?: ErsInfo) {
     return oqe.oqeRequired?.toUpperCase() === 'Y';
   }
 }
+
+
 
 export function generateCollectionLabel(oqeName: string) {
   if (!oqeName.endsWith('_COLLECTION')) return 'Collection Title';
@@ -1372,7 +1376,9 @@ export function generateNonStructuralOQEsPayload(
   thicknessSummaryData?: PolySummaryThicknessData | null,
   leadInstallReqObj?: LeadInstallRequirements,
   level4Related?: RelatedXref[],
-  multipleSignersData?: ValidateMultipleSignersResponse | null
+  multipleSignersData?: ValidateMultipleSignersResponse | null,
+  weldProcs?: WeldProc[] | null,
+  comments?: CardComment[] | null
 ): SignWithOQESRequestParams | string {
   //if string returned it is an error message
   const allSeqSignatures = allSignatures?.filter((item) => item.signature.xrefSeq === ersDetails.sequence) || [];
@@ -1467,6 +1473,10 @@ export function generateNonStructuralOQEsPayload(
     }
     if (processType === PROCESS_TYPES.P1 && currentRouting === P1_FINAL_LAYER_VT) {
       specialCondition = determineFinalVTTransition(allSignatures || [], allSeqSignatures, ersInfo, signatureNonStructuralForm);
+    }
+    //PMO-1184 Drop 3 need to check on criteria to see if final layer vt goes directly to sold or if it goes to records review
+    if (processType === PROCESS_TYPES.P2 && currentRouting === P2_FINAL_LAYER_VT) {
+      specialCondition = determineFinalVTTransitionForP2(allSignatures || [], weldProcs || [], comments || []);
     }
     if (currentRouting === P1_RT_VIEWER) {
       specialCondition = determineRtViewerTransition(allSeqSignatures || [], userInfo, ersInfo);
@@ -1937,6 +1947,25 @@ export const determineRtViewerTransition = (cpjSignatures: SignatureWithOQESAndF
 
   return condition;
 };
+
+export const determineFinalVTTransitionForP2 = (cpjSignatures: SignatureWithOQESAndFiller[], weldProcs: WeldProc[], comments: CardComment[]) => {
+  // a.	Goes to “RECORDS REVIEW” routing when all of the following are met (record is not completed and the CPJ status field will not equal “SOLD” if “RECORDS REVIEW” routing:
+  //     i.	SAT signature.
+  //     ii.Comments exist against the record, KICK signatures, or manually added weld technique sheets.
+
+  const anyKickSignatures = cpjSignatures.filter((s) => s?.signature?.signType === "K")
+  //M for manually added and selected weld proc. X for manually added but not selected weld proc
+  const anyManualWeldProcs = weldProcs.filter((p) => p.wp_selected === "M" || p.wp_selected === "X")
+
+  // If any of these 3 are true then we need a records review, return condition "REVIEW"
+  if(comments.length > 0 || anyKickSignatures.length > 0 || anyManualWeldProcs.length > 0){
+    return "REVIEW"
+  }
+
+  // Else return condition "SOLD" so we can get the xref to complete and sold status
+  return "SOLD"
+}
+
 
 //CGOLDM-2204 - Function added for specific use in AUR and CC for P1 Final Layer VT transition logic.  This needs to always be in sync with standard sign transtion logic fucntion "determineFinalVTTransition"
 export const determineFinalVTTransition = (cpjSignatures: SignatureWithOQESAndFiller[], allSeqSignatures: SignatureWithOQESAndFiller[], ersInfo: ErsInfo, oqes: RoutingTypeOqe[], oqeCollectionReworkOrCut?: SignaturesOQES[]) => {

@@ -39,8 +39,6 @@ interface DropDownOQEProps {
   leadTrade: string;
   specialConditions: SpecialConditionsP1Type;
   disableComponent: boolean;
-  oqeRequiredBool: boolean;
-  oqeRequiredString: string;
   errors: ErrorType;
   setErrors: React.Dispatch<React.SetStateAction<ErrorType>>;
   setOqesRequiringComment: React.Dispatch<React.SetStateAction<string[]>>;
@@ -72,9 +70,7 @@ export default function DropDownOQE({
   id,
   leadTrade,
   specialConditions,
-  oqeRequiredBool,
   disableComponent,
-  oqeRequiredString,
   errors,
   setErrors,
   setOqesRequiringComment,

@@ -24,7 +24,7 @@ import {
   Tooltip,
   Typography, useMediaQuery, useTheme,
 } from '@mui/material';
-import React, {useContext, useEffect} from 'react';
+import React, {useContext, useEffect, useMemo} from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import PushPinOutlinedIcon from '@mui/icons-material/PushPinOutlined';
 import {useDispatch, useSelector} from 'react-redux';
@@ -45,7 +45,7 @@ import {
   selectCutChitSignatures,
   selectErsDetails,
   selectErsInfo,
-  selectErsLeadInstallRequirements,
+  selectErsLeadInstallRequirements, selectERSOverallSeqData,
   selectErsPolyInstallRequirements,
   selectErsRelatedShielding,
   selectGetMyInfoOqeRequest,
@@ -107,7 +107,7 @@ import {
   WARNINGS_TITLE,
   WELDINT_OR_FINAL,
 } from '../../../constants/Strings';
-import getProcessType, {allLEADTypes, getCurrentRouting, isLayeredRouting} from '../../../utils/ers';
+import getProcessType, {allLEADTypes, filterComments, getCurrentRouting, isLayeredRouting} from '../../../utils/ers';
 import {
   gatherAllProcessData,
   getAllCPJSignatures,
@@ -226,6 +226,11 @@ import {DRAWER_WIDTH} from "@d604/origin-ui/dist/utils/constants";
 import { AppContext } from '../../../utils/LayoutWrapper';
 import DateOQE from "./oqes/DateOQE";
 import { processErrorByCodeAndLog } from '../../../redux/selectors/errorCodes/errorCodeUtil';
+import {CardCommentAdapter} from "../content/RoutingsContent/card/helper/CardCommentAdapter";
+import {AccordionRoutingToCardCommentAdapter} from "../content/RoutingsContent/card/helper/AccordionRoutingToCardCommentAdapter";
+import {AccordionRouting} from "../../../model/general/AccordionRouting";
+import {AccordionAdapter} from "../content/RoutingsContent/accordions/helper/AccordionAdapter";
+import {CpjAdapter} from "../content/RoutingsContent/accordions/helper/CpjAdapter";
 
 interface DrawerStyles {
   $width: string;
@@ -308,7 +313,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const [warnings, setWarnings] = React.useState<WarningType>({});
   const [isSignOffLoading, setIsSignOffLoading] = React.useState(false);
 
-
   const [signatureStructuralForm, setSignatureStructuralForm] = React.useState<PostOtherSignOffParameters>({
     signoffOption: 'Sign',
     oqeFieldList: {
@@ -340,15 +344,41 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   )?.data;
   const userPreferencesData = useSelector((state: RootState) => selectPreferences(state))?.data;
   const processType = (ersDetails && getProcessType(ersDetails)) || PROCESS_TYPES.OTHER;
+  const routings = ersDetails?.routings || []
   const overallDataResponse = useSelector((state: RootState) => selectProcessData(state, xref || '', ersDetails?.sequence || '', processType));
   const overallData = overallDataResponse?.data as GatherAllData;
+  const overallDataComments = overallData?.comments || []
+  const overallSeqData = useSelector((state: RootState) => selectERSOverallSeqData(state, xref || ''))?.data;
   const currentRouting = getCurrentRouting(processType, overallData, ersDetails) || '';
   const oqeStructuralResponse = useSelector((state: RootState) => selectGetMyInfoOqeRequest(state, xref || ''));
   const oqeNonStructuralResponse = useSelector((state: RootState) => selectRoutingOqe(state, currentRouting || '', processType));
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref, ersDetails?.sequence));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
+  const cpjSignatures = signaturesResponse?.data || []
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
+  const cpjRoutings: AccordionRouting[] = AccordionAdapter({
+    routingsSummary: overallData?.routingsSummary,
+    cpjSignatures: cpjSignatures,
+    nextJob: ersDetails.nextJob
+  })
+
+  const desktopRoutings: AccordionRouting[] = AccordionAdapter({
+    ...CpjAdapter(ersDetails, routings || []),
+    nextJob: ersDetails.nextJob
+  })
+
+  const comments = useMemo(() => {
+
+    const filteredComments = filterComments(ersDetails, overallSeqData || [])
+
+    return [
+      ...CardCommentAdapter(filteredComments),
+      ...CardCommentAdapter(overallDataComments),
+      ...AccordionRoutingToCardCommentAdapter(cpjRoutings),
+      ...AccordionRoutingToCardCommentAdapter(desktopRoutings),
+    ]
+  }, [ersDetails.comments, overallDataComments, routings, cpjSignatures, overallSeqData])
 
   const allSignatures = (signaturesResponse?.data as SignatureWithOQESAndFiller[]) || [];
   const signatures = allSignatures.filter((item) => item.signature.xrefSeq === ersDetails.sequence);
@@ -356,6 +386,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
   const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
+
+
+
 
 
   useEffect(() => {
@@ -498,7 +531,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           relatedXrefs,
           userInfo?.badge,
           isSuper,
-          multipleSignersData
+          multipleSignersData,
+          disableOqeChecks
           );
 
   React.useEffect(() => {
@@ -699,6 +733,54 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     });
   }
   console.log("ROUTING PENDING SIGN: ", routingPendingSign)
+
+  function disableOqeChecks(field: RoutingTypeOqe) {
+    //Define any conditions for which to disable an OQE here. Functions must have no inputs
+    //and return a boolean for whether or not the condition is met (True = disable the OQE)
+
+    const disableOQEChecks = [
+      //Check for additional reqs
+      () => {
+
+        return disableBasedOnAdditionalReqs(field, disabledFields, parentOQEsWithJSON, parentOQEsValues);
+      },
+
+      //Check for corrective sign
+      () => {
+        return correctiveSign && checkForCorrectiveSignAdditionalReqs(field);
+      },
+
+      () => {
+        return (field.oqe === 'THICKESS_MEM_1' || field.oqe === 'THICKESS_MEM_2') && checkForSpecificWeldProcs(field, signatureNonStructuralForm)
+      },
+      //commented out 3/7/23
+      // //Check for rt kick corrected station name
+      // () => {
+      //   return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK REWORK");
+      // },
+
+      //Check for compatible consumable insert for butt welds
+      () => {
+        const isRightRouting = currentRouting === P1_TACK || currentRouting === P1_WELDROOT;
+        const isRightOQE = field.oqe === P1_IS_CONSUMABLE_INSERT_COMPATIBLE;
+        const isConditionFulfilled = !isJointButtWeld;
+        return isRightRouting && isRightOQE && isConditionFulfilled;
+      },
+      () => {
+        return currentRouting === P1_FINAL_LAYER_VT && field.oqe === 'ACCESSIBLE_FOR_PT' && disablePtCondition;
+      },
+      () => { //If we are on non weld routing for FLEX HOSE (BUILD or INSTALL), we need to disable the VENDOR_HOSE oqe if you are not a super user
+        return processType === PROCESS_TYPES.FLEXHOSEI && currentRouting === NON_WELD && field.oqe === 'VENDOR_HOSE' && !isSuper
+      }
+
+      // () => {
+      //   return (currentRouting === P1_FINAL_LAYER_VT && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
+      // },
+    ];
+
+    return disableOQEChecks
+  }
+
   function generateNonStructuralTypeSatFields(list: RoutingTypeOqe[], handleNonStructuralSignatureFieldChangeCollections?: (oqe: string, value: any) => void) {
 
     const collectionTitleTracker = {}
@@ -740,56 +822,14 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
       const previousOQEValue = getOQEPendingPreviousValues(field.oqe, routingPendingSign || []);
 
-      //Define any conditions for which to disable an OQE here. Functions must have no inputs
-      //and return a boolean for whether or not the condition is met (True = disable the OQE)
-      const disableOQEChecks = [
-        //Check for additional reqs
-        () => {
 
-          return disableBasedOnAdditionalReqs(field, disabledFields, parentOQEsWithJSON, parentOQEsValues);
-        },
-
-        //Check for corrective sign
-        () => {
-          return correctiveSign && checkForCorrectiveSignAdditionalReqs(field);
-        },
-
-        () => {
-          return (field.oqe === 'THICKESS_MEM_1' || field.oqe === 'THICKESS_MEM_2') && checkForSpecificWeldProcs(field, signatureNonStructuralForm)
-        },
-        //commented out 3/7/23
-        // //Check for rt kick corrected station name
-        // () => {
-        //   return (oqeRecord.oqe === "STATION_NAME" && currentRouting === "RT KICK REWORK");
-        // },
-
-        //Check for compatible consumable insert for butt welds
-        () => {
-          const isRightRouting = currentRouting === P1_TACK || currentRouting === P1_WELDROOT;
-          const isRightOQE = field.oqe === P1_IS_CONSUMABLE_INSERT_COMPATIBLE;
-          const isConditionFulfilled = !isJointButtWeld;
-          return isRightRouting && isRightOQE && isConditionFulfilled;
-        },
-        () => {
-          return currentRouting === P1_FINAL_LAYER_VT && field.oqe === 'ACCESSIBLE_FOR_PT' && disablePtCondition;
-        },
-        () => { //If we are on non weld routing for FLEX HOSE (BUILD or INSTALL), we need to disable the VENDOR_HOSE oqe if you are not a super user
-          return processType === PROCESS_TYPES.FLEXHOSEI && currentRouting === NON_WELD && field.oqe === 'VENDOR_HOSE' && !isSuper
-        }
-
-        // () => {
-        //   return (currentRouting === P1_FINAL_LAYER_VT && oqeRecord.oqe === "RT_REPAIR_20_MIN" && disableRtRepairCondition)
-        // },
-      ];
 
       //previousOQEValue works for all cases except for Fillers Collection.
       //With Fillers Collection we have to drill down one more level to fillers table and
       // initialize previous fillers data oqe correctly to be passed on to SignFillers display component.
       const previousFillers = (field.oqe === "FILLERS_COLLECTION" && routingPendingSign?.length > 0) ? getFillersCollection(routingPendingSign, processType) : {};
 
-      const disableComponent: boolean = isOQEDisabled(disableOQEChecks);
-      const oqeRequiredString: string = disableComponent ? 'N' : field.oqeRequired;
-      const oqeRequiredBool: boolean = oqeRequiredString === 'Y';
+      const disableComponent: boolean = isOQEDisabled(disableOqeChecks(field));
 
       const displayCollectionLayer = getCollectionLayer(field, list, collectionTitleTracker);
 
@@ -804,7 +844,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   errors={errors}
                   fieldObj={field}
                   disableComponent={disableComponent}
-                  oqeRequiredBool={oqeRequiredBool}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
                   parentOQEsValues={parentOQEsValues}
@@ -840,7 +879,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
                   disableComponent={disableComponent}
-                  oqeRequiredBool={oqeRequiredBool}
                   lastOQETriggered={lastOQETriggered}
                   lastEventTriggered={lastEventTriggered}
                   isValidating={isValidating}
@@ -865,7 +903,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
                   disableComponent={disableComponent}
-                  oqeRequiredString={oqeRequiredString}
                   defaultValues={defaultValues}
                   setDefaultValues={setDefaultValues}
                   processType={processType}
@@ -906,8 +943,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   id={uniqueOQEName}
                   leadTrade={ersDetails?.Info.leadTrade || ''}
                   disableComponent={disableComponent}
-                  oqeRequiredBool={oqeRequiredBool}
-                  oqeRequiredString={oqeRequiredString}
                   setOqesRequiringComment={setOqesRequiringComment}
                   oqesRequiringComment={oqesRequiringComment}
                   leadInstallReqObj={leadInstallRequirements}
@@ -945,8 +980,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   leadTrade={ersDetails?.Info.leadTrade || ''}
                   freeSolo
                   disableComponent={disableComponent}
-                  oqeRequiredBool={oqeRequiredBool}
-                  oqeRequiredString={oqeRequiredString}
                   setOqesRequiringComment={setOqesRequiringComment}
                   oqesRequiringComment={oqesRequiringComment}
                   processType={processType}
@@ -1028,7 +1061,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   errors={errors}
                   fieldObj={field}
                   disableComponent={disableComponent}
-                  oqeRequiredBool={oqeRequiredBool}
                   oqes={signatureNonStructuralForm}
                   onChange={handleNonStructuralSignatureFieldChangeCollections ? handleNonStructuralSignatureFieldChangeCollections : handleNonStructuralSignatureFieldChange}
                   parentOQEsValues={parentOQEsValues}
@@ -1609,7 +1641,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         return;
       }
 
-      if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm)) return;
+      if (!isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm) || isOQEDisabled(disableOqeChecks(oqe))) return;
 
       if(signatureType === 'Sign' && checkForErrorAllowNo(oqe)){
         if(checkForSuperUserOverride(oqe) && isSuper){
@@ -1899,7 +1931,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         const payload = cpjFinalSignoff.getCpjPayload(signatures);
 
         await dispatch(postCpjSignOff({ forceRefresh: true, cancelTokenSource: null }, xref, payload));
-        if ((newRouting === P1_FILE_RT_FILM_PACKS && currentRouting === P1_RECORDS_REVIEW) || (newRouting === P2_RECORDS_REVIEW && currentRouting === P2_FINAL_LAYER_VT)) {
+        if ((newRouting === P1_FILE_RT_FILM_PACKS && currentRouting === P1_RECORDS_REVIEW)) {
           const nextJob = convertRoutingNameToDesktop(newRouting, processType)
           await dispatch(
               postCpjRouting(
@@ -2060,7 +2092,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         thicknessSummaryData,
         leadInstallRequirements,
         level4Related,
-        multipleSignersData
+        multipleSignersData,
+        ersDetails?.weldProcs,
+        comments
     );
     if (typeof payload === 'string') {
       alertDialogProps.title = ERROR_TITLE;
@@ -2080,7 +2114,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
           if (signatureType === 'Sign') {
             if (processType === PROCESS_TYPES.P2) {
-              if (currentRouting === P2_FINAL_LAYER_VT || currentRouting === P2_RECORDS_REVIEW) {
+              if (newRouting === FINAL_CPJ_ROUTING) {
                 await executeCPJFinalSignOff(newRouting);
                 isPostCpjRoutingExecuted = true;
               }
@@ -2635,7 +2669,8 @@ function isNonStructuralSubmitDisabled(
     relatedXrefs?: RelatedXref[],
     userBadge?: string,
     isSuper?: boolean,
-    multipleSignersData?: ValidateMultipleSignersResponse | null
+    multipleSignersData?: ValidateMultipleSignersResponse | null,
+    disableOqeChecks?: (field: RoutingTypeOqe) => (() => boolean)[]
 ) {
   if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired || (signatureType === 'Sign' && correctiveSign)) && !nonStructuralComment) return true;
 
@@ -2668,7 +2703,8 @@ function isNonStructuralSubmitDisabled(
           .filter((oqe) => isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm))
           .some(
               (oqe) =>
-                  isOqeRequired(oqe) &&
+                  isOqeRequired(oqe, ersInfo) &&
+                  (disableOqeChecks && !isOQEDisabled(disableOqeChecks(oqe))) &&
                   !!!oqe.value &&
                   verifyValidOQE(
                       signatureType,

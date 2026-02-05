@@ -648,6 +648,20 @@ export const checkForCorrectiveSignAdditionalReqs = ({ additionalRequirements }:
   return disableOQE;
 };
 
+//PMO-1184 Drop 3 For "Thickest mem is part 1" and "Thickest mem is part 2" oqes we only want to enable them if the TECH_SHEET_USED oqe has Y09A02, Y09H01, Y09H05, or Y10H01
+export const checkForSpecificWeldProcs = (field: RoutingTypeOqe, signatureNonStructuralForm: RoutingTypeOqe[]) => {
+
+  const weldProcOqe = signatureNonStructuralForm?.find((o) => o.oqe === "TECH_SHEET_USED")
+
+  if(weldProcOqe && weldProcOqe.value && (weldProcOqe.value.startsWith("Y09A02") || weldProcOqe.value.startsWith("Y09H01") || weldProcOqe.value.startsWith("Y09H05") || weldProcOqe.value.startsWith("Y10H01"))){
+    return false
+  }
+
+  // If we are returning true and disabling it, we need to reset the value to blank in case somebody had already put oqe in the field then switched the tech sheet
+  field.value = ""
+  return true
+}
+
 //CGOLDM-1969.  Special Scenario for F4 Joint hide/show enable/disabling features
 // 2. For Final Damage VT Inspection step of an L6 process:
 // When Calk Joints on Three Sides (C4 on 3 joints) and then the Fourth joint is an F4:

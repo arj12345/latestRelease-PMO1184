@@ -180,7 +180,7 @@ import {
   isSpecialStructuralScenarios as getSpecialStructuralScenarios,
   isSuperUser,
   SpecialConditionsP1Type,
-  getStructuralSpecialConditions, deriveSignTypeCorrective,
+  getStructuralSpecialConditions, deriveSignTypeCorrective, checkForSpecificWeldProcs,
 } from './utils';
 import {
   enablePtOqe,
@@ -754,6 +754,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           return correctiveSign && checkForCorrectiveSignAdditionalReqs(field);
         },
 
+        () => {
+          return (field.oqe === 'THICKESS_MEM_1' || field.oqe === 'THICKESS_MEM_2') && checkForSpecificWeldProcs(field, signatureNonStructuralForm)
+        },
         //commented out 3/7/23
         // //Check for rt kick corrected station name
         // () => {

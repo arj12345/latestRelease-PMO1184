@@ -124,7 +124,8 @@ import {CardComment} from "../../../model/general/CardComment";
 
 //Checks if there previous oqes that aren't filled yet, if so it will return true to disable current one before previous one gets filled out
 export function isOqeDisabledBasedOnOtherOqes(objOqes: RoutingTypeOqe[], oqe: string) {
-    if (oqe.endsWith('1') || !/\d$/.test(oqe)) return false;
+  //PMO-1184 Drop 3 added thickness_mem oqes to be skipped over here. We dont want to disable 2 if 1 is empty. They could fill out either or
+    if (oqe.endsWith('1') || oqe.startsWith("THICKESS_MEM") || !/\d$/.test(oqe)) return false;
 
   const oqeValues = new Map();
 

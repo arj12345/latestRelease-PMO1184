@@ -594,6 +594,14 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 	}
 
 	@Override
+	public Response getExpiredUserCertifications(String badge) {
+		logger.info(sc.getCallerPrincipal().getName() + " called " + "getExpiredUserCertifications");
+		GetExpiredUserCertificationsTransaction transaction = new GetExpiredUserCertificationsTransaction(em, sc, badge);
+
+		return executeTransaction(transaction);
+	}
+
+	@Override
 	public Response getRequiredValidations(String processType, String routingType) {
 		logger.info(sc.getCallerPrincipal().getName() + " called " + "getRequiredValidations");
 		GetRequiredValidationsTransaction transaction = new GetRequiredValidationsTransaction(em, sc, processType,

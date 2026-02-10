@@ -125,7 +125,10 @@ public interface PPLSCPJLocal {
 	Response deactivateAttachment(byte[] body);
 	
 	Response getCornerstoneExpired(String badge);
-	
+
+	//PMO-1184
+	Response getExpiredUserCertifications(String badge);
+
 	Response getRequiredValidations(String processType, String routingType);
 	
 	Response criticalDataChange(String xref);

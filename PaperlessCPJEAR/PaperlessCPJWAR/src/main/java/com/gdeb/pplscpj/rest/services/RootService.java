@@ -79,6 +79,8 @@ public class RootService {
 	public static final String GET_ATTACHMENTS = "/getAttachments/{xref}/{processType}";
 	public static final String DEACTIVATE_ATTACHMENT = "/deactivateAttachment";
 	public static final String GET_CORNERSTONE_EXPIRED = "/getCornerstoneExpired/{badge}";
+	//PMO-1184 Phase 1 - CGOLDM-2794
+	public static final String GET_EXPIRED_USER_CERTIFICATIONS = "/getExpiredUserCertifications/{badge}";
 	public static final String GET_REQUIRED_VALIDATIONS = "/getRequiredValidations/{processType}/{routingType}";
 	public static final String CRITICAL_DATA_CHANGE = "/criticalDataChange/{xref}";
 	public static final String GET_ATTACHMENT_BLOBS = "/getAttachmentBlobs";
@@ -565,6 +567,14 @@ public class RootService {
 	public Response getCornerstoneExpired(@PathParam("badge") String badge){
 
 		return resource.getCornerstoneExpired(badge);
+	}
+
+	@GET
+	@Path(GET_EXPIRED_USER_CERTIFICATIONS)
+	@Produces("application/json")
+	public Response getExpiredUserCertifications(@PathParam("badge") String badge){
+
+		return resource.getExpiredUserCertifications(badge);
 	}
 
 	@GET

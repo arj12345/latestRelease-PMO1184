@@ -4,7 +4,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import {
     alpha,
     AppBar,
-    CircularProgress,
+    CircularProgress, Divider,
     Grid,
     IconButton,
     Paper,
@@ -113,6 +113,9 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { AlertDialogProps } from "@d604/origin-ui/dist/components/dialog/alert_dialog_props";
 import {PostSignOffParameters} from "../../../../model/ers/ErsSignoff";
 import { getRTType } from "../../signatures/helpers";
+import {DesktopDatePicker, LocalizationProvider, MobileDatePicker} from "@mui/x-date-pickers";
+import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs, {Dayjs} from "dayjs";
 
 interface DrawerStyles {
     $width: string;
@@ -202,6 +205,11 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const overridesState = useSelector((state: RootState) => selectOverrides(state, xref || "", ersDetails.sequence, processType));
     const overrides: Override[] = overridesState?.data;
 
+    const cutChitTopMessage = getCutChitTopMessage(processType)
+
+    const today = dayjs()
+    const tenYearsAgo = today.subtract(10, 'year')
+
     // if this is a flex hose xref we want to set this to NONWELD since we don't use NOT ISSUED for flex hose. For all other paperless route types set to not issued
     const [nextRoutingDisplay, setNextRoutingDisplay] = useState((processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) ? NON_WELD : INITIAL_CPJ_ROUTING)
 
@@ -270,12 +278,13 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
     const [updateWP] = useState<PrintCpjCardParameters>(DEFAULT_CC_UPDATE_WELD_PROCEDURES);
     const [cutChitCPJ, setCutChitCPJ] = useState<CutChitRequestParams>(DEFAULT_CPJ_CUTCHIT);
     const [isLoading, setIsLoading] = useState(false);
+    //TODO1184 see if super intendent override logic still applies to P1
     const superIntendentOverride = overrides && userInfo && processType === PROCESS_TYPES.P1 ? checkForSuperIntendentOverride(userInfo?.badge || "", overrides) : false
     const isDisabled = isDisabledCheck()
 
     function isDisabledCheck() {
-        if (!process || !deficiency || !cutChit.change_reason || (processType === PROCESS_TYPES.P1 && (!cutChitCPJ.ccNumber || !cutChitCPJ.ccReason ||
-            !cutChitCPJ.ccDate || !cutChitCPJ.ccRemarks)) || (processType === PROCESS_TYPES.P1 && !superIntendentOverride && cutChit.change_reason?.toUpperCase().trim() === "OTHER")) {
+        if (!process || !deficiency || !cutChit.change_reason || ((processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) && (!cutChitCPJ.ccNumber || !cutChitCPJ.ccReason ||
+            !cutChitCPJ.ccDate)) || (processType === PROCESS_TYPES.P1 && !superIntendentOverride && cutChit.change_reason?.toUpperCase().trim() === "OTHER")) {
             return true
         }
         return false
@@ -302,9 +311,9 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     useEffect(() => {
         setIsFormDirty(process.length || deficiency.length || cutChit.change_reason.length ||
-            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length || cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate || cutChitCPJ.ccRemarks)
+            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length|| cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate)
     }, [process.length, deficiency.length, cutChit.change_reason.length,
-    prevRoutingsDesktop.current.length, prevRoutingsCPJ.current.length, cutChitCPJ.ccNumber, cutChitCPJ.ccReason, cutChitCPJ.ccDate, cutChitCPJ.ccRemarks])
+    prevRoutingsDesktop.current.length, prevRoutingsCPJ.current.length, cutChitCPJ.ccNumber, cutChitCPJ.ccReason, cutChitCPJ.ccDate])
 
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
         if (ersInfo && prevRoutingsCPJ.current.length > 0) {
@@ -374,6 +383,18 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         }
     }, [open, incomingDrawer, dispatch]);
 
+
+    function getCutChitTopMessage (processType: string) {
+        if(processType === PROCESS_TYPES.POLY){
+            return "You are responsible for reviewing any applicable ERS comments, Electric Boat P01, and all applicable procedures before submitting this Cut Chit."
+        }
+        else if(allLEADTypes(processType)){
+            return "You are responsible for reviewing any applicable ERS comments, Electric Boat L01, and all applicable procedures before submitting this Cut Chit."
+        }
+        else{
+            return "You are responsible for reviewing any applicable ERS comments, NAVSEA Technical Publication S9074-AR-GIB-010A/278, and all applicable procedures before submitting this Cut Chit."
+        }
+    }
 
     // If needed, attempt to Partial Sign OQE values to the current Sequence of the XREF.
     // DO NOT Attempt this on a Joint that is SOLD and nextJob is either COMPL or COMPLM. Request will fail and give you a 400 bad request.
@@ -540,19 +561,20 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         setCutChit((prev) => ({ ...prev, dialog_work_order: eValue }))
     }
 
-    function handleccNumber(event: React.ChangeEvent<HTMLInputElement>) {
-        const eValue = event.target.value;
-        setCutChitCPJ((prev) => ({ ...prev,  ccNumber: eValue }))
-    }
-
     function handleccReason(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
         setCutChitCPJ((prev) => ({ ...prev,  ccReason: eValue }))
     }
 
-    function handleccDate(event: React.ChangeEvent<HTMLInputElement>) {
+    function handleccDate(newValue: Dayjs | null) {
+        const formattedValue = newValue ? newValue.format("DD-MMM-YYYY").toUpperCase() : ""
+
+        setCutChitCPJ((prev) => ({ ...prev,  ccDate: formattedValue }))
+    }
+
+    function handleccNumber(event: React.ChangeEvent<HTMLInputElement>) {
         const eValue = event.target.value;
-        setCutChitCPJ((prev) => ({ ...prev,  ccDate: eValue }))
+        setCutChitCPJ((prev) => ({ ...prev,  ccNumber: eValue }))
     }
 
     function handleccRemarks(event: React.ChangeEvent<HTMLInputElement>) {
@@ -995,6 +1017,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
         </>
     );
 
+
+
     const optionalCutChitInputs = () => (
         <>
             <div>
@@ -1006,7 +1030,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     onChange={handleccNumber}
                     helperText={`${cutChitCPJ.ccNumber?.length}/6`}
                     style={{ marginTop: ".5rem" }}
-                    required={processType === PROCESS_TYPES.P1}
+                    required={processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2}
                     label='CC Number' />
             </div>
             <div>
@@ -1018,32 +1042,71 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     onChange={handleccReason}
                     helperText={`${cutChitCPJ.ccReason?.length}/4`}
                     style={{ marginTop: ".5rem" }}
-                    required={processType === PROCESS_TYPES.P1}
-                    label='Cut Reason Code' />
+                    required={processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2}
+                    label='Cause Code' />
             </div>
-            <div>
-                <TexfieldWrapper
-                    id={"ccDate"}
-                    variant="filled"
-                    inputProps={{ maxLength: 10 }}
-                    value={cutChitCPJ.ccDate}
-                    onChange={handleccDate}
-                    helperText={`${cutChitCPJ.ccDate?.length}/10`}
-                    style={{ marginTop: ".5rem" }}
-                    required={processType === PROCESS_TYPES.P1}
-                    label='Cut Date' />
-            </div>
-            <div>
-                <TexfieldWrapper
-                    variant="filled"
-                    inputProps={{ maxLength: 200 }}
-                    value={cutChitCPJ.ccRemarks}
-                    onChange={handleccRemarks}
-                    helperText={`${cutChitCPJ.ccRemarks?.length}/200`}
-                    style={{ marginTop: ".5rem" }}
-                    required={processType === PROCESS_TYPES.P1}
-                    label='Remarks' />
-            </div>
+            {/*<div>*/}
+            {/*    <TexfieldWrapper*/}
+            {/*        variant="filled"*/}
+            {/*        inputProps={{ maxLength: 200 }}*/}
+            {/*        value={cutChitCPJ.ccRemarks}*/}
+            {/*        onChange={handleccRemarks}*/}
+            {/*        helperText={`${cutChitCPJ.ccRemarks?.length}/200`}*/}
+            {/*        style={{ marginTop: ".5rem" }}*/}
+            {/*        required={false}*/}
+            {/*        label='Remarks' />*/}
+            {/*</div>*/}
+            {isMobile ? (
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <MobileDatePicker
+                        key={"ccDate"}
+                        label={'Cut Date'}
+                        inputFormat='DD-MMM-YYYY'
+                        value={cutChitCPJ.ccDate}
+                        maxDate={today}
+                        minDate={tenYearsAgo}
+                        onChange={handleccDate}
+                        renderInput={(params) => (
+                            <TextField
+                                id={"ccDate"}
+                                fullWidth
+                                {...params}
+                                inputProps={{...params.inputProps, readOnly: true}}
+                                autoComplete='off'
+                                error={false}
+                                //helperText={`${cutChitCPJ.ccDate?.length}/10`}
+                                variant='filled'
+                                required={processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2}
+                            />
+                        )}
+                    />
+                </LocalizationProvider>
+            ) : (
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DesktopDatePicker
+                        key={"ccDate"}
+                        label={'Cut Date'}
+                        inputFormat='DD-MMM-YYYY'
+                        value={cutChitCPJ.ccDate}
+                        maxDate={today}
+                        minDate={tenYearsAgo}
+                        onChange={handleccDate}
+                        renderInput={(params) => (
+                            <TextField
+                                id={"ccDate"}
+                                fullWidth
+                                {...params}
+                                inputProps={{...params.inputProps, readOnly: true}}
+                                autoComplete='off'
+                                error={false}
+                                //helperText={`${cutChitCPJ.ccDate?.length}/10`}
+                                variant='filled'
+                                required={processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2}
+                            />
+                        )}
+                    />
+                </LocalizationProvider>
+            )}
         </>
     );
 
@@ -1103,7 +1166,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                 </TextField>
             </div>
 
-            {/* <Divider style={{ width: "100%", margin: "1.5rem 0" }} /> */}
+             {/*<Divider style={{ width: "100%", margin: "1.5rem 0" }} />*/}
 
             <Typography style={{ marginBottom: "1rem", marginTop: "1rem" }} variant="subtitle1">What's the reason for
                 this Cut Chit? *</Typography>
@@ -1237,9 +1300,7 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                         </IconButton>
                         <Typography variant="h4">{nextSequence}</Typography>
                     </Grid>
-                    <Typography paragraph variant="body2" textAlign="left" style={{ marginTop: "1rem" }}>Please ensure that you
-                        have reviewed ERS Comments, Tech-Pub-278 and all selected Procedures before submitting this Cut
-                        Chit.</Typography>
+                    <Typography paragraph variant="body2" textAlign="left" style={{ marginTop: "1rem" }}>{cutChitTopMessage}</Typography>
                     <Typography paragraph variant="caption" color={'textSecondary'} style={{ marginBottom: "1rem" }}>* Indicates
                         required fields</Typography>
                     </div>

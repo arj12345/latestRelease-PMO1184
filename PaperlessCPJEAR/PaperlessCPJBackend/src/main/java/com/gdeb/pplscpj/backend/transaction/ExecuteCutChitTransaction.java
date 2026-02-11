@@ -411,8 +411,9 @@ public class ExecuteCutChitTransaction extends Transaction {
                                     String ccRemarks, String xref, Integer nextSequenceI, String userId, String badge, String dept,
                                     Timestamp dateTime) {
 
-        if (!ccNumber.isEmpty() || !ccReason.isEmpty()  || !ccDate.isEmpty()  || !ccRemarks.isEmpty()) {
-            String fourFieldsMergedCSV = ccNumber + ", " + ccReason + ", " + ccDate + ", " + ccRemarks;
+    	//PMO-1184 Drop 3 removed remarks from cut chit
+        if (!ccNumber.isEmpty() || !ccReason.isEmpty()  || !ccDate.isEmpty() ) { // || !ccRemarks.isEmpty()) {
+            String fourFieldsMergedCSV = ccNumber + ", " + ccReason + ", " + ccDate; // + ", " + ccRemarks;
 
             Comment commentRecord = new Comment();
             CommentPK pk = new CommentPK();

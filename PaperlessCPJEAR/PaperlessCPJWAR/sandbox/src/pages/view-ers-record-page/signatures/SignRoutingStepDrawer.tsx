@@ -357,6 +357,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
   const cpjSignatures = signaturesResponse?.data || []
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
+
+  //PMO-1184 Drop 3 brought the comments logic into this class so that we can use it to later on determine
+  //transition from final layer vt on P1 and P2.
   const cpjRoutings: AccordionRouting[] = AccordionAdapter({
     routingsSummary: overallData?.routingsSummary,
     cpjSignatures: cpjSignatures,
@@ -369,7 +372,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   })
 
   const comments = useMemo(() => {
-
     const filteredComments = filterComments(ersDetails, overallSeqData || [])
 
     return [

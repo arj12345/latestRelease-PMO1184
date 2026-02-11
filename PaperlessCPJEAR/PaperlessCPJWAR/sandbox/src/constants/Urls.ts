@@ -201,7 +201,7 @@ export const GET_VALIDATE_WELDER_COUNT_AND_CHECK_FOR_FINAL_SIGN = (xref:string, 
 export const MOBILE_ERS_PREFERENCES = `${MOBILE_ERS_BASE}/preferences`;
 export const GET_PERMISSIONS = (processType:string) => `${MOBILE_ERS_BASE}/checkForPermissions/${processType}`;  //TODO new thunk
 export const GET_USER_PROFILE = (badge: string) => `${MOBILE_ERS_BASE}/userProfile/${badge}`;
-export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/getCornerstoneExpired/${badge}`;
+export const GET_CORNERSTONE_EXPIRED = (badge: string) => `${MOBILE_ERS_BASE}/getExpiredUserCertifications/${badge}`;
 export const GET_XREFS_SIGN_DATA = (processType: string, hull: string) => `${MOBILE_ERS_BASE}/getXREFSSignData/${processType}/${hull}`;  //PMO-798 - FLEXHOSE
 
 export const GET_ERROR_CODE = (errorId: string) => `${MOBILE_ERS_BASE}/getErrorCode/${errorId}`;

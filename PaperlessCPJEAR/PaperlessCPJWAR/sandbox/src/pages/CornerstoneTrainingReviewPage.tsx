@@ -91,11 +91,12 @@ export default function CornerstoneTrainingReviewPage() {
     }
 
     //PMO-1184 Drop 3 CGOLDM-2727 we are now filtering these cornerstone expired courses down based on process type
-    function filterTrainingsBasedOnProcessType(expiredCornerStoneTrainings: ExpiredCornerStone[] | null){
-        let filteredTrainings: ExpiredCornerStone[] | null  = []
+    // 2/11/26 - Added 2 more courses to this check per JT. A000657 – Nuclear Piping Training - QP.A000798 – Pipefitter Nuclear (NTT).
+    function filterTrainingsBasedOnProcessType(expiredCornerStoneTrainings: ExpiredCornerStone[] | null) {
+        let filteredTrainings: ExpiredCornerStone[] | null = []
 
-        if(processType===PROCESS_TYPES.P1 || processType ===PROCESS_TYPES.P2){
-            filteredTrainings = expiredCornerStoneTrainings?.filter(s => s.id.courseCode === "E176042" || s.id.courseCode === "E176043" || s.id.courseCode === "E176044" || s.id.courseCode === "E166280") || null;
+        if (processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2) {
+            filteredTrainings = expiredCornerStoneTrainings?.filter(s => s.id.courseCode === "E176042" || s.id.courseCode === "E176043" || s.id.courseCode === "E176044" || s.id.courseCode === "E166280" || s.id.courseCode === "A000657" || s.id.courseCode === "A000798") || null;
             return filteredTrainings
         }
 

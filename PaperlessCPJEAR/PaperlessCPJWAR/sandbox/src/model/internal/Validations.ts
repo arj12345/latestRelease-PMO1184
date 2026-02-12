@@ -27,7 +27,7 @@ export interface ExpiredCornerStone {
     certificationId: string,
     _persistence_fetchGroup: null
   },
-  title: string,
+  course_title: string,
   certificationFamily: string,
   sectionTitle: string,
   completionDate: null,

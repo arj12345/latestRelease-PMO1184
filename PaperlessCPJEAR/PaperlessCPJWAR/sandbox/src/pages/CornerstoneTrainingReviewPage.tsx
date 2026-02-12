@@ -110,7 +110,7 @@ export default function CornerstoneTrainingReviewPage() {
             {!isLoading ? (
             <Grid container columnSpacing={2} rowSpacing={2}>
                 {filterTrainingsBasedOnProcessType(expiredCornerstoneTrainings)?.map((expiredCornerstoneTraining: ExpiredCornerStone) => {
-                    const {status, title, daysDue, id} = expiredCornerstoneTraining;
+                    const {status, course_title, daysDue, id} = expiredCornerstoneTraining;
                     const {courseCode} = id;
 
                     return (
@@ -125,7 +125,7 @@ export default function CornerstoneTrainingReviewPage() {
                                 />
                                 <ExpiredTrainingCardText>
                                     <Typography variant={"subtitle2"} marginTop={"1rem"}>
-                                        {title}
+                                        {course_title}
                                     </Typography>
                                     <Typography
                                         variant={"body2"}

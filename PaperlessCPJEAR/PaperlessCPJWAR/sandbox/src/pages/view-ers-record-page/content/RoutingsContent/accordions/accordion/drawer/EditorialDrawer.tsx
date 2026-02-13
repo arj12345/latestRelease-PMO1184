@@ -189,7 +189,7 @@ export function EditorialDrawer() {
                                                             (a.subRoute ?? 0) - (b.subRoute ?? 0) || (a.id ?? 0) - (b.id ?? 0)
                                         );
     const numberOfLayers = layeredSignatures.reduce((prev, currentVal)=> (currentVal.subRoute !== undefined && currentVal.subRoute > prev) ? currentVal.subRoute: prev, 1);
-    const isSubmitDisabled = process.length === 0 || deficiency.length === 0 || editorialReason.length === 0 || (doesRoutingHaveLayers&&signaturesToKick.length === 0) || isEditorialLoading;
+    const isSubmitDisabled = editorialReason.length === 0 || (processType === PROCESS_TYPES.OTHER && (deficiency.length === 0 || process.length === 0)) || (doesRoutingHaveLayers&&signaturesToKick.length === 0) || isEditorialLoading;
           
         //console.log(layeredSignatures,'layeredSignatures')
 
@@ -579,44 +579,50 @@ export function EditorialDrawer() {
                 <div>
                     <DrawerSection>
                         <InputsContainer>
-                            <TextField
-                                autoComplete={"off"}
-                                select
-                                required
-                                fullWidth
-                                variant={"filled"}
-                                label={"Process"}
-                                value={process}
-                                onChange={handleProcessChange}
-                                helperText={" "}
-                            >
-                                {PROCESS_DROP_DOWN_VALUES.map((processDropDownValue: string) => {
-                                    return (
-                                        <MenuItem key={processDropDownValue} value={processDropDownValue}>
-                                            {processDropDownValue}
-                                        </MenuItem>
-                                    );
-                                })}
-                            </TextField>
-                            <TextField
-                                autoComplete={"off"}
-                                select
-                                required
-                                fullWidth
-                                variant={"filled"}
-                                label={"Deficiency"}
-                                value={deficiency}
-                                onChange={handleDeficiencyChange}
-                                helperText={" "}
-                            >
-                                {DEFICIENCY_DROP_DOWN_VALUES.map((deficiencyDropDownValue: string) => {
-                                    return (
-                                        <MenuItem key={deficiencyDropDownValue} value={deficiencyDropDownValue}>
-                                            {deficiencyDropDownValue}
-                                        </MenuItem>
-                                    );
-                                })}
-                            </TextField>
+                            {processType === PROCESS_TYPES.OTHER ? (
+                                <div>
+                                    <TextField
+                                        autoComplete={"off"}
+                                        select
+                                        required
+                                        fullWidth
+                                        variant={"filled"}
+                                        label={"Process"}
+                                        value={process}
+                                        onChange={handleProcessChange}
+                                        helperText={" "}
+                                    >
+                                        {PROCESS_DROP_DOWN_VALUES.map((processDropDownValue: string) => {
+                                            return (
+                                                <MenuItem key={processDropDownValue} value={processDropDownValue}>
+                                                    {processDropDownValue}
+                                                </MenuItem>
+                                            );
+                                        })}
+                                    </TextField>
+                                <TextField
+                                    autoComplete={"off"}
+                                    select
+                                    required
+                                    fullWidth
+                                    variant={"filled"}
+                                    label={"Deficiency"}
+                                    value={deficiency}
+                                    onChange={handleDeficiencyChange}
+                                    helperText={" "}
+                                >
+                                    {DEFICIENCY_DROP_DOWN_VALUES.map((deficiencyDropDownValue: string) => {
+                                        return (
+                                            <MenuItem key={deficiencyDropDownValue} value={deficiencyDropDownValue}>
+                                                {deficiencyDropDownValue}
+                                            </MenuItem>
+                                        );
+                                    })}
+                                </TextField>
+                                </div>
+
+                            ) : null }
+
                             <TextField
                                 autoComplete={"off"}
                                 label={"Reason for Editorial"}

@@ -411,10 +411,15 @@ public class ExecuteCutChitTransaction extends Transaction {
                                     String ccRemarks, String xref, Integer nextSequenceI, String userId, String badge, String dept,
                                     Timestamp dateTime) {
 
-    	//PMO-1184 Drop 3 removed remarks from cut chit
-        if (!ccNumber.isEmpty() || !ccReason.isEmpty()  || !ccDate.isEmpty() ) { // || !ccRemarks.isEmpty()) {
-            String fourFieldsMergedCSV = ccNumber + ", " + ccReason + ", " + ccDate; // + ", " + ccRemarks;
-
+    	//PMO-1184 Drop 3 put remarks back for cut chit
+        if (!ccNumber.isEmpty() || !ccReason.isEmpty()  || !ccDate.isEmpty() || !ccRemarks.isEmpty()) {
+            String fourFieldsMergedCSV = ccNumber + ", " + ccReason + ", " + ccDate;
+            
+            // For p1 and p2 ccRemarks is the only optional field, check to make sure its not empty and then if so add it with a leading comma to the string
+            if(!ccRemarks.isEmpty()) {
+            	fourFieldsMergedCSV += ", " + ccRemarks;
+            }
+            
             Comment commentRecord = new Comment();
             CommentPK pk = new CommentPK();
             String paddedNextSequence = nextSequenceI.toString();

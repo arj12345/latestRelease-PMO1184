@@ -311,8 +311,8 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
 
     useEffect(() => {
         setIsFormDirty(process.length || deficiency.length || cutChit.change_reason.length ||
-            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length|| cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate)
-    }, [process.length, deficiency.length, cutChit.change_reason.length,
+            prevRoutingsDesktop.current.length || prevRoutingsCPJ.current.length|| cutChitCPJ.ccRemarks || cutChitCPJ.ccNumber || cutChitCPJ.ccReason || cutChitCPJ.ccDate)
+    }, [process.length, deficiency.length, cutChit.change_reason.length, cutChitCPJ.ccRemarks,
     prevRoutingsDesktop.current.length, prevRoutingsCPJ.current.length, cutChitCPJ.ccNumber, cutChitCPJ.ccReason, cutChitCPJ.ccDate])
 
     useEffect(() => {  //Anytime there is a checkbox update we need to check for new next state routing with special conditions
@@ -1045,17 +1045,17 @@ export function CutChitDrawer({ ersDetails }: DrawerProps) {
                     required={processType === PROCESS_TYPES.P1 || processType === PROCESS_TYPES.P2}
                     label='Cause Code' />
             </div>
-            {/*<div>*/}
-            {/*    <TexfieldWrapper*/}
-            {/*        variant="filled"*/}
-            {/*        inputProps={{ maxLength: 200 }}*/}
-            {/*        value={cutChitCPJ.ccRemarks}*/}
-            {/*        onChange={handleccRemarks}*/}
-            {/*        helperText={`${cutChitCPJ.ccRemarks?.length}/200`}*/}
-            {/*        style={{ marginTop: ".5rem" }}*/}
-            {/*        required={false}*/}
-            {/*        label='Remarks' />*/}
-            {/*</div>*/}
+            <div>
+                <TexfieldWrapper
+                    variant="filled"
+                    inputProps={{ maxLength: 200 }}
+                    value={cutChitCPJ.ccRemarks}
+                    onChange={handleccRemarks}
+                    helperText={`${cutChitCPJ.ccRemarks?.length}/200`}
+                    style={{ marginTop: ".5rem" }}
+                    required={false}
+                    label='Remarks' />
+            </div>
             {isMobile ? (
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <MobileDatePicker

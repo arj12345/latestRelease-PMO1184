@@ -246,6 +246,22 @@ export function ReworkDrawer() {
 
     const isPrevDrawer = canPrevAtAll && (signaturesThatCanBePreved.length > 0 || (isStructural && desktopRoutings?.length > 0))
 
+    //PMO-1184 Drop 3 updated all non structural process types to prev signatures instead of rework prev.
+    const getReworkTitle = () =>{
+        if((canPrevAtAll && !isFlexHose(processType))){
+            if(isStructural){
+                return 'Rework PREV'
+            }
+            else{
+                return 'PREV Signatures'
+            }
+        }
+        else{
+            return 'Rework KICK'
+        }
+    }
+
+
     const confirmationDialogMessage: JSX.Element = (
         <Typography variant={"body2"}>
             This will Kick the Current Signatures for all Current Routing(s) up to and including
@@ -437,10 +453,11 @@ export function ReworkDrawer() {
     function handleSubmitClick() {
 
 
+
         const alertDialogProps: AlertDialogProps = {
             open: true,
             onClose: handleCancelClick,
-            title: isPrevDrawer ? "Submit Rework Prev?" : "Submit Rework?",
+            title: isPrevDrawer ? isStructural ? "Submit Rework Prev?" : "Submit Prev?" : "Submit Rework?", //PMO-1184 Drop 3 updated all non structural process types to prev signatures instead of rework prev. Had to differentiate the wording here
             message: isPrevDrawer ? confirmationDialogMessagePrev : confirmationDialogMessage,
             variant: "warning",
             action: "Cancel",
@@ -974,7 +991,7 @@ export function ReworkDrawer() {
                             flex: 1
                         }}
                     >
-                        {(canPrevAtAll && !isFlexHose(processType)) ? 'Rework PREV' : 'Rework KICK'}
+                        {getReworkTitle()}
                     </Typography>
                     {!lgDown &&
                     <Tooltip title={rightDrawerPinned?.isPinned ? "Unpin" : "Pin"}>
@@ -1035,6 +1052,8 @@ export function ReworkDrawer() {
             :
             <DrawerBody>
                 <div>
+                    {(!isPrevDrawer || (isPrevDrawer && isStructural)) &&     //PMO-1184 Drop 3 these 3 textfields will only show up now on kick drawers (which can only appear for flexhose or structural) or structural prev drawers (flex hose doesnt support prev drawers. All other process types will hide these 3 fields
+                    <div>
                     <DrawerSection>
                         <InputsContainer>
                             <TextField
@@ -1094,6 +1113,8 @@ export function ReworkDrawer() {
                         </InputsContainer>
 
                     </DrawerSection>
+                    </div>
+                    }
                     {isPrevDrawer &&
                     <>
                         <Divider sx={{margin: ".5rem 0 0 0"}}/>
@@ -1146,10 +1167,10 @@ export function ReworkDrawer() {
                     }
                 </div>
                 <Button
-                    disabled={
-                        process.length === 0 ||
-                        deficiency.length === 0 ||
-                        reworkReason.length === 0 ||
+                    disabled={ //PMO-1184 Drop 3 process, deficiency, and rework reason will only show up now for structural and flexhose
+                        ((isStructural || isFlexHose(processType)) && process.length === 0) ||
+                        ((isStructural || isFlexHose(processType)) && deficiency.length) === 0 ||
+                        ((isStructural || isFlexHose(processType)) && reworkReason.length) === 0 ||
                         (!isStructural && signaturesToPrev.length === 0 && canPrevAtAll) ||
                         (isStructural && selectedPrevRoutings.length === 0 && canPrevAtAll) ||
                         (!isStructural && reworkSignatures?.length === 0) || isReworkLoading

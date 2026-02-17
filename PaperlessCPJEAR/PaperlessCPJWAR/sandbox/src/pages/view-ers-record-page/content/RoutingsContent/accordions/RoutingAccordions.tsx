@@ -282,7 +282,18 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
             }}
         >
             {(isSuperUser || isAuthorizedForRework || isStructural(processType)) &&
-            <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
+            //PMO-1184 Drop 3 in the case where kickOrPrev is set to PREV, meaning we have prevable signatures, show PREV Signatures option unless its flex hose or structural. Then show the Rework PREV/KICK option.
+            // This also means if kickOrPrev variable on non-structural and non-flexhose (ex. P1,P2,POLY,LEAD etc) is set to KICK, we will not see the menu option anymore. They do not want rework kick to be an option for those process types
+            (!isStructural(processType) && !isFlexHose(processType) && kickOrPrev === "PREV") ? (
+
+                <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>{kickOrPrev} Signatures...</MenuItem>
+
+                )
+                :
+                (
+                    (isStructural(processType) || isFlexHose(processType)) &&
+                    <MenuItem disabled={isReworkDisabled} onClick={handleReworkDrawerMenuItemClick}>Rework {kickOrPrev}...</MenuItem>
+                )
             }
 
             {/* CR35087 - Drop 2 PMO-ll165 request to remove ability to AUE on Structural XREFs */}

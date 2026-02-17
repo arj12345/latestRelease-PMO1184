@@ -2,6 +2,7 @@ package com.gdeb.pplscpj.ejb;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.sql.SQLException;
 
 import javax.annotation.Resource;
 import javax.annotation.Resource.AuthenticationType;
@@ -14,6 +15,7 @@ import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.PersistenceException;
 import javax.ws.rs.BadRequestException;
 import javax.ws.rs.NotFoundException;
 import javax.ws.rs.core.Response;
@@ -721,7 +723,27 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 		} catch (TopLevelException e) {
 			transaction.setRollback();
 			return Response.status(500).entity(getTopLevelException(e)).build();
-		} catch (Throwable e) {
+		} catch (PersistenceException e) {
+			transaction.setRollback();
+			SQLException sqlEx = null;
+			Throwable t = (Throwable) e;
+			String errorString = " Database Error";
+			while(t != null) {
+				if(t instanceof SQLException) {
+					sqlEx = (SQLException) t;
+					break;
+				}
+				t = t.getCause();
+			}
+			// If we are able to get a vendor code from the sql exception, then add it to the string
+			if(sqlEx != null) {
+				int vendorCode = sqlEx.getErrorCode();
+ 
+				errorString += ". Code: " + Integer.toString(vendorCode);
+			}
+			return Response.status(500).entity(Chason.toString(new SimpleResponse(false, GENERIC_FAILURE + errorString).generateJson())).build();
+		}
+		catch (Throwable e) {
 			transaction.setRollback();
 			StringWriter sw = new StringWriter();
 			PrintWriter pw = new PrintWriter(sw);

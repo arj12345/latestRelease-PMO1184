@@ -327,8 +327,13 @@ public class AdminUpdateReworkTransaction extends Transaction {
 			System.out.println("Next ROUTING is: " + nextRouting);
 		}
 
-		insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq,
-				userId, userBadge, userDept, new Timestamp(new Date().getTime()));
+		//PMO-1184 Drop 3 we no longer show the process/deficiency Code/deficiency Description on anything but structural and flex hose
+		//In those cases there will be no comment to insert
+		if(processType.contains("FLEXHOSE")) {
+			insertComment(comment, processCode, processDescription, deficiencyCode, deficiencyDescription, xref, seq,
+					userId, userBadge, userDept, new Timestamp(new Date().getTime()));
+		}
+
 
 		em.flush();
 		em.getEntityManagerFactory().getCache().evictAll();

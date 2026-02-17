@@ -259,7 +259,7 @@ export function RoutingAccordions(props: RoutingAccordionsProps) {
     const kickOrPrev = (clickedRouting.status === "S" || clickedRouting.status === "P") ? "KICK" : "PREV"
     //PMO-798 - Flexhose added a disable check for Rework hybrid conditions, prevent any rework PREVs to be performed with FLEXHOSEs
     //          Allow flexhose rework to done on COMPLM records
-    const isReworkDisabled = (routings?.some((x) => x.nextJob === 'COMPLM') && !isFlexHose(processType)) || (title.startsWith("Electronic Desktop") && isFlexHose(processType)) || correctiveSign 
+    const isReworkDisabled = (routings?.some((x) => x.nextJob === 'COMPLM') && !isFlexHose(processType)) || (title.startsWith("Electronic Desktop") && !isStructural(processType)) || correctiveSign
     || (isFlexHose(processType) && kickOrPrev === "PREV")
     || (!isStructural(processType) && signaturesThatCanBePreved.length === 0 && canPrevAtAllCPJ) 
     || (isStructural(processType) && filteredDesktopRoutingsRework.length === 0 && (clickedRouting.status !== "S" && clickedRouting.status !== "P"))

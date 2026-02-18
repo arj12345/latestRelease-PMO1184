@@ -204,7 +204,6 @@ import CPJFinalSignoff from './signoff/P2/CPJFinalSignOff';
 import {cpjP1NN, cpjP2, isFlexHose, poly} from '../../../utils/processTypeChecks';
 import {
   correctedOqeChecks,
-  refitChecks,
   validateInsertTypesAndSizes,
   validateP2,
   validateP2Services
@@ -1805,10 +1804,6 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
 
     if(isJointButtWeld){
       validateInsertTypesAndSizes(signatureNonStructuralForm, ersDetails, setErrors, errorsAndWarnings, setWarnings, isSuper, currentRouting, consInsData)
-    }
-
-    if(currentRouting === P2_REFIT){ //P1 and P2
-      refitChecks(signatureNonStructuralForm, setErrors, errorsAndWarnings, setWarnings, isSuper)
     }
 
     if(currentRouting === P1_ROOT_KICK_CORRECTED || currentRouting === P2_ROOT_UNSAT_CORRECTED){ //P1 and P2

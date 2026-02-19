@@ -10,7 +10,7 @@ export default function createStructuralRoutingsPage(documentProperties: Documen
         headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 14, fillColor: "#103859" },
         bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 13, textColor: "000000" },
         head: [[{
-            content: "ROUTING SUMMARY FOR XREF: " + headerInfo.xref,
+            content: "ROUTING SUMMARY FOR 1XREF: " + headerInfo.xref,
             colSpan: 5
         }]],
         body: [

@@ -2,7 +2,7 @@ import {DocumentProperties, HeaderInfo} from "../../../model";
 
 export default function createThicknessSummaryPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
                                                    currentSequence: string, thicknessSummary: any) {
-    documentProperties.doc.addPage("a4", "p");
+    documentProperties.doc.addPage("a4", "l");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({

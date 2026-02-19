@@ -1,4 +1,5 @@
 import { DocumentProperties, HeaderInfo, SequenceErsInfo } from "../../../model";
+import createHeaderTable from "../CreateHeaderTable";
 
 
 export default function createStructuralInfoPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
@@ -20,43 +21,16 @@ export default function createStructuralInfoPage(documentProperties: DocumentPro
 
     //}
     //EB Message
-    documentProperties.doc.setFontSize(18);
+    documentProperties.doc.setFontSize(14);
     documentProperties.doc.setFont("Helvetica");
     documentProperties.doc.text(
-        "GENERAL DYNAMICS ELECTRIC BOAT CORPORATION",
+        "Mobile ERS Application Controlled Pipe Joint OQE Report",
         docWidth / 2,
         documentProperties.lineHeight * 2,
         "center"
     );
-    documentProperties.doc.text(
-        "SWSS/ERS XREF OBJECTIVE QUALITY EVIDENCE REPORT",
-        docWidth / 2,
-        documentProperties.lineHeight * 3,
-        "center"
-    );
 
-    //Routing Summary for given XREF
-    //this info always lives on its own seperate page
-    documentProperties.doc.autoTable({
-        startY: documentProperties.lineHeight * 4,
-        headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
-        bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
-        head: [[{
-            content: "INFO FOR XREF: " + headerInfo.xref,
-            colSpan: 4
-        }]],
-        body: [
-            [
-                "SEQ: " + currentSequence,
-                "HULL: " + headerInfo.hull,
-                "DRAWING: " + headerInfo.drawing,
-                "REV: " + headerInfo.rev,
-            ],
-            [
-                "JOINT: " + headerInfo.jointNum
-            ]
-        ]
-    });
+    createHeaderTable(documentProperties, headerInfo, "INFO FOR XREF: " + headerInfo.xref, documentProperties.lineHeight * 3);
     let er1 = headerInfo.drawing;
     if (sequenceInfo.er1 !== "" && sequenceInfo.er1 !== null && sequenceInfo.er1 !== undefined) {
         er1 = sequenceInfo.er1

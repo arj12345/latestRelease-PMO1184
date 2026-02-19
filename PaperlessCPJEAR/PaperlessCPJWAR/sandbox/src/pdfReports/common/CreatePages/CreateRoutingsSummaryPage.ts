@@ -2,7 +2,7 @@ import {DocumentProperties, HeaderInfo} from "../../../model";
 
 export default function createRoutingsSummaryPage(documentProperties: DocumentProperties, headerInfo: HeaderInfo,
                                                   currentSequence: string, routings: any) {
-    documentProperties.doc.addPage("a4", "p");
+    documentProperties.doc.addPage("a4", "l");
     //Routing Summary for given XREF
     //this info always lives on its own seperate page
     documentProperties.doc.autoTable({
@@ -10,7 +10,7 @@ export default function createRoutingsSummaryPage(documentProperties: DocumentPr
         headStyles: { fontStyle: 'bold', halign: 'center', fontSize: 16, fillColor: "#103859" },
         bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 12, textColor: "000000" },
         head: [[{
-            content: "ROUTING SUMMARY FOR XREF: " + headerInfo.xref,
+            content: "ROUTING SUMMARY FOR 1XREF: " + headerInfo.xref,
             colSpan: 4
         }]],
         body: [

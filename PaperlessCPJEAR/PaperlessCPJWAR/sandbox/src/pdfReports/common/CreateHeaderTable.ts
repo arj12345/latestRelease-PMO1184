@@ -12,7 +12,7 @@ export default function createHeaderTable(
         bodyStyles: { fontStyle: 'bold', halign: 'center', fontSize: 8, textColor: "000000" },
         head: [[{
             content: title,
-            colSpan: 10
+            colSpan: 7
         }]],
         body: [
             [
@@ -28,8 +28,8 @@ export default function createHeaderTable(
                 "SEQ: " + headerInfo.sequence
             ],
             [
-                "DYPN1: " + headerInfo.part1,
-                "DYPN2: " + headerInfo.part2,
+                "PART1: " + headerInfo.part1,
+                "PART2: " + headerInfo.part2,
                 {content: "ROOT NDT - 5XVT: " + headerInfo.fiveXroot + "  VT: " + headerInfo.vtroot + "  PT: " + headerInfo.ptroot + "  MT: " + headerInfo.mtroot, colSpan: 3},
                 {content: "INTERMEDIATE NDT - 5XVT: " + headerInfo.fiveXroot + "  VT: " + headerInfo.vtroot + "  PT: " + headerInfo.ptroot + "  MT: " + headerInfo.mtroot, colSpan: 2},
                 {content: "FINAL NDT - 5XVT: " + headerInfo.fiveXfinal + "  VT: " + headerInfo.vtfinal + "  PT: " + headerInfo.ptfinal + "  MT: " + headerInfo.mtfinal, colSpan: 3},

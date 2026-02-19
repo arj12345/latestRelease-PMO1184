@@ -98,7 +98,7 @@ function GenerateStructuralPDF(props: StructuralPdfProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = baseHeaderFields.xref + "_report.pdf";
+    link.download = "Mobile_ERS_" + baseHeaderFields.xref + ".pdf";
     link.click();
     URL.revokeObjectURL(url);
 }

@@ -1519,9 +1519,10 @@ export function generateNonStructuralOQEsPayload(
     //PMO-1184 Drop 3 - Special condition on REFIT where if either material 1 OR material 2 have new material selected as NO. We hit this condition and go to REFIT BASE MATERIAL 5XVT instead of FIT (applies to P1 and P2)
     //For P2 for now, may also need for P1 @TODO1184
     if(processType === PROCESS_TYPES.P2 && currentRouting === P2_REFIT){
+      const jointPrevTacked  = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'IS_THIS_REFIT');
       const newMaterialMemb1 = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'NEW_MATERIAL_MEMBER1');
       const newMaterialMemb2 = signatureNonStructuralForm.find((oqe) => oqe.oqe === 'NEW_MATERIAL_MEMBER2');
-      if ((newMaterialMemb1 && newMaterialMemb1.value == "NO") || (newMaterialMemb2 && newMaterialMemb2.value == "NO")) {
+      if ((jointPrevTacked && jointPrevTacked.value == "YES") && ((newMaterialMemb1 && newMaterialMemb1.value == "NO") || (newMaterialMemb2 && newMaterialMemb2.value == "NO"))) {
         specialCondition = NOT_NEW_MATERIAL
       }
 
@@ -1564,6 +1565,18 @@ export function generateNonStructuralOQEsPayload(
     //TODO1184
     if (processType === PROCESS_TYPES.P1 && currentRouting === WELDINT_OR_FINAL) {
       specialCondition = "DO_NOT_CLEAR"
+    }
+    // PMO-1184 Drop 3 check to see if buddy check is required, if so kick to buddy check instead of tack
+    if (currentRouting === P2_WELD_ROOT_LAYER){
+      // Only kick to buddy check or tack if there are no partials on weld root layer. if partials exist then kick to stay on weld root layer
+      if(!partialsOnRouteStep(P2_WELD_ROOT_LAYER, allSeqSignatures)){
+        if(buddyCheckRequired(allSeqSignatures)){
+          specialCondition = "KICK_TO_BUDDY"
+        }
+        else{
+          specialCondition = "KICK_TO_TACK"
+        }
+      }
     }
 
   }
@@ -1639,6 +1652,22 @@ export function generateNonStructuralOQEsPayload(
   };
 
   return payload;
+}
+
+// function will take in a routingType and all of the signatures and will tell you if there are any partials on that routing type
+const partialsOnRouteStep = (routingType: string, signatures:SignatureWithOQESAndFiller[]) => {
+  const partialSigns = signatures.filter((s) => s.signature.routingType === routingType && s.signature.signType === "Z")
+
+  return partialSigns?.length>0
+}
+
+const buddyCheckRequired = (signatures:SignatureWithOQESAndFiller[]) => {
+  // Get the latest good tack sign from the current sequence
+  const tackSign = signatures.find((s) => s.signature.routingType === "TACK" && isGoodSign(s.signature))
+
+  const buddyCheckOqe = tackSign?.oqesCollection?.find((o) => (o.name === "BUDDY_CHECK_REQUIRED"))
+
+  return buddyCheckOqe?.value === "YES"
 }
 
 const checkForRefitSignDetails = (signatureNonStructuralForm: RoutingTypeOqe[]) => {

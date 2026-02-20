@@ -277,6 +277,18 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				conditionName = "WB";
 			}
 		}
+		else if(routingType.equalsIgnoreCase("REFIT")) { //PMO-1184 Drop 3 added a condition for not new material for REFIT to go to REFIT BASE MATERIAL 5XVT
+			SignatureOQESJson previouslyTackedOrWeldedOqe = oqes.stream().filter(oqe -> oqe.getName() != null && oqe.getName().equals("IS_THIS_REFIT")).findFirst().orElse(null);
+			SignatureOQESJson newMatMember1Oqe = oqes.stream().filter(oqe -> oqe.getName() != null && oqe.getName().equals("NEW_MATERIAL_MEMBER1")).findFirst().orElse(null);
+			SignatureOQESJson newMatMember2Oqe = oqes.stream().filter(oqe -> oqe.getName() != null && oqe.getName().equals("NEW_MATERIAL_MEMBER2")).findFirst().orElse(null);
+			
+			if(previouslyTackedOrWeldedOqe != null && newMatMember1Oqe != null && newMatMember2Oqe != null) {
+				if(previouslyTackedOrWeldedOqe.getValue().equals("YES") && (newMatMember1Oqe.getValue().equals("NO") || newMatMember2Oqe.getValue().equals("NO"))) {
+					conditionName = "NOT_NEW_MATERIAL";
+				}
+
+			}
+		}
 
 		System.out.println("ROUTING TYPE IS: " + routingType);
 		System.out.println("CONDITION VALUE IS: " + conditionValue);
@@ -286,7 +298,8 @@ public class GetNextStateWithConditionCheckTransaction extends Transaction{
 				|| conditionName.equalsIgnoreCase("FINAL_LAYER=YES") || conditionName.equalsIgnoreCase("FINAL_LAYER=NO") || conditionName.equalsIgnoreCase("RED")
 				|| conditionName.equalsIgnoreCase("YELLOW")
 				|| conditionName.equalsIgnoreCase("GREEN")
-				|| conditionName.equalsIgnoreCase("WB")) {
+				|| conditionName.equalsIgnoreCase("WB")
+			    || conditionName.equalsIgnoreCase("NOT_NEW_MATERIAL")){
 			System.out.println("Special Scenario Conditions: " + conditionName);
 			return conditionName;
 		}

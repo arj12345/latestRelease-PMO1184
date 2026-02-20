@@ -189,7 +189,7 @@ import {
   getCollectionType,
   getFillersCollection,
   getRelatedXREFAndSeqAtStatusLevel,
-  handleF1,
+  handleF1, validKickOQE,
   verifyValidOQE
 } from './helpers';
 import {AlertDialog, AlertDialogProps, ThemeProviderContext} from '@d604/origin-ui';
@@ -456,8 +456,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const correctiveSignType = deriveSignTypeCorrective(currentRouting, signatures, correctiveSign);
   //debugger
   const isSatDisabled =  (correctiveSign && (correctiveSignType !== "S" && correctiveSignType !== "P"))
-  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI)) ||  (correctiveSign && correctiveSignType !== "Z") ? true : false
-  const isKickDisabled = (processType === PROCESS_TYPES.P2 && currentRouting === P2_BASE_MAT_WELD_BUILD_UP) || correctiveSign
+  //TODO1184 may need to add partial and kick disabled on refit for p1 and 278
+  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) || (processType === PROCESS_TYPES.P2 && currentRouting === P2_REFIT)) ||  (correctiveSign && correctiveSignType !== "Z") ? true : false
+  const isKickDisabled = (processType === PROCESS_TYPES.P2 && (currentRouting === P2_BASE_MAT_WELD_BUILD_UP || currentRouting === P2_REFIT)) || correctiveSign
 
   //If we are on a corrective sign and the sign that was kicked was a partial, default to partial, else always default to SAT sign
   const initialSignTypeSelection = correctiveSignType === 'Z' ? 'Partial' : 'Sign'
@@ -2673,7 +2674,7 @@ function isNonStructuralSubmitDisabled(
 
   if (signatureType === 'Kick') {
     if(currentRouting !== P1_RT_VIEWER){
-      if (signatureNonStructuralForm.filter((oqe) => oqe.oqe?.startsWith(KICK_IDENTIFIER)).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) {
+      if (signatureNonStructuralForm.filter((oqe) => validKickOQE(oqe)).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) {
         return true;
       } else {
         return false;

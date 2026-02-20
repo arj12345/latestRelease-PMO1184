@@ -1500,7 +1500,8 @@ public class ExecuteSignTransaction extends Transaction {
 			
 			for(RoutingsSummary routingsSummary : routingsSummaryList) {
 				//if an optional routing like "GRADE A" was kicked, we now want to hide that from the routing summary area
-				if(processType.equals("P2") && OptionalP2.includes(routingsSummary.getId().getRoutingType())){
+				//added to the end of the if statement. If the routing we are kicking TO is one of the optionals, we do not want to deactivate it since it is about to become the current routing
+				if(processType.equals("P2") && OptionalP2.includes(routingsSummary.getId().getRoutingType()) && !routingToBeKicked.equals(routingsSummary.getId().getRoutingType())){
 					routingsSummary.setActivated("N");
 				}
 				routingsSummary.setStatus("K");

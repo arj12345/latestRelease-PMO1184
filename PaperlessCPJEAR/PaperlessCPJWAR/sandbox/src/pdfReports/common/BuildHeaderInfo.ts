@@ -17,10 +17,8 @@ export function buildSequenceHeaderInfo(
     return {
         ...base,
         sequence: currentSequence,
-        //er1: sequenceInfo.er1 || "ERH415-2005A110",
-        //er2: sequenceInfo.er2 || "ERH415-2005A110",
-        er1: "",
-        er2: "",
+        er1: sequenceInfo.er1 || "",
+        er2: sequenceInfo.er1 || "",
         er3: sequenceInfo.er3 || "",
         er4: sequenceInfo.er4 || "",
         part1: sequenceInfo.part1 || "",

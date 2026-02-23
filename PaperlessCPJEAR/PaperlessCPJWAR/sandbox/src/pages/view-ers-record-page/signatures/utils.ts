@@ -365,7 +365,7 @@ export function checkForMQSIdOQE(selectedSeqSignatures: SignatureWithOQESAndFill
   return ''
 }
 
-export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefined){
+export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefined, smc1?: string, smc2?: string){
   //for Part 1 MQS ID/MIC we will be checking against mat level 1
   if(oqe.oqe === "PART_1_MQS"){
     // This field always appears in this routing but is only required when the following occurs
@@ -381,6 +381,10 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefin
       // field equals “1” in the “Shipyard Specific” tab of the CPC Item Details screen for the DYPN EB part number
       else{
         //TODO1184 CPC service is not yet implemented so we will need to add this later on
+        if (ersInfo?.matlLevel1 == "N" && ersInfo?.subSafe != "H" && smc == "1"){
+                    return true;
+        }
+
       }
     }
   }
@@ -399,6 +403,9 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefin
       // field equals “1” in the “Shipyard Specific” tab of the CPC Item Details screen for the DYPN EB part number
       else{
         //TODO1184 CPC service is not yet implemented so we will need to add this later on
+        if(ersInfo?.matlLevel2 == "N" && ersInfo?.subSafe != "H" && smc == "1"){
+                    return true;
+        }
       }
     }
   }
@@ -407,9 +414,9 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefin
 }
 
 //PMO-1184 Drop 3 expanding this function to handle special cases
-export function isOqeRequired(oqe: RoutingTypeOqe, ersInfo?: ErsInfo) {
+export function isOqeRequired(oqe: RoutingTypeOqe, ersInfo?: ErsInfo, smc1?: string, smc2?: string) {
   if(oqe.oqe === "PART_1_MQS" || oqe.oqe === "PART_2_MQS"){
-    return isMQSOqeRequired(oqe, ersInfo)
+    return isMQSOqeRequired(oqe, ersInfo, smc1, smc2)
   }
   else{
     return oqe.oqeRequired?.toUpperCase() === 'Y';

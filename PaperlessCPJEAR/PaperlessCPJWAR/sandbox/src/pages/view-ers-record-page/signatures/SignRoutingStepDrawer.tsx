@@ -73,6 +73,7 @@ import {DispatchType, RootState} from '../../../redux/store';
 import {useParams} from 'react-router-dom';
 import axios from 'axios';
 import {
+  BUDDYCHECK,
   BURN_JS_RTI_B4,
   CAULK_JS_RTI_C4,
   CORRECTION_FACTOR_VALUES,
@@ -95,6 +96,7 @@ import {
   P1_RT_VIEWER,
   P1_TACK,
   P1_WELDROOT, P2_BASE_MAT_WELD_BUILD_UP,
+  P2_CORRECT_RECORD,
   P2_FINAL_LAYER_VT, P2_RECORDS_REVIEW, P2_REFIT, P2_ROOT_UNSAT_CORRECTED, PIP_TRADE_RTI_P1,
   POLY_CHECK, POLY_FINAL_ERS_ROUTING,
   POLY_LAYER, POLY_PRE,
@@ -457,8 +459,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   //debugger
   const isSatDisabled =  (correctiveSign && (correctiveSignType !== "S" && correctiveSignType !== "P"))
   //TODO1184 may need to add partial and kick disabled on refit for p1 and 278
-  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) || (processType === PROCESS_TYPES.P2 && currentRouting === P2_REFIT)) ||  (correctiveSign && correctiveSignType !== "Z") ? true : false
-  const isKickDisabled = (processType === PROCESS_TYPES.P2 && (currentRouting === P2_BASE_MAT_WELD_BUILD_UP || currentRouting === P2_REFIT)) || correctiveSign
+  const isPartialDisabled = ((processType === PROCESS_TYPES.P1 && currentRouting !== P1_RECORDS_REVIEW) || (processType === PROCESS_TYPES.FLEXHOSE || processType === PROCESS_TYPES.FLEXHOSEI) || (processType === PROCESS_TYPES.P2 && (currentRouting === P2_REFIT || currentRouting === P2_CORRECT_RECORD || currentRouting === BUDDYCHECK))) ||  (correctiveSign && correctiveSignType !== "Z") ? true : false
+  const isKickDisabled = (processType === PROCESS_TYPES.P2 && (currentRouting === P2_BASE_MAT_WELD_BUILD_UP || currentRouting === P2_REFIT || currentRouting === P2_CORRECT_RECORD)) || correctiveSign
 
   //If we are on a corrective sign and the sign that was kicked was a partial, default to partial, else always default to SAT sign
   const initialSignTypeSelection = correctiveSignType === 'Z' ? 'Partial' : 'Sign'

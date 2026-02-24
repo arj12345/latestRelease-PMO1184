@@ -30,13 +30,14 @@ function getIntOrFinalLayer(oqes: SignaturesOQES[]) {
     return ""
 }
 
-const getFillerCollectionCounts = (allPreviousFillers: any[]) => {
+const getFillerCollectionCounts = (allPreviousFillers: SignaturesOQES[]) => {
 
-    const uniqueCollectionCount: [] | null | undefined = [];
+    const uniqueCollectionCount: any[] = []
 
-    // allPreviousFillers && allPreviousFillers.map((prevFiller) => {
-    //   uniqueCollectionCount.push(prevFiller.id.counter1)
-    // })
+    allPreviousFillers && allPreviousFillers.map((prevFiller) => {
+      uniqueCollectionCount.push(prevFiller.id.counter1)
+    })
+    
     return [...new Set(uniqueCollectionCount)]
   };
 
@@ -179,9 +180,9 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
                 "",
                 "",
                 { content: "FILLER " + (collection) + " :", styles: { halign: 'right' } },
-                { content: "Material Size: " + prevMatSize[0].value },
-                { content: "Material Type: " + prevMaterialType[0].value },
                 { content: "MIC: " + prevMIC[0].value },
+                { content: "Material Type: " + prevMaterialType[0].value },
+                { content: "Material Size: " + prevMatSize[0].value },
               ];
               signatures.push(fillerOQELine)
         
@@ -212,47 +213,47 @@ export default function parseSignatures(cpjSignatures: SignatureWithOQESAndFille
             });
 
             //130 characters across to work with
-            const totalCollectionOQEs = [];
-            if (oqesCollection && oqesCollection.length > 0) {
-                const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }];
-                totalCollectionOQEs.push(OQELabel);
-                let numberOfDisplayOQEs = oqesCollection.length;
+            // const totalCollectionOQEs = [];
+            // if (oqesCollection && oqesCollection.length > 0) {
+            //     const OQELabel = ["", { content: "COLLECTION OQES:", styles: { halign: 'right' } }];
+            //     totalCollectionOQEs.push(OQELabel);
+            //     let numberOfDisplayOQEs = oqesCollection.length;
 
-                for (let q = 0; q < oqesCollection.length; q++) {
-                    if (oqesCollection[q].name.slice(-2) === "_H") {
-                        numberOfDisplayOQEs = numberOfDisplayOQEs - 1
-                    }
-                }
-                if (numberOfDisplayOQEs > 1) {
-                    for (let k = 1; k < Math.ceil(numberOfDisplayOQEs / 3); k++) {
-                        const oqeLine = ["", ""];
-                        totalCollectionOQEs.push(oqeLine)
-                    }
-                }
-                let line = 0;
+            //     for (let q = 0; q < oqesCollection.length; q++) {
+            //         if (oqesCollection[q].name.slice(-2) === "_H") {
+            //             numberOfDisplayOQEs = numberOfDisplayOQEs - 1
+            //         }
+            //     }
+            //     if (numberOfDisplayOQEs > 1) {
+            //         for (let k = 1; k < Math.ceil(numberOfDisplayOQEs / 3); k++) {
+            //             const oqeLine = ["", ""];
+            //             totalCollectionOQEs.push(oqeLine)
+            //         }
+            //     }
+            //     let line = 0;
 
-                for (let j = 0; j < numberOfDisplayOQEs; j++) {
-                    if (oqesCollection[j].name.includes("_COLLECTION")) {  //-1 distinguishes a regular single OQE vs collection oqes 
-                        const oqeName = oqesCollection[j].name;
+            //     for (let j = 0; j < numberOfDisplayOQEs; j++) {
+            //         if (oqesCollection[j].name.includes("_COLLECTION")) {  //-1 distinguishes a regular single OQE vs collection oqes 
+            //             const oqeName = oqesCollection[j].name;
 
-                        if (oqeName.slice(-2) !== "_H") {
-                            const oqeSignatureId = oqesCollection[j].id.signatureId;
-                            const value = oqesCollection[j].value;
+            //             if (oqeName.slice(-2) !== "_H") {
+            //                 const oqeSignatureId = oqesCollection[j].id.signatureId;
+            //                 const value = oqesCollection[j].value;
 
-                            const newLine = totalCollectionOQEs[line];
-                             // @ts-ignore
-                            newLine.push({content: oqeName + ": " + value, colSpan: 2});
-                            if ((j + 1) % 3 === 0) {
-                                line++
-                            }
-                        }
-                    }
-                }
-                for (let k = 0; k < totalCollectionOQEs.length; k++) {
-                    const newLine = totalCollectionOQEs[k];
-                    signatures.push(newLine)
-                }
-            }
+            //                 const newLine = totalCollectionOQEs[line];
+            //                  // @ts-ignore
+            //                 newLine.push({content: oqeName + ": " + value, colSpan: 2});
+            //                 if ((j + 1) % 3 === 0) {
+            //                     line++
+            //                 }
+            //             }
+            //         }
+            //     }
+            //     for (let k = 0; k < totalCollectionOQEs.length; k++) {
+            //         const newLine = totalCollectionOQEs[k];
+            //         signatures.push(newLine)
+            //     }
+            // }
         }
     }
     return signatures

@@ -1,18 +1,14 @@
 import {jsPDF} from "jspdf";
 import parseAllComments from "./common/ParseData/ParseComments"
-import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
-import parseSignatures from "./common/ParseData/ParseSignatures"
 import parseWeldProcedures from "./common/ParseData/ParseWeldProcedures"
 import createCommentsPage from "./common/CreatePages/CreateCommentsPage"
 import createP2InfoPage from "./common/CreatePages/CreateP2InfoPage"
-import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
-import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import createWeldProceduresPage from "./common/CreatePages/CreateWeldProceduresPage"
-import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
+import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
-import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
-import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
 import createAttachmentsPage from './common/CreatePages/CreateAttachmentsPage'
+import parseSignatures from "./common/ParseData/ParseSignatures"
+import {buildSequenceHeaderInfo, buildXrefOnlyHeaderInfo} from "./common/BuildHeaderInfo"
 import {
     ErsDetails, HeaderInfo,
     RoutingsSummary,
@@ -66,13 +62,7 @@ function GenerateP2PDF(props: P2PdfProps) {
     };
     doc.deletePage(1);
 
-    const headerInfo: HeaderInfo = {
-        xref: xref,
-        hull: hull,
-        drawing: drawing,
-        rev: rev,
-        jointNum: jointNum
-    };
+    const baseHeaderFields = { xref, hull, drawing, rev, jointNum };
 
     const allSequences = [];
 
@@ -97,24 +87,23 @@ function GenerateP2PDF(props: P2PdfProps) {
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j].toString();
         const sequenceErsInfo = allSeqERSInfo[j].info;
+        const seqHeaderInfo = sequenceErsInfo
+            ? buildSequenceHeaderInfo(baseHeaderFields, sequenceErsInfo, currentSequence)
+            : buildXrefOnlyHeaderInfo(baseHeaderFields);
         if (sequenceErsInfo) {
-            createP2InfoPage(documentProperties, headerInfo, sequenceErsInfo, currentSequence);
+            createP2InfoPage(documentProperties, seqHeaderInfo, sequenceErsInfo, currentSequence);
         }
         const weldProcedures = parseWeldProcedures(allSeqWeldProcs, currentSequence);
-        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews);
-        createWeldProceduresPage(documentProperties, headerInfo, currentSequence, weldProcedures);
-        const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence);
-        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary);
+        createWeldProceduresPage(documentProperties, seqHeaderInfo, currentSequence, weldProcedures);
         const signatures = parseSignatures(allCPJSignatures, currentSequence);
-        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures);
+        createRoutingsSignaturesPage(documentProperties, seqHeaderInfo, currentSequence, signatures);
     }
 
+    const xrefHeaderInfo = buildXrefOnlyHeaderInfo(baseHeaderFields);
     const attachments = parseAttachments(allAttachments);
-    createAttachmentsPage(documentProperties, headerInfo, attachments);
+    createAttachmentsPage(documentProperties, xrefHeaderInfo, attachments);
     const comments = parseAllComments(ersComments, rawCPJComments);
-    createCommentsPage(documentProperties, headerInfo, "0", comments);
-    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData);
-    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData);
+    createCommentsPage(documentProperties, xrefHeaderInfo, "0", comments);
     addDateAndPageHeader(documentProperties, today, userInfo);
 
     //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
@@ -133,9 +122,13 @@ function GenerateP2PDF(props: P2PdfProps) {
     //     }
     // );
 
-    //doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
     const blob = doc.output("blob");
-    window.open(URL.createObjectURL(blob));
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Mobile_ERS_" + baseHeaderFields.xref + ".pdf";
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 export default GenerateP2PDF

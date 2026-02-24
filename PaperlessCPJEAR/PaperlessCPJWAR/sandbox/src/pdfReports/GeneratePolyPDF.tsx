@@ -1,25 +1,18 @@
 import jsPDF from "jspdf";
 import {applyPlugin} from "jspdf-autotable";
 import parseAllComments from "./common/ParseData/ParseComments"
-import parseRoutingsSummary from "./common/ParseData/ParseRoutingsSummary"
-import parseSignatures from "./common/ParseData/ParseSignatures"
 import createCommentsPage from "./common/CreatePages/CreateCommentsPage"
-import createRoutingsSummaryPage from "./common/CreatePages/CreateRoutingsSummaryPage"
 import createRoutingsSignaturesPage from "./common/CreatePages/CreateRoutingsSignaturesPage"
 import addDateAndPageHeader from "./common/AddDateAndPageHeader"
 import createPolyInfoPage from "./common/CreatePages/CreatePolyInfoPage"
-import parseThicknessSummary from "./common/ParseData/ParseTicknessSummary";
-import createThicknessSummaryPage from "./common/CreatePages/CreateThicknessSummaryPage";
-import parseOqeDefinitions from "./common/ParseData/ParseOqeDefinitions"
-import createOQEsDefinitionPage from './common/CreatePages/CreateOQEsDefinitionPage'
+import parseSignatures from "./common/ParseData/ParseSignatures"
 import parseAttachments from "./common/ParseData/ParseAttachments"
 import createAttachmentsPage from './common/CreatePages/CreateAttachmentsPage'
-import CreatePMIViewsPage from "./common/CreatePages/CreatePMIViewsPage"
 import appendAttachmentPDFS from './common/AppendAttachmentPDFs'
+import {buildSequenceHeaderInfo, buildXrefOnlyHeaderInfo} from "./common/BuildHeaderInfo"
 import {
     DocumentProperties,
     ErsDetails,
-    HeaderInfo,
     RoutingsSummary, RoutingTypeOqe, SequencePolyInstallRequirementsData, SequenceErsInfo,
     SignatureWithOQESAndFiller,
     User,
@@ -74,13 +67,7 @@ function GeneratePolyPDF(props: PolyPdfProps) {
     };
     doc.deletePage(1);
 
-    const headerInfo: HeaderInfo = {
-        xref: xref,
-        hull: hull,
-        drawing: drawing,
-        rev: rev,
-        jointNum: jointNum
-    };
+    const baseHeaderFields = { xref, hull, drawing, rev, jointNum };
 
     const allSequences = [];
 
@@ -105,6 +92,9 @@ function GeneratePolyPDF(props: PolyPdfProps) {
     for (let j = 0; j < allSequences.length; j++) {
         const currentSequence = allSequences[j].toString();
         const sequenceErsInfo = allSeqERSInfo[j].info;
+        const seqHeaderInfo = sequenceErsInfo
+            ? buildSequenceHeaderInfo(baseHeaderFields, sequenceErsInfo, currentSequence)
+            : buildXrefOnlyHeaderInfo(baseHeaderFields);
 
         let bayDesignReqs;
         let stopLightStatus;
@@ -126,26 +116,17 @@ function GeneratePolyPDF(props: PolyPdfProps) {
         }
 
         if (sequenceErsInfo && bayDesignReqs) {
-            createPolyInfoPage(documentProperties, headerInfo, sequenceErsInfo,
+            createPolyInfoPage(documentProperties, seqHeaderInfo, sequenceErsInfo,
                                bayDesignReqs, currentSequence, stopLightStatus);
         }
-
-        CreatePMIViewsPage(documentProperties, headerInfo, currentSequence, pmiViews);
-        //parse and create thickness summary
-        const thicknessSummary = parseThicknessSummary(allThicknessSummaryData, currentSequence);
-        createThicknessSummaryPage(documentProperties, headerInfo, currentSequence, thicknessSummary);
-        const routingSummary = parseRoutingsSummary(allCPJRoutingsSummary, currentSequence);
-        createRoutingsSummaryPage(documentProperties, headerInfo, currentSequence, routingSummary);
-
         const signatures = parseSignatures(allCPJSignatures, currentSequence);
-        createRoutingsSignaturesPage(documentProperties, headerInfo, currentSequence, signatures)
+        createRoutingsSignaturesPage(documentProperties, seqHeaderInfo, currentSequence, signatures);
     }
+    const xrefHeaderInfo = buildXrefOnlyHeaderInfo(baseHeaderFields);
     const attachments = parseAttachments(allAttachments);
-    createAttachmentsPage(documentProperties, headerInfo, attachments);
+    createAttachmentsPage(documentProperties, xrefHeaderInfo, attachments);
     const comments = parseAllComments(ersComments, rawCPJComments);
-    createCommentsPage(documentProperties, headerInfo, "0", comments);
-    const oqeDefinitionsData = parseOqeDefinitions(oqeProcessTypeData);
-    createOQEsDefinitionPage(documentProperties, headerInfo, oqeDefinitionsData);
+    createCommentsPage(documentProperties, xrefHeaderInfo, "0", comments);
     addDateAndPageHeader(documentProperties, today, userInfo);
 
     //NOTE: Disabling the below code that appends the contents of attachments to the output PDF.
@@ -164,9 +145,13 @@ function GeneratePolyPDF(props: PolyPdfProps) {
     //     }
     // );
 
-    //doc.output("dataurlnewwindow", {filename: xref + "_report.pdf"});
     const blob = doc.output("blob");
-    window.open(URL.createObjectURL(blob));
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Mobile_ERS_" + baseHeaderFields.xref + ".pdf";
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 export default GeneratePolyPDF

@@ -244,6 +244,7 @@ export const WELDINT_OR_FINAL = "WELD INTERMEDIATE OR FINAL LAYER"; //PMO1184 Dr
 export const P2_FINAL_LAYER_VT = "FINAL LAYER VT"; //PMO1184 Drop 3 - changed from FINAL NDT to FINAL LAYER VT
 export const P2_UNSAT_CORRECTED = "UNSAT CORRECTED"; //PMO1184 Drop 3 - removed
 export const P2_RECORDS_REVIEW = "RECORDS REVIEW" //PMO1184 Drop 3 - added
+export const P2_CORRECT_RECORD = "CORRECT RECORD" //PMO1184 Drop 3 - added
 export const NORMAL_OQE = "NORMAL";
 
 //All LEAD Routings

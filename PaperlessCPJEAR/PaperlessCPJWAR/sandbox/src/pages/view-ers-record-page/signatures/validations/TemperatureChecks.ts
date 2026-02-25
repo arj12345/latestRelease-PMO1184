@@ -11,11 +11,14 @@ export const validatePreHeatInterpass = async (dispatch: DispatchType, userInfo:
     let warningMessage: string = ""
 
     try {
-        const techSheet = signatureNonStructuralForm.find(oqe => oqe.oqe === "TECH_SHEET")?.value
+        const techSheetAndRev = signatureNonStructuralForm.find(oqe => oqe.oqe === "TECH_SHEET_USED")?.value
         const preHeat1 = signatureNonStructuralForm.find(oqe => oqe.oqe === "PRE_HEAT_1")?.value
         const preHeat2 = signatureNonStructuralForm.find(oqe => oqe.oqe === "PRE_HEAT_2")?.value
         const interpass1 = signatureNonStructuralForm.find(oqe => oqe.oqe === "INTERPASS_1")?.value
         const interpass2 = signatureNonStructuralForm.find(oqe => oqe.oqe === "INTERPASS_2")?.value
+
+        //techSheetAndRev is formatted "Y09A02 - Rev A" so we will split these grab the value at the first index and that will give us just the tech sheet
+        const techSheet = techSheetAndRev ? techSheetAndRev.split("-").at(0).trim() : ""
 
         const thickness2 = ersInfo?.thickness2;
 

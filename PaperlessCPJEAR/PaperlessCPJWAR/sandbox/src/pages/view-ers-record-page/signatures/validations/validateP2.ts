@@ -5,7 +5,7 @@ import {
     P2_PRETACK,
     WELDINT_OR_FINAL,
     P2_REFIT,
-    P2_FINAL_LAYER_VT
+    P2_FINAL_LAYER_VT, P2_BASE_MAT_WELD_BUILD_UP
 } from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
@@ -56,10 +56,10 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
             await validateRefitOrCorrectedWelderQuals(dispatch, userInfo, ersDetails, setErrors, signatureNonStructuralForm, false, errorsAndWarnings, setWarnings, isSuper, currentRouting)
         }
     }
-    //commented out for now, in old code this check was P1 Only
-    // if (currentRouting === P2_WELDROOT || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL) {
-    //     await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
-    // }
+    //PMO-1184 Drop 3 This now applies to P2 as well as P1
+    if (currentRouting === P2_WELD_ROOT_LAYER || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL || currentRouting === P2_BASE_MAT_WELD_BUILD_UP) {
+        await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
+    }
 
 }
 

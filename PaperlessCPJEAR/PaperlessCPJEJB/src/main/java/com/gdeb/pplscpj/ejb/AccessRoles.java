@@ -54,6 +54,16 @@ public class AccessRoles {
 	public final static String FLEXHOSE_NONWELD = "EBEWPMechanicSign";  //PMO-798 - FLEXHOSE
 	public final static String FLEXHOSE_NONWELD_INSP = "EBERSNonWeldInsp"; //PMO-798 - FLEXHOSE
 	public final static String FLEXHOSE_REVIEW = "EBERSQAReview";
+	public final static String CPJ_PPLS_OWNER = "CPJ_PPLS_Owner";
+	public final static String CPJEU_P2 = "CPJEU_P2";
+	public final static String CPJPREV_P2 = "CPJPrev_P2";
+	public final static String CPJISSUE_P2 = "CPJIssue_P2";
+	public final static String CPJFIT_P2 = "CPJFit_P2";
+	public final static String CPJVT_P2 = "CPJVT_P2";
+	public final static String CPJW_ENG = "CPJW_ENG";
+	public final static String CPJWELDER_P2 = "CPJWelder_P2";
+	public final static String CPJSUPERVISOR_P2 = "CPJSupervisor_P2";
+	
 
 
 

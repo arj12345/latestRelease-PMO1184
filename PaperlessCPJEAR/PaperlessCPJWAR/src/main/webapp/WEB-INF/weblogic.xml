@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<wls:weblogic-web-app xmlns:wls="http://xmlns.oracle.com/weblogic/weblogic-web-app" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd http://xmlns.oracle.com/weblogic/weblogic-web-app http://xmlns.oracle.com/weblogic/weblogic-web-app/1.8/weblogic-web-app.xsd">
-    <wls:weblogic-version>12.2.1</wls:weblogic-version>
-    <wls:context-root>Mobile_ERS</wls:context-root>
-    
-    <wls:security-role-assignment>
+<wls:weblogic-web-app
+	xmlns:wls="http://xmlns.oracle.com/weblogic/weblogic-web-app"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd http://xmlns.oracle.com/weblogic/weblogic-web-app http://xmlns.oracle.com/weblogic/weblogic-web-app/1.8/weblogic-web-app.xsd">
+	<wls:weblogic-version>12.2.1</wls:weblogic-version>
+	<wls:context-root>Mobile_ERS</wls:context-root>
+
+	<wls:security-role-assignment>
 		<wls:role-name>eDT_ViewOnly</wls:role-name>
 		<wls:principal-name>eDT_ViewOnly</wls:principal-name>
 	</wls:security-role-assignment>
@@ -74,35 +77,35 @@
 	<wls:security-role-assignment>
 		<wls:role-name>POLY_Supervisor</wls:role-name>
 		<wls:principal-name>POLY_Supervisor</wls:principal-name>
-	</wls:security-role-assignment>		
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>POLY_Install</wls:role-name>
 		<wls:principal-name>POLY_Install</wls:principal-name>
-	</wls:security-role-assignment>	
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>POLY_InspNQCI</wls:role-name>
 		<wls:principal-name>POLY_InspNQCI</wls:principal-name>
-	</wls:security-role-assignment>	   
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_Shielding</wls:role-name>
 		<wls:principal-name>LEAD_Shielding</wls:principal-name>
-	</wls:security-role-assignment>	   
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_SuperAdmin</wls:role-name>
 		<wls:principal-name>LEAD_SuperAdmin</wls:principal-name>
-	</wls:security-role-assignment>	   
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_Supervisor</wls:role-name>
 		<wls:principal-name>LEAD_Supervisor</wls:principal-name>
-	</wls:security-role-assignment>	   	
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_ROAssign</wls:role-name>
 		<wls:principal-name>LEAD_ROAssign</wls:principal-name>
-	</wls:security-role-assignment>	   	
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_LeadTrade</wls:role-name>
 		<wls:principal-name>LEAD_LeadTrade</wls:principal-name>
-	</wls:security-role-assignment>	   	
+	</wls:security-role-assignment>
 	<wls:security-role-assignment>
 		<wls:role-name>LEAD_InspNQCI</wls:role-name>
 		<wls:principal-name>LEAD_InspNQCI</wls:principal-name>
@@ -119,11 +122,47 @@
 		<wls:role-name>EBERSQAReview</wls:role-name>
 		<wls:principal-name>EBERSQAReview</wls:principal-name>
 	</wls:security-role-assignment>
-	
+	<wls:security-role-assignment>
+		<wls:role-name>CPJ_PPLS_Owner</wls:role-name>
+		<wls:principal-name>CPJ_PPLS_Owner</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJEU_P2</wls:role-name>
+		<wls:principal-name>CPJEU_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJPrev_P2</wls:role-name>
+		<wls:principal-name>CPJPrev_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJIssue_P2</wls:role-name>
+		<wls:principal-name>CPJIssue_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJFit_P2</wls:role-name>
+		<wls:principal-name>CPJFit_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJVT_P2</wls:role-name>
+		<wls:principal-name>CPJVT_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJW_ENG</wls:role-name>
+		<wls:principal-name>CPJW_ENG</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJWelder_P2</wls:role-name>
+		<wls:principal-name>CPJWelder_P2</wls:principal-name>
+	</wls:security-role-assignment>
+	<wls:security-role-assignment>
+		<wls:role-name>CPJSupervisor_P2</wls:role-name>
+		<wls:principal-name>CPJSupervisor_P2</wls:principal-name>
+	</wls:security-role-assignment>
+
 	<session-descriptor>
-	   <cookie-path>/MOBILE_ERS</cookie-path>
-	   <cookie-secure>true</cookie-secure>
-   						
+		<cookie-path>/MOBILE_ERS</cookie-path>
+		<cookie-secure>true</cookie-secure>
+
 	</session-descriptor>
-	
+
 </wls:weblogic-web-app>

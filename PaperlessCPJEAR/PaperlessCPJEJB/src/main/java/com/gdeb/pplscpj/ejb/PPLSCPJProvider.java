@@ -39,7 +39,9 @@ import com.gdeb.pplscpj.util.UserAuthException;
 		AccessRoles.CPJWELDER, AccessRoles.NQCE_REVIEW, AccessRoles.POLY_SUPERADMIN, AccessRoles.POLY_SUPERVISOR,
 		AccessRoles.POLY_INSTALL, AccessRoles.POLY_INSPNQCI, AccessRoles.LEAD_SHIELDING, AccessRoles.LEAD_SUPERADMIN,
 		AccessRoles.LEAD_SUPERVISOR, AccessRoles.LEAD_ROASSIGN, AccessRoles.LEAD_LEADTRADE, AccessRoles.LEAD_INSPNQCI,
-		AccessRoles.FLEXHOSE_NONWELD, AccessRoles.FLEXHOSE_NONWELD_INSP, AccessRoles.FLEXHOSE_REVIEW})
+		AccessRoles.FLEXHOSE_NONWELD, AccessRoles.FLEXHOSE_NONWELD_INSP, AccessRoles.FLEXHOSE_REVIEW, AccessRoles.CPJ_PPLS_OWNER,
+		AccessRoles.CPJEU_P2, AccessRoles.CPJPREV_P2, AccessRoles.CPJISSUE_P2, AccessRoles.CPJFIT_P2, AccessRoles.CPJVT_P2,
+		AccessRoles.CPJW_ENG, AccessRoles.CPJWELDER_P2, AccessRoles.CPJSUPERVISOR_P2})
 @Stateless
 @Local(PPLSCPJLocal.class)
 public class PPLSCPJProvider implements PPLSCPJLocal {

@@ -71,6 +71,9 @@ export const validateP2 = (ersDetails: ErsDetails, ersInfo: ErsInfo, signatures:
     if(oqe.oqe === "FILLERS_COLLECTION" || oqe.oqe === "FILLER_MATERIAL_TYPE"){
         fillerMaterialChecks(ersDetails, oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
     }
+    if(oqe.oqe === "FILLERS_COLLECTION" && (currentRouting === P2_TACK || currentRouting === P2_WELD_ROOT_LAYER || currentRouting === WELDINT_OR_FINAL)){
+        fillerMaterialSizeFormatCheck(oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
+    }
     if(currentRouting === P2_FINAL_LAYER_VT){
         finalIdAccessibleCheck(oqe, errorsAndWarnings, setErrors, setWarnings, isSuper)
     }
@@ -292,6 +295,35 @@ export const correctedOqeChecks = (signatureNonStructuralForm: RoutingTypeOqe[],
         }
     }
 
+}
+
+
+export const fillerMaterialSizeFormatCheck = (oqe: RoutingTypeOqe, errorsAndWarnings: ErrorsAndWarnings, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+    if(oqe.oqe === "FILLERS_COLLECTION" && oqe?.value){
+        const value = oqe.value as MapCollection
+        Object.values(value).forEach((oqeFillerSet)=> {
+            const fillerMatSize = oqeFillerSet.FillerMatSize
+            const collectionCount = oqeFillerSet.Counter
+
+            if(fillerMatSize){
+                const sizeRegex = /^\d\.\d{3}$/
+                const isValidFormat = sizeRegex.test(fillerMatSize)
+                const numValue = parseFloat(fillerMatSize)
+                const isValidRange = isValidFormat && numValue >= 0.001 && numValue <= 9.999
+
+                if(!isValidRange){
+                    if(isSuper){
+                        errorsAndWarnings.warnings = true;
+                        setWarnings((prev) => ({ ...prev, [getFillersName(collectionCount.toString(), "Size")]: `Filler Material Size must be in format X.XXX (0.001 - 9.999)` }));
+                    }
+                    else{
+                        errorsAndWarnings.errors = true;
+                        setErrors((prev) => ({ ...prev, [getFillersName(collectionCount.toString(), "Size")]: `Filler Material Size must be in format X.XXX (0.001 - 9.999)` }));
+                    }
+                }
+            }
+        })
+    }
 }
 
 

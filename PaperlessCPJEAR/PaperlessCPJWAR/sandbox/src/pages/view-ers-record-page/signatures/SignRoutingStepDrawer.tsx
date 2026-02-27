@@ -1026,6 +1026,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
                   setErrors={setErrors}
                   ersInfo={ersInfo}
                   isValidating={isValidating}
+                  signatures={signatures}
               />
             </div>
         );

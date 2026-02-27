@@ -12,6 +12,18 @@ export const DEFAULT_PREFERENCES: Preferences = {
   cutChitDrawerPinned: false
 };
 
+export const FIT_POPULATED_FILLERS_COLLECTION_STATE = (processType: string, fillerMic: string, fillerMatType: string, fillerMatSize: string, counter:number = 1) => {
+  if (processType === PROCESS_TYPES.P1) {
+    return { FillerMic: fillerMic, FillerMatType: fillerMatType, FillerMatSize: fillerMatSize, FillerRmrNum: '', FillerNotRecordedMQS: 'NO', Counter: counter};
+  }
+  return {
+    FillerMic: fillerMic,
+    FillerMatType: fillerMatType,
+    FillerMatSize: fillerMatSize,
+    Counter: counter,
+  };
+};
+
 export const DEFAULT_FILLERS_COLLECTION_STATE = (processType: string, counter:number = 1) => {
   if (processType === PROCESS_TYPES.P1) {
     return { FillerMic: '', FillerMatType: '', FillerMatSize: '', FillerRmrNum: '', FillerNotRecordedMQS: 'NO', Counter: counter};

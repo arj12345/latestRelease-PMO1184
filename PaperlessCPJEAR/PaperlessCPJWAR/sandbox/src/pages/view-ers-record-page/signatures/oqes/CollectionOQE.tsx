@@ -1,5 +1,5 @@
 import React, { ChangeEvent } from 'react';
-import {ErsInfo, RoutingTypeOqe} from '../../../../model';
+import {ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller} from '../../../../model';
 import {
   FormControl,
   FormControlLabel,
@@ -13,9 +13,13 @@ import {
   Button,
   Divider, Autocomplete,
 } from '@mui/material';
-import { generateCollectionLabel, isOqeDisabledBasedOnOtherOqes, isOqeRequired } from '../utils';
-import { OQE_COLLECTIONS, PROCESS_TYPES } from '../../../../constants/Strings';
-import { DEFAULT_FILLERS_COLLECTION_LABELS, DEFAULT_FILLERS_COLLECTION_STATE } from '../../../../constants/Defaults';
+import {generateCollectionLabel, isGoodSign, isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
+import {OQE_COLLECTIONS, P2_FIT, P2_TACK, PROCESS_TYPES} from '../../../../constants/Strings';
+import {
+  DEFAULT_FILLERS_COLLECTION_LABELS,
+  DEFAULT_FILLERS_COLLECTION_STATE,
+  FIT_POPULATED_FILLERS_COLLECTION_STATE
+} from '../../../../constants/Defaults';
 import { DEFAULT_OQE_LENGTH } from '../../../../constants/Numbers';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -37,6 +41,7 @@ interface CollectionOQEProps {
   previousFillers: MapCollection;
   ersInfo: ErsInfo;
   isValidating: boolean;
+  signatures: SignatureWithOQESAndFiller[];
 }
 
 function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: string, counter?: number) {
@@ -45,11 +50,29 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
   return DEFAULT_FILLERS_COLLECTION_STATE(processType);
 }
 
+//PMO-1184 Drop 3 On Tack route step we want to pull up oqes that were entered on fit for the consumable insert to populate the first set of filler oqes
+function getCollectionArrayDefaultStateTack(fieldObj: RoutingTypeOqe, processType: string, signatures: SignatureWithOQESAndFiller[],  counter?: number) {
+  if (fieldObj.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION){
+    //Get the existing non kicked Fit sign
+    const lastGoodFitSign = signatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FIT);
+    //Get the mic material type and size off of it
+    const mic = lastGoodFitSign?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'INSERT_MIC')?.value || "";
+    const matType = lastGoodFitSign?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'INSERT_MATERIAL_TYPE')?.value || "";
+    const matSize = lastGoodFitSign?.[0]?.oqesCollection?.find((oqe) => oqe.name.trim() === 'INSERT_SIZE')?.value || "";
+
+    //Set those as our defaults
+    return FIT_POPULATED_FILLERS_COLLECTION_STATE(processType, mic, matType, matSize, counter);
+  }
+
+  return DEFAULT_FILLERS_COLLECTION_STATE(processType);
+}
+
 export default function CollectionOQE(props: CollectionOQEProps) {
-  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors, ersInfo, isValidating} = props;
+  const {cpjAssignmentsData, fieldObj, oqes, onChange, processType, previousFillers, errors, setErrors, ersInfo, isValidating,signatures} = props;
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
-  const defaultState = getCollectionArrayDefaultState(fieldObj, processType);
+  //PMO-1184 Drop 3 On Tack route step we want to pull up oqes that were entered on fit for the consumable insert to populate the first set of filler oqes
+  const defaultState = fieldObj.routingType === P2_TACK ? getCollectionArrayDefaultStateTack(fieldObj, processType,signatures) : getCollectionArrayDefaultState(fieldObj, processType);
   const [collectionMap, setCollectionMap] = React.useState<MapCollection>(fieldObj.value || { 0: defaultState });
   const maxLength = fieldObj.maxLength || DEFAULT_OQE_LENGTH;
   const heatNumbers: string[] = [];

@@ -1424,9 +1424,6 @@ export function generateNonStructuralOQEsPayload(
   const isJointButtWeld = getIsJointButtWeld(ersInfo);
   const currentRouting = overallData?.[0]?.currentRouting || '';
 
-  if(currentRouting === P2_REFIT){ //P1 and P2
-    signDetails = checkForRefitSignDetails(signatureNonStructuralForm)
-  }
 
   let subRoute = getSubRoute(currentRouting, currentLayer || '');
   let specialCondition = 'NONE';
@@ -1670,46 +1667,7 @@ const buddyCheckRequired = (signatures:SignatureWithOQESAndFiller[]) => {
   return buddyCheckOqe?.value === "YES"
 }
 
-const checkForRefitSignDetails = (signatureNonStructuralForm: RoutingTypeOqe[]) => {
-  let signDetails = "Regular"
 
-  let isRefit = "";
-  let newMaterialMemb1 = "";
-  let newMaterialMemb2 = "";
-  let vtMember1 = "";
-  let vtMember2 = "";
-
-  let oqe
-
-  for (oqe of signatureNonStructuralForm) {
-    if (oqe.oqe === "IS_THIS_REFIT") {
-      isRefit = oqe.value;
-    }
-    else if (oqe.oqe === "NEW_MATERIAL_MEMBER1") {
-      newMaterialMemb1 = oqe.value;
-    }
-    else if (oqe.oqe === "NEW_MATERIAL_MEMBER2") {
-      newMaterialMemb2 = oqe.value;
-    }
-    else if (oqe.oqe === "5X_VT_PERF_MEMBER1") {
-      vtMember1 = oqe.value;
-    }
-    else if (oqe.oqe === "5X_VT_PERF_MEMBER2") {
-      vtMember2 = oqe.value;
-    }
-  }
-
-  if (isRefit === "YES") {
-    if (newMaterialMemb1 === "NO" || newMaterialMemb2 === "NO" ) {
-      signDetails = "Refit Not New Material"
-    }
-    else if((newMaterialMemb1 === "YES" && vtMember1 === "N/A") || (newMaterialMemb2 === "YES" && vtMember2 === "N/A")){
-      signDetails = "Refit New Material"
-    }
-  }
-
-  return signDetails
-}
 
 const gradeARequired = (allSignatures: SignatureWithOQESAndFiller[]) => {
 

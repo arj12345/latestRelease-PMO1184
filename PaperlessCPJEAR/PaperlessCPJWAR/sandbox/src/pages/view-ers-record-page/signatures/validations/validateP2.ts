@@ -306,10 +306,8 @@ export const fillerMaterialSizeFormatCheck = (oqe: RoutingTypeOqe, errorsAndWarn
             const collectionCount = oqeFillerSet.Counter
 
             if(fillerMatSize){
-                const sizeRegex = /^\d\.\d{3}$/
-                const isValidFormat = sizeRegex.test(fillerMatSize)
                 const numValue = parseFloat(fillerMatSize)
-                const isValidRange = isValidFormat && numValue >= 0.001 && numValue <= 9.999
+                const isValidRange = !isNaN(numValue) && numValue >= 0.001 && numValue <= 9.999
 
                 if(!isValidRange){
                     if(isSuper){

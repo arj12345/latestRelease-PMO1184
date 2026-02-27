@@ -381,7 +381,7 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefin
       // field equals “1” in the “Shipyard Specific” tab of the CPC Item Details screen for the DYPN EB part number
       else{
         //TODO1184 CPC service is not yet implemented so we will need to add this later on
-        if (ersInfo?.matlLevel1 == "N" && ersInfo?.subSafe != "H" && smc == "1"){
+        if (ersInfo?.matlLevel1 == "N" && ersInfo?.subSafe != "H" && smc1 == "1" && ersInfo?.jointDesignation == "P-17"){
                     return true;
         }
 
@@ -403,7 +403,7 @@ export function isMQSOqeRequired(oqe: RoutingTypeOqe, ersInfo: ErsInfo | undefin
       // field equals “1” in the “Shipyard Specific” tab of the CPC Item Details screen for the DYPN EB part number
       else{
         //TODO1184 CPC service is not yet implemented so we will need to add this later on
-        if(ersInfo?.matlLevel2 == "N" && ersInfo?.subSafe != "H" && smc == "1"){
+        if(ersInfo?.matlLevel2 == "N" && ersInfo?.subSafe != "H" && smc2 == "1" && ersInfo?.jointDesignation == "P-17"){
                     return true;
         }
       }

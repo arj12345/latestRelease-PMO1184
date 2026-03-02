@@ -14,7 +14,7 @@ import {
   Divider, Autocomplete,
 } from '@mui/material';
 import {generateCollectionLabel, isGoodSign, isOqeDisabledBasedOnOtherOqes, isOqeRequired} from '../utils';
-import {OQE_COLLECTIONS, P2_FIT, P2_TACK, PROCESS_TYPES} from '../../../../constants/Strings';
+import {OQE_COLLECTIONS, P2_FIT, P2_TACK, P2_WELD_ROOT_LAYER, PROCESS_TYPES} from '../../../../constants/Strings';
 import {
   DEFAULT_FILLERS_COLLECTION_LABELS,
   DEFAULT_FILLERS_COLLECTION_STATE,
@@ -51,7 +51,7 @@ function getCollectionArrayDefaultState(fieldObj: RoutingTypeOqe, processType: s
 }
 
 //PMO-1184 Drop 3 On Tack route step we want to pull up oqes that were entered on fit for the consumable insert to populate the first set of filler oqes
-function getCollectionArrayDefaultStateTack(fieldObj: RoutingTypeOqe, processType: string, signatures: SignatureWithOQESAndFiller[],  counter?: number) {
+function getCollectionArrayDefaultStatePopulated(fieldObj: RoutingTypeOqe, processType: string, signatures: SignatureWithOQESAndFiller[],  counter?: number) {
   if (fieldObj.oqe === OQE_COLLECTIONS.FILLERS_COLLECTION){
     //Get the existing non kicked Fit sign
     const lastGoodFitSign = signatures.filter((s) => isGoodSign(s.signature) && s.signature.routingType === P2_FIT);
@@ -72,7 +72,7 @@ export default function CollectionOQE(props: CollectionOQEProps) {
   const isRequired = isOqeRequired(fieldObj);
   const isDisabled = React.useMemo(() => isOqeDisabledBasedOnOtherOqes(oqes, fieldObj.oqe), [oqes]);
   //PMO-1184 Drop 3 On Tack route step we want to pull up oqes that were entered on fit for the consumable insert to populate the first set of filler oqes
-  const defaultState = fieldObj.routingType === P2_TACK ? getCollectionArrayDefaultStateTack(fieldObj, processType,signatures) : getCollectionArrayDefaultState(fieldObj, processType);
+  const defaultState = (fieldObj.routingType === P2_TACK || fieldObj.routingType === P2_WELD_ROOT_LAYER) ? getCollectionArrayDefaultStatePopulated(fieldObj, processType,signatures) : getCollectionArrayDefaultState(fieldObj, processType);
   const [collectionMap, setCollectionMap] = React.useState<MapCollection>(fieldObj.value || { 0: defaultState });
   const maxLength = fieldObj.maxLength || DEFAULT_OQE_LENGTH;
   const heatNumbers: string[] = [];

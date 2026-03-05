@@ -8,6 +8,8 @@ import { selectMyInfo } from "../../../../../redux/selectors";
 import { DispatchType, RootState } from "../../../../../redux/store";
 import { CommentsBlankCanvasIcon } from "../../../../../svg/CommentsBlankCanvasIcon";
 import { AppContext } from "../../../../../utils/LayoutWrapper";
+import { allCPJ } from "../../../../../utils/processTypeChecks";
+import { UserFullNameAndBadge } from "../../../../../components/user/UserFullNameAndBadge";
 import { CommentsCardProps } from "./CommentsCardProps";
 import { CommentsList } from "./list/CommentsList";
 
@@ -45,6 +47,7 @@ export function CommentsCard(props: CommentsCardProps) {
     const [isCommentUploading, setIsCommentUploading] = useState(false)
     const [openBackGougeDialog, setOpenBackGougeDialog] = useState<boolean>(false);
     const [openVolumetricDialog, setOpenVolumetricDialog] = useState<boolean>(false);
+    const [openSignConfirmDialog, setOpenSignConfirmDialog] = useState<boolean>(false);
 
     const userInfo = useSelector((state: RootState) => selectMyInfo(state))?.data;
 
@@ -134,6 +137,23 @@ export function CommentsCard(props: CommentsCardProps) {
 
     function handleBackGougeClose(event?: {}) {
 
+    }
+
+    function handlePostClick() {
+        if (allCPJ(processType)) {
+            setOpenSignConfirmDialog(true);
+        } else {
+            handleButtonClick();
+        }
+    }
+
+    function handleSignConfirmCancel() {
+        setOpenSignConfirmDialog(false);
+    }
+
+    function handleSignConfirmSign() {
+        setOpenSignConfirmDialog(false);
+        handleButtonClick();
     }
 
     function handleBackGougeButtonClick() {
@@ -231,6 +251,33 @@ export function CommentsCard(props: CommentsCardProps) {
                 onAction={handleBackGougeCancelClick}
                 onSecondaryAction={handleBackGougeButtonClick}
             />
+            <AlertDialog
+                variant="warning"
+                title="XREF Comment Signature Confirmation"
+                message={
+                    <div>
+                        Signatures on this ERS Record are required to be accomplished in accordance with the following statement:
+                        <Typography component={'span'} variant={"body2"} color={"error"}>
+                            <br/>
+                            <i>
+                                The person designated to sign for an action verifies, based on personal observation or certified record,
+                                and certifies by their signature that the action has been performed in accordance with the specific requirements.
+                            </i>
+                        </Typography>
+                        <br/><br/>
+                        The user profile indicates that you are <b><UserFullNameAndBadge badge={userInfo?.badge || ""}/></b>
+                        <br/><br/>
+                        Select "SIGN" below if you have read, understood, and complied with this confirmation statement for this routing.
+                        Select "CANCEL" if not.
+                    </div>
+                }
+                open={openSignConfirmDialog}
+                onClose={handleSignConfirmCancel}
+                action="CANCEL"
+                secondaryAction="SIGN"
+                onAction={handleSignConfirmCancel}
+                onSecondaryAction={handleSignConfirmSign}
+            />
             {comments.length ?
                 <CommentsList
                     comments={comments.sort((a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime())}
@@ -301,7 +348,7 @@ export function CommentsCard(props: CommentsCardProps) {
                     READY FOR BKGMT{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
                 </Button>} */}
                 <Button disabled={!inputValue.length || !isCurrentSequence} variant='contained'
-                    onClick={handleButtonClick}>
+                    onClick={handlePostClick}>
                     POST{isCommentUploading ? <CircularProgress sx={{ marginLeft: '.25rem' }} size={25} /> : ""}
                 </Button>
             </div>

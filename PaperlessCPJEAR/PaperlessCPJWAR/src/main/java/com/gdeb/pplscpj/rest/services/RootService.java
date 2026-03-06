@@ -94,6 +94,10 @@ public class RootService {
 	public static final String GET_LOGS_BY_ERROR_CODE = "/getLogsByErrorCode/{errorCode}";
 	public static final String INSERT_LOG = "/insertLog";
 	public static final String GET_VPART_DETAIL_BY_CATALOG_NUMBER = "/getVPartDetailByCatalogNumber/{catalogNumber}";
+	public static final String BI_METALLIC_PRE_HEAT_VALIDATION = "/biMetallicPreHeatValidation/{techSheet}/{thickestDim}/{preHeat}/{jiMaterial}/{jointType}";
+	
+
+	
 	@EJB
 	PPLSCPJLocal resource;
 
@@ -655,7 +659,11 @@ public class RootService {
 
 		return resource.getVPartDetailByCatalogNumber(catalogNumber);
 	}
-
-
+	@GET
+	@Path(BI_METALLIC_PRE_HEAT_VALIDATION)
+	@Produces("application/json")
+	public Response biMetallicPreHeatValidation(@PathParam("techSheet") String techSheet, @PathParam("thickestDim") String thickestDim, @PathParam("preHeat") String preHeat, @PathParam("jiMaterial") String jiMaterial, @PathParam("jointType") String jointType){
+		return resource.biMetallicPreHeatValidation(techSheet, thickestDim, preHeat, jiMaterial, jointType);
+	}
 }
 

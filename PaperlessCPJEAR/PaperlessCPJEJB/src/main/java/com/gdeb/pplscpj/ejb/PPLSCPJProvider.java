@@ -690,6 +690,16 @@ public class PPLSCPJProvider implements PPLSCPJLocal {
 
 		return executeTransaction(transaction);
 	}
+	
+	@Override
+	public Response biMetallicPreHeatValidation(String techSheet, String thickestDim, String preHeat, String jiMaterial, String jointType) {
+		logger.info(sc.getCallerPrincipal().getName() + " called biMetallicPreHeatValidation");
+		
+		BiMetallicPreHeatValidationTransaction transaction =
+				new BiMetallicPreHeatValidationTransaction(em, sc, techSheet, thickestDim, preHeat, jiMaterial, jointType);
+
+		return executeTransaction(transaction);
+	}
 
 	// --------------------------------------------------------------------------------------------
 	private String getGenericFailure() {

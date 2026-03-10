@@ -62,10 +62,10 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
         //techSheetAndRev is formatted "Y09A02 - Rev A" so we will split these grab the value at the first index and that will give us just the tech sheet
         const techSheet = techSheetAndRev ? techSheetAndRev.split("-").at(0).trim() : ""
         if(BI_METALLIC_TECH_SHEETS.includes(techSheet) && currentRouting != P2_BASE_MAT_WELD_BUILD_UP){
-            await validateBiMetallicPreHeat(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
+            await validateBiMetallicPreHeat(dispatch, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
         }
         else{
-            await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
+            await validatePreHeatInterpass(dispatch, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
         }
     }
 

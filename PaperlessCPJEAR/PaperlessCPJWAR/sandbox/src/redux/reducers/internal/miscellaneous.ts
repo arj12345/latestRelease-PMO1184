@@ -286,7 +286,7 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
     const xrefSeqLayerKey = `${action?.xref}_${action?.seq}_${action?.currentLayer}`;
     const processTypeRouting = `${action?.processType}_${action?.routing}`;
     const processTypeHull = `${action?.processType}_${action?.hull}`;
-    const biMetallicPreHeatKey = `${action?.techSheet}_${action?.thickestDim}_${action?.preHeat}`;
+    const biMetallicPreHeatKey = `${action?.techSheet}_${action?.thickestDim}_${action?.preHeat}_${action?.jiMaterial}_${action?.jointType}`;
 
     switch(action.type) {
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:

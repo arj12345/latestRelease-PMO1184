@@ -621,7 +621,7 @@ export const biMetallicValidation = (userOptions: Options, techSheet: string, th
     return async (dispatch: DispatchType, getState: () => RootState) => {
 
         const options = userOptions;
-        const cache = selectBiMetallicValidationRequest(getState(), techSheet, thickestDim, preHeat);
+        const cache = selectBiMetallicValidationRequest(getState(), techSheet, thickestDim, preHeat, jiMaterial, jointType);
         const shouldExecute = shouldReload(cache, options);
         if (shouldExecute) {
             return dispatch(genericRequest(BI_METALLIC_VALIDATION_TYPES, userOptions, { method: 'get', url: BI_METALLIC_VALIDATION(techSheet, thickestDim, preHeat, jiMaterial, jointType) }, { techSheet, thickestDim, preHeat, jiMaterial, jointType }));

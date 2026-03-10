@@ -23,3 +23,57 @@ WHERE PROCESS_TYPE = 'P1' AND ROUTING_TYPE = 'PT MT KICK REWORK' AND OQE LIKE 'K
 UPDATE ROUTING_TYPE_OQES
 SET DROPDOWN_LIST = 'CONTROL NUMBER,DATE,DOC,DRAWING REV,FWP REQUIRED,INCOMPLETE,INCORRECT,INSPECTION,MH REV,RESIGHT,SEQUENCE,TECH SHEET REV,TEMPS'
 WHERE PROCESS_TYPE = 'P1' AND ROUTING_TYPE = 'RECORDS REVIEW' AND OQE LIKE 'KICKREASON%';
+
+
+-- 4. P2 FIT Kick Reasons
+
+UPDATE ROUTING_TYPE_OQES
+SET DROPDOWN_LIST = '01 - Bevel angle UNSAT., 02 - Cleanliness not established/maintained., 03 - Connection to boss cannot be made/boss not ready., 04 - Consumable insert not correct., 05 - Contaminates are present., 06 - Counterbore depth UNSAT., 07 - Counterbore not complete., 08 - Diametric clearance is exceeded., 09 - Documentation not correct., 10 - Etchings are not legible., 11 - Fit-up gaps are UNSAT., 12 - Hydro oil not removed 6" beyond weld prep area., 13 - ''J'' bevel radius UNSAT., 14 - Joint member material type is incorrect., 15 - Machined/expanded counterbore taper/minimum radius UNSAT., 16 - MQS ID/MIC/material traceability not etched., 17 - Minimum wall thickness not etched., 18 - Pipe wall thickness difference is UNSAT., 19 - Reference line is missing., 20 - Root land thickness UNSAT., 21 - Scribe line is UNSAT., 22 - Weld prep area not cleaned., 23 - Other (specify in Comments).'
+WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'FIT' AND OQE LIKE 'KICKREASON%';
+--
+---- 5. P2 GRADE A Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Cleanliness not established/maintained., 02 - Weld prep area not cleaned., 03 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'GRADE A' AND OQE LIKE 'KICKREASON%';
+--
+---- 6. P2 TACK Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Cleanliness not established/maintained., 02 - Consumable insert not correct., 03 - Contaminates are present., 04 - Documentation not correct., 05 - Etchings are not legible., 06 - Fit-up gaps are UNSAT., 07 - Hydro oil not removed 6" beyond weld prep area., 08 - Joint member material type is incorrect., 09 - MQS ID/MIC/material traceability not etched., 10 - Minimum wall thickness not etched., 11 - Reference line is missing., 12 - Scribe line is UNSAT., 13 - Weld prep area not cleaned., 14 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'TACK' AND OQE LIKE 'KICKREASON%';
+--
+---- 7. P2 BUDDY CHECK Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Cleanliness not established/maintained., 02 - Consumable insert not correct., 03 - Contaminates are present., 04 - Documentation not correct., 05 - Etchings are not legible., 06 - Fit-up gaps are UNSAT., 07 - Hydro oil not removed 6" beyond weld prep area., 08 - Joint member material type is incorrect., 09 - Linear position UNSAT., 10 - MQS ID/MIC/material traceability not etched., 11 - Minimum wall thickness not etched., 12 - Reference line is missing., 13 - Scribe line is UNSAT., 14 - Valve flow UNSAT., 15 - Weld prep area not cleaned., 16 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'BUDDY CHECK' AND OQE LIKE 'KICKREASON%';
+--
+---- 8. P2 WELD ROOT LAYER Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Buddy check not complete/UNSAT., 02 - Cleanliness not established/maintained., 03 - Contaminates are present., 04 - Documentation not correct., 05 - Etchings are not legible., 06 - Hydro oil not removed 6" beyond weld prep area., 07 - Joint member material type is incorrect., 08 - MQS ID/MIC/material traceability not etched., 09 - Minimum wall thickness not etched., 10 - Reference line is missing., 11 - Scribe line is UNSAT., 12 - Weld prep area not cleaned., 13 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'WELD ROOT' AND OQE LIKE 'KICKREASON%';
+--
+---- 9. P2 ROOT LAYER 5XVT Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Arc strike(s)., 02 - Burn-through., 03 - Cleanliness not established/maintained., 04 - Crack(s)., 05 - Crater pit(s)., 06 - Documentation not correct., 07 - Etchings are not legible., 08 - Excessive oxidation., 09 - Improper re-entrant angle., 10 - Incomplete fusion., 11 - Joint member material type is incorrect., 12 - Linear indication(s)., 13 - MQS ID/MIC/material traceability not etched., 14 - Slag., 15 - Weld spatter., 16 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'ROOT NDT' AND OQE LIKE 'KICKREASON%';
+--
+---- 10. P2 WELD INTERMEDIATE OR FINAL LAYER Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Cleanliness not established/maintained., 02 - Contaminates are present., 03 - Documentation not correct., 04 - Etchings are not legible., 05 - Joint member material type is incorrect., 06 - MQS ID/MIC/material traceability not etched., 07 - Reference line is missing., 08 - Scribe line is UNSAT., 09 - Weld prep area not cleaned., 10 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'WELD INT OR FINAL' AND OQE LIKE 'KICKREASON%';
+--
+---- 11. P2 FINAL LAYER VT Kick Reasons
+--
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Arc strikes., 02 - Burn through., 03 - Cast CuNi/NiCu linear indications UNSAT., 04 - Completeness., 05 - Corner-melt., 06 - Cracks., 07 - Crater pit(s)., 08 - Edge-melt., 09 - Gouges/grind marks/surface marks/surface roughness., 10 - Incomplete fusion., 11 - Joint offset., 12 - Melt-through., 13 - Oxidation., 14 - Paint., 15 - Potential hot cracking., 16 - Porosity., 17 - Re-entrant., 18 - Seal-off and wrap-around., 19 - Shape of the weld face., 20 - Size., 21 - Slag., 22 - Undercut., 23 - Weld Spatter., 24 - Cleanliness not established/maintained., 25 - Documentation not correct., 26 - Etchings are not legible., 27 - Joint member material type is incorrect., 28 - MQS ID/MIC/material traceability not etched., 29 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'FINAL NDT' AND OQE LIKE 'KICKREASON%';
+--
+---- 12. P2 RECORDS REVIEW Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Documentation not correct., 02 - Joint member material type is incorrect., 03 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'RECORDS REVIEW' AND OQE LIKE 'KICKREASON%';
+--
+---- 13. P2 REFIT BASE MATERIAL 5XVT Kick Reasons
+--UPDATE ROUTING_TYPE_OQES
+--SET DROPDOWN_LIST = '01 - Arc strike(s) - Previously welded Part 1 for refit., 02 - Burn-through - Previously welded Part 1 for refit., 03 - Crack(s) - Previously welded Part 1 for refit., 04 - Crater pit(s) - Previously welded Part 1 for refit., 05 - Excessive oxidation - Previously welded Part 1 for refit., 06 - Improper re-entrant angle - Previously welded Part 1 for refit., 07 - Incomplete fusion - Previously welded Part 1 for refit., 08 - Linear indication(s) - Previously welded Part 1 for refit., 09 - Slag - Previously welded Part 1 for refit., 10 - Weld spatter - Previously welded Part 1 for refit., 11 - Arc strike(s) - Previously welded Part 2 for refit., 12 - Burn-through - Previously welded Part 2 for refit., 13 - Crack(s) - Previously welded Part 2 for refit., 14 - Crater pit(s) - Previously welded Part 2 for refit., 15 - Excessive oxidation - Previously welded Part 2 for refit., 16 - Improper re-entrant angle - Previously welded Part 2 for refit., 17 - Incomplete fusion - Previously welded Part 2 for refit., 18 - Linear indication(s) - Previously welded Part 2 for refit., 19 - Slag - Previously welded Part 2 for refit., 20 - Weld spatter - Previously welded Part 2 for refit., 21 - Cleanliness not established/maintained., 22 - Documentation not correct., 23 - Etchings are not legible., 24 - Joint member material type is incorrect., 25 - MQS ID/MIC/material traceability not etched., 26 - Other (specify in Comments).'
+--WHERE PROCESS_TYPE = 'P2' AND ROUTING_TYPE = 'REFIT BASE MATERIAL 5XVT' AND OQE LIKE 'KICKREASON%';
+--

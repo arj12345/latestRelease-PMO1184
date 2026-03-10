@@ -5,7 +5,7 @@ import {
     P2_PRETACK,
     WELDINT_OR_FINAL,
     P2_REFIT,
-    P2_FINAL_LAYER_VT, P2_BASE_MAT_WELD_BUILD_UP
+    P2_FINAL_LAYER_VT, P2_BASE_MAT_WELD_BUILD_UP, BI_METALLIC_TECH_SHEETS
 } from "../../../../constants/Strings";
 import { ErsDetails, ErsInfo, RoutingTypeOqe, SignatureWithOQESAndFiller, User } from "../../../../model";
 import { RequiredValidations } from "../../../../model/internal/Miscellaneous";
@@ -20,7 +20,7 @@ import {
     welderQualValidationRequired
 } from "./WeldProcedureChecks";
 import {micValidationRequired, validateMicsP2} from "./MicChecks";
-import {validatePreHeatInterpass} from "./TemperatureChecks";
+import {validateBiMetallicPreHeat, validatePreHeatInterpass} from "./TemperatureChecks";
 import {isGoodSign} from "../utils";
 import {getFillersName} from "../../../../utils/signatures";
 import {MapCollection} from "../../../../model/ers/Ers";
@@ -58,7 +58,15 @@ export const validateP2Services = async (signValidationProps: SignDrawerValidati
     }
     //PMO-1184 Drop 3 This now applies to P2 as well as P1
     if (currentRouting === P2_WELD_ROOT_LAYER || currentRouting === P2_TACK || currentRouting === WELDINT_OR_FINAL || currentRouting === P2_BASE_MAT_WELD_BUILD_UP) {
-        await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
+        const techSheetAndRev = signatureNonStructuralForm.find(oqe => oqe.oqe === "TECH_SHEET_USED")?.value
+        //techSheetAndRev is formatted "Y09A02 - Rev A" so we will split these grab the value at the first index and that will give us just the tech sheet
+        const techSheet = techSheetAndRev ? techSheetAndRev.split("-").at(0).trim() : ""
+        if(BI_METALLIC_TECH_SHEETS.includes(techSheet) && currentRouting != P2_BASE_MAT_WELD_BUILD_UP){
+            await validateBiMetallicPreHeat(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
+        }
+        else{
+            await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
+        }
     }
 
 }

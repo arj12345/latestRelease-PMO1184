@@ -154,3 +154,10 @@ export const selectXREFsSignDataRequest = (state: RootState, processType: string
 
     return state.miscellaneousReducer.getXREFsSignDataRequests[key];
 };
+
+//PMO-1184 Drop 3
+export const selectBiMetallicValidationRequest = (state: RootState, techSheet: string, thickestDim: string, preHeat: string) => {
+    const key = `${techSheet}_${thickestDim}_${preHeat}`;
+
+    return state.miscellaneousReducer.biMetallicValidationRequests[key];
+};

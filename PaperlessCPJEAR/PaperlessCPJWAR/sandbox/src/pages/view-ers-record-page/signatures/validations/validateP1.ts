@@ -47,7 +47,10 @@ export const validateP1Services = async (signValidationProps: SignDrawerValidati
     }
 
     if (currentRouting === P1_WELDROOT || currentRouting === P1_TACK || currentRouting === WELDINT_OR_FINAL) {
-        await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setWarnings, signatureNonStructuralForm, true, errorsAndWarnings)
+        const techSheetAndRev = signatureNonStructuralForm.find(oqe => oqe.oqe === "TECH_SHEET_USED")?.value
+        //techSheetAndRev is formatted "Y09A02 - Rev A" so we will split these grab the value at the first index and that will give us just the tech sheet
+        const techSheet = techSheetAndRev ? techSheetAndRev.split("-").at(0).trim() : ""
+        await validatePreHeatInterpass(dispatch, userInfo, ersInfo, setErrors, signatureNonStructuralForm, true, errorsAndWarnings, techSheet)
     }
 
     if(selectableTechSheetQualifiedRootCorrected(requiredValidations)){

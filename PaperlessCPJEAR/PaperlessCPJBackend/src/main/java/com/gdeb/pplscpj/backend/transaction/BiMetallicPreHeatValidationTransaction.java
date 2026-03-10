@@ -28,13 +28,14 @@ public class BiMetallicPreHeatValidationTransaction extends Transaction {
     public void execute() {
 
     	boolean isValid = true;
+    	String responseString = "Validation Passed";
     	
     	
     	if(techSheet != null && !techSheet.isEmpty()) {
-    		if(techSheet.equals("Y09A02") || techSheet.equals("Y09H01") || techSheet.equals("Y09H05") || techSheet.equals("Y10H01")) {
+    		if(techSheet.equals("Y09A02") || techSheet.equals("Y09H01") || techSheet.equals("Y09H05")) {
     			isValid = validatePreHeatScenario1(techSheet, thickestDim, preHeat);
     		}
-    		else if(techSheet.equals("Y10F01") || techSheet.equals("Y10F02")) {
+    		else if(techSheet.equals("Y10H01") || techSheet.equals("Y10F01") || techSheet.equals("Y10F02")) {
     			isValid = validatePreHeatScenario2(techSheet, thickestDim, preHeat, jiMaterial, jointType);
     		}
     		else if(techSheet.equals("YD6E01") || techSheet.equals("YD6E02") || techSheet.equals("YD6H05")) {
@@ -52,7 +53,10 @@ public class BiMetallicPreHeatValidationTransaction extends Transaction {
     		}
     	}
     	
-        SimpleResponse response = createResponse(isValid);
+    	if(isValid == false) {
+    		responseString = "Validation Failed";
+    	}
+        SimpleResponse response = createResponse(responseString);
         setOutput(response);
     }
 
@@ -298,7 +302,7 @@ public class BiMetallicPreHeatValidationTransaction extends Transaction {
     	return isValid;
     }
     
-    private SimpleResponse createResponse(boolean results) {
+    private SimpleResponse createResponse(String results) {
         return new SimpleResponse(true, GENERIC_SUCCESS, Chason.convert(results));
     }
 

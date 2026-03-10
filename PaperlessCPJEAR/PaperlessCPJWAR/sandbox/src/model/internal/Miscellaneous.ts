@@ -481,6 +481,11 @@ export interface GetXREFsSignDataState extends Omit<ReduxCache, 'data'> {
     // data: SignatureWithOQESAndFiller[] | null
     data: string |null
 }
+
+export interface BiMetallicState extends Omit<ReduxCache, 'data'> {
+    data: SimpleResponse<boolean> | null
+}
+
 // export interface GetXREFsSignDataState extends Omit<ReduxCache, 'data'> {
 //     data: SignatureWithOQESAndFillerState[] | null
 // }

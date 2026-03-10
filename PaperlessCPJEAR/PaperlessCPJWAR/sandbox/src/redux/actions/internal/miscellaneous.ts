@@ -27,7 +27,7 @@ import {
     KICK_ATTACHMENT,
     POST_CPJ_CUT_CHIT,
     POST_KAFKA_EVENT,
-    UPDATE_ADMIN_AUDITORIAL, GET_OQE_FOR_PROCESS_TYPE, GET_XREFS_SIGN_DATA
+    UPDATE_ADMIN_AUDITORIAL, GET_OQE_FOR_PROCESS_TYPE, GET_XREFS_SIGN_DATA, BI_METALLIC_VALIDATION
 } from "../../../constants/Urls";
 import {
     AttachmentParams,
@@ -48,12 +48,14 @@ import {
     selectAttachments,
     selectCheckWelderCountRequest,
     selectCurrentLayer,
-    selectCutChitRequest, selectDeleteAttachmentRequest,
+    selectCutChitRequest,
+    selectDeleteAttachmentRequest,
     selectERSOverallData,
     selectERSOverallSeqData,
     selectFinalLayerOqeRequest,
     selectIsERSUpToDate,
-    selectKafkaCodeForEvent, selectKickAttachmentRequest,
+    selectKafkaCodeForEvent,
+    selectKickAttachmentRequest,
     selectLeadThickness,
     selectNumberOfLeadLayers,
     selectOverrides,
@@ -66,7 +68,11 @@ import {
     selectStopLightStatus,
     selectStopLightStatuses,
     selectSummaryThicknessData,
-    selectThicknessSummarysData, selectGetOqeForProcessTypeRequest, selectXREFsSignDataRequest
+    selectThicknessSummarysData,
+    selectGetOqeForProcessTypeRequest,
+    selectXREFsSignDataRequest,
+    selectCpjTemperatures,
+    selectBiMetallicValidationRequest
 } from "../../selectors";
 import {DispatchType, RootState} from "../../store";
 import {AddCommentToErsCpjParameters} from "../../../model/ers/Ers";
@@ -608,5 +614,20 @@ export const getXREFsSignData = (userOptions: Options, processType: string, hull
             return selectCachedDataOnceResolved(cache);
         }
     }
+};
+
+export const BI_METALLIC_VALIDATION_TYPES = createActionTypes('BI_METALLIC_VALIDATION_TYPES');
+export const biMetallicValidation = (userOptions: Options, techSheet: string, thickestDim: string, preHeat: string, jiMaterial: string, jointType: string) => {
+    return async (dispatch: DispatchType, getState: () => RootState) => {
+
+        const options = userOptions;
+        const cache = selectBiMetallicValidationRequest(getState(), techSheet, thickestDim, preHeat);
+        const shouldExecute = shouldReload(cache, options);
+        if (shouldExecute) {
+            return dispatch(genericRequest(BI_METALLIC_VALIDATION_TYPES, userOptions, { method: 'get', url: BI_METALLIC_VALIDATION(techSheet, thickestDim, preHeat, jiMaterial, jointType) }, { techSheet, thickestDim, preHeat, jiMaterial, jointType }));
+        } else {
+            return await selectCachedDataOnceResolved(cache);
+        }
+    };
 };
 

@@ -128,6 +128,7 @@ export const DELETE_PPPLS_RECORDS = (xref:string, sequence:string, processType:s
 export const IS_ERS_UP_TO_DATE = `${MOBILE_ERS_BASE}/isXrefUpToDate`;
 export const INSERT_OVERRIDE = `${MOBILE_ERS_BASE}/insertOverride`;
 export const DISABLE_OVERRIDE = `${MOBILE_ERS_BASE}/disableOverride`;
+export const BI_METALLIC_VALIDATION = (techSheet: string, thickestDim: string, preHeat: string, jiMaterial: string, jointType: string) => `${MOBILE_ERS_BASE}/biMetallicPreHeatValidation/${techSheet}/${thickestDim}/${preHeat}/${jiMaterial}/${jointType}`
 
 export const GET_ALL_CPJ_SIGNATURES = (xref:string, seq?: string) => {
     let url = `${MOBILE_ERS_BASE}/getSignatures/${xref}`; 

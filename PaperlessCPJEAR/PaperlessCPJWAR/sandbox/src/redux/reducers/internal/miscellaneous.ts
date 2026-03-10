@@ -32,7 +32,7 @@ import {
     KickAttachmentState,
     DeleteAttachmentState,
     GetOqeForProcessTypeState,
-    GetXREFsSignDataState
+    GetXREFsSignDataState, BiMetallicState
 } from "../../../model/internal/Miscellaneous";
 import {
     ADD_COMMENT_TO_ERS_CPJ_ACTION_TYPES,
@@ -64,9 +64,9 @@ import {
     INSERT_ATTACHMENT_ACTION_TYPES,
     GET_ATTACHMENT_BLOBS_ACTION_TYPES,
     KICK_ATTACHMENT_ACTION_TYPES,
-    DELETE_ATTACHMENT_ACTION_TYPES, 
-    GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES, 
-    GET_XREFS_SIGN_DATA_ACTION_TYPES
+    DELETE_ATTACHMENT_ACTION_TYPES,
+    GET_OQE_FOR_PROCESS_TYPE_ACTION_TYPES,
+    GET_XREFS_SIGN_DATA_ACTION_TYPES, BI_METALLIC_VALIDATION_TYPES
 } from "../../actions";
 import { NET_STATUS } from "../../common";
 
@@ -194,7 +194,11 @@ interface GetOqeForProcessTypeByProcessTypeState {
 
 //PMO-798 - FLEXHOSE TODO update return state
 interface GetXREFsSignDataByProcessTypeHullState {
-    [key: string]: GetXREFsSignDataState 
+    [key: string]: GetXREFsSignDataState
+}
+
+interface BiMetallicValidationState {
+    [key: string]: BiMetallicState
 }
 
 
@@ -231,7 +235,8 @@ interface IDefaultState {
     insertOverrides: InsertOverrideState,
     disableOverrides: DisableOverrideState,
     getOqeForProcessTypeRequests: GetOqeForProcessTypeByProcessTypeState,
-    getXREFsSignDataRequests: GetXREFsSignDataByProcessTypeHullState  //PMO-798 - FLEXHOSE
+    getXREFsSignDataRequests: GetXREFsSignDataByProcessTypeHullState,  //PMO-798 - FLEXHOSE
+    biMetallicValidationRequests: BiMetallicValidationState //PMO1184-Drop 3
 }
 
 const defaultState: IDefaultState = {
@@ -267,7 +272,8 @@ const defaultState: IDefaultState = {
     insertOverrides: {},
     disableOverrides: {},
     getOqeForProcessTypeRequests: {},
-    getXREFsSignDataRequests: {}
+    getXREFsSignDataRequests: {},
+    biMetallicValidationRequests: {}
 };
 
 export default function miscellaneousReducer(state: IDefaultState = defaultState, action: any) {
@@ -280,6 +286,7 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
     const xrefSeqLayerKey = `${action?.xref}_${action?.seq}_${action?.currentLayer}`;
     const processTypeRouting = `${action?.processType}_${action?.routing}`;
     const processTypeHull = `${action?.processType}_${action?.hull}`;
+    const biMetallicPreHeatKey = `${action?.techSheet}_${action?.thickestDim}_${action?.preHeat}`;
 
     switch(action.type) {
         case GET_ATTACHMENTS_ACTION_TYPES[NET_STATUS.REQUEST_TYPE]:
@@ -505,6 +512,13 @@ export default function miscellaneousReducer(state: IDefaultState = defaultState
             return { ...state, getXREFsSignDataRequests: { ...state.getXREFsSignDataRequests, [processTypeHull]: { ...DEFAULT_SUCCESS_PROPS(action) } } };
         case GET_XREFS_SIGN_DATA_ACTION_TYPES[NET_STATUS.FAILURE_TYPE]:
             return { ...state, getXREFsSignDataRequests: { ...state.getXREFsSignDataRequests, [processTypeHull]: { ...DEFAULT_FAILURE_PROPS(action) } } };
+
+        case BI_METALLIC_VALIDATION_TYPES[NET_STATUS.REQUEST_TYPE]:
+            return { ...state, biMetallicValidationRequests: { ...state.biMetallicValidationRequests, [biMetallicPreHeatKey]: { ...DEFAULT_REQUEST_PROPS(action) } } };
+        case BI_METALLIC_VALIDATION_TYPES[NET_STATUS.SUCCESS_TYPE]:
+            return { ...state, biMetallicValidationRequests: { ...state.biMetallicValidationRequests, [biMetallicPreHeatKey]: { ...DEFAULT_SUCCESS_PROPS(action) } } };
+        case BI_METALLIC_VALIDATION_TYPES[NET_STATUS.FAILURE_TYPE]:
+            return { ...state, biMetallicValidationRequests: { ...state.biMetallicValidationRequests, [biMetallicPreHeatKey]: { ...DEFAULT_FAILURE_PROPS(action) } } };
 
         default:
             return state;

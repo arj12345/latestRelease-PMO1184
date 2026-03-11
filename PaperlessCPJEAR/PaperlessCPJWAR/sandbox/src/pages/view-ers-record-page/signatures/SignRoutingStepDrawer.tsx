@@ -359,8 +359,8 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const ersInfo = ersInfoResponse?.data as ErsInfo;
   const vPartDetailPart1 = useSelector((state: RootState) => selectVPartDetail(state, ersInfo?.part1 || ''));
   const vPartDetailPart2 = useSelector((state: RootState) => selectVPartDetail(state, ersInfo?.part2 || ''));
-  const smc1 = vPartDetailPart1?.[0].smc;
-  const smc2 = vPartDetailPart2?.[0].smc;
+  const smc1 = vPartDetailPart1&&vPartDetailPart1[0]?.smc || '';
+  const smc2 = vPartDetailPart2&&vPartDetailPart2[0]?.smc || '';
 
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
   const cpjSignatures = signaturesResponse?.data || []

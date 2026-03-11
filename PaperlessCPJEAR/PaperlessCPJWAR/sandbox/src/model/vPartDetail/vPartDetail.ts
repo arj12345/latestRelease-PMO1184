@@ -7,5 +7,5 @@ export interface VPartDetail {
 }
 
 export interface VPartDetailState extends ReduxCache {
-    data: VPartDetail | null;
+    data: VPartDetail[] | null;
 }

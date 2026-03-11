@@ -68,6 +68,7 @@ import {
   selectSummaryThicknessData,
   selectUpdateCpjTestConsumable, selectUpdateCpjTestConsumables,
   selectValidateMultipleSignersRequest,
+  selectVPartDetail,
 } from '../../../redux/selectors';
 import {DispatchType, RootState} from '../../../redux/store';
 import {useParams} from 'react-router-dom';
@@ -139,6 +140,7 @@ import {
   getThicknessSummary,
   getValidateMultipleSigns,
   postExecuteHybridSign,
+  getVPartDetailByCatalogNumber,
 } from '../../../redux/actions';
 import {
   OqeField,
@@ -355,6 +357,11 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const oqeNonStructuralResponse = useSelector((state: RootState) => selectRoutingOqe(state, currentRouting || '', processType));
   const ersInfoResponse = useSelector((state: RootState) => selectErsInfo(state, xref, ersDetails?.sequence));
   const ersInfo = ersInfoResponse?.data as ErsInfo;
+  const vPartDetailPart1 = useSelector((state: RootState) => selectVPartDetail(state, ersInfo?.part1 || ''));
+  const vPartDetailPart2 = useSelector((state: RootState) => selectVPartDetail(state, ersInfo?.part2 || ''));
+  const smc1 = vPartDetailPart1?.[0].smc;
+  const smc2 = vPartDetailPart2?.[0].smc;
+
   const signaturesResponse = useSelector((state: RootState) => selectCPJSignatures(state, xref));
   const cpjSignatures = signaturesResponse?.data || []
   const requiredValidations = useSelector((state: RootState) => selectRequiredValidations(state, processType, currentRouting))?.data;
@@ -389,6 +396,16 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
   const specialConditions: SpecialConditionsP1Type = getSpecialConditions(ersInfo);
 
   const allErrorCodes = useSelector((state: RootState) => selectAllErrorCodes(state));
+
+  useEffect(() => {
+      if (ersInfo?.part1) {
+        dispatch(getVPartDetailByCatalogNumber({cancelTokenSource: null}, ersInfo.part1)).catch(Error);
+      }
+      if (ersInfo?.part2) {
+        dispatch(getVPartDetailByCatalogNumber({cancelTokenSource: null}, ersInfo.part2)).catch(Error);
+      }
+  }, [ersInfo?.part1, ersInfo?.part2, dispatch]);
+
 
 
 
@@ -536,7 +553,9 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
           userInfo?.badge,
           isSuper,
           multipleSignersData,
-          disableOqeChecks
+          disableOqeChecks,
+          smc1,
+          smc2
           );
 
   React.useEffect(() => {
@@ -1166,7 +1185,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         alertDialogProps.title = 'OQE Error (Other Applicable Procedure)';
         alertDialogProps.message = `Please specify value for Other Applicable Procedure.`;
       }
-      
+
       if (oqe.type.toUpperCase() === 'NUMBER' || oqe.correctionFactor === 'T' || parseInt(oqe.precision) > 0 || oqe.roundValue === 'T') {
         if (oqe.value.endsWith('.')) {
           valid = valid && false;
@@ -1441,7 +1460,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
     dispatch(getAllCPJSignatures({ forceRefresh: true, cancelTokenSource: null }, xref.toUpperCase())).catch(Error);
   }
 
-  //PMO-798 - For Regular or Partial Signs we want to send the empty list, since OQE data will be stored in Mobile DB.  However for Standard Kick a Kick Code is requierd.  
+  //PMO-798 - For Regular or Partial Signs we want to send the empty list, since OQE data will be stored in Mobile DB.  However for Standard Kick a Kick Code is requierd.
   //Get the proper Kick Code from user selection and prepare it for Kick service call.
   function getFlexHoseDXCOQElist() {
 
@@ -1667,7 +1686,7 @@ export default function SignRoutingStepDrawer({ }: SignRoutingStepDrawerProps) {
         }
       }
 
-      if (isOqeRequired(oqe) && !oqe.value) {
+      if (isOqeRequired(oqe, ersInfo, smc1, smc2) && !oqe.value) {
         errorsAndWarnings.superUserStop = true;
         errorsAndWarnings.errors = true;
         setErrors((prev) => ({ ...prev, [oqe.oqe]: 'This field is required' }));
@@ -2607,9 +2626,9 @@ function isStructuralSubmitDisabled(payload: PostCpjSignOffParameters, signature
   //Partial signs always require a comment
   //Check 1
   if (signatureType === 'Partial' && !payload.comment) return true;
-  
+
   //Check 2
-  //Added as part of PMO-1165 Drop 2 follow-up.  
+  //Added as part of PMO-1165 Drop 2 follow-up.
   //CGOLDM-2499 - Special conditional checks for Backgouge structural routing sign that keys off of signers OQE answers.
   //Force enable/disable of Submit due to some special signer oqe entry conditions.  If NONE then proceed with Check 3
   const specialStructuralScenarios = getSpecialStructuralScenarios(payload);
@@ -2671,13 +2690,16 @@ function isNonStructuralSubmitDisabled(
     userBadge?: string,
     isSuper?: boolean,
     multipleSignersData?: ValidateMultipleSignersResponse | null,
-    disableOqeChecks?: (field: RoutingTypeOqe) => (() => boolean)[]
+    disableOqeChecks?: (field: RoutingTypeOqe) => (() => boolean)[],
+    smc1?: string,
+    smc2?: string
+
 ) {
   if ((signatureType === 'Partial' || signatureType === 'Audit' || isCommentRequired || (signatureType === 'Sign' && correctiveSign)) && !nonStructuralComment) return true;
 
   if (signatureType === 'Kick') {
     if(currentRouting !== P1_RT_VIEWER){
-      if (signatureNonStructuralForm.filter((oqe) => validKickOQE(oqe)).some((oqe) => isOqeRequired(oqe) && !!!oqe.value)) {
+      if (signatureNonStructuralForm.filter((oqe) => validKickOQE(oqe)).some((oqe) => isOqeRequired(oqe, ersInfo, smc1, smc2) && !!!oqe.value)) {
         return true;
       } else {
         return false;
@@ -2704,7 +2726,7 @@ function isNonStructuralSubmitDisabled(
           .filter((oqe) => isOQERequiredBasedOnParent(oqe, signatureNonStructuralForm))
           .some(
               (oqe) =>
-                  isOqeRequired(oqe, ersInfo) &&
+                  isOqeRequired(oqe, ersInfo, smc1, smc2) &&
                   (disableOqeChecks && !isOQEDisabled(disableOqeChecks(oqe))) &&
                   !!!oqe.value &&
                   verifyValidOQE(
@@ -2733,7 +2755,7 @@ function isNonStructuralSubmitDisabled(
   if (
       signatureNonStructuralFormCollections.some(
           (oqe) =>
-              isOqeRequired(oqe) &&
+              isOqeRequired(oqe, ersInfo, smc1, smc2) &&
               !!!oqe.value &&
               verifyValidOQE(
                   signatureType,

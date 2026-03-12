@@ -48,28 +48,13 @@ export async function micService (dispatch: DispatchType, setWarnings: React.Dis
 
     for(let i = 0; i<micArray.length; i++){
         const micNumber = micArray[i].micNumber
-        const micMaterialType = micArray[i].micType
 
+        //PMO-1184 Drop 3, updating this service to only check to see if the MIC number exists.
         try{
-            if(micNumber && micMaterialType){
-                const response = await dispatch(getCpjMic({ cancelTokenSource: null, forceRefresh: true }, micNumber))
-
-                const materialDesign = response?.data?.materialnamedata?.materialdesign;
-
-                const specification = response?.data?.materialnamedata?.specification;
-
-                const remarks = response?.data?.materialnamedata?.remarks;
-
-                if(!(micMaterialType.trim() === specification ||
-                    micMaterialType.trim() === materialDesign ||
-                    micMaterialType.trim() === remarks)){
-
-                    const message = `The material ${micMaterialType.trim()} for the MIC Number: ${micNumber.trim()} does not match the material in MQS`
-                    errorsAndWarnings.warnings = true
-                    setWarnings((prev) => ({ ...prev, [WARNING_KEYS.MIC(micNumber.trim())]: message }));
-                }
+            if(micNumber){
+                //This service uses the jankServiceAdapter so if the response is failed even if it is a 200, we will jump into the catch block below
+                await dispatch(getCpjMic({ cancelTokenSource: null, forceRefresh: true }, micNumber))
             }
-
         }
         catch{
             if(micNumber) {

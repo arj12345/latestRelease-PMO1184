@@ -157,7 +157,7 @@ export const validateRefitOrCorrectedWelderQuals = async (dispatch: DispatchType
   //errorsAndWarnings.errors = !!errorMessage
 }
 
-export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], allProcedures: boolean, errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
+export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User, ersDetails: ErsDetails, setErrors: React.Dispatch<React.SetStateAction<ErrorType>>, signatureNonStructuralForm: RoutingTypeOqe[], errorsAndWarnings: ErrorsAndWarnings, setWarnings: React.Dispatch<React.SetStateAction<WarningType>>, isSuper: boolean) => {
 
   let techSheetErrorMessage = ""
   let techSheetRevErrorMessage = ""

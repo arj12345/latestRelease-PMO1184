@@ -164,57 +164,45 @@ export const validateWelderQuals = async (dispatch: DispatchType, userInfo: User
 
   try {
 
-    //For each routing sign we can only have one each of the below OQEs neeed for welder qual validation
-    const techniqueSheet = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "TECH_SHEET")
-    const techniqueSheetRev = signatureNonStructuralForm.filter((oqe) => oqe.oqe === "TECH_SHEET_REV")
+    const techSheetAndRev = signatureNonStructuralForm.find(oqe => oqe.oqe === "TECH_SHEET_USED")?.value
+    //techSheetAndRev is formatted "Y09A02 - Rev A" so we will split these grab the value at the first index (0) and that will give us just the tech sheet
+    const techniqueSheet = techSheetAndRev ? techSheetAndRev.split("-").at(0).trim() : ""
+    const previoustechniqueSheetRev = signatureNonStructuralForm.find((oqe) => oqe.oqe === "TECH_SHEET_REV")?.value
+    //Grabbing the second index (1) will get us the "Rev A" part, and then we do .at(-1) to get the last character in that string "A"
+    let techniqueSheetRev = techSheetAndRev ? techSheetAndRev.split("-").at(1).at(-1).trim() : ""
 
-    const weldProcs = allProcedures ? ersDetails.weldProcs?.filter(wp => wp?.wp_tech_sht?.trim() !== "NO PROC") : ersDetails.weldProcs?.filter(wp => wp.wp_selected === "S" || wp.wp_selected === "M")
 
-    const matchingWeldProcsForSheet = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase())
-
-    const matchingWeldProcsForSheetAndRev = weldProcs && weldProcs.filter(wp => wp?.wp_tech_sht?.trim() === techniqueSheet[0]?.value?.toUpperCase() && wp?.wp_revision?.trim() === techniqueSheetRev[0]?.value?.toUpperCase())
-
-    //First highest priority check to see if there is at least one selected weld procedure.  Welder qualification validation must be done on the selected procedures only.
-    if (weldProcs?.length === 0) {
-      techSheetErrorMessage = "No Weld Procedures have been selected for this xref and sequence. Check to see if one was selected (ACT = 'S' or 'M')"
+    // If the user populated the "Enter technique sheet revision if a previous revision was used", use that instead of what was in the TECH_SHEET_USED dropdown
+    if(previoustechniqueSheetRev){
+      techniqueSheetRev = previoustechniqueSheetRev
     }
-    else if (matchingWeldProcsForSheetAndRev?.length === 0) {  //User did not type in a technique sheet and rev that matches one from the current Weld Procedures xref page
-      if(matchingWeldProcsForSheet?.length !== 0){
-        techSheetRevErrorMessage = "Invalid Technique Sheet Rev" //if the sheet matches but the rev does not
-      }
-      else{
-        techSheetErrorMessage = "Invalid Technique Sheet"
-        techSheetRevErrorMessage = "Invalid Technique Sheet Rev"
-      }
+
+    const weldProcsInput: WelderQualInput[] =
+      [{
+        welderbadge: userInfo.badge,
+        weldtechniquesheet: techniqueSheet,
+        weldrevision: techniqueSheetRev,
+        ship: ersDetails.hull,
+        joint: ersDetails.jointNum
+
+      }]
+
+    const payload: WelderQualParameters = {
+      weldqualinputlist: weldProcsInput,
+    };
+
+    const response = await dispatch(updateCpjWeldQual({ cancelTokenSource: null, forceRefresh: true }, payload))
+
+    if (response.status.status === "Failed") {
+      techSheetErrorMessage = response.status.description
     }
     else {
-
-      const weldProcsInput: WelderQualInput[] =
-        [{
-          welderbadge: userInfo.badge,
-          weldtechniquesheet: techniqueSheet[0]?.value,
-          weldrevision: techniqueSheetRev[0]?.value,
-          ship: ersDetails.hull,
-          joint: ersDetails.jointNum
-
-        }]
-
-      const payload: WelderQualParameters = {
-        weldqualinputlist: weldProcsInput,
-      };
-
-      const response = await dispatch(updateCpjWeldQual({ cancelTokenSource: null, forceRefresh: true }, payload))
-
-      if (response.status.status === "Failed") {
-        techSheetErrorMessage = response.status.description
-      }
-      else {
-        const weldQualList = response?.weldqualoutputlist;
-        if (!weldQualList[0].isqualified) {
-          techSheetErrorMessage = "You're unqualified for this Technique Sheet"
-        }
+      const weldQualList = response?.weldqualoutputlist;
+      if (!weldQualList[0].isqualified) {
+        techSheetErrorMessage = "You're unqualified for this Technique Sheet"
       }
     }
+
   }
   catch (error: any) {
     techSheetErrorMessage = "Errors validating using the welder qualifications service: " + error?.message

@@ -30,10 +30,10 @@ public class BiMetallicPreHeatValidationTransaction extends Transaction {
     	String responseString = "Validation Passed";
     	
     	if(techSheet != null && !techSheet.isEmpty()) {
-    		if(techSheet.equals("Y09A02") || techSheet.equals("Y09H01") || techSheet.equals("Y09H05")) {
+    		if(techSheet.equals("Y09A02") || techSheet.equals("Y09H01") || techSheet.equals("Y09H05") || techSheet.equals("Y10H01")) {
     			responseString = validatePreHeatScenario1(techSheet, thickestDim, preHeat);
     		}
-    		else if(techSheet.equals("Y10H01") || techSheet.equals("Y10F01") || techSheet.equals("Y10F02")) {
+    		else if(techSheet.equals("Y10F01") || techSheet.equals("Y10F02")) {
     			responseString = validatePreHeatScenario2(techSheet, thickestDim, preHeat, jiMaterial, jointType);
     		}
     		else if(techSheet.equals("YD6E01") || techSheet.equals("YD6E02") || techSheet.equals("YD6H05")) {
